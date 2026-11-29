@@ -9,7 +9,7 @@ function fixture(){
  const key=p=>`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`,floors=[{x:80,y:70,z:0},{x:80,y:60,z:0},{x:80,y:50,z:0}],bell={x:0,y:80,z:0};floors.forEach(p=>locations.add(key(p)));
  const dim={id:'minecraft:overworld',isChunkLoaded:()=>true,getBlock:p=>({typeId:locations.has(key(p))?'minecraft:lodestone':'minecraft:air'}),getPlayers(q={}){return players.filter(e=>e.isValid&&(!q.location||distance(e.location,q.location)<=q.maxDistance));},getEntities(q={}){return (q.families?.includes('villager')?villagers:enemies).filter(e=>e.isValid&&(!q.tags||q.tags.every(x=>e.tags.has(x)))&&(!q.location||distance(e.location,q.location)<=q.maxDistance));},spawnEntity(type,at){const e={id:'enemy-'+ ++counter,typeId:type,isValid:true,location:{...at},tags:new Set(),addTag(x){this.tags.add(x)},hasTag(x){return this.tags.has(x)},remove(){this.isValid=false},addEffect(name,_duration,options){(this.effects??=[]).push({name,options})},getComponent:()=>({effectiveMax:100,setCurrentValue(){}})};enemies.push(e);return e;}};
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
- const p={id:'owner',typeId:'minecraft:player',isValid:true,dimension:dim,location:floors[0],getGameMode:()=>GameMode.Survival,sendMessage:s=>messages.push(s)};players.push(p);
+ const p={id:'owner',typeId:'minecraft:player',isValid:true,dimension:dim,location:floors[0],personal:new Map(),getDynamicProperty(k){return this.personal.get(k)},setDynamicProperty(k,v){this.personal.set(k,v)},getGameMode:()=>GameMode.Survival,sendMessage:s=>messages.push(s)};players.push(p);
  props.set(KINGDOM_KEY,JSON.stringify({v:1,owner:p.id,name:'国',dimension:dim.id,bell}));const town={key:'town',data:{goods:50}};
  const world={gameRules:{doMobSpawning:true},getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){v===undefined?props.delete(k):props.set(k,v)},getDifficulty:()=>difficulty,getDimension:()=>dim};
  let answers=[];const args={world,system,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});return answers.shift()},safeNear:(_d,pos)=>({...pos}),getTown:()=>town,readTown:t=>({...t.data}),saveTown:(t,v)=>{t.data=v;if(failTown){failTown=false;throw Error('ambiguous save')}},otherActive:()=>busy,notice:(_p,s)=>messages.push(s),report:(s,e)=>reports.push([s,e])};
@@ -94,7 +94,7 @@ test('partial floor status is cancelled if authorization or record changes durin
  for(const why of ['record','charter','distance','query']){const f=fixture();assert.equal(f.dungeon.register(f.p,f.floors[0]),'ok');let calls=0;const orig=f.args.form;f.args.form=async(...args)=>{if(++calls===1){if(why==='record')f.props.set(DEPTHS_KEY,'other');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')f.p.location.x+=50;if(why==='query'){const block=f.dim.getBlock;let n=0;f.dim.getBlock=p=>{const result=block(p);if(++n===2)f.props.set(DEPTHS_KEY,'other');return result}}}return orig(...args)};f.answer([3,0]);await setupKingdomDepths(f.args).open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='登録済み階層'),why);}
 });
 
-function companion(f,id){const p={...f.p,id,location:{...f.floors[0]}};f.players.push(p);return p;}
+function companion(f,id){const p={...f.p,id,personal:new Map(),location:{...f.floors[0]}};f.players.push(p);return p;}
 test('only volunteers count for presence, bystanders cannot grant victory or keep spawning',()=>{
  const f=fixture();f.registerAll();f.move(0);const bystander=companion(f,'bystander');assert.equal(f.dungeon.start(f.p,f.floors[0]),true);
  f.tick(100);assert.equal(f.enemies.length,1);f.p.isValid=false;f.tick(130);assert.equal(f.enemies.length,1);f.dungeon.onDeath({deadEntity:f.enemies[0]});f.enemies[0].isValid=false;f.tick(140);assert.equal(f.enemies.length,1);f.tick(730);f.tick(740);assert.equal(f.dungeon.active(),false);assert.equal(f.town.data.goods,50);assert.equal(bystander.isValid,true);
@@ -130,4 +130,32 @@ test('failed enemy initialization is removed or retried, with no progress or rep
 });
 test('untagged orphan cleanup retries after load without touching unrelated entities',()=>{
  const f=fixture();let calls=0;const e={typeId:'hakkai:depths_entrance_warden',id:'orphan',isValid:true,hasTag:()=>false,remove(){if(++calls<2)throw Error('not yet');this.isValid=false;}};f.dungeon.onLoad(e);assert.equal(e.isValid,true);f.tick(10);assert.equal(e.isValid,false);assert.equal(calls,2);
+});
+
+async function recordKey(){return (await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js')).DEPTHS_PERSONAL_KEY;}
+function beatStartedFloor(f){const limit=f.system.currentTick+3000;for(let t=f.system.currentTick+10;t<limit&&f.dungeon.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}}
+test('personal record goes only to present voluntary survivors, is additive, and grants no items',async()=>{
+ const key=await recordKey(),f=fixture();f.registerAll();f.move(0);const friend=companion(f,'friend'),bystander=companion(f,'bystander'),left=companion(f,'left'),distant=companion(f,'distant');
+ f.dungeon.start(f.p,f.floors[0]);for(const p of [friend,left,distant])assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'joined');assert.equal(f.dungeon.changeParty(left,f.floors[0],false),'left');distant.location.x+=30;friend.personal.set(key,4);beatStartedFloor(f);
+ assert.equal(f.dungeon.load().cleared,1);assert.equal(f.p.personal.get(key),1);assert.equal(friend.personal.get(key),5);for(const p of [bystander,left,distant])assert.equal(p.personal.has(key),false);
+});
+test('shared progress must be confirmed before recording; ambiguous writes retry without double credit',async()=>{
+ const key=await recordKey();for(const kind of ['before','after']){const f=fixture(),old=f.world.setDynamicProperty.bind(f.world);let failed=false;f.world.setDynamicProperty=(k,v)=>{if(k===DEPTHS_KEY&&typeof v==='string'&&JSON.parse(v).cleared===1&&!failed){failed=true;if(kind==='after')old(k,v);throw Error('save failed')}old(k,v)};f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<1000&&!failed;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(f.p.personal.has(key),false,kind);assert.equal(f.town.data.goods,53,kind);f.tick(f.system.currentTick+10);assert.equal(f.dungeon.load().cleared,1,kind);assert.equal(f.p.personal.get(key),1,kind);assert.equal(f.town.data.goods,53,kind);}
+});
+test('corrupt and failed personal writes do not change shared victory or overwrite data',async()=>{
+ const key=await recordKey();for(const kind of ['bad','before','after']){const f=fixture();f.registerAll();f.move(0);const p=f.p;if(kind==='bad')p.personal.set(key,'bad');if(kind!=='bad')p.setDynamicProperty=function(k,v){if(kind==='after')this.personal.set(k,v);throw Error('personal save failed')};f.dungeon.start(p,f.floors[0]);beatStartedFloor(f);assert.equal(f.dungeon.load().cleared,1,kind);assert.equal(f.town.data.goods,53,kind);assert.equal(p.personal.get(key),kind==='bad'?'bad':kind==='after'?1:undefined,kind);assert.ok(f.reports.some(([s])=>s==='地下遠征の個人記録'),kind);}
+});
+test('read-only record screen describes the personal bitset and refuses stale responses',async()=>{
+ const key=await recordKey();for(const stale of [false,true]){const f=fixture();f.registerAll();f.move(0);f.p.personal.set(key,5);const raw=f.props.get(DEPTHS_KEY),original=f.args.form;f.args.form=async(...args)=>{const r=await original(...args);if(stale&&f.forms.length===1)f.props.set(DEPTHS_KEY,'stale');return r;};f.answer([7,0]);await f.dungeon.open(f.p,f.floors[0]);const page=f.forms.find(x=>x.title==='§b自分の地下遠征記録');if(stale)assert.equal(page,undefined);else{assert.match(page.body,/◆ 記録済み｜第一層/);assert.match(page.body,/◇ 未記録｜第二層/);assert.match(page.body,/◆ 記録済み｜第三層/);assert.match(page.body,/アイテム報酬はありません/);assert.equal(f.props.get(DEPTHS_KEY),raw);}assert.equal(f.p.personal.get(key),5);}
+});
+test('reentrant finish cannot double-commit country stock or personal record',async()=>{
+ const key=await recordKey(),f=fixture();f.registerAll();f.move(0);const old=f.p.setDynamicProperty;let writes=0;f.p.setDynamicProperty=function(k,v){writes++;f.dungeon.tick(f.system.currentTick);old.call(this,k,v)};f.dungeon.start(f.p,f.floors[0]);beatStartedFloor(f);assert.equal(f.dungeon.load().cleared,1);assert.equal(f.town.data.goods,53);assert.equal(f.p.personal.get(key),1);assert.equal(writes,1);
+});
+test('changed personal state is never overwritten by a stale award snapshot',async()=>{
+ const key=await recordKey(),f=fixture();f.registerAll();f.move(0);let reads=0;f.p.getDynamicProperty=function(k){if(k===key&&++reads===2)this.personal.set(k,4);return this.personal.get(k)};f.dungeon.start(f.p,f.floors[0]);beatStartedFloor(f);assert.equal(f.p.personal.get(key),4);assert.equal(f.dungeon.load().cleared,1);assert.equal(f.town.data.goods,53);
+});
+test('disconnected victor cannot receive a personal write after victory or stop the country commit',async()=>{
+ const key=await recordKey(),f=fixture();f.registerAll();f.move(0);const friend=companion(f,'friend');f.dungeon.start(f.p,f.floors[0]);f.dungeon.changeParty(friend,f.floors[0],true);
+ for(let t=10;t<=160;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
+ f.tick(170);friend.isValid=false;f.tick(180);assert.equal(f.p.personal.get(key),1);assert.equal(friend.personal.has(key),false);assert.equal(f.dungeon.load().cleared,1);
 });

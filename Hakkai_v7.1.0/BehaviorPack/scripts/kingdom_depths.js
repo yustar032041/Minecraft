@@ -7,6 +7,9 @@ import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 // restart interrupts instead of awarding a win for enemies that disappeared.
 export const DEPTHS_KEY='hakkai:kingdom_depths_v1';
 export const DEPTHS_TAG='hakkai_depths_enemy';
+// Personal, world-wide floor history. It is not proof of damage dealt and does
+// not grant inventory rewards. A monotonic bitset makes repeat writes safe.
+export const DEPTHS_PERSONAL_KEY='hakkai:depths_personal_v1';
 const SERIAL='hakkai:kingdom_depths_serial_v1';
 export const DEPTHS_ENEMY_TYPES=Object.freeze(['hakkai:depths_entrance_warden','hakkai:depths_corridor_stalker','hakkai:depths_abyss_guardian']);
 const LEVELS=Object.freeze([
@@ -88,22 +91,37 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    }catch(err){if(e)removeOrphan(e);report('地下遠征の召喚',err);return false;}finally{spawning=false;}
   }return false;
  }
- function end(outcome){if(!fight||fight.outcome)return;fight.outcome=outcome;tell(fight,outcome==='victory'?'§aこの階層の守り手を撃退！ 結果を保存します。':'§e遠征を中断。階層はクリアになりません。');}
- function finish(){const f=fight;if(!f?.outcome)return;try{
+ function personalBits(p){const raw=p.getDynamicProperty(DEPTHS_PERSONAL_KEY),n=raw===undefined?0:raw;if(!Number.isInteger(n)||n<0||n>7)throw Error('invalid personal depths record');return n;}
+ function recordVictors(f){
+  // Called only after the shared floor is verifiably committed. Best effort:
+  // player properties and the world record cannot be committed atomically.
+  for(const {id,player} of f.victors??[])try{
+   const p=player;if(!p?.isValid||p.id!==id||p.typeId!=='minecraft:player'||!modes.includes(p.getGameMode()))continue;
+   const before=personalBits(p),after=before|(1<<f.floor);if(before===after)continue;
+   const c=load();if(!c||c.id!==f.c.id||c.charter!==f.c.charter||c.cleared!==f.floor+1||!['ready','complete'].includes(c.phase)||!p.isValid||p.id!==id||!modes.includes(p.getGameMode())||personalBits(p)!==before)continue;
+   p.setDynamicProperty(DEPTHS_PERSONAL_KEY,after);
+   if(personalBits(p)!==after)throw Error('personal record write not confirmed');
+   notice(p,`§b個人の地下遠征記録：${LEVELS[f.floor].name}を記録しました`);
+  }catch(err){report('地下遠征の個人記録',err);try{notice(player,'§e個人の地下遠征記録を確認できませんでした');}catch{}}
+ }
+ function end(outcome,victors=[]){if(!fight||fight.outcome)return;fight.outcome=outcome;if(outcome==='victory')fight.victors=victors.map(player=>({id:player.id,player}));tell(fight,outcome==='victory'?'§aこの階層の守り手を撃退！ 結果を保存します。':'§e遠征を中断。階層はクリアになりません。');}
+ function finish(){const f=fight;if(!f?.outcome||f.settling)return;f.settling=true;try{
   cleanup(f.c);const c=load();if(!c||c.id!==f.c.id)throw Error('depths record changed');
   // A write may have applied despite throwing; recognize already committed
   // progress before checking a charter that may have since been dissolved.
-  if(f.outcome==='victory'&&c.cleared===f.floor+1&&['ready','complete'].includes(c.phase)){fight=undefined;return;}
+  if(f.outcome==='victory'&&c.cleared===f.floor+1&&['ready','complete'].includes(c.phase)){recordVictors(f);fight=undefined;return;}
   if(f.outcome==='victory'&&!charterSame(c))f.outcome='interrupted';
   if(f.outcome==='interrupted'&&c.phase==='ready'&&c.cleared===f.floor){fight=undefined;return;}
   if(c.phase!=='combat'||c.cleared!==f.floor)throw Error('depths state changed');
   if(f.outcome==='victory'){
    if(!charterSame(c))throw Error('charter changed');const town=getTown(f.d,c.bell);if(!town)throw Error('home unavailable');const old=readTown(town),token=`${c.id}:${f.floor}`;
    if(old.depthsReward!==token){if(!Number.isSafeInteger(old.goods)||old.goods<0||old.goods>200)throw Error('invalid stock');saveTown(town,{...old,goods:Math.min(200,old.goods+LEVELS[f.floor].reward),depthsReward:token});}
-   const cleared=f.floor+1;save({...c,cleared,phase:cleared===3?'complete':'ready'});tell(f,`§6本拠の備蓄に最大${LEVELS[f.floor].reward}を補充しました（上限200）。`);
+   const cleared=f.floor+1;save({...c,cleared,phase:cleared===3?'complete':'ready'});
+   const committed=load();if(!committed||committed.id!==f.c.id||committed.cleared!==cleared||!['ready','complete'].includes(committed.phase))throw Error('floor progress not confirmed');
+   recordVictors(f);tell(f,`§6本拠の備蓄に最大${LEVELS[f.floor].reward}を補充しました（上限200）。`);
   }else save({...c,phase:'ready'});
   fight=undefined;
- }catch(err){report('地下遠征の結果',err);}}
+ }catch(err){report('地下遠征の結果',err);}finally{f.settling=false;}}
  function leave(id){if(typeof id==='string')fight?.participants.delete(id);}
  function onDeath({deadEntity}){if(fight?.enemies.has(deadEntity?.id))fight.enemies.delete(deadEntity.id);if(deadEntity?.typeId==='minecraft:player')leave(deadEntity.id);}
  // Exclusive types may have failed before their tags were written. A loaded
@@ -121,7 +139,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
   // visible without touching terrain, adding entities or changing combat.
   if(t<f.warningUntil&&t%20===0)for(let i=0;i<8;i++)try{const a=i*Math.PI/4;f.d.spawnParticle('hakkai:wind_burst',{x:f.at.x+.5+Math.cos(a)*3,y:f.at.y+1,z:f.at.z+.5+Math.sin(a)*3});}catch{}
   if(present&&f.pending.length&&f.enemies.size<3&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
-  if(!f.pending.length&&!f.enemies.size){end(presentParty(f).length?'victory':'interrupted');}
+  if(!f.pending.length&&!f.enemies.size){const victors=presentParty(f);end(victors.length?'victory':'interrupted',victors);}
  }catch(err){report('地下遠征進行',err);if(fight)end('interrupted');}}
  async function open(p,at){try{
   if(!validPlayer(p,at))return;recover();const first=load(),raw=world.getDynamicProperty(DEPTHS_KEY);
@@ -144,8 +162,13 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    if(answer===1&&first.owner===p.id&&!fight&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw){const confirm=await form(p,'登録を解除？','階層登録だけを消します。部屋と磁石は残ります。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}}return;}
   const floor=first.cleared,where=first.floors[floor],status=first.phase==='complete'?'全3層突破':`${LEVELS[floor].name}：${where.x}, ${where.y}, ${where.z}`;
   const displayedFight=fight;
-  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。階層固有の守り手が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退']]);
+  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。階層固有の守り手が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退'],['自分の遠征記録']]);
   if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+  if(answer===7){
+   const bits=personalBits(p),rows=LEVELS.map((level,i)=>`${bits&(1<<i)?'§a◆ 記録済み':'§7◇ 未記録'}｜${level.name}`).join('\n');
+   if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+   return form(p,'§b自分の地下遠征記録',`${rows}\n\nこのワールドで各階の勝利時に近くにいた参加者の記録です。国ごとの履歴や討伐数ではありません。国の勝利が保存された後に個別保存を試みるため、退出や保存失敗・再起動で記録されない場合があります。アイテム報酬はありません。`,[['戻る']]);
+  }
   if(answer===6){
    const f=displayedFight;if(!f||fight!==f||f.outcome||dist(at,f.at)!==0)return notice(p,'§e戦闘中の階層の磁石で操作してください');
    const joined=f.participants.has(p.id);
