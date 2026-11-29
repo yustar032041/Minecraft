@@ -13,7 +13,7 @@ function fixture(){
  props.set(KINGDOM_KEY,JSON.stringify({v:1,owner:p.id,name:'国',dimension:dim.id,bell}));const town={key:'town',data:{goods:50}};
  const world={gameRules:{doMobSpawning:true},getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){v===undefined?props.delete(k):props.set(k,v)},getDifficulty:()=>difficulty,getDimension:()=>dim};
  let answers=[];const args={world,system,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});return answers.shift()},safeNear:(_d,pos)=>({...pos}),getTown:()=>town,readTown:t=>({...t.data}),saveTown:(t,v)=>{t.data=v;if(failTown){failTown=false;throw Error('ambiguous save')}},otherActive:()=>busy,notice:(_p,s)=>messages.push(s),report:(s,e)=>reports.push([s,e])};
- const dungeon=setupKingdomDepths(args),tick=t=>{system.currentTick=t;dungeon.tick(t)},move=i=>p.location={...floors[i]},registerAll=()=>{for(let i=0;i<3;i++){move(i);assert.equal(dungeon.register(p,floors[i]),'ok')}};
+ const dungeon=setupKingdomDepths({...args,form:(...values)=>args.form(...values)}),tick=t=>{system.currentTick=t;dungeon.tick(t)},move=i=>p.location={...floors[i]},registerAll=()=>{for(let i=0;i<3;i++){move(i);assert.equal(dungeon.register(p,floors[i]),'ok')}};
  return {props,system,world,dim,p,town,enemies,players,villagers,messages,reports,forms,floors,locations,args,dungeon,tick,move,registerAll,answer:x=>answers=x,setBusy:x=>busy=x,setDifficulty:x=>difficulty=x,failTown:()=>failTown=true};
 }
 function completeFloor(f,i){f.move(i);assert.equal(f.dungeon.start(f.p,f.floors[i]),true);let max=0;for(let t=f.system.currentTick+10;t<f.system.currentTick+10000&&f.dungeon.active();t+=10){f.tick(t);const active=f.enemies.filter(e=>e.isValid);max=Math.max(max,active.length);for(const e of active){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.ok(max<=3);assert.equal(f.dungeon.active(),false);}
@@ -92,4 +92,31 @@ test('partially registered dungeon can show existing floor positions without cha
 });
 test('partial floor status is cancelled if authorization or record changes during menu or queries',async()=>{
  for(const why of ['record','charter','distance','query']){const f=fixture();assert.equal(f.dungeon.register(f.p,f.floors[0]),'ok');let calls=0;const orig=f.args.form;f.args.form=async(...args)=>{if(++calls===1){if(why==='record')f.props.set(DEPTHS_KEY,'other');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')f.p.location.x+=50;if(why==='query'){const block=f.dim.getBlock;let n=0;f.dim.getBlock=p=>{const result=block(p);if(++n===2)f.props.set(DEPTHS_KEY,'other');return result}}}return orig(...args)};f.answer([3,0]);await setupKingdomDepths(f.args).open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='登録済み階層'),why);}
+});
+
+function companion(f,id){const p={...f.p,id,location:{...f.floors[0]}};f.players.push(p);return p;}
+test('only volunteers count for presence, bystanders cannot grant victory or keep spawning',()=>{
+ const f=fixture();f.registerAll();f.move(0);const bystander=companion(f,'bystander');assert.equal(f.dungeon.start(f.p,f.floors[0]),true);
+ f.tick(100);assert.equal(f.enemies.length,1);f.p.isValid=false;f.tick(130);assert.equal(f.enemies.length,1);f.dungeon.onDeath({deadEntity:f.enemies[0]});f.enemies[0].isValid=false;f.tick(140);assert.equal(f.enemies.length,1);f.tick(730);f.tick(740);assert.equal(f.dungeon.active(),false);assert.equal(f.town.data.goods,50);assert.equal(bystander.isValid,true);
+});
+test('volunteers join and leave explicitly, survive movement, and are removed on death or logout',()=>{
+ const f=fixture();f.registerAll();f.move(0);const p=companion(f,'friend');assert.equal(f.dungeon.start(f.p,f.floors[0]),true);assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'joined');assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'already');f.p.isValid=false;f.tick(100);assert.equal(f.enemies.length,1);p.location.x+=40;f.tick(130);assert.equal(f.enemies.length,1);p.location.x-=40;f.tick(140);assert.equal(f.enemies.length,2);f.dungeon.onDeath({deadEntity:p});f.tick(170);assert.equal(f.enemies.length,2);assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'joined');f.dungeon.leave(p.id);f.tick(200);assert.equal(f.enemies.length,2);assert.equal(f.dungeon.changeParty(p,f.floors[0],false),'not_joined');
+});
+test('party capacity and correct floor, proximity, mode and charter are enforced',()=>{
+ const f=fixture();f.registerAll();f.move(0);assert.equal(f.dungeon.start(f.p,f.floors[0]),true);for(let i=0;i<7;i++)assert.equal(f.dungeon.changeParty(companion(f,'p'+i),f.floors[0],true),'joined');const p=companion(f,'extra');assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'full');assert.equal(f.dungeon.changeParty(f.players[1],f.floors[0],false),'left');assert.equal(f.dungeon.changeParty(p,f.floors[1],true),'invalid');p.location.x+=8;assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'invalid');p.location.x-=8;p.getGameMode=()=>GameMode.Creative;assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'invalid');p.getGameMode=()=>GameMode.Survival;f.props.delete(KINGDOM_KEY);assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'invalid');
+});
+test('party menu requires confirmation, toggles only the caller and rejects stale responses',async()=>{
+ for(const why of ['confirm','cancel','record','charter','distance','outcome']){const f=fixture();f.registerAll();f.move(0);const p=companion(f,'friend');f.dungeon.start(f.p,f.floors[0]);const record=f.props.get(DEPTHS_KEY),charter=f.props.get(KINGDOM_KEY);let calls=0;f.args.form=async(_p,title)=>{calls++;if(calls===1)return 6;assert.equal(title,'地下遠征の協力');if(why==='record')f.props.set(DEPTHS_KEY,'changed');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')p.location.x+=30;if(why==='outcome'){f.world.gameRules.doMobSpawning=false;f.tick(10)}return why==='cancel'?1:0;};await f.dungeon.open(p,f.floors[0]);assert.equal(calls,2);if(why==='outcome'){assert.equal(f.dungeon.changeParty(p,f.floors[0],false),'invalid');continue;}f.props.set(DEPTHS_KEY,record);f.props.set(KINGDOM_KEY,charter);p.location={...f.floors[0]};assert.equal(f.dungeon.changeParty(p,f.floors[0],false),why==='confirm'?'left':'not_joined',why);assert.equal(f.dungeon.changeParty(f.p,f.floors[0],false),'left');}
+});
+test('party member can complete a floor even if starter leaves, without extra personal items',()=>{
+ const f=fixture();f.registerAll();f.move(0);const p=companion(f,'friend');f.dungeon.start(f.p,f.floors[0]);assert.equal(f.dungeon.changeParty(p,f.floors[0],true),'joined');f.dungeon.leave(f.p.id);f.p.isValid=false;
+ for(let t=10;t<2000&&f.dungeon.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.dungeon.load().cleared,1);assert.equal(f.town.data.goods,53);
+});
+test('party is ephemeral after restart and real lifecycle removes players on leave',()=>{
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);const restored=setupKingdomDepths(f.args);restored.tick(10);assert.equal(restored.changeParty(f.p,f.floors[0],true),'invalid');assert.equal(restored.load().phase,'ready');const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(s,/playerLeave',\(\{playerId\}\)=>\{kingdomDepths\.leave\(playerId\)/);
+});
+test('bystander present at the last enemy death cannot earn a victory after all participants leave',()=>{
+ const f=fixture();f.registerAll();f.move(0);companion(f,'bystander');f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=160;t+=10){f.tick(t);if(f.enemies.length<3)for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.enemies.length,3);const last=f.enemies[2];f.dungeon.leave(f.p.id);f.dungeon.onDeath({deadEntity:last});last.isValid=false;f.tick(170);f.tick(180);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);
 });

@@ -18,6 +18,9 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999000);
 const tag=id=>`hakkai_depths_${id}`;
 const modes=[GameMode.Survival,GameMode.Adventure];
+// Voluntary in-memory party for the current floor only. The set is not an
+// access-control or damage-protection mechanism and is discarded on restart.
+export const DEPTHS_PARTY_MAX=8;
 export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,saveTown,otherActive=()=>false,notice=()=>{},report=()=>{}}){
  let fight,spawning=false;
  function load(){
@@ -48,9 +51,27 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
   try{
    recover();const c=load();if(!c||fight||otherActive()||!charterSame(c)||c.phase!=='ready'||c.floors.length!==3||!validPlayer(p,at)||dist(at,c.floors[c.cleared])!==0||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return false;
    const d=p.dimension;if(d.getEntities({families:['villager'],location:at,maxDistance:24,closest:1}).length)return false;
-   save({...c,phase:'combat'});fight={c,d,at:{...at},floor:c.cleared,pending:LEVELS[c.cleared].enemies.slice(),enemies:new Map(),next:system.currentTick+100,warningUntil:system.currentTick+100,deadline:system.currentTick+7200,emptySince:undefined,failures:0,outcome:undefined};
-   tell(fight,`§c${LEVELS[fight.floor].name}：5秒後に亡者が現れます。周囲の人も被害を受けます。`);return true;
+   if(typeof p.id!=='string'||!p.id||p.id.length>256)return false;
+   save({...c,phase:'combat'});fight={c,d,at:{...at},floor:c.cleared,participants:new Set([p.id]),pending:LEVELS[c.cleared].enemies.slice(),enemies:new Map(),next:system.currentTick+100,warningUntil:system.currentTick+100,deadline:system.currentTick+7200,emptySince:undefined,failures:0,outcome:undefined};
+   tell(fight,`§c${LEVELS[fight.floor].name}：5秒後に亡者が現れます。協力する人は磁石で参加。参加しない人も被害を受けます。`);return true;
   }catch(err){report('地下遠征開始',err);return false;}
+ }
+ // Participation is voluntary and only changes this floor's in-memory set.
+ // It does not protect bystanders, record damage, or guarantee a reward.
+ function changeParty(p,at,joining,expected=fight){
+  try{
+   const f=fight;if(!f||f!==expected||f.outcome||typeof joining!=='boolean'||typeof p?.id!=='string'||!p.id||p.id.length>256||dist(at,f.at)!==0)return 'invalid';
+   const raw=world.getDynamicProperty(DEPTHS_KEY),c=load();
+   if(!c||c.id!==f.c.id||c.phase!=='combat'||c.cleared!==f.floor||!charterSame(c)||!validPlayer(p,at))return 'invalid';
+   if(fight!==f||f.outcome||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(c)||!validPlayer(p,at))return 'invalid';
+   if(joining){if(f.participants.has(p.id))return 'already';if(f.participants.size>=DEPTHS_PARTY_MAX)return 'full';f.participants.add(p.id);return 'joined';}
+   if(!f.participants.has(p.id))return 'not_joined';f.participants.delete(p.id);return 'left';
+  }catch(err){report('地下遠征の参加',err);return 'error';}
+ }
+ function presentParty(f){
+  return f.d.getPlayers({location:f.at,maxDistance:24}).filter(p=>{
+   try{return p?.isValid&&p.typeId==='minecraft:player'&&f.participants.has(p.id)&&p.dimension.id===f.d.id&&modes.includes(p.getGameMode())&&dist(p.location,f.at)<=24;}catch{return false;}
+  });
  }
  function spawn(f,t){
   for(const [x,z] of [[5,0],[-5,0],[0,5],[0,-5],[5,5],[-5,-5]]){
@@ -80,18 +101,20 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
   }else save({...c,phase:'ready'});
   fight=undefined;
  }catch(err){report('地下遠征の結果',err);}}
- function onDeath({deadEntity}){if(fight?.enemies.has(deadEntity?.id))fight.enemies.delete(deadEntity.id);}
+ function leave(id){if(typeof id==='string')fight?.participants.delete(id);}
+ function onDeath({deadEntity}){if(fight?.enemies.has(deadEntity?.id))fight.enemies.delete(deadEntity.id);if(deadEntity?.typeId==='minecraft:player')leave(deadEntity.id);}
  function onLoad(e){try{if(e?.isValid&&e.hasTag(DEPTHS_TAG)&&!spawning&&!fight?.enemies.has(e.id))e.remove();}catch(err){report('地下遠征の残敵',err);}}
  function tick(t){try{
   if(!fight){recover();return;}const f=fight;if(f.outcome){finish();return;}
   const c=load();if(!c||c.id!==f.c.id||c.phase!=='combat'||!charterSame(c)||!f.d.isChunkLoaded(f.at)||f.d.getBlock(f.at)?.typeId!=='minecraft:lodestone'||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline){end('interrupted');return;}
-  if(!f.d.getPlayers({location:f.at,maxDistance:24}).some(p=>p.isValid&&modes.includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
+  const present=presentParty(f).length>0;
+  if(!present){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
   for(const e of f.enemies.values())if(!e.isValid){end('interrupted');return;}
   // Reuse existing particles: a bounded ring makes the pre-fight warning
   // visible without touching terrain, adding entities or changing combat.
   if(t<f.warningUntil&&t%20===0)for(let i=0;i<8;i++)try{const a=i*Math.PI/4;f.d.spawnParticle('hakkai:wind_burst',{x:f.at.x+.5+Math.cos(a)*3,y:f.at.y+1,z:f.at.z+.5+Math.sin(a)*3});}catch{}
-  if(f.pending.length&&f.enemies.size<3&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
-  if(!f.pending.length&&!f.enemies.size){const present=f.d.getPlayers({location:f.at,maxDistance:24}).some(p=>p.isValid&&modes.includes(p.getGameMode()));end(present?'victory':'interrupted');}
+  if(present&&f.pending.length&&f.enemies.size<3&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
+  if(!f.pending.length&&!f.enemies.size){end(presentParty(f).length?'victory':'interrupted');}
  }catch(err){report('地下遠征進行',err);if(fight)end('interrupted');}}
  async function open(p,at){try{
   if(!validPlayer(p,at))return;recover();const first=load(),raw=world.getDynamicProperty(DEPTHS_KEY);
@@ -113,8 +136,15 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    if(answer===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw)notice(p,register(p,at)==='ok'?`§a第${next}層を登録しました`:'§e登録者・距離・高さ・場所を確認してください');
    if(answer===1&&first.owner===p.id&&!fight&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw){const confirm=await form(p,'登録を解除？','階層登録だけを消します。部屋と磁石は残ります。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}}return;}
   const floor=first.cleared,where=first.floors[floor],status=first.phase==='complete'?'全3層突破':`${LEVELS[floor].name}：${where.x}, ${where.y}, ${where.z}`;
-  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。強化された亡者が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。離脱・消失・再起動では中断。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認']]);
+  const displayedFight=fight;
+  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。強化された亡者が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退']]);
   if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+  if(answer===6){
+   const f=displayedFight;if(!f||fight!==f||f.outcome||dist(at,f.at)!==0)return notice(p,'§e戦闘中の階層の磁石で操作してください');
+   const joined=f.participants.has(p.id);
+   const confirm=await form(p,'地下遠征の協力',`現在 ${f.participants.size}/${DEPTHS_PARTY_MAX}人が参加中。開始者は自動参加。参加者が24ブロック以内にいない間は敵の追加出現が止まり、30秒で中断。参加者が近くにいる状態で倒し切ると本拠の備蓄が増えます。参加しない人も敵の被害を受けます。参加は階層ごと、死亡・退出・再起動で解除。個人報酬や保護はありません。`,[[joined?'辞退する':'参加する'],['戻る']]);
+   if(confirm===0&&world.getDynamicProperty(DEPTHS_KEY)===raw){const result=changeParty(p,at,!joined,f);notice(p,({joined:'§a協力参加しました',left:'§e協力を辞退しました',full:'§e参加枠が満員です',already:'§eすでに参加中です',not_joined:'§e参加していません'})[result]??'§e戦況が変わったため操作できません');}return;
+  }
   if(answer===5){
    // A read-only snapshot of registered positions and the running fight.
    // No chunks are loaded, and an absent/unloaded lodestone is not repaired.
@@ -125,7 +155,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
     return `${LEVELS[i].name}｜${phase}｜${block}\nX ${q.x} Y ${q.y} Z ${q.z}、${dir}へ水平約${d}ブロック`;
    });
    const f=fight?.c.id===first.id?fight:undefined;
-   const battle=f?`\n戦闘中：未出現 ${f.pending.length}、追跡中 ${f.enemies.size}${f.outcome?'、結果処理中':''}。`:(first.phase==='combat'?'\n戦況を確認できません。':'');
+   const battle=f?`\n戦闘中：未出現 ${f.pending.length}、追跡中 ${f.enemies.size}、参加 ${f.participants.size}/${DEPTHS_PARTY_MAX}人${f.outcome?'、結果処理中':''}。`:(first.phase==='combat'?'\n戦況を確認できません。':'');
    return form(p,'§6階層と戦況',`${rows.join('\n\n')}${battle}\nこれは表示時の登録座標・確認結果で、通路、足場、安全、敵の位置を保証しません。未読込と不在は区別できません。`,[['戻る']]);
   }
   if(answer===0){if(first.phase!=='ready'||dist(at,where)!==0)return notice(p,'§e次の階層の磁石で挑戦してください');
@@ -135,5 +165,5 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
   if(answer===2&&first.owner===p.id&&!fight&&first.phase==='complete'){const confirm=await form(p,'新しい遠征？','同じ3つの階層を最初から再挑戦します。',[['再挑戦'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save({...first,id:serial(),cleared:0,phase:'ready'});notice(p,'§a第一層から再挑戦できます');}return;}
   if(answer===3&&fight&&dist(at,fight.at)===0){const current=fight,confirm=await form(p,'戦闘を中断？','この階層はクリアになりません。遠征の敵は読み込まれた時に撤去されます。',[['中断する'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&fight===current)end('interrupted');}
  }catch(err){report('地下遠征の画面',err);notice(p,'§e地下遠征を開けません。記録を確認してください');}}
- return {load,register,start,tick,onDeath,onLoad,open,active:()=>Boolean(fight),isSpawning:()=>spawning,isEnemy:e=>Boolean(fight?.enemies.has(e?.id))};
+ return {load,register,start,changeParty,leave,tick,onDeath,onLoad,open,active:()=>Boolean(fight),isSpawning:()=>spawning,isEnemy:e=>Boolean(fight?.enemies.has(e?.id))};
 }
