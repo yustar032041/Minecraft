@@ -9,6 +9,8 @@ are not changed. This is not a replacement for the rest of the armor catalogue.
 import argparse,io,json
 from pathlib import Path
 from PIL import Image,ImageOps,ImageEnhance
+try:import pillow_jxl  # register lossless JPEG XL source decoder
+except ImportError as exc:raise ImportError('Install art dependencies: pip install -r requirements-art.txt') from exc
 from build_icon_matched_armor import UV,texture_maps,RP,EQ,ROOT
 PARTS={'gear_090':'chest','gear_091':'helmet','gear_092':'boots','series_leggings_05':'leggings',
  'gear_170':'chest','gear_171':'helmet','gear_172':'boots','series_leggings_10':'leggings',
@@ -16,7 +18,24 @@ PARTS={'gear_090':'chest','gear_091':'helmet','gear_092':'boots','series_legging
  'gear_122':'chest','gear_123':'helmet','gear_124':'boots','series_leggings_07':'leggings',
  'gear_138':'chest','gear_139':'helmet','gear_140':'boots','series_leggings_08':'leggings',
  'gear_154':'chest','gear_155':'helmet','gear_156':'boots','series_leggings_09':'leggings',
- 'gear_026':'chest','gear_027':'helmet'}
+ 'gear_026':'chest','gear_027':'helmet','gear_028':'boots','series_leggings_01':'leggings',
+ 'gear_042':'chest','gear_043':'helmet','gear_044':'boots','series_leggings_02':'leggings',
+ 'gear_058':'chest','gear_059':'helmet','gear_060':'boots','series_leggings_03':'leggings',
+ 'gear_010':'chest','gear_011':'helmet','gear_012':'boots','series_leggings_00':'leggings',
+ 'gear_074':'chest','gear_075':'helmet','gear_076':'boots','series_leggings_04':'leggings',
+ 'gear_188':'chest','gear_196':'chest','gear_204':'chest',
+ 'gear_189':'chest','gear_197':'chest','gear_205':'chest',
+ 'gear_190':'chest','gear_198':'chest','gear_206':'chest',
+ 'gear_191':'chest','gear_199':'chest','gear_207':'chest',
+ 'gear_192':'chest','gear_200':'chest','gear_208':'chest',
+ 'gear_193':'chest','gear_201':'chest','gear_209':'chest',
+ 'gear_194':'chest','gear_202':'chest','gear_210':'chest','gear_195':'chest',
+ 'gear_203':'chest','gear_211':'chest','gear_186':'chest','gear_187':'chest','gear_212':'chest','gear_213':'chest',
+ 'guardian_armor_0_helmet':'helmet','guardian_armor_0_leggings':'leggings','guardian_armor_0_boots':'boots','guardian_armor_1_helmet':'helmet',
+ 'guardian_armor_1_leggings':'leggings','guardian_armor_1_boots':'boots',
+ 'guardian_armor_2_helmet':'helmet','guardian_armor_2_leggings':'leggings','guardian_armor_2_boots':'boots',
+ 'guardian_armor_3_helmet':'helmet','guardian_armor_3_leggings':'leggings','guardian_armor_3_boots':'boots',
+ 'guardian_armor_4_helmet':'helmet','guardian_armor_4_leggings':'leggings'}
 SIZE=1024
 # crop coordinates are normalized to each individually created source image
 CROPS={
@@ -25,9 +44,15 @@ CROPS={
 'leggings':{'main':(.24,.09,.76,.60),'back':(.31,.22,.42,.54),'side':(.30,.2,.45,.75),'trim':(.29,.10,.71,.24),'detail':(.27,.31,.73,.65),'left':(.24,.20,.49,.90),'right':(.51,.20,.76,.90)},
 'boots':{'main':(.20,.06,.48,.69),'back':(.30,.25,.43,.70),'side':(.28,.18,.44,.75),'trim':(.22,.08,.48,.24),'detail':(.20,.22,.48,.62),'left':(.19,.10,.49,.77),'right':(.51,.10,.81,.77),'toeleft':(.08,.72,.50,.96),'toeright':(.50,.72,.92,.96)} }
 
+def source_path(name):
+ paths=[ROOT/f'art_sources/unique_armor/{name}.{ext}' for ext in ('jpg','png','webp','jxl')]
+ found=[p for p in paths if p.is_file()]
+ if len(found)!=1:raise ValueError(f'expected exactly one armor source for {name}: {found}')
+ return found[0]
+
 def render(name):
  if name not in PARTS:raise ValueError(name)
- part=PARTS[name];im=Image.open(ROOT/f'art_sources/unique_armor/{name}.jpg').convert('RGB');W,H=im.size;tex=Image.new('RGBA',(SIZE,SIZE),(44,52,60,255));scale=SIZE//64
+ part=PARTS[name];im=Image.open(source_path(name)).convert('RGB');W,H=im.size;tex=Image.new('RGBA',(SIZE,SIZE),(44,52,60,255));scale=SIZE//64
  def region(key,shade=1,symmetric=False,area=None):
   x,y,w,h=area or UV[key];xy=(x*scale,y*scale);wh=(w*scale,h*scale);crop=im.crop(tuple(round(v*(W if i%2==0 else H)) for i,v in enumerate(CROPS[part][key])))
   if symmetric:

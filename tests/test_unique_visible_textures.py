@@ -22,10 +22,8 @@ def test_first_three_categories_remain_unique_and_attachables_are_audited():
   assert not value['shared_paths'], (kind,value['shared_paths'])
   assert not value['identical_pixels'], (kind,value['identical_pixels'])
  assert not data['attachables']['shared_paths']
- # The remaining icon-derived armor produces 8 identical sets. Keep these visible
- # as unfinished work; do not weaken the general --require-unique-visible gate.
- assert len(data['attachables']['identical_pixels'])<=8
- assert sum(len(g['assets']) for g in data['attachables']['identical_pixels'])<=28
+ # A strict exact-match gate; it does not detect near-duplicates or dynamic uses.
+ assert not data['attachables']['identical_pixels']
  assert not data['cross_category']['shared_paths'] and not data['cross_category']['identical_pixels']
 
 def test_detector_finds_shared_path_and_copied_pixels(tmp_path):

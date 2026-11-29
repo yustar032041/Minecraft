@@ -239,10 +239,15 @@ def main():
     items=wearable_items();assert len(items)==106
     if args.write:
         write_json(RP/'models/entity/hakkai_icon_armor.geo.json',{'format_version':'1.16.0','minecraft:geometry':[geometry(part) for part in SLOTS.values()]})
+    # Sample previews must reflect independent art when it replaces legacy
+    # icon-derived textures; their geometry remains a simplified diagnostic.
+    from build_unique_armor_art import PARTS as unique_parts,render as render_unique
     previews={};images={};sample={'gear_010','gear_011','gear_012','series_leggings_00','ult_chest','ult_helmet','ult_leggings','ult_boots'}
     for name,part,source in items:
         size=256 if name.startswith('ult_') else 128;im=render_texture(source,part,size)
-        if name in sample:previews[name]=preview_piece(im,part);images[name]=im
+        if name in sample:
+            sample_image=render_unique(name) if name in unique_parts else im
+            previews[name]=preview_piece(sample_image,part);images[name]=sample_image
         if name.startswith('ult_'):
             dest=ROOT/'art_sources/armor_wear_previews'/f'{name}_turn.png';dest.parent.mkdir(parents=True,exist_ok=True)
             turnaround(im,part).save(dest)

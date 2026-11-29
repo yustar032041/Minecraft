@@ -90,3 +90,9 @@ test('new trade offers recheck progress and roll back a failed stock write',asyn
 test('new supplies correspond to actual museum and duct block IDs',async()=>{
  const fs=await import('node:fs');for(const id of ['display_column','display_frame','item_duct']){const b=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${id}.json`,'utf8'))['minecraft:block'];assert.equal(b.description.identifier,`hakkai:${id}`);}const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([n])=>n==='展示と搬送の交換');assert.ok(page&&page[1].length<500);assert.match(page[1],/生存は保証しません/);assert.match(page[1],/実機未検証/);
 });
+test('stock rollback never overwrites a concurrent stock update during a failed write',async()=>{
+ for(const throws of [false,true]){const f=fixture(),before=snapshot(f),set=f.world.setDynamicProperty.bind(f.world),other=JSON.stringify({v:1,charter:'nation',day:2,sold:2});let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(k===SUPPLY_STOCK_KEY&&!once){once=true;f.props.set(k,other);if(throws)throw Error('after another stock write')}};await f.run();assert.deepEqual(snapshot(f),before);assert.equal(f.props.get(SUPPLY_STOCK_KEY),other);assert.ok(!f.notes.some(n=>n.includes('交換しました')));}
+});
+test('eligibility or progress changes during stock write restore the record and payment',async()=>{
+ for(const why of ['eligible','progress']){const f=fixture(),before=snapshot(f),set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(k===SUPPLY_STOCK_KEY&&!once){once=true;if(why==='eligible')f.valid(false);else f.progress({discoveries:2,species:0})}};await f.run();assert.deepEqual(snapshot(f),before);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);assert.ok(!f.notes.some(n=>n.includes('交換しました')));}
+});

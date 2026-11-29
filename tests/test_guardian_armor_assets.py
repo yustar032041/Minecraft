@@ -1,6 +1,8 @@
-import collections,json
+import collections,json,sys
 from pathlib import Path
 from PIL import Image
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from build_unique_armor_art import PARTS as UNIQUE_ARMOR
 root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 cat=json.loads((bp/'item_catalog/crafting_item_catalog.json').read_text())['minecraft:crafting_items_catalog']['categories'][0]['groups']
 recipes={}
@@ -15,9 +17,13 @@ for i in range(8):
   recipe=json.loads((bp/'recipes'/f'{id}.json').read_text())['minecraft:recipe_shapeless'];key=collections.Counter(x['item'] for x in recipe['ingredients'])
   assert key==collections.Counter(['minecraft:'+base,f'hakkai:crystal_{i}',f'hakkai:shard_{i}','minecraft:emerald']);recipes[id]=key
   assert recipe['result']=={'item':ident,'count':1}
-  a=json.loads((rp/'attachables'/f'{id}.json').read_text())['minecraft:attachable']['description'];assert a['identifier']==ident and a['geometry']['default']==f'geometry.hakkai.icon_armor_{part}' and a['textures']['default']==f'textures/hakkai/equipment/{id}'
+  a=json.loads((rp/'attachables'/f'{id}.json').read_text())['minecraft:attachable']['description']
+  unique=id in UNIQUE_ARMOR
+  if unique:assert UNIQUE_ARMOR[id]==part
+  expected_geometry=f'geometry.hakkai.armor_unique_{id}' if unique else f'geometry.hakkai.icon_armor_{part}'
+  assert a['identifier']==ident and a['geometry']['default']==expected_geometry and a['textures']['default']==f'textures/hakkai/equipment/{id}'
   for suffix in ['.png','_n.png','_mer.png']:
-   assert Image.open(rp/'textures/hakkai/equipment'/f'{id}{suffix}').size==(128,128)
+   assert Image.open(rp/'textures/hakkai/equipment'/f'{id}{suffix}').size==((1024,1024) if unique else (128,128))
    assert (rp/'textures/items'/f'hakkai_{id}{"_normal.png" if suffix=="_n.png" else suffix}').exists()
   for lang in ['ja_JP','en_US']:assert f'item.{ident}.name=' in (rp/'texts'/f'{lang}.lang').read_text()
 for f in (bp/'recipes').glob('*.json'):

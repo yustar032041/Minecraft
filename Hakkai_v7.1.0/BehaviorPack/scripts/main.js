@@ -3955,11 +3955,11 @@ async function realmV36Board(p){
 }
 
 const armorShowcase=[
- ['霧銀装 I','霧色の青緑と銀の縁取り。細かな格子模様を抑え、胸元に淡い水晶の輝きを配置。','gear_010 / gear_011 / gear_012 / series_leggings_00'],
- ['深影装 I','黒紫の甲冑。翼を思わせる兜と肩飾りを備える。脚と靴の独立アートは今後対応。','gear_026 / gear_027 / gear_028 / series_leggings_01'],
+ ['霧銀装 I','白銀と淡い青。翼を思わせる兜や肩飾りを備える。','gear_010 / gear_011 / gear_012 / series_leggings_00'],
+ ['深影装 I','黒紫の甲冑。翼を思わせる兜と肩飾り、暗い脚甲を備える。','gear_026 / gear_027 / gear_028 / series_leggings_01'],
  ['紅蓮装 I','深紅と琥珀金。炎を思わせる斜めの意匠と金属の留め具。','gear_042 / gear_043 / gear_044 / series_leggings_02'],
- ['大地装 I','砂岩色と苔の緑。石板のような面構成と銅色の装飾。','gear_058 / gear_059 / gear_060 / series_leggings_03'],
- ['雷光装 I','青紫と明るい金。稲妻をイメージした発光ラインと鋭いシルエット。','gear_074 / gear_075 / gear_076 / series_leggings_04'],
+ ['大地装 I','深緑の石板と古銅色の縁取り。段状の冠と重なった肩当て。','gear_058 / gear_059 / gear_060 / series_leggings_03'],
+ ['雷光装 I','青紫と金の鎧。稲妻を思わせる冠と鋭い肩飾りを備える。','gear_074 / gear_075 / gear_076 / series_leggings_04'],
  ['霧銀装 II','象牙色と金を基調に、翼形の飾りと重なった肩当てを備えた甲冑。','gear_090 / gear_091 / gear_092 / series_leggings_05'],
  ['深影装 II','黒紫の重装甲。角のある兜と鋭い肩飾りを備えた影の甲冑。','gear_106 / gear_107 / gear_108 / series_leggings_06'],
  ['紅蓮装 II','赤と金の炎を描いた兜と装甲、尖った装飾が特徴。','gear_122 / gear_123 / gear_124 / series_leggings_07'],

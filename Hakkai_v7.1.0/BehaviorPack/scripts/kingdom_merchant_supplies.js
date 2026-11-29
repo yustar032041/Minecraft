@@ -42,16 +42,19 @@ export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,spa
   if(latest.sold&(1<<choice))return notice(p,'§e先に交換されました');
   const products=offer.products.map(([id,count])=>{const item=new ItemStack(id,count);if(item.typeId!==id||item.amount!==count)throw Error('unexpected product');return item;});
   if(!eligible()||!unlocked(offer,readProgress(getProgress,p,charter)))return;
-  let stockWriteAttempted=false;
+  let stockWriteAttempted=false;const ourStock=JSON.stringify({v:1,charter,day:latest.day,sold:latest.sold|(1<<choice)});
   const result=inventoryTransaction({container:space(p),costs:[{id:'minecraft:emerald',count:offer.emeralds},{id:'hakkai:chronicle_fragment',count:offer.fragments}],products,report,
    commitExternal:()=>{
     // Inventory writes can trigger world updates. Do not overwrite another
     // buyer's stock or honor conditions that changed during those writes.
     const live=readStock(world,charter);
     if(!eligible()||!unlocked(offer,readProgress(getProgress,p,charter))||live.raw!==latest.raw||live.day!==latest.day||live.sold!==latest.sold)throw Error('merchant transaction changed');
-    stockWriteAttempted=true;world.setDynamicProperty(SUPPLY_STOCK_KEY,JSON.stringify({v:1,charter,day:latest.day,sold:latest.sold|(1<<choice)}));
+    stockWriteAttempted=true;world.setDynamicProperty(SUPPLY_STOCK_KEY,ourStock);
+    if(world.getDynamicProperty(SUPPLY_STOCK_KEY)!==ourStock||!eligible()||!unlocked(offer,readProgress(getProgress,p,charter)))throw Error('merchant stock or eligibility changed during write');
    },
-   rollbackExternal:()=>{if(stockWriteAttempted)world.setDynamicProperty(SUPPLY_STOCK_KEY,latest.raw);}});
+   // Another synchronous callback may have made its own stock update before
+   // a native write throws. Only restore the exact record we attempted to set.
+   rollbackExternal:()=>{if(stockWriteAttempted&&world.getDynamicProperty(SUPPLY_STOCK_KEY)===ourStock)world.setDynamicProperty(SUPPLY_STOCK_KEY,latest.raw);}});
   if(result==='ok')notice(p,`§a${offer.label}を交換しました`);
   else if(result==='missing')notice(p,'§eエメラルドか旅路の風記の断片が足りません');
   else if(result==='full')notice(p,'§e持ち物に空きがありません');

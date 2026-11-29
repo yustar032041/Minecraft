@@ -49,9 +49,17 @@ export async function kingdomMerchant(p,{world,charter,eligible,form,space,notic
   const item=bookFromLoot(world,offer);
   // No asynchronous work between the final condition checks and writes.
   if(!eligible())return;
+  let attempted=false;const ours=JSON.stringify({v:1,charter,day:latest.day,sold:latest.sold|(1<<choice)});
   const result=inventoryTransaction({container:space(p),costs:[{id:'minecraft:emerald',count:offer.emeralds},{id:'minecraft:book',count:1}],products:[item],report,
-   commitExternal:()=>world.setDynamicProperty(MERCHANT_KEY,JSON.stringify({v:1,charter,day:latest.day,sold:latest.sold|(1<<choice)})),
-   rollbackExternal:()=>world.setDynamicProperty(MERCHANT_KEY,latest.raw)});
+   commitExternal:()=>{
+    // Native inventory writes can run callbacks that change permissions,
+    // stock, or the game day. Preserve another player's completed trade.
+    const live=stock(world,charter);
+    if(!eligible()||live.raw!==latest.raw||live.day!==latest.day||live.sold!==latest.sold)throw Error('merchant trade changed');
+    attempted=true;world.setDynamicProperty(MERCHANT_KEY,ours);
+    if(world.getDynamicProperty(MERCHANT_KEY)!==ours||!eligible())throw Error('merchant trade changed during stock write');
+   },
+   rollbackExternal:()=>{if(attempted&&world.getDynamicProperty(MERCHANT_KEY)===ours)world.setDynamicProperty(MERCHANT_KEY,latest.raw);}});
   if(result==='ok')notice(p,`§a${offer.label}を交換しました`);
   else if(result==='missing')notice(p,'§e材料が足りません');
   else if(result==='full')notice(p,'§e持ち物に空きがありません');

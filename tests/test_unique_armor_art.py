@@ -3,7 +3,7 @@ import hashlib,json,sys
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
-from build_unique_armor_art import PARTS,build,RP,EQ
+from build_unique_armor_art import PARTS,build,RP,EQ,source_path
 from audit_visible_texture_reuse import report
 from build_unique_armor_models import model
 
@@ -17,7 +17,7 @@ def test_new_wearable_art_is_independent_and_regenerable():
    for face in c['uv'].values():
     u,v=face['uv'];w,h=face['uv_size'];assert 0<=u<u+w<=64 and 0<=v<v+h<=64
 
-  source=ROOT/f'art_sources/unique_armor/{name}.jpg'
+  source=source_path(name)
   assert source.exists();assert hashlib.sha256(source.read_bytes()).digest() not in seen;seen.add(hashlib.sha256(source.read_bytes()).digest())
   for path,expected in build(name).items():assert path.read_bytes()==expected,path
   with Image.open(EQ/f'{name}.png') as image:assert image.size==(1024,1024)
@@ -35,3 +35,19 @@ def test_new_wearable_art_is_independent_and_regenerable():
 def test_legacy_builders_reapply_unique_art():
  for path in ('build_icon_matched_armor.py','create_series_armor.py'):
   assert 'build_unique_armor_art.py' in (ROOT/'tools'/path).read_text()
+
+def test_lossless_new_sources_preserve_the_generated_pixels_and_dpi():
+ manifest=json.loads((ROOT/'art_sources/unique_armor/lossless_source_integrity.json').read_text())
+ assert set(manifest)=={source_path(name).name for name in PARTS if source_path(name).suffix in ('.png','.webp','.jxl')}
+ for name,record in manifest.items():
+  with Image.open(ROOT/'art_sources/unique_armor'/name) as image:
+   assert image.mode==record['mode'] and list(image.size)==record['size']
+   if record.get('source_encoding')=='jpeg_reconstruction':
+    from pillow_jxl import Decoder
+    is_jpeg,_,data,_,_=Decoder(num_threads=2)((ROOT/'art_sources/unique_armor'/name).read_bytes())
+    assert is_jpeg and hashlib.sha256(data).hexdigest()==record['original_jpeg_sha256']
+   elif image.format in ('WEBP','JXL'):
+    exif=image.getexif();assert exif.get(296)==2
+    assert [float(exif.get(282)),float(exif.get(283))]==record['dpi']
+   else:assert list(image.info['dpi'])==record['dpi']
+   assert hashlib.sha256(image.tobytes()).hexdigest()==record['pixel_sha256']

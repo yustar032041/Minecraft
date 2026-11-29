@@ -102,7 +102,14 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    const answer=await form(p,'元の国が見つかりません','元の国の登録が変わったため、この遠征は使えません。登録者は階層の記録を解除できます。部屋や磁石は残ります。',[['記録を解除'],['戻る']]);
    if(answer===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}return;
   }
-  if(first.floors.length<3){const next=first.floors.length+1,answer=await form(p,'§6地下遠征の階層登録',`現在 ${first.floors.length}/3層。ここを第${next}層に登録します。前の階から256ブロック以内・5ブロック以上低く、本拠から512ブロック以内。既存のブロックは変更しません。`,[['この磁石を登録'],['登録を解除'],['戻る']]);
+  if(first.floors.length<3){const next=first.floors.length+1,answer=await form(p,'§6地下遠征の階層登録',`現在 ${first.floors.length}/3層。ここを第${next}層に登録します。前の階から256ブロック以内・5ブロック以上低く、本拠から512ブロック以内。既存のブロックは変更しません。`,[['この磁石を登録'],['登録を解除'],['戻る'],['登録済み階層を確認']]);
+   if(answer===3){
+    if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+    const loc=p.location,rows=first.floors.map((q,i)=>{let state='未読込または確認不可';try{if(p.dimension.isChunkLoaded(q))state=p.dimension.getBlock(q)?.typeId==='minecraft:lodestone'?'磁石を確認':'磁石なし';}catch{}
+     const dx=q.x+.5-loc.x,dz=q.z+.5-loc.z,d=Math.round(Math.hypot(dx,dz));let direction='足元付近';if(d>=2)direction=['東','南東','南','南西','西','北西','北','北東'][(Math.round(Math.atan2(dz,dx)/(Math.PI/4))+8)%8];return `${LEVELS[i].name}｜${state}\nX ${q.x} Y ${q.y} Z ${q.z}、${direction}へ水平約${d}ブロック`;});
+    if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+    return form(p,'登録済み階層',`${rows.join('\n\n')}\n表示時の情報です。未読込と不在は区別できず、通路・足場・安全は保証しません。`,[['戻る']]);
+   }
    if(answer===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw)notice(p,register(p,at)==='ok'?`§a第${next}層を登録しました`:'§e登録者・距離・高さ・場所を確認してください');
    if(answer===1&&first.owner===p.id&&!fight&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw){const confirm=await form(p,'登録を解除？','階層登録だけを消します。部屋と磁石は残ります。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}}return;}
   const floor=first.cleared,where=first.floors[floor],status=first.phase==='complete'?'全3層突破':`${LEVELS[floor].name}：${where.x}, ${where.y}, ${where.z}`;

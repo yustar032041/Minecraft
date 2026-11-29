@@ -11,7 +11,7 @@ test('stock and charter are rechecked after the form; no stale contribution over
 test('updated stock is preserved; failed transaction or cancel never reports success',async()=>{
  const f=fixture();f.hook(()=>f.town.data={goods:80,level:4});await kingdomSupply(f.player,f.town,f.deps);assert.deepEqual(f.town.data,{goods:88,level:4});
  const g=fixture();g.deps.trade=()=>false;await kingdomSupply(g.player,g.town,g.deps);assert.equal(g.town.data.goods,50);assert.equal(g.messages.length,0);
- const h=fixture();h.select(24);await kingdomSupply(h.player,h.town,h.deps);assert.equal(h.trades.length,0);
+ const h=fixture();h.select(33);await kingdomSupply(h.player,h.town,h.deps);assert.equal(h.trades.length,0);
 });
 
 test('donation uses the village inventory transaction and rolls inventory back when the ledger write fails',async()=>{
@@ -67,7 +67,7 @@ test('new copper bulk donation rolls back all materials and stock when the ledge
 });
 test('seasonal harvest can supply the nation, one atomic batch per selected size',async()=>{
  const {KINGDOM_HARVEST_SUPPLIES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_supply.js'),{farmCrop,farmSeed}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js');
- assert.deepEqual(KINGDOM_HARVEST_SUPPLIES.map(x=>x.item),['hakkai:summer_corn_produce','hakkai:autumn_squash_produce']);
+ assert.deepEqual(KINGDOM_HARVEST_SUPPLIES.map(x=>x.item),['hakkai:summer_corn_produce','hakkai:autumn_squash_produce','hakkai:spring_tulip_produce','hakkai:ice_blossom_produce','hakkai:summer_sunflower_produce']);
  for(let i=0;i<2;i++)for(let n=0;n<3;n++){
   const f=fixture(),o=KINGDOM_HARVEST_SUPPLIES[i],mult=[1,2,4][n];const seed=['hakkai:summer_corn_seed','hakkai:autumn_squash_seed'][i];assert.equal(farmCrop(farmSeed(seed)).item,o.item);f.select(18+i*3+n);await kingdomSupply(f.player,f.town,f.deps);assert.deepEqual(f.trades[0].costs,[[o.item,8*mult]]);assert.equal(f.town.data.goods,50+8*mult);
  }
@@ -87,4 +87,16 @@ test('inventory callbacks cannot overwrite another stock update or donate after 
   f.deps.trade=(p,t,costs,products,next,playerUpdates,checks)=>villageTransaction({player:p,town:t,next,costs,products,playerUpdates,verify:checks.verify,space:()=>inv,ItemStack:Item,ns:'hakkai:',townRecord:t=>({...t.data}),townSave:(t,v)=>{t.data=v}})==='ok';
   await kingdomSupply(player,f.town,f.deps);assert.equal(inv.slot.amount,16,why);assert.deepEqual(f.town.data,why==='stock'?{goods:63,level:4}:{goods:50,level:3},why);assert.ok(!f.messages.some(m=>m.includes('寄付しました')),why);
  }
+});
+test('three seasonal flower harvests can be donated as materials in atomic batches',async()=>{
+ const {KINGDOM_HARVEST_SUPPLIES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_supply.js'),{farmCrop,farmSeed}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js');
+ const names=['spring_tulip','ice_blossom','summer_sunflower'];
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const f=fixture(),n=[1,2,4][j],offer=KINGDOM_HARVEST_SUPPLIES[i+2];assert.equal(farmCrop(farmSeed(`hakkai:${names[i]}_seed`)).item,offer.item);f.select(24+i*3+j);await kingdomSupply(f.player,f.town,f.deps);assert.deepEqual(f.trades[0].costs,[[offer.item,n*8]]);assert.equal(f.town.data.goods,50+n*6);}
+});
+test('flower batches never partially donate on failed capacity, permission, or stock write',async()=>{
+ const {villageTransaction}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_transaction.js');class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
+ for(const why of ['full','range','write']){const f=fixture();f.select(26);const initial=why==='full'?180:50;f.town.data.goods=initial;const inv={size:1,slot:new Item('hakkai:spring_tulip_produce',32),getItem(){return this.slot?.clone()},setItem(_i,v){this.slot=v?.clone()}},p={getDynamicProperty:()=>undefined,setDynamicProperty:()=>{}};f.player=p;if(why==='range')f.hook(()=>f.near(false));let once=false;f.deps.trade=(p,t,costs,products,next)=>villageTransaction({player:p,town:t,next,costs,products,space:()=>inv,ItemStack:Item,ns:'hakkai:',townRecord:t=>({...t.data}),townSave:(t,v)=>{t.data=v;if(why==='write'&&!once){once=true;throw Error('write after apply')}}})==='ok';await kingdomSupply(p,f.town,f.deps);assert.equal(inv.slot.amount,32,why);assert.equal(f.town.data.goods,initial,why);assert.ok(!f.messages.some(m=>m.includes('寄付しました')),why);}
+});
+test('flower donation guide distinguishes symbolic stock from food and promises no recovery of materials',async()=>{
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='季節の花材と国備蓄');assert.ok(page&&page[1].length<500);assert.match(page[1],/食糧ではなく/);assert.match(page[1],/現物に戻せません/);assert.match(page[1],/実機未検証/);
 });

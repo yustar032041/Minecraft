@@ -1,0 +1,782 @@
+{
+  "gear_010.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "f4c14a3bb1cba6369bc143fea1d400ff1b5ae6cbbc03b1e7ac664e2672d2450b",
+    "original_png_sha256": "6443f635fe2fb1dab74e4f23f93d56561f5e6d4651ce514eb1b96e51ae19c5d0"
+  },
+  "gear_011.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "3072524b95f74adafd45538d920774f1dad6ec5c0fd26388afdbc7f7986fd1d2",
+    "original_png_sha256": "e3224f6adc5f94e439cc11bd1b3eac3862878ecb379e4f8c1fc0bcb76394f7df"
+  },
+  "gear_012.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9f9e37ad41474a2808a2e19b6e1bbd5e38a924af3f0d1832b80edc08fa0f7319",
+    "original_png_sha256": "cf49ff7c276f18d694da1e647f1623837dc67ed91fba0b109ffbdcb1d65ffb3c"
+  },
+  "gear_028.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6fdb464f9729ad38858d223b8d4f5f7886eab2dc1c60cda2a9aa0207b90c0e2b",
+    "original_png_sha256": "e08a699ca5c4788f53151f8ac74f37e1b8d0801a8caef3dd68b3a983fb04c677"
+  },
+  "gear_042.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6a9b676dae1d55dc1ec2c06ba1d26a699620724bab9a7f36940f94693d10db32",
+    "original_png_sha256": "58487e927e3f072c7366475c97a6c4965aca7d5ee5fa6afe804f153dc540d379"
+  },
+  "gear_043.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d83a9c69d439ca9cb10232b5d7db6e1fd69c808f122c8e921c76c937544cd201",
+    "original_png_sha256": "b29d75c10826d05962bc72e4926862a999af39d22bcc9e3ba0f6c2be0646b569"
+  },
+  "gear_044.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "19a8a55b17b075ea3417d126f625754a43a5bcac42757d3187960c324cbb2916",
+    "original_png_sha256": "290a355c513451e9bcb8786c53c64d01052edb6994e7a0807802f84f333c0a99"
+  },
+  "gear_058.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "03514f725431a68fb3845272f0aa25ad65c1b3cb65fabb88f6357452a9cb6414",
+    "original_png_sha256": "addcd18fdac4aa295174ec5fd938e7682aeb109cd5cc5041268b3c095ea7f8ae"
+  },
+  "gear_059.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "c22ea81239cc6d8b7c2e80cfdb267dc2797335e1316c59433c533122c72d670b",
+    "original_png_sha256": "e15ca5c669bc35dfb5724b639a26a3717d05f6ee15548b9fbc0a9ff7908105a7"
+  },
+  "gear_060.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9ce8fe8a75b21f1f2725457a8aa67bdc910e34cdec4ba261e33773aa0497fdf4",
+    "original_png_sha256": "0dd47f0c2b6f4923e30d789441a2084d44f20d39269430e2e62a505ac81722de"
+  },
+  "gear_074.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "b8d43ab92d1168674c2e39a1b81fd88e25a21bbd1eb998e5861aebce1ec49e3f",
+    "original_png_sha256": "fbd0a1ce6750af95e681676da5fe84f9ea73ef71c454a7647e1fc3e921e90f7a"
+  },
+  "gear_075.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "b756825ca37560e7f023adebec2aa6fa4cdc415dbc1f74d20d82c993d67233b1",
+    "original_png_sha256": "994e1d7849ca2f6dd6c484470a129f4a242db75540f34ee4a5a4f49c1ba5b579"
+  },
+  "gear_076.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "df79a43a045880f86911d0deb9b64a73b451cc6973366f7f8ce88312e8b79af4",
+    "original_png_sha256": "8b94aa9523182420893d0303ef62ed4b65f79b3b645c0c468072ededad5401c4"
+  },
+  "gear_186.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "be276737cb2b305745b4a6a353cac9734d3e6c783a04233c442b221875bf8ac6",
+    "original_png_sha256": "76f09c73b61988817d5b32146afcc61eccfc15dd176c8cebfef6c2f584924811"
+  },
+  "gear_187.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "42d872c688ec1a7d0538287727fde9c3109720ed44679fd62c1c25bd83d4b69d",
+    "original_png_sha256": "71917a36e7c713f63ec34da2e8745368dea879dd0142f6f4c489dbb901cca535"
+  },
+  "gear_188.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "fe3957ebda651d3f42be67a8a0641e97c12ae203bc2c2812da2aeb27018ac95f",
+    "original_png_sha256": "053771f1f60217ea8317b42f29b056350b99c95d6863ac68a217e029eae999f3"
+  },
+  "gear_189.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "3872442b9a917d6b1e677c4aed6f1ef4ed53a9bf3679b0bab957c74453971e66",
+    "original_png_sha256": "151c04f71c65a442b42d80f9d44dc42111883d2c7b056366c27c2bc774d44818"
+  },
+  "gear_190.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "2059218159314726a46cc3cbefd6f65d4b39a006f24d552b44aced86489f2cf5",
+    "original_png_sha256": "f1c63921049e98f7147285ae85b0125352ae8f2168d73db6da203e0f139e3eda"
+  },
+  "gear_191.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "c8b8afc9c57deb5960c0c21a17c80870e5275f9b0fe93fa4563d75b1f88b9f91",
+    "original_png_sha256": "baec5cb3cb03e71382c255bb23e365de27d9a9115ae6f0bd4907ae1632d2661c"
+  },
+  "gear_192.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "679bd886796c4c2e9ec76ec477fc1bfdd8ce706d1f30de9ebd899b0b64f3d555",
+    "original_png_sha256": "a072d182ff1f24ca34ccad626ec371edcefcb6bafa90cf33cd97d656f150dd7b"
+  },
+  "gear_193.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "21dc065a94e9d5cc2548d56af4fec756678f35f7d5282e50319f3456d424e4be",
+    "original_png_sha256": "97d984d980b463810919bcf038ae5b8492512be01d3a5d82a5270817b55d2641"
+  },
+  "gear_194.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "45d92a5553e9dd89e28a50385839b438899557ab3b00c4cd8233d19d620fb38a",
+    "original_png_sha256": "554608568ff2205a4252d2bf68c8a0b24c01a20ab594edbe123dd1f727186a10"
+  },
+  "gear_195.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "8a04f7620604a620ed69d2051a2e156c541cdde2c91f07deb6bc3f7e77c0cc1c",
+    "original_png_sha256": "659d6f4d3d80e8f34f281466b395d14bd4c3b8465db8ef91ec4d8651b66c99a9"
+  },
+  "gear_196.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d65c73392979df8e2ce954e3d785b18013e92ffff33de67384d6c382cfe9322e",
+    "original_png_sha256": "9beb15844da243246fa2398a4d6a57f9f9a205b0dea508686c4aaacec445dc0b"
+  },
+  "gear_197.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "a1f3fa41fbb64a47042227b593863dd6ad56d30200b8f1d333727d2a92f59b61",
+    "original_png_sha256": "fbc95ff83fa05d56aa0a84a08daf7c3df4eb9113fb4132029b13277fd4e5bae1"
+  },
+  "gear_198.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "7dc8d13bc4660636aa830764fb3e05e66c5b1f5f87ee6d1b2537ea5d5418eb17",
+    "original_png_sha256": "5621d578a52315ce703ae9e6a71eff875cd0fd0b01473a3ec1acd5533a8c3de0"
+  },
+  "gear_199.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "b05266d2958b97058fc766221961689958cd609c53bb408505203eb73debc508",
+    "original_png_sha256": "0e500973901a4a8cbb03ebd664c229d91324b7bcd95e20275d37f9b5165ac39e"
+  },
+  "gear_200.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "aacaeca94a25a0b995e05e3cea9eb0ed6230c25be4394bad3da09901990b8a40",
+    "original_png_sha256": "15bd427afe0593d3abaceb4324326f170bc83eb0d2617298a848c437cc3c1aa6"
+  },
+  "gear_201.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "7f475c16d7d7ce446245665e446a1fdc3207c7fc0a9f612f2e737c5abb52d8e6",
+    "original_png_sha256": "c0c85a556d6d06151ef7b06028189aa52038c5e7369a25f18525357cfe52ebe6"
+  },
+  "gear_202.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "fde2d6ce8f3a64565543dc81219a21d45e5b0e237dcbbeae84d1bc3981465efe",
+    "original_png_sha256": "a495ca622b99d67f2c87b08f9b18e4900fbb5b2e0346cab1d03ea114a11fcca3"
+  },
+  "gear_203.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "912342dcc336ee8907f0195123c7d064a518286dff4a1f84d8792d3d4b176c6d",
+    "original_png_sha256": "a79e4cb0c9d7cbe50c6268cb48dba28898a50bfeea01445bd05fb80a36d3af0a"
+  },
+  "gear_204.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "143cee33f088e973b2bdff16e82cbc28f91ce4157068480af90d3470573bcd76",
+    "original_png_sha256": "3b6ad9249dc70c504e9392a86c93c47242c5eb91dd48a6b7c4cdd00e5f635d2a"
+  },
+  "gear_205.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6fae1d470a341720dd5773a372cb101fdf5bb2be3dcb4fb06910b6660db3b557",
+    "original_png_sha256": "9323340777c106d487d7f872f880693ea5301776c7ae6047e65ecff0573d5e67"
+  },
+  "gear_206.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "615c09259eaab61f4fac71eca970a320b99cac3868b6afbea8691749d5013f18",
+    "original_png_sha256": "12a759bc0349e1ced0b72fe3ac4002e990e0e96adf4b9058c5cbcc9a651234bb"
+  },
+  "gear_207.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "919031b1b6917198b5f7d820aef3ee79640cbdaa74c65d279e81a305cb4b9e17",
+    "original_png_sha256": "f119d3ca0ef339ade3368f7810e565e88e4b015df80c8be6fde32a6776796df3"
+  },
+  "gear_208.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9788b5f587b9ca7265f9905d3da645c479fd4d39fc3f5d4ab7183cb9ee6f088d",
+    "original_png_sha256": "b6c18f3e85b84d74e8a72a4be2d3a45cc8c1ce79712eb3dda3eb2cd45b5ee736"
+  },
+  "gear_209.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6fc53aee72c2f2de30f37a72718d52a06ddc2fcddbbb61df5770d656c4f1bd4e",
+    "original_png_sha256": "c98c264b671fe30b9eabb44ae1e5745f84c8532c443977ca76733351ac281e27"
+  },
+  "gear_210.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9e6f05ae108da9cf81e7ee69eb2ebe1fca0918239c3403c6e449c5e817af13a0",
+    "original_png_sha256": "88cf9c8d4c3ee31398278922e0634885accbcaf48f34c8c11018bb37124b79b8"
+  },
+  "gear_211.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "c5e72d1c7cecaa5313f453ec877d35ee4963156c7d4ff563fb688a591f4357df",
+    "original_png_sha256": "ce5d35206d2a5f9e88402a81be68958c8a6b24ec71a4f0d6138a67da02337e63"
+  },
+  "gear_212.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "3f225f3c9030741a0d60cc54fb06c00cd0de2d2e9e3e8ff7a6bf07de5ac58d80",
+    "original_png_sha256": "b091f835c61134c6aaf95073eb8e6e88dec9abcf4e5d89184f4df16aa7a370a6"
+  },
+  "gear_213.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "361b7ee7cb25b8c5b00846636d966a656ada404e67845de22601641ab4367f2b",
+    "original_png_sha256": "502286e76fb1a46194ecc28785b0559a4a6e94ad7f05759a2c3efba9cd5909e6"
+  },
+  "guardian_armor_0_boots.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "1b8a732b65dee4ab3c211ea92df85d8d4c6df334aa5377dafdcf6f8e85601907",
+    "original_png_sha256": "3b6bf76155facfce7317c74d73d121d26dcf25dcfd5cee934473e0ffdeacc9fb"
+  },
+  "guardian_armor_0_helmet.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "4ab79caee4409dac4b7408579f60701c7d5b0a6bc155437b725cad2a64119936",
+    "original_png_sha256": "d63f87240f745266c9332f26f4d3899a7b3e8a5626fe7892dceea2b8a6a115b0"
+  },
+  "guardian_armor_0_leggings.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "ef0f65a356e05c253eeb633a6daeb6194ec9e24e74383a8de7e89d6ddbb74ac6",
+    "original_png_sha256": "c083b62352d20fdf60b8b25d43e724b449ffeb86a284ea5d61aa105f77b5827d"
+  },
+  "guardian_armor_1_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6b5f2858c98949b207450a21cad00a8a95d41e248fc521794d3368fc94b6bf15",
+    "original_png_sha256": "cf63fc1be5b1a868e3972dc3dedcc6dde4f911a67c2e7065d7b2633849945ee3"
+  },
+  "guardian_armor_1_helmet.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "3d95c49e5b27721e86986437fb2ae5559bec78d32c70ea5f2dbc2f522a25f0dd",
+    "original_png_sha256": "65cbf6ec7edc92ed323d36fd1c920a024a5b24c1c0c33955f57533aa0a85582f"
+  },
+  "guardian_armor_1_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "541ed1bb46ca7bf2109b0430c5f4d2f30c41d7ed1c9304ceb6809d2cd76a5b18",
+    "original_png_sha256": "d2e86f8839726510a1351385ef7d8cabf15d20e74e103edd630cbbcdbb0958ca"
+  },
+  "guardian_armor_2_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "2594a02a8c3d7f73e5ef8c4fcc40877eddd3550f1a19824ca11a4ed33989a34e",
+    "original_png_sha256": "d6e7faf82dc95b0bc9783f9d037ee7ac5339834ea7987f0d8b9f70a91bef430d"
+  },
+  "guardian_armor_2_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "5df69816b8d08b994421282bc769827eca6cd833a0fe5253db765932afc7b424",
+    "original_png_sha256": "3096776d2780654575f2021df4335d0c0f08e7a70b26379119cf75a4e9641707"
+  },
+  "guardian_armor_2_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "a4666afd6f2504a1d0a312787da7f340eeff29369c4829e0a810bfe1678d79a5",
+    "original_png_sha256": "55496098627848b455375ed96bdbc6bfdabb528618dab6dd7360e24faf42ff6c"
+  },
+  "guardian_armor_3_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "38b0aae8d2df2d275ccf0ac3afcda4ec2c5a833ca5f7f209880224f42e29cf89",
+    "original_png_sha256": "d4c1c510cefcdd0918b9b0d7a8e1441ec6d15f521e87122e67e9e1b2a497b5b3"
+  },
+  "guardian_armor_3_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9ee116549f7d64531b74d5b24937c178566cdea1d147be9077cd11a0a8858859",
+    "original_png_sha256": "7d0c3d7fd5076cc735faa30462a964bff45ab09f4795cfed7d89f6542c820525"
+  },
+  "guardian_armor_3_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "251b0c69df73246e56bb120a57e4a36cfe6ae17cbaf7938d94f9b6de3e9c42e1",
+    "original_png_sha256": "c7e2f6f0e565366a1332c51eeafcfe0946e437d02d58ea67d064afcff841aa17"
+  },
+  "guardian_armor_4_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "6cf65ffdd133371140ba46d63c3d39159e4a3c0cdd4565fd9179cb695c7b5f01",
+    "original_png_sha256": "5c99f430cb91ab37a08d5a8a9f90a2a292fe72d7333ae7658f931d6485ed39d2"
+  },
+  "guardian_armor_4_leggings.webp": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "eedd65136d8215c2dda3297cbdff7d729f6e413e5d9c8be6b422ccd1b9365378",
+    "original_png_sha256": "0d5422399d863ac70c121b84e7caa0f3eeb6687fb3499414f41fac143a8db81e"
+  },
+  "series_leggings_00.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "cee0586fcf06cc06186179a728320abf5e03cc69e9f490b31f63d242e8f4975f",
+    "original_png_sha256": "1080e774a1c3df17f7e0f4ab7dcd3fc11e5f684b09ac4bbcc413605ed652035a"
+  },
+  "series_leggings_01.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "704c6ed5beaf50e5c445d47059a2ddc7f9cad2032c01a3d497e9e72badc45d9f",
+    "original_png_sha256": "e92f271834dc840dac516029e6def8b7028a3ed47dd81da9fd1afeead53662f8"
+  },
+  "series_leggings_02.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "e5eedaca5548c7431f5eebdecd1224054e5b77be7af86fe5b6254e9401c6cf1f",
+    "original_png_sha256": "ced69db8da0618bdaa19e84cb236891c1dc28173b77acd517784b7b93abdb0d4"
+  },
+  "series_leggings_03.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d3bce5ceab79825a7f583fd55a0e1f93453f3371798221922f3e16bf6a7b42f2",
+    "original_png_sha256": "8e87d9cef1bba138e6114a2da5778ed94161904e36d3b1552e79dff4233c3741"
+  },
+  "series_leggings_04.jxl": {
+    "size": [
+      1254,
+      1254
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d5c078f0264f7b94c83a1a157d772fa56d4d7730ad79b45e70a14072a62d520e",
+    "original_png_sha256": "db53c8469a23aa2da8cfdf52c0303e4d2a57618b8fffb77d55d4814e8167fb3d"
+  }
+}

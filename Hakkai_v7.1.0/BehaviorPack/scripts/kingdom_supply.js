@@ -18,7 +18,10 @@ export const KINGDOM_EXTRA_SUPPLIES=Object.freeze([
 // are food crops, not seeds or a separate wallet, and use the same cap.
 export const KINGDOM_HARVEST_SUPPLIES=Object.freeze([
  Object.freeze({name:'夏陽の収穫',item:'hakkai:summer_corn_produce',display:'夏陽トウモロコシの穂',count:8,goods:8}),
- Object.freeze({name:'紅葉の収穫',item:'hakkai:autumn_squash_produce',display:'紅葉カボチャの実',count:8,goods:8})
+ Object.freeze({name:'紅葉の収穫',item:'hakkai:autumn_squash_produce',display:'紅葉カボチャの実',count:8,goods:8}),
+ Object.freeze({name:'春色の花材',item:'hakkai:spring_tulip_produce',display:'春色の花びら',count:8,goods:6}),
+ Object.freeze({name:'氷花の花材',item:'hakkai:ice_blossom_produce',display:'氷花の結晶花',count:8,goods:6}),
+ Object.freeze({name:'黄金の花材',item:'hakkai:summer_sunflower_produce',display:'黄金の花びら',count:8,goods:6})
 ]);
 export async function kingdomSupply(p,t,{form,eligible,unchanged,townRecord,trade,notice=()=>{}}){
  if(!eligible()||!unchanged())return;

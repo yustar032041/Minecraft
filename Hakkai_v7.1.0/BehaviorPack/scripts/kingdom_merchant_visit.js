@@ -77,12 +77,22 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   if(!home(p,t))return;const {raw:charter,value}=readKingdomCharter(world);
   if(!value||value.dimension!==t.d.id||!['x','y','z'].every(k=>value.bell[k]===t.l[k]))return;
   const raw=world.getDynamicProperty(VISIT_KEY),c=load(),active=validVisit(c),owner=value.owner===p.id;
-  const status=active&&matching(t,c)?'訪問中です。近くの旅商人に時渡りの羅針盤を持ってしゃがんで使います。':'現在は訪問していません。';
+  const status=active&&matching(t,c)?`訪問記録の残り約${Math.max(0,Math.ceil((c.expires-now())/20))}秒。実際の商人が読込中・生存中とは限りません。近くの商人に時渡りの羅針盤を持ってしゃがんで使います。`:'現在は訪問していません。';
+  if(!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
   const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。建物やブロックは変更しません。招待は手動で、敵からの保護や安全の保証はありません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る']]);
   if(answer!==0||!owner||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
   const yes=await form(p,active?'旅商人を帰す？':'旅商人を招く？',active?'訪問を終了します。未読込の商人は読み込まれた際に帰ります。共有在庫は消えません。':'鐘の周りの空き床に5分間現れます。ほかの人の建物内を含む場合があるので、事前に全員の了承を得てください。',[['実行する'],['戻る']]);
   if(yes!==0||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
-  if(active){const e=find(c);if(e)retire(e);world.setDynamicProperty(VISIT_KEY,undefined);return notice(p,'§a旅商人の訪問を終了しました');}
+  if(active){
+   // Entity lookups and removal may synchronously run callbacks. Never erase a
+   // replacement visit or act on a stale charter after either native call.
+   const unchanged=()=>home(p,t)&&p.id===value.owner&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(VISIT_KEY)===raw;
+   const e=find(c);if(!unchanged())return;
+   if(e)retire(e);if(!unchanged())return;
+   world.setDynamicProperty(VISIT_KEY,undefined);
+   if(world.getDynamicProperty(VISIT_KEY)!==undefined)return;
+   return notice(p,'§a旅商人の訪問を終了しました');
+  }
   const result=invite(p,t,charter);notice(p,result==='ok'?'§a旅商人が本拠に到着しました':result==='space'?'§e鐘の近くに空いている安全な床がありません':'§e旅商人を招けません。登録や訪問状況を確認してください');
  }catch(err){report('旅商人の訪問',err);notice(p,'§e旅商人の状態を確認できません');}}
  function canInteract(p,e){try{

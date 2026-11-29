@@ -97,3 +97,16 @@ test('post-write changes are not announced as a successful visit and never overw
 test('a second manager committing during spawn does not cause the first to overwrite its record',()=>{
  const f=fixture(),other=setupMerchantVisit(f.deps),spawn=f.dim.spawnEntity;let called=false;f.dim.spawnEntity=(...args)=>{const e=spawn(...args);if(!called){called=true;assert.equal(other.invite(f.p,f.town,f.charter),'ok');}return e};assert.equal(f.visit.invite(f.p,f.town,f.charter),'error');const live=f.entities.filter(e=>e.isValid);assert.equal(live.length,1);assert.equal(f.visit.load().entity,live[0].id);
 });
+test('ending a visitor rechecks the charter and record across native entity lookup',async()=>{
+ for(const change of ['record','charter','distance']){const f=fixture(),e=invite(f),get=f.world.getEntity;f.world.getEntity=id=>{const result=get(id);if(change==='record')f.props.set(VISIT_KEY,'replacement');if(change==='charter')f.props.delete(KINGDOM_KEY);if(change==='distance')f.p.location.x=100;return result};f.answers([0,0]);await f.visit.openAtBell(f.p,f.town);assert.equal(e.isValid,true,change);assert.equal(f.props.get(VISIT_KEY),change==='record'?'replacement':JSON.stringify({v:1,charter:f.charter,owner:'owner',entity:e.id,dimension:f.dim.id,bell:f.town.l,expires:200+VISIT_DURATION}),change);assert.ok(!f.msgs.some(m=>m.includes('終了しました')),change);}
+});
+test('ending a visitor never erases a newer record created during entity retirement',async()=>{
+ const f=fixture(),e=invite(f),remove=e.remove;e.remove=function(){remove.call(this);f.props.set(VISIT_KEY,'replacement')};f.answers([0,0]);await f.visit.openAtBell(f.p,f.town);assert.equal(e.isValid,false);assert.equal(f.props.get(VISIT_KEY),'replacement');assert.ok(!f.msgs.some(m=>m.includes('終了しました')));
+});
+test('ending a visitor reports no success if writing the deletion fails',async()=>{
+ const f=fixture(),e=invite(f);f.fail();f.answers([0,0]);await f.visit.openAtBell(f.p,f.town);assert.equal(e.isValid,false);assert.ok(f.props.has(VISIT_KEY));assert.ok(!f.msgs.some(m=>m.includes('終了しました')));assert.ok(f.errors.length);
+});
+test('visitor ledger displays approximate remaining time without promising the merchant is loaded',async()=>{
+ const f=fixture();invite(f);f.clock(1200);f.answers([1]);await f.visit.openAtBell(f.p,f.town);assert.match(f.forms[0].body,/残り約250秒/);assert.match(f.forms[0].body,/読込中・生存中とは限りません/);assert.equal(f.props.get(VISIT_KEY)!==undefined,true);
+ f.clock(200+VISIT_DURATION);f.forms.length=0;f.answers([1]);await f.visit.openAtBell(f.p,f.town);assert.match(f.forms[0].body,/現在は訪問していません/);
+});

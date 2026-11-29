@@ -44,3 +44,10 @@ test('different purchaser can still acquire an unsold item without erasing exist
 test('a transient inventory write error rolls payment and stock back',async()=>{
  const f=fixture();const original=f.container.setItem;let count=0;f.container.setItem=(i,x)=>{original(i,x);if(++count===2)throw Error('write');};await f.run();assert.equal(f.slots[0].amount,64);assert.equal(f.slots[1].amount,2);assert.equal(f.slots[2],undefined);assert.equal(f.props.size,0);
 });
+const snap=f=>f.slots.map(x=>x&&[x.typeId,x.amount,x.enchant]);
+test('book payment callbacks revalidate permissions, game day, and shared stock',async()=>{
+ for(const why of ['distance','stock','day']){const f=fixture(),before=snap(f),set=f.container.setItem;let fired=false;f.container.setItem=(i,x)=>{set(i,x);if(!fired){fired=true;if(why==='distance')f.valid(false);if(why==='stock')f.props.set(MERCHANT_KEY,JSON.stringify({v:1,charter:'charter A',day:2,sold:2}));if(why==='day')f.clock(3*24000)}};await f.run();assert.deepEqual(snap(f),before,why);if(why==='stock')assert.equal(JSON.parse(f.props.get(MERCHANT_KEY)).sold,2);else assert.equal(f.props.has(MERCHANT_KEY),false,why);assert.ok(!f.messages.some(x=>x.includes('交換しました')),why);}
+});
+test('book stock rollback preserves competing records and restores our own ambiguous writes',async()=>{
+ for(const why of ['competing','competing-throw','own-throw','permission']){const f=fixture(),before=snap(f),set=f.world.setDynamicProperty.bind(f.world),other=JSON.stringify({v:1,charter:'charter A',day:2,sold:2});let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(k===MERCHANT_KEY&&!once){once=true;if(why.startsWith('competing'))f.props.set(k,other);if(why==='permission')f.valid(false);if(why.endsWith('throw'))throw Error('after write')}};await f.run();assert.deepEqual(snap(f),before,why);assert.equal(f.props.get(MERCHANT_KEY),why.startsWith('competing')?other:undefined,why);assert.ok(!f.messages.some(x=>x.includes('交換しました')),why);}
+});
