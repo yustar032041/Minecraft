@@ -1,0 +1,29 @@
+{
+  "depths_entrance_warden.jxl": {
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "pixel_sha256": "10a8599de694db5f83a6f78b9f9fa34256b4e53c209bbf50865ca382c425d122",
+    "original_png_sha256": "b54ae74871e72c13776b77d9db766673fb484100a3770addb467f037fad795d2"
+  },
+  "depths_corridor_stalker.jxl": {
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "pixel_sha256": "25536f3df16792713704989c26eb7a55599d333cec8545dcb43188bc03ca1355",
+    "original_png_sha256": "e82b7fb8ddfc4db3f5999519a944d69ae29b24f9a6cecbd42625525d17137fd4"
+  },
+  "depths_abyss_guardian.jxl": {
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "pixel_sha256": "d096eeeafc12204fac573b23b2dd4870a259cf6648353c24080a1a912b2bc56e",
+    "original_png_sha256": "df299bf44b2d0d86c574622d4e6a3d5fb03e6c283ab65b9bd6cfb49eda7b5280"
+  }
+}

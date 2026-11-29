@@ -2,7 +2,7 @@
 
 生成：`node --experimental-default-type=module tools/audit_mob_combat.mjs`（`--check`で再照合）。JSON、プロフィール、既知のスクリプト分類とクライアントの**別名の存在**を列挙したものです。攻撃可能・発生条件・警告と実ダメージの一致、アニメーションが動くこと、ビジュアル品質や端末・マルチ負荷を証明しません。別名なしも演出なしとは限らず、属性の動的参照・別アニメ・パーティクルや内部挙動は個別確認が必要です。バニラMOB・乗り物3種・支援ロボット1種・描画専用1種・管理者の非生物8剣は除外。8剣は専用検査を参照。
 
-対象 152 種。定義内に近接AI 130 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
+対象 155 種。定義内に近接AI 133 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
 
 - 敵対104種の固有技に構えと系統別の粒子を追加。敵96種の補助関節または胴・頭の仮動作と八界王3系統の専用動作も追加し、見回り2種の近接命中に粒子を追加。近接、波動、移動弾はそれぞれ別の命中検査を使う。実機の見え方は未確認。
 - 八界王の大きな予告輪は半径ごと16〜48点にし、途中で生成に失敗した攻撃は中止。点線の見え方や粒子負荷は実機未確認。
@@ -15,6 +15,9 @@
 
 | ID | 名称 | エンジンAIの定義 | 既知のスクリプト経路 | クライアント別名（存在のみ） |
 |---|---|---|---|---|
+| hakkai:depths_abyss_guardian | 深淵の守護者 | 近接 | 地下遠征の専用近接AI（kingdom_depths） | 該当別名なし |
+| hakkai:depths_corridor_stalker | 回廊の徘徊者 | 近接 | 地下遠征の専用近接AI（kingdom_depths） | 該当別名なし |
+| hakkai:depths_entrance_warden | 入口の石衛兵 | 近接 | 地下遠征の専用近接AI（kingdom_depths） | 該当別名なし |
 | hakkai:eclipse_colossus | 終焉の八界王 | 定義なし | 八界王の固有技（mob_system） | creature_windup、creature_strike、eclipse_cleave_windup、eclipse_cleave_strike、eclipse_cast_windup、eclipse_cast_strike、eclipse_wave_windup、eclipse_wave_strike、eclipse_cleave_contact |
 | hakkai:ender_0 | 風渡りのエンダーマン | 定義なし | 界渡りの固有技（realm_ender） | creature_windup、creature_strike |
 | hakkai:ender_1 | 霧渡りのエンダーマン | 定義なし | 界渡りの固有技（realm_ender） | creature_windup、creature_strike |

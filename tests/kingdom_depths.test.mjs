@@ -120,3 +120,14 @@ test('bystander present at the last enemy death cannot earn a victory after all 
  const f=fixture();f.registerAll();f.move(0);companion(f,'bystander');f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=160;t+=10){f.tick(t);if(f.enemies.length<3)for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
  assert.equal(f.enemies.length,3);const last=f.enemies[2];f.dungeon.leave(f.p.id);f.dungeon.onDeath({deadEntity:last});last.isValid=false;f.tick(170);f.tick(180);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);
 });
+
+test('each floor spawns its own exclusive enemy, and late untagged instances are removed',async()=>{
+ const {DEPTHS_ENEMY_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js');const f=fixture();f.registerAll();for(let i=0;i<3;i++){const before=f.enemies.length;completeFloor(f,i);assert.ok(f.enemies.slice(before).every(e=>e.typeId===DEPTHS_ENEMY_TYPES[i]));}
+ for(const typeId of DEPTHS_ENEMY_TYPES){const stray={typeId,id:'orphan',isValid:true,hasTag:()=>false,remove(){this.isValid=false}};f.dungeon.onLoad(stray);assert.equal(stray.isValid,false);}
+});
+test('failed enemy initialization is removed or retried, with no progress or repeated spawns while cleanup fails',()=>{
+ const f=fixture();f.registerAll();f.move(0);const original=f.dim.spawnEntity;let attempts=0;f.dim.spawnEntity=(type,at)=>{const e=original(type,at);e.addTag=()=>{throw Error('tag failed')};e.remove=()=>{attempts++;if(attempts<4)throw Error('remove failed');e.isValid=false};return e};f.dungeon.start(f.p,f.floors[0]);f.tick(100);assert.equal(f.enemies.length,1);f.tick(110);f.tick(120);f.tick(130);f.tick(140);assert.equal(f.enemies.length,1);assert.equal(f.enemies[0].isValid,false);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);
+});
+test('untagged orphan cleanup retries after load without touching unrelated entities',()=>{
+ const f=fixture();let calls=0;const e={typeId:'hakkai:depths_entrance_warden',id:'orphan',isValid:true,hasTag:()=>false,remove(){if(++calls<2)throw Error('not yet');this.isValid=false;}};f.dungeon.onLoad(e);assert.equal(e.isValid,true);f.tick(10);assert.equal(e.isValid,false);assert.equal(calls,2);
+});

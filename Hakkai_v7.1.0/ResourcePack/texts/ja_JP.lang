@@ -975,3 +975,6 @@ entity.hakkai:kingdom_merchant.name=珍本の旅商人
 
 item.hakkai:water_skiff_helm.name=小舟の操縦符（試作）
 action.interact.ride.hakkai_water_skiff=試作小舟に乗る
+entity.hakkai:depths_entrance_warden.name=入口の石衛兵
+entity.hakkai:depths_corridor_stalker.name=回廊の徘徊者
+entity.hakkai:depths_abyss_guardian.name=深淵の守護者

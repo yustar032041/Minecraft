@@ -8,10 +8,11 @@ import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 export const DEPTHS_KEY='hakkai:kingdom_depths_v1';
 export const DEPTHS_TAG='hakkai_depths_enemy';
 const SERIAL='hakkai:kingdom_depths_serial_v1';
+export const DEPTHS_ENEMY_TYPES=Object.freeze(['hakkai:depths_entrance_warden','hakkai:depths_corridor_stalker','hakkai:depths_abyss_guardian']);
 const LEVELS=Object.freeze([
- Object.freeze({name:'第一層・朽ちた入口',enemies:['minecraft:zombie','minecraft:zombie','minecraft:husk'],health:1,strength:0,reward:3}),
- Object.freeze({name:'第二層・亡者の回廊',enemies:['minecraft:husk','minecraft:zombie','minecraft:husk','minecraft:zombie'],health:3,strength:1,reward:5}),
- Object.freeze({name:'第三層・深淵の間',enemies:['minecraft:husk','minecraft:zombie','minecraft:husk','minecraft:zombie','minecraft:husk'],health:6,strength:2,reward:10})
+ Object.freeze({name:'第一層・朽ちた入口',enemyName:'入口の石衛兵',enemies:Object.freeze(Array(3).fill(DEPTHS_ENEMY_TYPES[0])),health:1,strength:0,reward:3}),
+ Object.freeze({name:'第二層・亡者の回廊',enemyName:'回廊の徘徊者',enemies:Object.freeze(Array(4).fill(DEPTHS_ENEMY_TYPES[1])),health:3,strength:1,reward:5}),
+ Object.freeze({name:'第三層・深淵の間',enemyName:'深淵の守護者',enemies:Object.freeze(Array(5).fill(DEPTHS_ENEMY_TYPES[2])),health:6,strength:2,reward:10})
 ]);
 export const depthLevel=i=>LEVELS[i];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
@@ -22,7 +23,9 @@ const modes=[GameMode.Survival,GameMode.Adventure];
 // access-control or damage-protection mechanism and is discarded on restart.
 export const DEPTHS_PARTY_MAX=8;
 export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,saveTown,otherActive=()=>false,notice=()=>{},report=()=>{}}){
- let fight,spawning=false;
+ let fight,spawning=false;const orphans=new Map();
+ function removeOrphan(e){try{if(e?.isValid)e.remove();}catch(err){report('地下遠征の残敵撤去',err);}try{if(!e?.isValid)orphans.delete(e?.id);else if(DEPTHS_ENEMY_TYPES.includes(e.typeId))orphans.set(e.id,e);}catch{}}
+ function retryOrphans(){for(const e of orphans.values())removeOrphan(e);}
  function load(){
   const raw=world.getDynamicProperty(DEPTHS_KEY);if(raw===undefined)return;
   if(typeof raw!=='string')throw Error('invalid depths record');const c=JSON.parse(raw);
@@ -49,11 +52,11 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
  }
  function start(p,at){
   try{
-   recover();const c=load();if(!c||fight||otherActive()||!charterSame(c)||c.phase!=='ready'||c.floors.length!==3||!validPlayer(p,at)||dist(at,c.floors[c.cleared])!==0||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return false;
+   retryOrphans();recover();const c=load();if(orphans.size||!c||fight||otherActive()||!charterSame(c)||c.phase!=='ready'||c.floors.length!==3||!validPlayer(p,at)||dist(at,c.floors[c.cleared])!==0||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return false;
    const d=p.dimension;if(d.getEntities({families:['villager'],location:at,maxDistance:24,closest:1}).length)return false;
    if(typeof p.id!=='string'||!p.id||p.id.length>256)return false;
    save({...c,phase:'combat'});fight={c,d,at:{...at},floor:c.cleared,participants:new Set([p.id]),pending:LEVELS[c.cleared].enemies.slice(),enemies:new Map(),next:system.currentTick+100,warningUntil:system.currentTick+100,deadline:system.currentTick+7200,emptySince:undefined,failures:0,outcome:undefined};
-   tell(fight,`§c${LEVELS[fight.floor].name}：5秒後に亡者が現れます。協力する人は磁石で参加。参加しない人も被害を受けます。`);return true;
+   tell(fight,`§c${LEVELS[fight.floor].name}：5秒後に階層の守り手が現れます。協力する人は磁石で参加。参加しない人も被害を受けます。`);return true;
   }catch(err){report('地下遠征開始',err);return false;}
  }
  // Participation is voluntary and only changes this floor's in-memory set.
@@ -79,13 +82,13 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    if(!at||!f.d.isChunkLoaded(at)||dist(at,f.at)>12||f.d.getPlayers({location:at,maxDistance:4}).length||f.d.getEntities({families:['villager'],location:at,maxDistance:12}).length)continue;
    let e;try{
     spawning=true;e=f.d.spawnEntity(f.pending[0],at);if(!e?.isValid)throw Error('invalid spawned entity');e.addTag(DEPTHS_TAG);e.addTag(tag(f.c.id));
-    e.nameTag=`§c${LEVELS[f.floor].name}の亡者`;e.addEffect('health_boost',12000,{amplifier:LEVELS[f.floor].health,showParticles:false});e.addEffect('strength',12000,{amplifier:LEVELS[f.floor].strength,showParticles:false});e.addEffect('fire_resistance',12000,{showParticles:false});
+    e.nameTag=`§c${LEVELS[f.floor].enemyName}`;e.addEffect('health_boost',12000,{amplifier:LEVELS[f.floor].health,showParticles:false});e.addEffect('strength',12000,{amplifier:LEVELS[f.floor].strength,showParticles:false});e.addEffect('fire_resistance',12000,{showParticles:false});
     const h=e.getComponent('minecraft:health');if(h)h.setCurrentValue(h.effectiveMax);
     f.enemies.set(e.id,e);f.pending.shift();f.next=t+30;return true;
-   }catch(err){try{if(e?.isValid)e.remove();}catch{}report('地下遠征の召喚',err);return false;}finally{spawning=false;}
+   }catch(err){if(e)removeOrphan(e);report('地下遠征の召喚',err);return false;}finally{spawning=false;}
   }return false;
  }
- function end(outcome){if(!fight||fight.outcome)return;fight.outcome=outcome;tell(fight,outcome==='victory'?'§aこの階層の亡者を撃退！ 結果を保存します。':'§e遠征を中断。階層はクリアになりません。');}
+ function end(outcome){if(!fight||fight.outcome)return;fight.outcome=outcome;tell(fight,outcome==='victory'?'§aこの階層の守り手を撃退！ 結果を保存します。':'§e遠征を中断。階層はクリアになりません。');}
  function finish(){const f=fight;if(!f?.outcome)return;try{
   cleanup(f.c);const c=load();if(!c||c.id!==f.c.id)throw Error('depths record changed');
   // A write may have applied despite throwing; recognize already committed
@@ -103,9 +106,13 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
  }catch(err){report('地下遠征の結果',err);}}
  function leave(id){if(typeof id==='string')fight?.participants.delete(id);}
  function onDeath({deadEntity}){if(fight?.enemies.has(deadEntity?.id))fight.enemies.delete(deadEntity.id);if(deadEntity?.typeId==='minecraft:player')leave(deadEntity.id);}
- function onLoad(e){try{if(e?.isValid&&e.hasTag(DEPTHS_TAG)&&!spawning&&!fight?.enemies.has(e.id))e.remove();}catch(err){report('地下遠征の残敵',err);}}
+ // Exclusive types may have failed before their tags were written. A loaded
+ // untracked instance is never adopted into a fight, even if manually summoned.
+ // Tagged legacy vanilla enemies are still cleaned up after an upgrade.
+ function onLoad(e){try{if(e?.isValid&&!spawning&&!fight?.enemies.has(e.id)&&(DEPTHS_ENEMY_TYPES.includes(e.typeId)||e.hasTag(DEPTHS_TAG)))removeOrphan(e);}catch(err){report('地下遠征の残敵',err);}}
  function tick(t){try{
-  if(!fight){recover();return;}const f=fight;if(f.outcome){finish();return;}
+  retryOrphans();if(!fight){recover();return;}const f=fight;if(f.outcome){finish();return;}
+  if(orphans.size){end('interrupted');return;}
   const c=load();if(!c||c.id!==f.c.id||c.phase!=='combat'||!charterSame(c)||!f.d.isChunkLoaded(f.at)||f.d.getBlock(f.at)?.typeId!=='minecraft:lodestone'||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline){end('interrupted');return;}
   const present=presentParty(f).length>0;
   if(!present){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
@@ -137,7 +144,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    if(answer===1&&first.owner===p.id&&!fight&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw){const confirm=await form(p,'登録を解除？','階層登録だけを消します。部屋と磁石は残ります。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}}return;}
   const floor=first.cleared,where=first.floors[floor],status=first.phase==='complete'?'全3層突破':`${LEVELS[floor].name}：${where.x}, ${where.y}, ${where.z}`;
   const displayedFight=fight;
-  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。強化された亡者が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退']]);
+  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。階層固有の守り手が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退']]);
   if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
   if(answer===6){
    const f=displayedFight;if(!f||fight!==f||f.outcome||dist(at,f.at)!==0)return notice(p,'§e戦闘中の階層の磁石で操作してください');
@@ -159,7 +166,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    return form(p,'§6階層と戦況',`${rows.join('\n\n')}${battle}\nこれは表示時の登録座標・確認結果で、通路、足場、安全、敵の位置を保証しません。未読込と不在は区別できません。`,[['戻る']]);
   }
   if(answer===0){if(first.phase!=='ready'||dist(at,where)!==0)return notice(p,'§e次の階層の磁石で挑戦してください');
-   const confirm=await form(p,'§4階層に挑戦？',`${LEVELS[floor].name}。5秒後に強化亡者が出現。倒すと本拠の備蓄が最大${LEVELS[floor].reward}増えます。実際に戦い、周囲にも危険があります。`,[['§4了承して挑戦'],['戻る']]);
+   const confirm=await form(p,'§4階層に挑戦？',`${LEVELS[floor].name}。5秒後に階層固有の守り手が出現。倒すと本拠の備蓄が最大${LEVELS[floor].reward}増えます。実際に戦い、周囲にも危険があります。`,[['§4了承して挑戦'],['戻る']]);
    if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw)notice(p,start(p,at)?'§c遠征開始':'§e開始できません。村人・難易度・戦争・位置を確認してください');return;}
   if(answer===1&&first.owner===p.id&&!fight&&first.phase!=='combat'){const confirm=await form(p,'遠征の登録を解除？','階層と進捗の登録のみ消します。部屋や磁石は残り、備蓄も消えません。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}return;}
   if(answer===2&&first.owner===p.id&&!fight&&first.phase==='complete'){const confirm=await form(p,'新しい遠征？','同じ3つの階層を最初から再挑戦します。',[['再挑戦'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save({...first,id:serial(),cleared:0,phase:'ready'});notice(p,'§a第一層から再挑戦できます');}return;}
