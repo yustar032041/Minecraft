@@ -32,6 +32,21 @@ def test_new_wearable_art_is_independent_and_regenerable():
  for group in data['attachables']['shared_paths']+data['attachables']['identical_pixels']:assert not targets.intersection(group['assets']),group
  assert not [x for x in unknown+missing if x[0]=='attachables']
 
+def test_all_guardian_companion_parts_have_independent_bindings():
+ # This must not silently become a partial set if a registry entry is removed.
+ expected={f'guardian_armor_{realm}_{part}':part for realm in range(8) for part in ('helmet','leggings','boots')}
+ assert all(PARTS.get(name)==part for name,part in expected.items())
+ from build_icon_matched_armor import geometry
+ signatures=set()
+ for name,part in expected.items():
+  g=model(name);bones={b['name']:b for b in g['bones']};base={b['name']:b for b in geometry(part)['bones']}
+  active={'head'} if part=='helmet' else {'body','rightLeg','leftLeg'} if part=='leggings' else {'rightLeg','leftLeg'}
+  assert {name for name,b in bones.items() if b.get('cubes')}==active
+  assert any(len(bones[bone].get('cubes',[]))>len(base[bone].get('cubes',[])) for bone in active)
+  signature=json.dumps([b.get('cubes',[]) for b in g['bones']],sort_keys=True)
+  assert signature not in signatures,name
+  signatures.add(signature)
+
 def test_legacy_builders_reapply_unique_art():
  for path in ('build_icon_matched_armor.py','create_series_armor.py'):
   assert 'build_unique_armor_art.py' in (ROOT/'tools'/path).read_text()

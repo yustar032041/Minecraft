@@ -33,7 +33,10 @@ PROFILES={'gear_090':'mist2','gear_091':'mist2','gear_092':'mist2','series_leggi
  'guardian_armor_1_leggings':'guardian_forest_companion','guardian_armor_1_boots':'guardian_forest_companion',
  'guardian_armor_2_helmet':'guardian_desert_companion','guardian_armor_2_leggings':'guardian_desert_companion','guardian_armor_2_boots':'guardian_desert_companion',
  'guardian_armor_3_helmet':'guardian_ice_companion','guardian_armor_3_leggings':'guardian_ice_companion','guardian_armor_3_boots':'guardian_ice_companion',
- 'guardian_armor_4_helmet':'guardian_storm_companion','guardian_armor_4_leggings':'guardian_storm_companion'}
+ 'guardian_armor_4_helmet':'guardian_storm_companion','guardian_armor_4_leggings':'guardian_storm_companion','guardian_armor_4_boots':'guardian_storm_companion',
+ 'guardian_armor_5_helmet':'guardian_garden_companion','guardian_armor_5_leggings':'guardian_garden_companion','guardian_armor_5_boots':'guardian_garden_companion',
+ 'guardian_armor_6_helmet':'guardian_sky_companion','guardian_armor_6_leggings':'guardian_sky_companion','guardian_armor_6_boots':'guardian_sky_companion',
+ 'guardian_armor_7_helmet':'guardian_time_companion','guardian_armor_7_leggings':'guardian_time_companion','guardian_armor_7_boots':'guardian_time_companion'}
 
 def piece(origin,size,region='trim',rotation=None,pivot=None):
  c={'origin':origin,'size':size,'uv':face_uv(region)}
@@ -64,6 +67,18 @@ def model(name):
    for sign in (-1,1):
     head.append(piece([sign*4.5-.35,29.2,-1],[.7,3.9,2],'trim',[0,0,sign*38],[sign*4.5,29.2,0]))
     head.append(piece([sign*5.2-.25,31,-.8],[.5,2.2,1.6],'detail',[0,0,sign*18],[sign*5.2,31,0]))
+  elif style=='guardian_garden_companion':
+   head.append(piece([-.5,33,-1.7],[1,2.2,2.6],'detail'))
+   for sign in (-1,1):
+    for i in range(3):head.append(piece([sign*(4.45+i*.48)-.32,29.5+i*.75,-.8],[.64,3.1-i*.35,1.7],'trim',[0,0,sign*(36+i*12)],[sign*4.45,29.5,0]))
+  elif style=='guardian_sky_companion':
+   head.append(piece([-.4,33.2,-1.8],[.8,2.5,2.7],'detail'))
+   for sign in (-1,1):
+    for i in range(3):head.append(piece([sign*(4.4+i*.38)-.28,29.4+i*.42,-.9],[.56,3.3-i*.55,2.1],'left' if sign<0 else 'right',[0,0,sign*(47+i*9)],[sign*4.4,29.4,0]))
+  elif style=='guardian_time_companion':
+   head.append(piece([-2.4,33,-1.7],[4.8,.55,2.8],'trim'))
+   for x in (-2.2,2.2):head.append(piece([x-.28,32.5,-1.7],[.56,2,2.8],'trim'))
+   head.append(piece([-.65,31,-4.85],[1.3,1.3,.45],'detail'))
   elif style=='mist1':
    for sign in (-1,1):head.append(piece([sign*4.5-.3,29,-1],[.6,3.1,2],'trim',[0,0,sign*24],[sign*4.5,29,0]))
   elif style=='thunder1':
@@ -167,6 +182,15 @@ def model(name):
     leg.append(piece([x+1.55,6,-3.4],[.9,2.6,.4],'detail'))
    if style=='guardian_storm_companion':
     leg.append(piece([x+1.45,5.7,-3.4],[1.05,3.5,.45],'trim',[0,0,sign*19],[x+2,9,0]));leg.append(piece([x+3.3,8.8,-2.1],[.7,2.3,4.2],'detail',[0,0,sign*32],[x+2,10,0]))
+   if style=='guardian_garden_companion':
+    for i in range(2):leg.append(piece([x+3.15+i*.25,9+i*.45,-2.1],[.58,2.2-i*.25,4.2],'trim',[0,0,sign*(27+i*12)],[x+2,10,0]))
+    leg.append(piece([x+.75,6.8,-3.35],[.9,2,.4],'detail',[0,0,sign*25],[x+1,8,0]))
+   if style=='guardian_sky_companion':
+    for i in range(2):leg.append(piece([x+3.2+i*.2,8.9+i*.5,-2.25],[.48,2.1-i*.3,4.5],'left' if sign<0 else 'right',[0,0,sign*(38+i*12)],[x+2,10,0]))
+    leg.append(piece([x+1.5,6.9,-3.3],[1,2.1,.4],'detail'))
+   if style=='guardian_time_companion':
+    leg.append(piece([x+.4,8.6,-3.35],[3.2,.55,.45],'trim'));leg.append(piece([x+.8,7,-3.4],[2.4,1.5,.45],'detail'))
+    leg.append(piece([x+3.3,9,-2.2],[.55,1.7,4.4],'trim'))
    if style=='mist1':leg.append(piece([x+1.6,6,-3.25],[.8,2.2,.35],'trim'))
    if style=='thunder1':leg.append(piece([x+1.45,6.8,-3.3],[1,2.6,.4],'trim',[0,0,sign*12],[x+2,9,0]))
    if style=='shadow1':leg.append(piece([x+3.5,8,-2.1],[.55,1.7,4.2],'trim',[0,0,sign*18],[x+2,10,0]))
@@ -196,6 +220,17 @@ def model(name):
    if style=='guardian_ice_companion':
     for i in range(2):leg.append(piece([x+3.15+i*.22,3.5+i*.35,-2.15],[.5,1.9-i*.3,4.3],'trim',[0,0,sign*(20+i*13)],[x+2,5,0]))
     leg.append(piece([x+1.55,2.1,-3.4],[.9,1.9,.4],'detail'))
+   if style=='guardian_storm_companion':
+    leg.append(piece([x+1.45,2.1,-3.42],[1.1,2.9,.45],'trim',[0,0,sign*18],[x+2,5,0]));leg.append(piece([x+3.25,3.7,-2.15],[.65,1.9,4.3],'detail',[0,0,sign*32],[x+2,5,0]))
+   if style=='guardian_garden_companion':
+    for i in range(2):leg.append(piece([x+3.1+i*.22,3.6+i*.35,-2.1],[.58,1.9-i*.25,4.2],'trim',[0,0,sign*(27+i*12)],[x+2,5,0]))
+    leg.append(piece([x+.75,2.3,-3.35],[.9,1.5,.4],'detail',[0,0,sign*25],[x+1,4,0]))
+   if style=='guardian_sky_companion':
+    for i in range(2):leg.append(piece([x+3.15+i*.2,3.7+i*.35,-2.25],[.48,1.8-i*.25,4.5],'left' if sign<0 else 'right',[0,0,sign*(38+i*12)],[x+2,5,0]))
+    leg.append(piece([x+1.5,2.3,-3.3],[1,1.5,.4],'detail'))
+   if style=='guardian_time_companion':
+    leg.append(piece([x+.4,3.9,-3.35],[3.2,.55,.45],'trim'));leg.append(piece([x+.8,2.3,-3.4],[2.4,1.3,.45],'detail'))
+    leg.append(piece([x+3.3,3.7,-2.2],[.55,1.5,4.4],'trim'))
    if style=='mist1':leg.append(piece([x+1.6,3.5,-3.25],[.8,1.3,.35],'trim'))
    if style=='thunder1':leg.append(piece([x+1.5,2.8,-3.3],[.9,2,.4],'detail',[0,0,sign*12],[x+2,5,0]))
    if style=='shadow1':leg.append(piece([x+3.5,4,-2.2],[.5,1.9,4.4],'trim',[0,0,sign*17],[x+2,5,0]))

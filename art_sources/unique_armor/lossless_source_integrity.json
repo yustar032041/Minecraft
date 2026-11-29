@@ -688,6 +688,19 @@
     "pixel_sha256": "251b0c69df73246e56bb120a57e4a36cfe6ae17cbaf7938d94f9b6de3e9c42e1",
     "original_png_sha256": "c7e2f6f0e565366a1332c51eeafcfe0946e437d02d58ea67d064afcff841aa17"
   },
+  "guardian_armor_4_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "9da07ccfa5e088c5e74b2b4b220f2144cba8901d7d400c2aed9019ef0e05ac50",
+    "original_png_sha256": "a3fa7dc30a569e1bc049f36b1f1b471191ed112c651a0126165672d7bdccf0a3"
+  },
   "guardian_armor_4_helmet.jxl": {
     "size": [
       1024,
@@ -713,6 +726,123 @@
     ],
     "pixel_sha256": "eedd65136d8215c2dda3297cbdff7d729f6e413e5d9c8be6b422ccd1b9365378",
     "original_png_sha256": "0d5422399d863ac70c121b84e7caa0f3eeb6687fb3499414f41fac143a8db81e"
+  },
+  "guardian_armor_5_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "cd2743e2caf7c03d95618dda1c06a0c9275fbc20e6731ecb891a8cf2132ded83",
+    "original_png_sha256": "60f0bc50c7ce8bc0b4da3d0c4ec6523b4b26e981b06b03d125e4eab4ac743833"
+  },
+  "guardian_armor_5_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "af8e15612a38f1743fa245734654980d308b5879f3fc370807da8829b030c0d4",
+    "original_png_sha256": "fb4d30c0b83f841be4e271c1747d7766292c80356759e647253bfc59cf712614"
+  },
+  "guardian_armor_5_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "abb7996ab6b725b5ff801404afc865452971469fbd7d83c6ec8aec47c94f22ce",
+    "original_png_sha256": "df77f7368b9dafab11cb3c17ada50282060d8ae11973ef619d21aef1bfa38d31"
+  },
+  "guardian_armor_6_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d72b6d403caab425ea681ae9cb311e35d121f84d7d39eee7d99670937821fc20",
+    "original_png_sha256": "130db806c056a5e79007fcd8a212475495f751112887d67ff1e965d4aa5e5d8a"
+  },
+  "guardian_armor_6_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "0b1a718da460d95c7a0de2a1734924c99647ff2a588a3d5c838ae957c5ab2402",
+    "original_png_sha256": "82604dc8c1efac89f42130a64d2a59ab652f486d98de19e94d47efc6ff0ababd"
+  },
+  "guardian_armor_6_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "11d970c06f327e9d99bd6a1df9bffad516f2d23a91b792b6631cdd552598c7be",
+    "original_png_sha256": "e37281b78219c3338004b61431117f0b56f04c549b2686ea594ad86d10409ec8"
+  },
+  "guardian_armor_7_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "49d8c7c2da79893c6b8b44159cc928912bc04b495348407020e3b31751b578f5",
+    "original_png_sha256": "02e9c36dd6132046e5621ff5b2e0f01324cb68c86a3d1536dececc132fcde837"
+  },
+  "guardian_armor_7_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "7c4d59dbc1912b10879e4558c2e8b80a44c91d5bac51106a011e31c4585b33df",
+    "original_png_sha256": "664c919e88b229663ca6c3638a0d85e1809001ee29e386191a84cfe20da23c28"
+  },
+  "guardian_armor_7_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "e834c7406208536d59e51b69b4b58b8128f3c4266122315c314aab88f16765c6",
+    "original_png_sha256": "4ec9f614c2d0826ba0e4424c589368a33f31bcb943a92792b448190bb92e2544"
   },
   "series_leggings_00.jxl": {
     "size": [

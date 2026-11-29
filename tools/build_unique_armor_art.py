@@ -35,7 +35,10 @@ PARTS={'gear_090':'chest','gear_091':'helmet','gear_092':'boots','series_legging
  'guardian_armor_1_leggings':'leggings','guardian_armor_1_boots':'boots',
  'guardian_armor_2_helmet':'helmet','guardian_armor_2_leggings':'leggings','guardian_armor_2_boots':'boots',
  'guardian_armor_3_helmet':'helmet','guardian_armor_3_leggings':'leggings','guardian_armor_3_boots':'boots',
- 'guardian_armor_4_helmet':'helmet','guardian_armor_4_leggings':'leggings'}
+ 'guardian_armor_4_helmet':'helmet','guardian_armor_4_leggings':'leggings','guardian_armor_4_boots':'boots',
+ 'guardian_armor_5_helmet':'helmet','guardian_armor_5_leggings':'leggings','guardian_armor_5_boots':'boots',
+ 'guardian_armor_6_helmet':'helmet','guardian_armor_6_leggings':'leggings','guardian_armor_6_boots':'boots',
+ 'guardian_armor_7_helmet':'helmet','guardian_armor_7_leggings':'leggings','guardian_armor_7_boots':'boots'}
 SIZE=1024
 # crop coordinates are normalized to each individually created source image
 CROPS={

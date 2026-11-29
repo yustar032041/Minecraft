@@ -8,7 +8,7 @@ Requires Pillow. Does not modify existing chestplates or progression.
 # Historical generator: it replaces current item art and/or wearable assets.
 import sys
 if __name__ == '__main__' and '--allow-legacy-overwrite' not in sys.argv:
- raise SystemExit('Legacy generator would overwrite current armor. Pass --allow-legacy-overwrite explicitly; rebuild current armor afterwards.')
+ raise SystemExit('Legacy generator would overwrite current armor and icons. Pass --allow-legacy-overwrite explicitly; rebuild with build_unique_armor_art.py and build_guardian_armor_icons.py afterwards.')
 
 import json,shutil,subprocess,sys
 from pathlib import Path
