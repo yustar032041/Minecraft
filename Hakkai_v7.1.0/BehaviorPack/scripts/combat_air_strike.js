@@ -1,6 +1,7 @@
 import {GameMode} from '@minecraft/server';
 import {isCombatTarget,applyCombatHit} from './combat_resonance.js';
 import {isTraceWeapon} from './combat_weapon_trace.js';
+import {weaponMotionId} from './combat_weapon_motion.js';
 const WEAPONS=new Set(['剣','斧','槍']),RADIUS=2.5,AIR_COST=9;
 // The aerial technique costs 9; native melee hits no longer charge stamina.
 export function setupAirStrike({notice,visibleFrom}){
@@ -13,13 +14,13 @@ export function setupAirStrike({notice,visibleFrom}){
  // New all-weapon aerial attack replaces the corresponding trace, rather
  // than applying additional damage to the native target. This is an ordinary
  // swing; its aerial technique costs 9 stamina.
- function beginSwing(p,s,g){
+ function beginSwing(p,s,g,t,options={}){
   try{
    if(!p?.isValid||p.typeId!=='minecraft:player'||![GameMode.Survival,GameMode.Creative].includes(p.getGameMode())||p.isOnGround||p.isSneaking||p.isSwimming||p.isFlying||p.isGliding||p.getComponent('minecraft:riding')||s.busy||s.menu||!isTraceWeapon(g))return false;
    const e=entry(p);if(e.spent||e.dim!==p.dimension.id||p.getVelocity().y>=-.08)return false;
    if(p.getGameMode()!==GameMode.Creative&&s.s<AIR_COST)return false;
    if(p.getGameMode()!==GameMode.Creative)s.s-=AIR_COST;e.spent=true;
-   try{p.playAnimation('animation.hakkai.air_strike',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
+   if(!options?.suppressMotion)try{p.playAnimation(weaponMotionId(g,'air')??'animation.hakkai.air_strike',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
    try{notice(p,'§b空中攻撃！',35);}catch{}return true;
   }catch{return false;}
  }

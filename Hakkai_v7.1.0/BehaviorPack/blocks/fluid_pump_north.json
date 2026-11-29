@@ -9,10 +9,10 @@
     },
     "components": {
       "minecraft:display_name": "tile.hakkai:fluid_pump_north.name",
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.hakkai.fluid_pump_north_3d",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_fluid_pump_north",
+          "texture": "hakkai_fluid_pump_north_3d",
           "render_method": "opaque"
         }
       },

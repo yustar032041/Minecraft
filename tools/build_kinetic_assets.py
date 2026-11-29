@@ -47,3 +47,8 @@ im.save(rp/'textures/entity/hakkai_kinetic.png',optimize=True)
 
 import runpy
 runpy.run_path(str(Path(__file__).with_name('build_factory_lines_assets.py')),run_name='__main__')
+
+# Preserve per-machine overlay and housing assets after this legacy generator.
+import subprocess,sys
+for script in ('build_unique_kinetic_housings.py','build_unique_kinetic_visuals.py'):
+ subprocess.run([sys.executable,str(Path(__file__).with_name(script)),'--write'],check=True)

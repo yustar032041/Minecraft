@@ -15,6 +15,8 @@ for(const [,label] of RECIPE_INDEX){
  const id=/（([^（）]+:[^（）]+)）$/.exec(label)?.[1];if(id&&!names.has(id))names.set(id,label);
 }
 const extra={
+ 'hakkai:war_sentry_frame':'支援ロボットフレーム','hakkai:war_sentry_controller':'支援ロボット制御器','minecraft:observer':'オブザーバー',
+ 'hakkai:war_mech_frame':'戦役機体フレーム','hakkai:war_mech_controller':'戦役機体制御器','hakkai:war_receiver':'戦役用機関部','hakkai:war_ammo':'戦役弾薬','hakkai:war_pistol':'戦役ピストル','hakkai:war_shotgun':'戦役ショットガン','hakkai:war_rifle':'戦役アサルトライフル','hakkai:war_machine_gun':'戦役機関銃','hakkai:war_cannon':'戦役携帯砲','hakkai:war_shell':'戦役砲弾','hakkai:war_sniper':'戦役狙撃銃','hakkai:war_upgrade_core':'戦役強化核','hakkai:war_optic_module':'精密照準部品','hakkai:war_stabilizer_module':'反動制御部品','hakkai:war_magazine_module':'拡張弾倉部品','hakkai:war_cycle_module':'高速機構部品','hakkai:war_efficiency_module':'省力機構部品',
  'minecraft:raw_iron':'原鉄','minecraft:raw_gold':'原金','minecraft:raw_copper':'原銅',
  'minecraft:gravel':'砂利','minecraft:sand':'砂','minecraft:red_sand':'赤い砂','minecraft:bone':'骨',
  'minecraft:clay':'粘土','minecraft:clay_ball':'粘土玉','minecraft:sandstone':'砂岩','minecraft:flint':'火打石',
@@ -27,7 +29,7 @@ const extra={
  'minecraft:wheat':'小麦','minecraft:wheat_seeds':'小麦の種','minecraft:carrot':'ニンジン','minecraft:carrots':'ニンジンの株','minecraft:potato':'ジャガイモ','minecraft:potatoes':'ジャガイモの株','minecraft:beetroot':'ビートルート','minecraft:beetroot_seeds':'ビートルートの種','minecraft:bone_meal':'骨粉',
  ...Object.fromEntries(seasonalPlants.flatMap(p=>[[`hakkai:${p.id}`,p.name],[`hakkai:${p.id}_seed`,p.seed],[`hakkai:${p.id}_produce`,p.harvest]])),
  'minecraft:glass':'ガラス','minecraft:potato':'ジャガイモ','minecraft:beef':'生の牛肉','minecraft:porkchop':'生の豚肉',
- 'minecraft:chicken':'生の鶏肉','minecraft:cod':'生鱈','minecraft:salmon':'生鮭',
+ 'minecraft:chicken':'生の鶏肉','minecraft:cod':'生鱈','minecraft:salmon':'生鮭','minecraft:mutton':'生の羊肉','minecraft:cooked_mutton':'焼き羊肉','minecraft:rabbit':'生の兎肉','minecraft:cooked_rabbit':'焼き兎肉','minecraft:chorus_fruit':'コーラスフルーツ','minecraft:popped_chorus_fruit':'焼いたコーラスフルーツ','minecraft:charcoal':'木炭','minecraft:cobblestone':'丸石','minecraft:smooth_stone':'滑らかな石',
  'minecraft:iron_block':'鉄ブロック','minecraft:gold_block':'金ブロック','minecraft:copper_block':'銅ブロック',
  'minecraft:diamond_block':'ダイヤモンドブロック','minecraft:emerald_block':'エメラルドブロック','minecraft:coal_block':'石炭ブロック','minecraft:redstone_block':'レッドストーンブロック',
  ...Object.fromEntries(['iron','gold','copper'].flatMap((x,i)=>[[`hakkai:crushed_${x}`,`砕いた原${['鉄','金','銅'][i]}`],[`hakkai:washed_${x}`,`洗浄済み原${['鉄','金','銅'][i]}`]]))
@@ -37,13 +39,13 @@ const label=id=>names.get(id)??id;
 const realms=Array.from({length:20},(_,i)=>i);
 const ores=['iron','gold','copper'];
 const kinds={
- crusher:['minecraft:cobblestone','minecraft:gravel','minecraft:bone',...ores.map(x=>`minecraft:raw_${x}`),...realms.map(i=>`hakkai:crystal_${i}`),...Object.keys(RECYCLE_DROPS)],
+ crusher:['minecraft:sugar_cane','minecraft:cobblestone','minecraft:gravel','minecraft:bone',...ores.map(x=>`minecraft:raw_${x}`),...realms.map(i=>`hakkai:crystal_${i}`),...Object.keys(RECYCLE_DROPS)],
  washer:['minecraft:gravel','minecraft:sand',...ores.map(x=>`hakkai:crushed_${x}`)],
- press:['minecraft:clay_ball','minecraft:sand','minecraft:iron_ingot','minecraft:gold_ingot'],
- saw:['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry'].map(x=>`minecraft:${x}_log`),
+ press:['minecraft:sugar_cane','minecraft:wheat','minecraft:dried_kelp','minecraft:clay_ball','minecraft:sand','minecraft:iron_ingot','minecraft:gold_ingot'],
+ saw:['minecraft:bamboo',...['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry'].map(x=>`minecraft:${x}_log`)],
  compressor:['minecraft:iron_ingot','minecraft:gold_ingot','minecraft:copper_ingot','minecraft:diamond','minecraft:emerald','minecraft:coal','minecraft:redstone',...realms.map(i=>`hakkai:shard_${i}`)],
  mill:[...ores.map(x=>`minecraft:raw_${x}`),...ores.map(x=>`hakkai:washed_${x}`)],
- kiln:['minecraft:sand','minecraft:red_sand','minecraft:potato','minecraft:beef','minecraft:porkchop','minecraft:chicken','minecraft:cod','minecraft:salmon','minecraft:clay_ball']
+ kiln:['minecraft:cobblestone','minecraft:stone','minecraft:mutton','minecraft:rabbit','minecraft:chorus_fruit',...['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry'].map(x=>`minecraft:${x}_log`),'minecraft:kelp','minecraft:cactus','minecraft:sand','minecraft:red_sand','minecraft:potato','minecraft:beef','minecraft:porkchop','minecraft:chicken','minecraft:cod','minecraft:salmon','minecraft:clay_ball']
 };
 const titles={crusher:'破砕機',washer:'洗浄機',press:'プレス機',saw:'製材機',compressor:'圧縮機',mill:'風力加工機',kiln:'土組み自動炉',mixer:'動力混合機',assembler:'動力組立機',fluid_basin:'液体加工槽',fluid_loader:'液体注入機',farm_planter:'動力播種機',farm_harvester:'動力収穫機',farm_fertilizer:'動力施肥機',mobile_harvester:'可動収穫ヘッド',miner:'採掘機'};
 const operation={
@@ -85,7 +87,7 @@ export function buildMachineRecipes(){
   const recipe=factoryRecipe(kind,id);if(!recipe)throw new Error(`Unknown machine recipe: ${kind} ${id}`);
   const [out,need,count,aux]=recipe,costs=[{id,count:need}];if(aux)costs.push({id:aux,count:1});rows.push(row(kind,costs,out,count));
  }
- for(const [kind,recipes] of Object.entries(LINE_RECIPES))for(const recipe of recipes)rows.push(row(kind,recipe.costs,recipe.output,recipe.amount));
+ for(const [kind,recipes] of Object.entries(LINE_RECIPES))for(const recipe of recipes){const r=row(kind,recipe.costs,recipe.output,recipe.amount);if(recipe.industryTier)r.details+=`\n九世界戦争の同盟工業段階${recipe.industryTier}以上が必要。作業台では作れません。銃の使用には個人の管理者討伐記録が必要です。`;rows.push(r);}
  for(const r of FLUID_BASIN_RECIPES)rows.push(fluidRow('fluid_basin',[{id:r.input,count:1}],r.output,[{kind:r.kind,units:r.units}],
   'タンクから記載の量を消費します。対応する材料があれば、黒曜石より先に加工されます。'));
  for(const r of FLUID_LOADER_RECIPES)rows.push(fluidRow('fluid_loader',[{id:r.input,count:1}],r.output,[{kind:r.kind,units:r.units}],

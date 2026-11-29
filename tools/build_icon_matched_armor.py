@@ -201,7 +201,7 @@ def turnaround(image,part):
                 for key in ('uv','uv_size'):face[key]=[v*scale for v in face[key]]
     return render(model,image,300,depth_buffer=True)
 
-def assembled_turnaround(images):
+def assembled_turnaround(images, geometry_by_part=None):
     """Diagnostic mannequin with all four pieces and their own texture tiles.
 
     A neutral mannequin is intentionally included to reveal uncovered arms,
@@ -223,7 +223,7 @@ def assembled_turnaround(images):
     for i,part in enumerate(order):
         x=(i%2)*256;y=(i//2)*256
         atlas.paste(images[part].resize((256,256),Image.Resampling.LANCZOS),(x,y))
-        for bone in geometry(part)['bones']:
+        for bone in (geometry_by_part or {}).get(part,geometry(part))['bones']:
             for cube in bone.get('cubes',[]):
                 cube=copy.deepcopy(cube)
                 for face in cube['uv'].values():
@@ -260,5 +260,9 @@ def main():
     dest=ROOT/'art_sources/armor_wear_previews/front_comparison.png';dest.parent.mkdir(parents=True,exist_ok=True);preview.save(dest)
     for label,names in [('series_00',('gear_011','gear_010','series_leggings_00','gear_012')),('ultimate',('ult_helmet','ult_chest','ult_leggings','ult_boots'))]:
         assembled_turnaround(dict(zip(('helmet','chest','leggings','boots'),(images[name] for name in names)))).save(dest.parent/f'{label}_assembled.png')
+    if args.write:
+        # Restore separately painted high-resolution armor after legacy generation.
+        import subprocess,sys
+        subprocess.run([sys.executable,str(ROOT/'tools/build_unique_armor_art.py'),'--write'],check=True)
     print(f'{len(items)} wearable entries; '+('updated wearable visuals' if args.write else 'preview only'))
 if __name__=='__main__':main()

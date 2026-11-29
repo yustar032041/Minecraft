@@ -1,0 +1,89 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GameMode,Difficulty} from '@minecraft/server';
+import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
+import {DEPTHS_KEY,DEPTHS_TAG,depthLevel,setupKingdomDepths} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js';
+function fixture(){
+ const props=new Map(),system={currentTick:0},enemies=[],players=[],villagers=[],messages=[],reports=[],forms=[],locations=new Set();let counter=0,difficulty=Difficulty.Normal,busy=false,failTown=false;
+ const key=p=>`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`,floors=[{x:80,y:70,z:0},{x:80,y:60,z:0},{x:80,y:50,z:0}],bell={x:0,y:80,z:0};floors.forEach(p=>locations.add(key(p)));
+ const dim={id:'minecraft:overworld',isChunkLoaded:()=>true,getBlock:p=>({typeId:locations.has(key(p))?'minecraft:lodestone':'minecraft:air'}),getPlayers(q={}){return players.filter(e=>e.isValid&&(!q.location||distance(e.location,q.location)<=q.maxDistance));},getEntities(q={}){return (q.families?.includes('villager')?villagers:enemies).filter(e=>e.isValid&&(!q.tags||q.tags.every(x=>e.tags.has(x)))&&(!q.location||distance(e.location,q.location)<=q.maxDistance));},spawnEntity(type,at){const e={id:'enemy-'+ ++counter,typeId:type,isValid:true,location:{...at},tags:new Set(),addTag(x){this.tags.add(x)},hasTag(x){return this.tags.has(x)},remove(){this.isValid=false},addEffect(name,_duration,options){(this.effects??=[]).push({name,options})},getComponent:()=>({effectiveMax:100,setCurrentValue(){}})};enemies.push(e);return e;}};
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ const p={id:'owner',typeId:'minecraft:player',isValid:true,dimension:dim,location:floors[0],getGameMode:()=>GameMode.Survival,sendMessage:s=>messages.push(s)};players.push(p);
+ props.set(KINGDOM_KEY,JSON.stringify({v:1,owner:p.id,name:'国',dimension:dim.id,bell}));const town={key:'town',data:{goods:50}};
+ const world={gameRules:{doMobSpawning:true},getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){v===undefined?props.delete(k):props.set(k,v)},getDifficulty:()=>difficulty,getDimension:()=>dim};
+ let answers=[];const args={world,system,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});return answers.shift()},safeNear:(_d,pos)=>({...pos}),getTown:()=>town,readTown:t=>({...t.data}),saveTown:(t,v)=>{t.data=v;if(failTown){failTown=false;throw Error('ambiguous save')}},otherActive:()=>busy,notice:(_p,s)=>messages.push(s),report:(s,e)=>reports.push([s,e])};
+ const dungeon=setupKingdomDepths(args),tick=t=>{system.currentTick=t;dungeon.tick(t)},move=i=>p.location={...floors[i]},registerAll=()=>{for(let i=0;i<3;i++){move(i);assert.equal(dungeon.register(p,floors[i]),'ok')}};
+ return {props,system,world,dim,p,town,enemies,players,villagers,messages,reports,forms,floors,locations,args,dungeon,tick,move,registerAll,answer:x=>answers=x,setBusy:x=>busy=x,setDifficulty:x=>difficulty=x,failTown:()=>failTown=true};
+}
+function completeFloor(f,i){f.move(i);assert.equal(f.dungeon.start(f.p,f.floors[i]),true);let max=0;for(let t=f.system.currentTick+10;t<f.system.currentTick+10000&&f.dungeon.active();t+=10){f.tick(t);const active=f.enemies.filter(e=>e.isValid);max=Math.max(max,active.length);for(const e of active){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.ok(max<=3);assert.equal(f.dungeon.active(),false);}
+
+test('three deeper physical floors are registered by the national founder only, without changing blocks',()=>{
+ const f=fixture();f.p.id='visitor';assert.equal(f.dungeon.register(f.p,f.floors[0]),'charter');f.p.id='owner';assert.equal(f.dungeon.register(f.p,f.floors[0]),'ok');const before=[...f.locations];f.move(1);f.floors[1].y=66;f.locations.add('80,66,0');assert.equal(f.dungeon.register(f.p,f.floors[1]),'floor');f.floors[1].y=60;assert.equal(f.dungeon.register(f.p,f.floors[1]),'ok');f.move(2);assert.equal(f.dungeon.register(f.p,f.floors[2]),'ok');assert.equal(f.dungeon.load().floors.length,3);assert.ok(before.every(x=>f.locations.has(x)));
+});
+test('real enemy deaths advance three floors and credit national village stock once per floor',()=>{
+ const f=fixture();f.registerAll();for(let i=0;i<3;i++){completeFloor(f,i);assert.equal(f.dungeon.load().cleared,i+1);}assert.equal(f.dungeon.load().phase,'complete');assert.equal(f.town.data.goods,68);assert.equal(f.enemies.length,12);assert.ok(depthLevel(0).health<depthLevel(1).health&&depthLevel(1).health<depthLevel(2).health);assert.equal(f.dungeon.start(f.p,f.floors[2]),false);
+});
+test('wrong floor, villagers, ongoing war, peaceful and disabled spawning fail closed',()=>{
+ const f=fixture();f.registerAll();assert.equal(f.dungeon.start(f.p,f.floors[2]),false);f.move(0);f.setBusy(true);assert.equal(f.dungeon.start(f.p,f.floors[0]),false);f.setBusy(false);f.villagers.push({isValid:true,location:{...f.floors[0]}});assert.equal(f.dungeon.start(f.p,f.floors[0]),false);f.villagers.length=0;f.setDifficulty(Difficulty.Peaceful);assert.equal(f.dungeon.start(f.p,f.floors[0]),false);f.setDifficulty(Difficulty.Normal);f.world.gameRules.doMobSpawning=false;assert.equal(f.dungeon.start(f.p,f.floors[0]),false);
+});
+test('disappearing enemies, removed lodestone and absence interrupt without rewards',()=>{
+ for(const why of ['vanish','block','absence']){const f=fixture();f.registerAll();f.move(0);assert.equal(f.dungeon.start(f.p,f.floors[0]),true);f.tick(100);if(why==='vanish')f.enemies[0].isValid=false;if(why==='block')f.locations.delete('80,70,0');if(why==='absence')f.p.isValid=false;f.tick(110);if(why==='absence')f.tick(710);f.tick(720);assert.equal(f.dungeon.load().phase,'ready',why);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);}
+});
+test('restart interrupts combat, cleans only exclusive tags and late loading leftovers',()=>{
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);f.tick(100);const old=f.enemies[0],natural={isValid:true,tags:new Set(),hasTag(t){return this.tags.has(t)},remove(){this.isValid=false}};f.enemies.push(natural);const restored=setupKingdomDepths(f.args);restored.tick(110);assert.equal(old.isValid,false);assert.equal(natural.isValid,true);assert.equal(restored.load().phase,'ready');const late={isValid:true,hasTag:t=>t===DEPTHS_TAG,remove(){this.isValid=false}};restored.onLoad(late);assert.equal(late.isValid,false);
+});
+test('ambiguous village write retries idempotently without doubling the reward',()=>{
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);let failed=false;
+ for(let t=10;t<3000&&f.dungeon.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}if(!failed&&f.enemies.length===3){f.failTown();failed=true;}}
+ assert.equal(f.town.data.goods,53);assert.equal(f.dungeon.load().cleared,1);assert.equal(f.dungeon.active(),false);
+});
+test('changed charter after a fight ends prevents reward and releases the active battle',()=>{
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=500;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}if(f.enemies.length===3&&!f.enemies.some(e=>e.isValid)){f.tick(t+10);f.props.delete(KINGDOM_KEY);f.tick(t+20);break;}}assert.equal(f.town.data.goods,50);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.dungeon.active(),false);
+});
+test('real entry points wire lodestone, explicit compass, exclusivity and lifecycle',()=>{
+ const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const text of ["b.typeId==='minecraft:lodestone'","e.itemStack?.typeId===ns+'relic_key'",'kingdomDepths.open(p,at)','kingdomDepths.isSpawning()','kingdomDepths.onDeath(e)','kingdomDepths.onLoad(entity)','kingdomDepths.tick(t)','!kingdomDepths.active()'])assert.ok(s.includes(text),text);
+});
+
+test('founder can cancel a partially registered dungeon; a visitor cannot',async()=>{
+ const f=fixture();assert.equal(f.dungeon.register(f.p,f.floors[0]),'ok');f.p.id='visitor';f.answer([1,0]);await f.dungeon.open(f.p,f.floors[0]);assert.ok(f.dungeon.load());f.p.id='owner';f.answer([1,0]);await f.dungeon.open(f.p,f.floors[0]);assert.equal(f.dungeon.load(),undefined);assert.equal(f.locations.size,3);
+});
+test('manual interruption requires confirmation and never grants progress',async()=>{
+ const f=fixture();f.registerAll();f.move(0);assert.equal(f.dungeon.start(f.p,f.floors[0]),true);f.tick(100);f.answer([3,1]);await f.dungeon.open(f.p,f.floors[0]);assert.equal(f.dungeon.active(),true);f.answer([3,0]);await f.dungeon.open(f.p,f.floors[0]);f.tick(110);assert.equal(f.dungeon.active(),false);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);assert.ok(f.enemies.every(e=>!e.isValid));
+});
+test('stale menu responses cannot register or start after another player changes the dungeon',async()=>{
+ const f=fixture();let count=0;f.args.form=async()=>{count++;f.world.setDynamicProperty(DEPTHS_KEY,'changed');return 0};const d=setupKingdomDepths(f.args);await d.open(f.p,f.floors[0]);assert.equal(count,1);assert.equal(f.props.get(DEPTHS_KEY),'changed');
+});
+
+test('orphaned dungeon can be cleared by its founder after the kingdom is dissolved',async()=>{
+ const f=fixture();f.registerAll();f.props.delete(KINGDOM_KEY);f.p.id='visitor';f.answer([0]);await f.dungeon.open(f.p,f.floors[2]);assert.ok(f.dungeon.load());f.p.id='owner';f.answer([0]);await f.dungeon.open(f.p,f.floors[2]);assert.equal(f.dungeon.load(),undefined);assert.equal(f.locations.size,3);
+});
+test('five-second warning uses bounded existing visual particles without blocking battle when particles fail',()=>{
+ const f=fixture();let visual=0;f.dim.spawnParticle=()=>{visual++;if(visual%2)throw Error('visual unavailable')};f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<100;t+=10)f.tick(t);assert.equal(visual,32);assert.equal(f.enemies.length,0);f.tick(100);assert.equal(f.enemies.length,1);
+});
+
+test('completed expedition can be repeated with a new run id; founder alone can reset',async()=>{
+ const f=fixture();f.registerAll();for(let i=0;i<3;i++)completeFloor(f,i);const old=f.dungeon.load().id;f.p.id='visitor';f.answer([2,0]);await f.dungeon.open(f.p,f.floors[2]);assert.equal(f.dungeon.load().id,old);f.p.id='owner';f.answer([2,0]);await f.dungeon.open(f.p,f.floors[2]);assert.ok(f.dungeon.load().id>old);assert.equal(f.dungeon.load().cleared,0);completeFloor(f,0);assert.equal(f.town.data.goods,71);
+});
+test('documentation identifies user-built rooms, ordering, safety and unfinished natural structures',async()=>{
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='自分たちの地下遠征');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/自動生成しません/);assert.match(page[1],/未検証/);
+});
+
+test('already committed progress is recognized even if the write throws and the country disappears',()=>{
+ const f=fixture(),original=f.world.setDynamicProperty.bind(f.world);let raised=false;f.world.setDynamicProperty=(key,value)=>{original(key,value);if(key===DEPTHS_KEY&&typeof value==='string'&&JSON.parse(value).cleared===1&&!raised){raised=true;f.props.delete(KINGDOM_KEY);throw Error('after write')}};
+ f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<3000&&f.dungeon.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(raised,true);assert.equal(f.town.data.goods,53);assert.equal(f.dungeon.load().cleared,1);assert.equal(f.dungeon.active(),false);
+});
+test('a last death after all players leave cannot grant a victory during the grace period',()=>{
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=160;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(f.enemies.length,3);f.p.isValid=false;f.tick(170);f.tick(180);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.town.data.goods,50);
+});
+test('floor report shows registered positions and current battle counts without modifying the world',async()=>{
+ const f=fixture();f.registerAll();f.move(0);const raw=f.props.get(DEPTHS_KEY),before=[...f.locations];f.answer([5,0]);await f.dungeon.open(f.p,f.floors[0]);let report=f.forms.at(-1);assert.equal(report.title,'§6階層と戦況');assert.match(report.body,/第一層・朽ちた入口｜次の階｜磁石を確認/);assert.match(report.body,/第二層・亡者の回廊｜未到達｜磁石を確認/);assert.match(report.body,/通路、足場、安全/);assert.equal(f.props.get(DEPTHS_KEY),raw);assert.deepEqual([...f.locations],before);
+ assert.equal(f.dungeon.start(f.p,f.floors[0]),true);f.tick(100);f.answer([5,0]);await f.dungeon.open(f.p,f.floors[0]);report=f.forms.at(-1);assert.match(report.body,/未出現 2、追跡中 1/);assert.equal(f.enemies.filter(e=>e.isValid).length,1);
+});
+test('floor report handles missing and unloaded lodestones without changing or recreating them',async()=>{
+ const f=fixture();f.registerAll();f.move(0);f.locations.delete('80,60,0');const isLoaded=f.dim.isChunkLoaded;f.dim.isChunkLoaded=p=>p.y===50?false:isLoaded(p);f.answer([5,0]);await f.dungeon.open(f.p,f.floors[0]);const report=f.forms.at(-1);assert.match(report.body,/第二層・亡者の回廊｜未到達｜磁石なし/);assert.match(report.body,/第三層・深淵の間｜未到達｜未読込または確認不可/);assert.equal(f.locations.has('80,60,0'),false);
+});
+test('floor report refuses a stale asynchronous menu',async()=>{
+ for(const why of ['record','charter','distance']){const f=fixture();f.registerAll();f.move(0);const orig=f.args.form;f.args.form=async(...a)=>{if(why==='record')f.props.set(DEPTHS_KEY,'changed');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')f.p.location.x+=50;return orig(...a)};const d=setupKingdomDepths(f.args);f.answer([5,0]);await d.open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='§6階層と戦況'),why);}
+});

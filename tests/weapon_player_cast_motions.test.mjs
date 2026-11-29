@@ -11,7 +11,7 @@ test('actual cast dispatches each of 105 normal and charged weapon animations on
   const ids=[],d={id:'d',spawnParticle(){}},p={isValid:true,dimension:d,location:{x:0,y:0,z:0},getViewDirection:()=>({x:1,y:0,z:0}),addEffect(){},playAnimation:id=>ids.push(id),playSound(){}};
   const s={m:0,s:100,cd:new Map()};const ctx={wardenBladeOnCast,wardenBladeOnHit,playWeaponMotion,system:{currentTick:1,runTimeout(){}},state:()=>s,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[],visibleFrom:()=>true,hit:()=>true,combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){}};
   vm.createContext(ctx);vm.runInContext(code,ctx);ctx.cast(p,g);assert.deepEqual(ids,[],g.id);
-  s.m=100;ctx.cast(p,g);const normal=Number.isInteger(g.wardenBlade)?`animation.hakkai.warden_blade_skill_${g.wardenBlade}`:`animation.hakkai.cast.${g.visualId??g.id}`;assert.equal(ids.at(-1),normal,g.id);
+  s.m=100;ctx.cast(p,g);const normal=['弓','杖','盾'].includes(g.kind)?weaponMotionId(g,'skill'):Number.isInteger(g.wardenBlade)?`animation.hakkai.warden_blade_skill_${g.wardenBlade}`:`animation.hakkai.cast.${g.visualId??g.id}`;assert.equal(ids.at(-1),normal,g.id);
   s.cd.clear();s.m=100;s.s=100;ctx.cast(p,g,true);assert.equal(ids.at(-1),weaponMotionId(g,'charged'),g.id);
  }
 });

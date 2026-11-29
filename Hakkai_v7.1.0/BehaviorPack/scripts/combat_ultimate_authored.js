@@ -1,4 +1,6 @@
+import {catalogSignatureUltimate} from './combat_catalog_signatures.js';
 import {catalogUltimateFamily} from './combat_ultimate_families.js';
+import {specializeCatalogUltimate} from './combat_catalog_ultimate_styles.js';
 // Ten individual endgame ultimates plus 40 catalog-family patterns.
 // Tiers share family choreography, not 105 hand-animated techniques.
 // Ranges are horizontal and additionally bounded by the ordinary 3D range.
@@ -15,7 +17,7 @@ const ULTIMATES=Object.freeze({
  ult_axe:{name:'極式・終刻断環',shape:'ring',range:6.5,inner:.8,effect:'slowness',push:1.8}
 });
 export const AUTHORED_ULTIMATE_IDS=Object.freeze(Object.keys(ULTIMATES));
-export function authoredUltimate(g){return ULTIMATES[g?.id]??catalogUltimateFamily(g);}
+export function authoredUltimate(g){return ULTIMATES[g?.id]??catalogSignatureUltimate(g)??specializeCatalogUltimate(g,catalogUltimateFamily(g));}
 export function individualUltimate(g){return ULTIMATES[g?.id];}
 export function ultimateContains(spec,origin,view,pos){
  const dx=pos.x-origin.x,dy=pos.y-origin.y,dz=pos.z-origin.z,r=Math.hypot(dx,dz),v=Math.hypot(view.x,view.z);

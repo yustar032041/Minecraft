@@ -134,3 +134,24 @@ console.log('Warden arena: preflight, partial-build protection, safe arrival/ret
  assert.match(texts[0],/初回討伐後/);assert.match(texts[0],/トーテム/);
  assert.doesNotMatch(texts[0],/パターン|連撃|パリィ|第五形態/);
 }
+// The shortcut captures the draft at menu opening; an old menu cannot select a
+// later run's draft, even if the player answers after a long pause.
+{
+ const f=fixture();f.p.dimension=f.dim;const token={},calls=[];let answer;
+ const rush={blessingToken:()=>token,chooseBlessing:(_p,expected)=>calls.push(expected)};
+ f.args.rush=()=>rush;f.args.form=async(_p,_title,_body,buttons)=>{assert.match(buttons[4][0],/祝福/);return await new Promise(r=>answer=r)};
+ const arena=setupWardenArena(f.args),opened=arena.open(f.p);answer(4);await opened;assert.deepEqual(calls,[token]);
+}
+{
+ const f=fixture();f.p.dimension=f.dim;const old={},calls=[];let answer,active={blessingToken:()=>old,chooseBlessing:()=>calls.push('old')};
+ f.args.rush=()=>active;f.args.form=async()=>await new Promise(r=>answer=r);
+ const arena=setupWardenArena(f.args),opened=arena.open(f.p);active={blessingToken:()=>({}),chooseBlessing:()=>calls.push('new')};answer(4);await opened;assert.deepEqual(calls,[]);
+}
+// The sigil menu opens the same records from the arena or anywhere outside,
+// without moving the player or spawning anything.
+for(const mode of ['outside','locked','inside','insideBlessing']){
+ const f=fixture(),calls=[];if(mode==='inside'||mode==='insideBlessing')f.p.dimension=f.dim;if(mode==='locked')f.inventory.clear();
+ f.args.rush=()=>({blessingToken:()=>mode==='insideBlessing'?{}:undefined,openScoreboard:p=>calls.push(p)});
+ f.args.form=async(_p,_title,_body,buttons)=>{const ix=buttons.findIndex(x=>x[0].includes('記録表'));assert.ok(ix>=0,mode);return ix;};
+ await setupWardenArena(f.args).open(f.p);assert.deepEqual(calls,[f.p],mode);assert.equal(f.dim.entities.length,0);
+}

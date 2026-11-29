@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_moonstone",
+          "texture": "hakkai_realm_gallery_garden",
           "render_method": "opaque"
         }
       },

@@ -7,10 +7,10 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/guardian_4"
+        "default": "textures/entity/king_guardian_4"
       },
       "geometry": {
-        "default": "geometry.hakkai.guardian_4"
+        "default": "geometry.hakkai.king_guardian_4"
       },
       "render_controllers": [
         "controller.render.hakkai.beast"

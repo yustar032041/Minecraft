@@ -28,7 +28,7 @@ test('each hidden route is outside currentPlace but its real tick works with the
 });
 test('expedition claims nearest point within widened boundary, even if target chunk was skipped',async()=>{
  const props=new Map(),awards=[];let detail='';
- const r=setupExpeditionRecords({ns:'hakkai:',places,num:(p,k)=>props.get(`${p.id}:${k}`)??0,notice:()=>{},frontierWorlds:{siteCoords:(_r,i)=>i===3?[310,25]:[700+i*20,0],isGenerated:()=>false},claimDiscovery:(p,id,k,v)=>{awards.push(id);props.set(`${p.id}:${k}`,v);return 'ok';},paged:async()=>3,simple:(_p,_title,body)=>{detail=body;}});
+ const r=setupExpeditionRecords({ns:'hakkai:',places,num:(p,k)=>props.get(`${p.id}:${k}`)??0,notice:()=>{},frontierWorlds:{siteCoords:(_r,i)=>i===3?[310,25]:[700+i*20,0],isGenerated:()=>false},claimDiscovery:(p,id,k,v)=>{awards.push(id);props.set(`${p.id}:${k}`,v);return 'ok';},paged:async()=>4,simple:(_p,_title,body)=>{detail=body;}});
  const p={id:'p',dimension:{id:'hakkai:realm_0',spawnParticle:()=>{}},location:{x:294,y:152,z:25},playSound:()=>{}};
  r.tick(p,0);assert.equal(r.count(p),1);assert.equal(awards[0],'hakkai:toki_crystal');
  await r.journal(p);assert.match(detail,/X 310 \/ Z 25/);assert.match(detail,/足場が必ずあるとは限りません/);
@@ -124,7 +124,7 @@ test('all 72 expedition targets use their real coordinates and independent exist
 
 test('expedition guide computes local bearing after selection, without claiming an accessible route',async()=>{
  let detail='',duringForm=()=>{};
- const r=setupExpeditionRecords({ns:'hakkai:',places,num:()=>0,notice:()=>{},frontierWorlds:{siteCoords:()=>[310,25],isGenerated:()=>false},claimDiscovery:()=>assert.fail('journal must not grant rewards'),paged:async()=>{duringForm();return 3},simple:(_p,_title,body)=>{detail=body;}});
+ const r=setupExpeditionRecords({ns:'hakkai:',places,num:()=>0,notice:()=>{},frontierWorlds:{siteCoords:()=>[310,25],isGenerated:()=>false},claimDiscovery:()=>assert.fail('journal must not grant rewards'),paged:async()=>{duringForm();return 4},simple:(_p,_title,body)=>{detail=body;}});
  const p={id:'p',dimension:{id:'hakkai:realm_0'},location:{x:300,y:77,z:0}};
  duringForm=()=>{p.location.x=290};await r.journal(p);assert.match(detail,/南東へ水平約32ブロック/);assert.match(detail,/記録範囲まで約17ブロック/);assert.match(detail,/高さY 77/);assert.match(detail,/安全な経路の案内ではありません/);
  duringForm=()=>{p.dimension.id='hakkai:realm_1'};await r.journal(p);assert.match(detail,/対応する界に入ると/);assert.doesNotMatch(detail,/南東へ水平/);
@@ -132,7 +132,7 @@ test('expedition guide computes local bearing after selection, without claiming 
 
 
 test('expedition journal rejects a stale or invalid menu result',async()=>{
- for(const index of [undefined,-1,72,1.5]){
+ for(const index of [undefined,-1,73,1.5]){
   const r=setupExpeditionRecords({ns:'hakkai:',places,num:()=>0,notice:()=>{},frontierWorlds:{},claimDiscovery:()=>{},paged:async()=>index,simple:()=>assert.fail('invalid result must not open detail')});
   await r.journal({id:'p',isValid:true,dimension:{id:'hakkai:realm_0'}});
  }

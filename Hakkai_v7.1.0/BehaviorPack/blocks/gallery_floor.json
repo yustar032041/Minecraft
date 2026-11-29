@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_clockstone",
+          "texture": "hakkai_gallery_floor",
           "render_method": "opaque"
         }
       },

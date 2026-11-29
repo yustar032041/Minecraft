@@ -46,6 +46,8 @@ function move(e,to){
 function setPose(e,pose){try{e.setProperty('hakkai:blade_state',pose);return true;}catch{return false;}}
 function nearby(d){try{return d.getEntities({families:[FAMILY]});}catch{return [];}}
 function ownerOf(e){try{return e.getDynamicProperty(OWNER);}catch{return undefined;}}
+// Only real warden blades may attribute damage to their persisted owner.
+export function wardenSwordOwnerId(e){return blades.includes(e?.typeId)?ownerOf(e):undefined;}
 function owned(d,id){return nearby(d).filter(e=>e.isValid&&ownerOf(e)===id&&blades.includes(e.typeId));}
 function remove(e){try{e.remove();}catch{}}
 function contactPoint(a,b,p){

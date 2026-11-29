@@ -7,9 +7,10 @@ const prefix=src.slice(src.indexOf('function use(e){'),src.indexOf(" if(id===ns+
 let selected='hakkai:fushi_totem',selection=1,change=()=>{},calls=[],notices=[];
 const p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:false,selectedSlotIndex:0,dimension:{id:'d'},getGameMode:()=> 'survival'};
 const state={s:50,m:50,cd:new Map(),useTick:-10};const system={currentTick:50};
-const c={state:()=>state,system,ns:'hakkai:',notice:(_,s)=>notices.push(s),mark:()=>{},visibleFrom:()=>true,combatParry:undefined,mobSystem:undefined,realmEnders:undefined,selected:()=>({typeId:selected}),space:()=>({}),debit:()=>true,castNewMagic:({kind})=>{calls.push(kind);return true;},form:async()=>{change();return selection},GameMode:{Spectator:'spectator'},gear:new Map(),menu:(_,fn)=>fn(p),guide:()=>{},wardenArena:undefined};
+const c={isCreative:()=>false,state:()=>state,system,ns:'hakkai:',notice:(_,s)=>notices.push(s),mark:()=>{},visibleFrom:()=>true,combatParry:undefined,mobSystem:undefined,realmEnders:undefined,selected:()=>({typeId:selected}),space:()=>({}),debit:()=>true,castNewMagic:({kind})=>{calls.push(kind);return true;},form:async()=>{change();return selection},GameMode:{Spectator:'spectator'},gear:new Map(),menu:(_,fn)=>fn(p),guide:()=>{},wardenArena:undefined};
 c.isRecoveryFood=isRecoveryFood;vm.createContext(c);vm.runInContext(helper+prefix,c);
 await c.totemMagicMenu(p);assert.deepEqual(calls,[],'cancel no spend');selection=0;change=()=>{selected='minecraft:book'};await c.totemMagicMenu(p);assert.deepEqual(calls,[],'held item change invalidates');
 selected='hakkai:fushi_totem';change=()=>{};await c.use({source:p,itemStack:{typeId:'hakkai:fushi_totem'}});assert.deepEqual(calls,['moon'],'actual item route reaches the totem confirmation');
+state.s=0;const mana=state.m;assert.equal(c.castMagic(p,'moon'),false);assert.equal(state.m,mana);assert.deepEqual(calls,['moon'],'exhausted spell is not invoked');
 assert.ok(!src.includes('magicItems'),'no route to removed standalone magic items');
 console.log('Actual totem item route and confirmation: cancel and held item checks (mocked)');

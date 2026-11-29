@@ -28,7 +28,7 @@ for(const g of weapons){const f=fixture(g),enemy=f.target('enemy',2);f.d.getEnti
  const f=fixture(),enemy=f.target('enemy',2);f.d.getEntities=()=>[enemy];f.swing();f.trace.record(f.p,f.target('friend',1,0,'minecraft:player'));f.run();assert.equal(f.hits.length,0,'direct friendly blocks');
 }
 {
- const f=fixture(),enemy=f.target('enemy',2);f.d.getEntities=()=>[enemy];f.s.s=0;f.swing();f.run();assert.equal(f.hits[0][1],weapons[0].damage*.55);
+ const f=fixture(),enemy=f.target('enemy',2);f.d.getEntities=()=>[enemy];f.s.s=0;assert.equal(f.swing(),false);assert.deepEqual(f.hits,[]);assert.equal(f.jobs.length,0);
 }
 for(const change of [f=>f.setHeld('minecraft:stick'),f=>f.p.dimension={id:'other'},f=>f.p.selectedSlotIndex++,f=>f.p.isValid=false,f=>f.d.isChunkLoaded=()=>false,f=>f.d.getEntitiesFromRay=()=>{throw Error('not loaded')}]){
  const f=fixture(),enemy=f.target('enemy',2);f.d.getEntities=()=>[enemy];f.swing();change(f);f.run();assert.equal(f.hits.length,0);

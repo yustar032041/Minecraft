@@ -23,6 +23,15 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "hakkai:visual_variant": {
+          "type": "int",
+          "range": [
+            0,
+            19
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },

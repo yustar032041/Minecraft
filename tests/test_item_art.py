@@ -19,7 +19,7 @@ def pixels(path):
         raise AssertionError(f'{path}: not a PNG')
     width, height, depth, color, compression, filtering, interlace = struct.unpack_from('>IIBBBBB',data,16)
     bespoke_drops = {f'hakkai_drop_element_{p.stem}.png' for p in (root / 'art_sources/mob_drop_elements').glob('*.png') if p.stem.isdigit()}
-    expected = 1024 if path.name in {'hakkai_guide.png', 'hakkai_industrial_guide.png', 'hakkai_return_stone.png'} else 512 if path.name in bespoke_drops else 128
+    expected = 1024 if path.name in {'hakkai_guide.png', 'hakkai_industrial_guide.png', 'hakkai_return_stone.png', 'hakkai_water_skiff_helm.png'} else 512 if path.name in bespoke_drops else 128
     assert (width,height,depth,color,compression,filtering,interlace) == (expected,expected,8,6,0,0,0), path
     offset, compressed = 8, bytearray()
     while offset < len(data):

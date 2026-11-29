@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_memory_pedestal",
+          "texture": "hakkai_display_lamp",
           "render_method": "opaque"
         }
       },

@@ -1,0 +1,264 @@
+import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
+import {depositToVillage} from './village_life.js';
+
+// Trial siege: deliberate opt-in, one active village per server. These tags
+// belong exclusively to this controller; native attacker AI remains in charge
+// of moving and attacking people. No explosions or inventory access here.
+export const WAR_TAG='hakkai_village_war_enemy';
+const SERIAL='hakkai:village_war_serial_v1';
+const FORCES=[['minecraft:zombie','minecraft:zombie','minecraft:pillager','minecraft:vindicator'],['minecraft:zombie','minecraft:vindicator','minecraft:pillager','minecraft:zombie','minecraft:vindicator'],['minecraft:vindicator','minecraft:zombie','minecraft:pillager','minecraft:vindicator','minecraft:zombie','minecraft:vindicator']];
+export const WAR_REALMS=Object.freeze([
+ Object.freeze({id:'realm_0',name:'草原の軍勢'}),Object.freeze({id:'realm_1',name:'霧の森の軍勢'}),
+ Object.freeze({id:'realm_2',name:'砂の軍勢'}),Object.freeze({id:'realm_3',name:'氷の軍勢'}),
+ Object.freeze({id:'realm_4',name:'雷の軍勢'}),Object.freeze({id:'realm_5',name:'地下の軍勢'}),
+ Object.freeze({id:'realm_6',name:'空の軍勢'}),Object.freeze({id:'realm_7',name:'時の軍勢'})
+]);
+export const WAR_FACTIONS=Object.freeze({mixed:'混成軍',raiders:'略奪軍',undead:'亡者軍',pandemic:'疫禍の亡者軍',...Object.fromEntries(WAR_REALMS.map(x=>[x.id,x.name]))});
+export function warPlan(faction='mixed',tier=1){
+ if(!Object.hasOwn(WAR_FACTIONS,faction)||!Number.isInteger(tier)||tier<1||tier>3)throw Error('invalid war plan');
+ const pools={mixed:['minecraft:zombie','minecraft:pillager','minecraft:vindicator'],raiders:['minecraft:pillager','minecraft:vindicator'],undead:['minecraft:zombie','minecraft:husk'],pandemic:['minecraft:zombie','minecraft:husk']};
+ const realm=/^realm_([0-7])$/.exec(faction);
+ if(realm)pools[faction]=[0,1,2].map(i=>`hakkai:foe_${realm[1]}_${i}`);
+ const forces=FORCES.map((original,w)=>{
+  const row=faction==='mixed'?original.slice():original.map((_,i)=>pools[faction][(i+w)%pools[faction].length]);
+  for(let i=1;i<tier;i++)row.push(pools[faction][(i+w)%pools[faction].length]);
+  // The last soldier of the last wave is the named captain.
+  if(w===2)row[row.length-1]=realm?pools[faction][2]:['undead','pandemic'].includes(faction)?'minecraft:husk':'minecraft:vindicator';
+  return row;
+ });
+ return {faction,tier,name:WAR_FACTIONS[faction],forces,reward:15+(tier-1)*10,loss:20+(tier-1)*8,breakBudget:12+(tier-1)*4};
+}
+
+export const WAR_BREAKABLE=new Set(['minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:dark_oak_planks','minecraft:acacia_planks','minecraft:jungle_planks','minecraft:mangrove_planks','minecraft:cherry_planks','minecraft:bamboo_planks','minecraft:cobblestone','minecraft:stone_bricks','minecraft:oak_fence','minecraft:spruce_fence','minecraft:birch_fence','minecraft:dark_oak_fence','minecraft:acacia_fence','minecraft:jungle_fence','minecraft:mangrove_fence','minecraft:cherry_fence','minecraft:cobblestone_wall','minecraft:stone_brick_wall']);
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+const supported=id=>id==='minecraft:overworld'||/^hakkai:realm_[0-7]$/.test(id);
+const validId=id=>Number.isSafeInteger(id)&&id>0;
+const tag=id=>`hakkai_war_${id}`;
+const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
+
+export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;}}){
+ let battle,spawning=false;
+ function record(t){
+  const raw=world.getDynamicProperty('hakkai:'+t.key);
+  if(raw===undefined)return townRecord(t);
+  const data=JSON.parse(String(raw));if(!data||typeof data!=='object'||!Number.isFinite(data.goods))throw Error('invalid village ledger');syncRecord(t,data);return data;
+ }
+ function save(t,data){townSave(t,data);}
+ function players(t){return t.d.getPlayers({location:t.l,maxDistance:48}).filter(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()));}
+ function citizens(t){return t.d.getEntities({families:['villager'],location:t.l,maxDistance:32,closest:32}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));}
+ function tell(t,text){try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))try{if(p.isValid){p.sendMessage(text);notice(p,text,100);}}catch{}}catch(err){report('村の戦況通知',err);}}
+ function cleanup(t,id){
+  // This only reaches loaded entities. entityLoad cleans tagged survivors later.
+  for(const e of t.d.getEntities({tags:[WAR_TAG,tag(id)]}))if(e.isValid)e.remove();
+ }
+ function recover(t){
+  if(battle?.town.key===t.key)return false;
+  const old=record(t),saved=old.warBattle;if(saved===undefined)return true;
+  if(!validId(saved.id))throw Error('invalid village battle record');
+  cleanup(t,saved.id);
+  const next={...old,warBattle:undefined,warLast:{id:saved.id,outcome:'interrupted',wave:0,broken:0,losses:0},warWins:old.warWins??0};
+  save(t,next);return true;
+ }
+ function start(t,p,options={}){
+  try{
+   if(battle||!canStart()){notice(p,'§eほかの戦争や遠征が進行中です');return false;}
+   if(!supported(t.d.id)){notice(p,'§e通常世界か八界の村で挑戦してください');return false;}
+   if(!p.isValid||p.dimension.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return false;
+   if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){notice(p,'§eピースフルまたはモブのスポーン無効では開始できません');return false;}
+   if(!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId)||!citizens(t).length){notice(p,'§e村人と読み込み済みの鐘が必要です');return false;}
+   recover(t);const old=record(t),plan=warPlan(options.faction??'mixed',options.tier??1);
+   if((old.warWins??0)<(plan.tier===3?3:plan.tier===2?1:0)){notice(p,'§e勝利を重ねると次の難度が解放されます');return false;}
+   const previous=world.getDynamicProperty(SERIAL),serial=previous===undefined?0:previous;
+   if(!Number.isSafeInteger(serial)||serial<0||serial>=Number.MAX_SAFE_INTEGER)throw Error('invalid battle serial');
+   const baseDamage=readDamage(old,t).length;
+   const id=serial+1;world.setDynamicProperty(SERIAL,id);
+   save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier}});
+   battle={id,town:t,plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),destroyed:0,losses:0,damage:[],fort:limit(old.warFort),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
+   tell(t,`§c${plan.name}（難度${plan.tier}）接近！ 30秒後に襲撃。村人や建物が実際に危険です。`);return true;
+  }catch(e){report('村の戦争開始',e);notice(p,'§e戦争を開始できません。村の記録を確認してください');return false;}
+ }
+ function end(outcome){
+  if(!battle||battle.end)return;
+  battle.end={outcome,wave:battle.wave,broken:battle.destroyed,losses:battle.losses,faction:battle.plan.faction,tier:battle.plan.tier};battle.breaches.clear();
+  tell(battle.town,`§e村の戦争 ${outcome==='victory'?'勝利':outcome==='defeat'?'敗北':'中断'}。記録を保存します。`);
+ }
+ function finish(){
+  const b=battle;if(!b?.end)return;
+  try{
+   cleanup(b.town,b.id);
+   const old=record(b.town);
+   if(old.warLast?.id!==b.id){
+    if(old.warBattle?.id!==b.id)throw Error('village battle record changed');
+    const win=b.end.outcome==='victory',lose=b.end.outcome==='defeat',goods=Math.max(0,Math.min(200,Math.floor(old.goods)+(win?b.plan.reward:lose?-(Math.max(5,b.plan.loss-b.fort*3)):0)));
+    const past=readDamage(old,b.town),merged=new Map(past.map(x=>[`${x.x},${x.y},${x.z}`,x]));
+    for(const x of b.damage)merged.set(`${x.x},${x.y},${x.z}`,x);
+    const history=Array.isArray(old.warHistory)?old.warHistory.filter(x=>x&&validId(x.id)).slice(-9):[];
+    const last={id:b.id,...b.end};history.push(last);
+    save(b.town,{...old,goods,warBattle:undefined,warLast:last,warHistory:history,warDamage:[...merged.values()].slice(-48),warWins:(Number.isSafeInteger(old.warWins)?old.warWins:0)+(win?1:0),warFort:lose?Math.max(0,limit(old.warFort)-1):limit(old.warFort)});
+   }
+   tell(b.town,'§6戦争の結果を村の台帳へ保存しました。');battle=undefined;
+  }catch(e){report('村の戦争終了と保存',e);}
+ }
+ // Recorded positions are exclusively this feature's whitelisted strikes.
+ // Reject corrupt entries instead of accepting arbitrary world edits.
+ function readDamage(data,t){
+  const entries=data.warDamage??[];if(!Array.isArray(entries)||entries.length>48)throw Error('invalid war damage list');
+  for(const x of entries)if(!x||!WAR_BREAKABLE.has(x.type)||!['x','y','z'].every(k=>Number.isSafeInteger(x[k]))||distance(x,t.l)>24)throw Error('invalid war repair position');
+  return entries;
+ }
+ function useSupplies(b){
+  const old=record(b.town),supply=Number.isSafeInteger(old.warFood)?Math.max(0,Math.min(9,old.warFood)):0;
+  if(!supply)return;
+  // Persist first, once per wave: a failed/ambiguous write cannot grant free
+  // repeated healing. Native effect failures can still spend the supply.
+  if(old.warAid?.id===b.id&&old.warAid?.wave===b.wave)return;
+  save(b.town,{...old,warFood:supply-1,warAid:{id:b.id,wave:b.wave}});
+  let helped=0;for(const v of citizens(b.town))try{v.addEffect('regeneration',160,{amplifier:0,showParticles:false});helped++;}catch{}
+  tell(b.town,`§a救護物資を1使用。村人${helped}人に再生を試みました。`);
+ }
+ function repair(p,t,container,expected){
+  try{
+   if(battle||!p?.isValid||p.dimension?.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return 'unavailable';
+   const old=record(t),entries=readDamage(old,t);if(!entries.length)return 'empty';
+   const d=t.d;
+   for(let i=0;i<entries.length;i++){
+    const target=entries[i];if(!expected||!['x','y','z','type'].every(k=>target[k]===expected[k]))continue;const at={x:target.x,y:target.y,z:target.z};
+    if(!d.isChunkLoaded(at)||!d.getBlock(at)?.isAir)continue;
+    const center={x:at.x+.5,y:at.y+.5,z:at.z+.5};
+    if(d.getPlayers({location:center,maxDistance:1.5}).length||d.getEntities({location:center,maxDistance:1.5}).length)continue;
+    const next={...old,warDamage:entries.filter((_,n)=>n!==i)};
+    const ok=depositToVillage(container,target.type,1,()=>{
+     if(!d.isChunkLoaded(at)||!d.getBlock(at)?.isAir)throw Error('repair location changed');
+     d.getBlock(at).setType(target.type);save(t,next);
+    },report,()=>{
+     if(!d.isChunkLoaded(at))throw Error('repair location unloaded during rollback');
+     const current=d.getBlock(at);if(current?.typeId===target.type)current.setType('minecraft:air');else if(!current?.isAir)throw Error('repair position changed during rollback');
+     save(t,old);
+    });
+    return ok?'repaired':'failed';
+   }
+   return 'blocked';
+  }catch(err){report('戦争の建材修復',err);return 'failed';}
+ }
+ function damageList(t){return readDamage(record(t),t).map(x=>({...x}));}
+ function pruneDamage(t){
+  if(battle)return 0;const old=record(t),entries=readDamage(old,t),keep=entries.filter(x=>{
+   try{return !t.d.isChunkLoaded(x)||t.d.getBlock(x)?.isAir!==false;}catch{return true;}
+  });
+  if(entries.length!==keep.length)save(t,{...old,warDamage:keep});return entries.length-keep.length;
+ }
+ function onDeath({deadEntity,damageSource}){
+  const b=battle;if(!b||b.end||!deadEntity)return;
+  if(b.enemies.has(deadEntity.id)){b.enemies.delete(deadEntity.id);b.breaches.delete(deadEntity.id);return;}
+  if((deadEntity.typeId==='minecraft:villager'||deadEntity.typeId==='minecraft:villager_v2')&&deadEntity.dimension?.id===b.town.d.id&&distance(deadEntity.location,b.town.l)<=32){
+   let source=damageSource?.damagingEntity?.id;
+   if(!b.enemies.has(source))try{source=damageSource?.damagingProjectile?.getComponent('minecraft:projectile')?.owner?.id;}catch{}
+   if(b.enemies.has(source)){b.losses++;tell(b.town,'§c敵軍の攻撃で村人が倒れました！');}
+  }
+ }
+ // Poison is not contagious and never converts mobs: only a direct hit from
+ // a tracked pandemic attacker may affect a player or villager. Preserve any
+ // stronger/longer existing effect and cap the per-battle cooldown map.
+ function onHurt({hurtEntity:target,damageSource:source}){
+  const b=battle;if(!b||b.end||b.plan.faction!=='pandemic'||source?.cause!==EntityDamageCause.entityAttack||!b.enemies.has(source.damagingEntity?.id)||!target?.isValid||!['minecraft:player','minecraft:villager','minecraft:villager_v2'].includes(target.typeId))return;
+  try{
+   if(target.typeId==='minecraft:player'&&![GameMode.Survival,GameMode.Adventure].includes(target.getGameMode()))return;
+   const t=system.currentTick,cd=b.infectionCooldowns;if(t<(cd.get(target.id)??0))return;
+   for(const [id,until] of cd)if(until<=t)cd.delete(id);if(cd.size>=64&&!cd.has(target.id))return;
+   const old=target.getEffect('poison');if(old&&(old.amplifier>0||old.amplifier===0&&old.duration>=100))return;
+   target.addEffect('poison',100,{amplifier:0,showParticles:true});cd.set(target.id,t+200);
+  }catch(err){report('疫禍の感染効果',err);}
+ }
+ function stopPandemic(t){if(!battle||battle.end||(t&&battle.town.key!==t.key)||battle.plan.faction!=='pandemic')return false;end('interrupted');return true;}
+ function onLoad(e){try{if(e?.isValid&&e.hasTag(WAR_TAG)&&!spawning&&!battle?.enemies.has(e.id))e.remove();}catch(err){report('村の戦争残敵の除去',err);}}
+ function spawn(b,t){
+  const d=b.town.d,c=b.town.l,offsets=[[16,0],[-16,0],[0,16],[0,-16],[13,13],[-13,13],[13,-13],[-13,-13]];
+  for(let i=0;i<offsets.length;i++){
+   const [x,z]=offsets[(i+b.wave+b.pending.length)%offsets.length],candidate={x:c.x+x,y:c.y,z:c.z+z};
+   if(!d.isChunkLoaded(candidate))continue;
+   const at=safeNear(d,candidate,2);if(!at||distance(at,c)<12||distance(at,c)>24||!d.isChunkLoaded(at))continue;
+   if(d.getPlayers({location:at,maxDistance:5}).length||d.getEntities({families:['villager'],location:at,maxDistance:4}).length)continue;
+   const type=b.pending[0];let e;
+   try{
+    spawning=true;e=d.spawnEntity(type,at);if(!e?.isValid)throw Error('spawned attacker unavailable');
+    e.addTag(WAR_TAG);e.addTag(tag(b.id));
+    // Only the explicitly enabled pandemic uses these enhanced vanilla mobs.
+    // Failed setup removes the entity instead of silently spawning a weak one.
+    if(b.plan.faction==='pandemic'){
+     const captain=b.wave===3&&b.pending.length===1;
+     e.addEffect('health_boost',12000,{amplifier:captain?45:30,showParticles:false});
+     e.addEffect('resistance',12000,{amplifier:captain?2:1,showParticles:false});
+     e.addEffect('strength',12000,{amplifier:2,showParticles:false});
+     e.addEffect('fire_resistance',12000,{amplifier:0,showParticles:false});
+     const health=e.getComponent('minecraft:health');if(!health||!Number.isFinite(health.effectiveMax))throw Error('pandemic health unavailable');health.setCurrentValue(health.effectiveMax);
+     e.nameTag=captain?'§4疫禍の亡者隊長':'§c疫禍の亡者';
+    }
+    // Only these opt-in raid participants get a native villager target. The
+    // ordinary wild creatures keep their original player-only targeting.
+    if(/^hakkai:foe_[0-7]_[0-2]$/.test(type))e.triggerEvent('hakkai:village_war');
+    if(b.wave===3&&b.pending.length===1){
+     try{e.nameTag=`§c${b.plan.name}の隊長`;if(b.plan.tier>1)e.addEffect('strength',12000,{amplifier:b.plan.tier-2,showParticles:false});}catch{}
+     tell(b.town,`§4${b.plan.name}の隊長が出現！`);
+    }
+    b.enemies.set(e.id,e);b.pending.shift();b.next=t+30;return true;
+   }catch(err){try{if(e?.isValid)e.remove();}catch{}report('敵軍の出現',err);return false;}finally{spawning=false;}
+  }
+  return false;
+ }
+ function strikeStructures(b,t){
+  const d=b.town.d;if(world.gameRules.mobGriefing!==true||b.destroyed>=Math.max(3,b.plan.breakBudget-b.fort*2)||b.baseDamage+b.damage.length>=48)return;
+  for(const [id,q] of b.breaches){
+   if(t<q.at)continue;b.breaches.delete(id);const e=b.enemies.get(id);
+   try{
+    if(!e?.isValid||!d.isChunkLoaded(q.pos)||distance(e.location,q.pos)>2.5||distance(q.pos,b.town.l)>24)continue;
+    const block=d.getBlock(q.pos);if(block?.typeId!==q.type||!WAR_BREAKABLE.has(block.typeId)||world.gameRules.mobGriefing!==true)continue;
+    // Persist a repair candidate before the destructive write. An interruption
+    // can leave a candidate for a block that was never destroyed; prune it only
+    // on explicit request, never overwrite an occupied position.
+    const old=record(b.town),entries=readDamage(old,b.town),candidate={...q.pos,type:q.type};
+    if(entries.length>=48)return;
+    save(b.town,{...old,warDamage:[...entries.filter(x=>x.x!==q.pos.x||x.y!==q.pos.y||x.z!==q.pos.z),candidate]});
+    b.destroyed++;b.damage.push(candidate);block.setType('minecraft:air');b.cooldowns.set(id,t+120);
+    try{d.spawnParticle('minecraft:basic_smoke_particle',{x:q.pos.x+.5,y:q.pos.y+.5,z:q.pos.z+.5});}catch{}
+    try{d.playSound('dig.stone',q.pos,{volume:.7});}catch{}
+    if(b.destroyed>=Math.max(3,b.plan.breakBudget-b.fort*2)||b.baseDamage+b.damage.length>=48)return;
+   }catch(err){report('敵軍の破壊攻撃',err);end('interrupted');return;}
+  }
+  // One announced strike at a time; no remote or arbitrary block searches.
+  if(b.breaches.size)return;
+  for(const [id,e] of b.enemies){
+   if(!e.isValid||t<(b.cooldowns.get(id)??0))continue;
+   const pos=e.location,x=Math.floor(pos.x),y=Math.floor(pos.y),z=Math.floor(pos.z);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const dy of [0,1])try{
+    const q={x:x+dx,y:y+dy,z:z+dz};if(!d.isChunkLoaded(q)||distance(q,b.town.l)>24||distance(pos,q)>2.5)continue;
+    const block=d.getBlock(q);if(!WAR_BREAKABLE.has(block?.typeId))continue;
+    b.breaches.set(id,{pos:q,type:block.typeId,at:t+40});
+    try{e.playAnimation('animation.humanoid.attack');}catch{}
+    try{d.spawnParticle('minecraft:basic_smoke_particle',{x:q.x+.5,y:q.y+.6,z:q.z+.5});}catch{}
+    tell(b.town,'§c敵軍が近くの壁や建材を攻撃！ 2秒後に破壊されます。');return;
+   }catch{}
+  }
+ }
+ function tick(t){
+  const b=battle;if(!b)return;if(b.end){finish();return;}
+  try{
+   const d=b.town.d;if(t>=b.deadline){end('defeat');return;}if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){end('interrupted');return;}
+   if(!d.isChunkLoaded(b.town.l)){end('interrupted');return;}
+   if(!['minecraft:bell','hakkai:town_bell'].includes(d.getBlock(b.town.l)?.typeId)||!citizens(b.town).length){end('defeat');return;}
+   if(!players(b.town).length){b.emptySince??=t;if(t-b.emptySince>=600){end('defeat');return;}}else b.emptySince=undefined;
+   for(const e of b.enemies.values())if(!e.isValid){end('interrupted');return;}
+   if(b.phase==='warning'&&t>=b.next){b.phase='wave';b.wave=1;b.pending=b.plan.forces[0].slice();b.next=t;useSupplies(b);tell(b.town,'§c敵軍の第一陣が襲来！');}
+   if(b.phase!=='wave')return;
+   if(b.pending.length&&b.enemies.size<5&&t>=b.next){
+    if(!spawn(b,t)){b.failures=(b.failures??0)+1;b.next=t+40;if(b.failures>=15){end('interrupted');return;}}else b.failures=0;
+   }
+   strikeStructures(b,t);if(b.end)return;
+   if(!b.pending.length&&!b.enemies.size){
+    if(b.wave>=b.plan.forces.length){end(b.plan.faction==='pandemic'&&!players(b.town).length?'interrupted':'victory');return;}
+    b.wave++;b.pending=b.plan.forces[b.wave-1].slice();b.next=t+100;useSupplies(b);tell(b.town,`§e次は第${b.wave}陣。5秒後に出現します。`);
+   }
+  }catch(e){report('村の戦争進行',e);end('interrupted');}
+ }
+ function status(t){const b=battle;if(b?.town.key!==t.key)return undefined;return b.end?'結果の保存中':b.phase==='warning'?`敵軍接近・${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}陣 残${b.pending.length+b.enemies.size}体 / 破壊${b.destroyed} / 村人被害${b.losses}`;}
+ return {start,tick,onDeath,onHurt,onLoad,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
+}

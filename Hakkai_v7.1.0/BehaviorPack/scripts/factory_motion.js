@@ -6,7 +6,7 @@ const FRAME=new Set(['hakkai:gantry_frame','hakkai:gantry_panel','hakkai:gantry_
 const colors='white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split(' ');
 const woods='oak spruce birch jungle acacia dark_oak mangrove cherry bamboo pale_oak'.split(' ');
 const vanilla=['stone','cobblestone','stone_bricks','brick_block','glass','tinted_glass','smooth_stone','sandstone','red_sandstone','deepslate','cobbled_deepslate','deepslate_bricks','deepslate_tiles','calcite','tuff','quartz_block','prismarine','sea_lantern',...woods.map(w=>w+'_planks'),...colors.flatMap(c=>[c+'_concrete',c+'_wool',c+'_terracotta',c+'_stained_glass'])];
-const custom=['abyssal_stone','aether_stone','clockstone','cloudstone','copper_slate','frost_crystal','frost_stone','mirror_ice','moonstone','red_dune_stone','fluid_tank','fluid_pipe'];
+const custom=['abyssal_stone','aether_stone','clockstone','cloudstone','copper_slate','frost_crystal','frost_stone','mirror_ice','moonstone','red_dune_stone','fluid_tank','fluid_pipe','gallery_floor','gallery_wall','gallery_ceiling','display_column','display_frame','display_tile','display_lamp',...['meadow','mist','dune','frost','thunder','garden','cloud','time'].map(x=>'realm_gallery_'+x),...['windstone','mossstone','sandstone','iceglass','thunderstone','moonstone','cloudstone','clockstone'].map(x=>'ruin_'+x)];
 export const PAYLOAD=new Set([...vanilla.map(x=>'minecraft:'+x),...custom.map(x=>'hakkai:'+x)]);
 export const at=(p,v,n=1)=>({x:p.x+v[0]*n,y:p.y+v[1]*n,z:p.z+v[2]*n});
 export const key=p=>`${p.x},${p.y},${p.z}`;
@@ -41,19 +41,31 @@ function same(block,expected){
  const a=block.permutation.getAllStates(),b=expected.states,ak=Object.keys(a),bk=Object.keys(b);
  return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&a[k]===b[k]);
 }
-// Destination must be empty or part of this structure. Never carry entities.
-// Revalidate before each write and undo only mutations still matching ours.
-// Best effort only: matching replacements, concurrent changes, unloaded blocks,
-// liquids, failed rollback and process crashes cannot be made atomic here.
-export function moveStructure({d,parts,dest,control,report=()=>{}}){
+// Capture source/controller states for the read-only survey; a later identical
+// replacement remains indistinguishable, as in the actual movement code.
+export function captureMotionSnapshot(parts,control){
+ return [{p:control.p,...snapshot(control.old,control.id)},...parts.map(part=>({p:part.p,...snapshot(part.permutation,part.id)}))];
+}
+export function matchesMotionSnapshot(d,expected){return expected.every(value=>same(loaded(d,value.p),value));}
+// Shared read-only collision check: the survey uses exactly the same air and
+// entity envelope as movement. It cannot guarantee a later movement will work.
+export function inspectMotionSpace({d,parts,dest,control}){
  const sourceKeys=new Set(parts.map(q=>key(q.p))),destinationKeys=new Set();
  if(!control||sourceKeys.has(key(control.p)))return {ok:false,reason:'blocked'};
- for(const part of dest){const k=key(part.p);if(k===key(control.p)||destinationKeys.has(k))return {ok:false,reason:'blocked'};destinationKeys.add(k);const block=loaded(d,part.p);if(!sourceKeys.has(k)&&block.typeId!=='minecraft:air')return {ok:false,reason:'blocked'};}
+ for(const part of dest){const k=key(part.p);if(k===key(control.p)||destinationKeys.has(k))return {ok:false,reason:'blocked',at:part.p};destinationKeys.add(k);const block=loaded(d,part.p);if(!sourceKeys.has(k)&&block.typeId!=='minecraft:air')return {ok:false,reason:'blocked',at:part.p,block:block.typeId};}
  const points=[...parts.map(x=>x.p),...dest.map(x=>x.p)];
  const min={x:Math.min(...points.map(x=>x.x))-2,y:Math.min(...points.map(x=>x.y))-2,z:Math.min(...points.map(x=>x.z))-2};
  const max={x:Math.max(...points.map(x=>x.x))+3,y:Math.max(...points.map(x=>x.y))+4,z:Math.max(...points.map(x=>x.z))+3};
  const center={x:(min.x+max.x)/2,y:(min.y+max.y)/2,z:(min.z+max.z)/2};const radius=Math.hypot(max.x-min.x,max.y-min.y,max.z-min.z)/2;
  if(d.getEntities({location:center,maxDistance:radius}).some(e=>e.typeId!=='hakkai:kinetic_visual'&&e.location.x>=min.x&&e.location.x<=max.x&&e.location.y>=min.y&&e.location.y<=max.y&&e.location.z>=min.z&&e.location.z<=max.z))return {ok:false,reason:'entity'};
+ return {ok:true};
+}
+// Destination must be empty or part of this structure. Never carry entities.
+// Revalidate before each write and undo only mutations still matching ours.
+// Best effort only: matching replacements, concurrent changes, unloaded blocks,
+// liquids, failed rollback and process crashes cannot be made atomic here.
+export function moveStructure({d,parts,dest,control,report=()=>{}}){
+ const probe=inspectMotionSpace({d,parts,dest,control});if(!probe.ok)return {ok:false,reason:probe.reason};
  const expected=new Map();
  for(const part of parts)expected.set(key(part.p),{p:part.p,...snapshot(part.permutation,part.id)});
  for(const part of dest){const k=key(part.p);if(expected.has(k))continue;

@@ -1,0 +1,14 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.hakkai.bow.draw_first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "position": [-1.5, 2.0, -4.0],
+          "rotation": [-48.0, 8.0, 35.0]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:kingdom_merchant",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/kingdom_merchant"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.kingdom_merchant"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ]
+    }
+  }
+}

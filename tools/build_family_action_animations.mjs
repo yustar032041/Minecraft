@@ -3,6 +3,8 @@
 // The resulting data is not 225 separately hand-animated moves and has not
 // been validated in the Bedrock client. Use --write or --check.
 import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {catalogFamilyMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_families.js';
 import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
 const out='Hakkai_v7.1.0/ResourcePack/animations/action_families.animation.json';
@@ -80,8 +82,11 @@ function build(){
  }
  return JSON.stringify({format_version:'1.8.0',animations},null,2)+'\n';
 }
-const result=build();
-if(process.argv[2]==='--write')fs.writeFileSync(out,result);
-else if(process.argv[2]==='--check'){if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==result)throw Error('Family animation output stale');}
-else throw Error('Pass --write or --check');
-console.log(`${Object.keys(assignments).length} families and 10 special weapons, 245 timing variants; client rendering unverified`);
+export {assignments,poses,base};
+if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const result=build();
+ if(process.argv[2]==='--write')fs.writeFileSync(out,result);
+ else if(process.argv[2]==='--check'){if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==result)throw Error('Family animation output stale');}
+ else throw Error('Pass --write or --check');
+ console.log(`${Object.keys(assignments).length} families and 10 special weapons, 245 timing variants; client rendering unverified`);
+}

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import {setupAirDash} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_dash.js';
 import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
 import {GameMode} from '@minecraft/server';
-function fixture(){
+function fixture(onStart=()=>{}){
  let mv={x:0,y:0};const impulses=[],notices=[],particles=[],animations=[],checks=[];
  const d={id:'realm',isChunkLoaded:()=>true,getBlock:pos=>{checks.push(pos);return {isAir:true};},spawnParticle:(...v)=>particles.push(v)};
  const p={id:'p',typeId:'minecraft:player',isValid:true,isOnGround:true,isSneaking:false,isSwimming:false,isGliding:false,isFlying:false,dimension:d,location:{x:.5,y:80,z:.5},getGameMode:()=>GameMode.Survival,getComponent:()=>undefined,inputPermissions:{isPermissionCategoryEnabled:()=>true},inputInfo:{getMovementVector:()=>mv},getVelocity:()=>({x:0,y:-.2,z:0}),getViewDirection:()=>({x:2,y:-.5,z:0}),applyImpulse:x=>impulses.push(x),playAnimation:(...x)=>animations.push(x),playSound:()=>{}};
- const s={s:50,menu:false,busy:false},ctrl=setupAirDash({notice:(...args)=>notices.push(args)});
+ const s={s:50,menu:false,busy:false},ctrl=setupAirDash({onStart,notice:(...args)=>notices.push(args)});
  const set=(x,y)=>mv={x,y};return {p,s,d,ctrl,set,impulses,notices,particles,animations,checks};
 }
 function arm(f,t=0){f.p.isOnGround=true;f.ctrl.tick(f.p,f.s,t);f.p.isOnGround=false;f.set(0,0);f.ctrl.tick(f.p,f.s,t+1);}
@@ -64,3 +64,5 @@ console.log('Air dash: gesture, rearming, safe path, costs, permissions, isolati
  const f=fixture();f.p.getViewDirection=()=>({x:0,y:-1,z:0});f.p.getRotation=()=>({x:90,y:0});arm(f);tap(f);
  assert.equal(f.impulses.length,1);assert.equal(f.impulses[0].z,1.5,'vertical view uses yaw');
 }
+
+{let starts=0;const f=fixture(()=>starts++);arm(f);f.s.s=14;tap(f);assert.equal(starts,0);f.s.s=30;f.set(0,0);f.ctrl.tick(f.p,f.s,5);tap(f,6);assert.equal(starts,1);}

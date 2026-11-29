@@ -6,13 +6,15 @@ const at=(p,d)=>({x:p.x+d[0],y:p.y+d[1],z:p.z+d[2]});
 const key=p=>`${p.x},${p.y},${p.z}`;
 function get(d,p){try{if(!d.isChunkLoaded(p))return undefined;return d.getBlock(p);}catch{return undefined;}}
 export function hasAdjacentWater(d,p){return DIRS.some(v=>get(d,at(p,v))?.typeId==='minecraft:water');}
+export function hasAdjacentLavaSource(d,p){return DIRS.some(v=>{try{const b=get(d,at(p,v));return b?.typeId==='minecraft:lava'&&b.permutation?.getState('liquid_depth')===0;}catch{return false;}});}
 function generatorWorks(d,b){
+ if(b.typeId==='hakkai:geothermal_engine')return hasAdjacentLavaSource(d,b.location);
  if(b.typeId==='hakkai:water_wheel')return hasAdjacentWater(d,b.location);
  if(b.typeId!=='hakkai:wind_rotor'||b.y<64)return false;
  try{return !d.getBlockFromRay({x:b.x+.5,y:b.y+1.01,z:b.z+.5},{x:0,y:1,z:0},{maxDistance:32});}catch{return false;}
 }
 const LOAD={farm_harvester:32,farm_fertilizer:24,farm_planter:24,item_extractor:16,item_extractor_west:16,item_extractor_north:16,item_extractor_south:16,item_extractor_up:16,item_extractor_down:16,mill:32,miner:64,kiln:32,crusher:32,washer:24,press:48,saw:24,compressor:32,sorter:16,mixer:48,assembler:40,filter_router:16,bearing:32,gantry:32,gantry_west:32,gantry_north:32,gantry_south:32,gantry_up:32,gantry_down:32,fluid_basin:32,fluid_loader:16,fluid_pump:16,fluid_pump_west:16,fluid_pump_north:16,fluid_pump_south:16,fluid_pump_up:16,fluid_pump_down:16};
-const GEN={wind_rotor:128,water_wheel:192};
+const GEN={wind_rotor:128,water_wheel:192,geothermal_engine:256};
 const CONDUCTORS=new Set(['shaft','clutch',...Object.keys(LOAD),...Object.keys(GEN)]);
 export function clutchEnabled(block){try{return block.permutation.getState('hakkai:engaged')===1;}catch{return false;}}
 export function toggleClutch(block){try{const on=!clutchEnabled(block);block.setPermutation(block.permutation.withState('hakkai:engaged',on?1:0));return on;}catch{return undefined;}}
@@ -75,7 +77,9 @@ export function factoryRecipe(kind,id){
   if(m)return [`minecraft:${m[1]}_ingot`,1,1];
  }
  if(kind==='kiln'){
-  const outputs={'minecraft:sand':'minecraft:glass','minecraft:red_sand':'minecraft:glass','minecraft:potato':'minecraft:baked_potato','minecraft:beef':'minecraft:cooked_beef','minecraft:porkchop':'minecraft:cooked_porkchop','minecraft:chicken':'minecraft:cooked_chicken','minecraft:cod':'minecraft:cooked_cod','minecraft:salmon':'minecraft:cooked_salmon','minecraft:clay_ball':'minecraft:brick'};
+  // Non-fuel items and ordinary logs; input and any extra fuel are charged separately.
+  if(/^minecraft:(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry)_log$/.test(id))return ['minecraft:charcoal',1,1];
+  const outputs={'minecraft:cobblestone':'minecraft:stone','minecraft:stone':'minecraft:smooth_stone','minecraft:mutton':'minecraft:cooked_mutton','minecraft:rabbit':'minecraft:cooked_rabbit','minecraft:chorus_fruit':'minecraft:popped_chorus_fruit','minecraft:sand':'minecraft:glass','minecraft:red_sand':'minecraft:glass','minecraft:potato':'minecraft:baked_potato','minecraft:beef':'minecraft:cooked_beef','minecraft:porkchop':'minecraft:cooked_porkchop','minecraft:chicken':'minecraft:cooked_chicken','minecraft:cod':'minecraft:cooked_cod','minecraft:salmon':'minecraft:cooked_salmon','minecraft:clay_ball':'minecraft:brick','minecraft:kelp':'minecraft:dried_kelp','minecraft:cactus':'minecraft:green_dye'};
   if(outputs[id])return [outputs[id],1,1];
  }
  if(kind==='compressor'){
@@ -96,10 +100,10 @@ export function factoryRecipe(kind,id){
  const crushed=id.match(/^hakkai:crushed_(iron|gold|copper)$/);
  if(kind==='washer'&&crushed)return [`hakkai:washed_${crushed[1]}`,1,1];
  const recipes={
-  crusher:{'minecraft:cobblestone':['minecraft:gravel',1,1],'minecraft:gravel':['minecraft:sand',1,1],'minecraft:bone':['minecraft:bone_meal',1,3]},
+  crusher:{'minecraft:sugar_cane':['minecraft:sugar',1,2],'minecraft:cobblestone':['minecraft:gravel',1,1],'minecraft:gravel':['minecraft:sand',1,1],'minecraft:bone':['minecraft:bone_meal',1,3]},
   washer:{'minecraft:gravel':['minecraft:flint',1,1],'minecraft:sand':['minecraft:clay_ball',1,1]},
-  press:{'minecraft:clay_ball':['minecraft:clay',4,1],'minecraft:sand':['minecraft:sandstone',4,1],'minecraft:iron_ingot':['minecraft:iron_nugget',1,9],'minecraft:gold_ingot':['minecraft:gold_nugget',1,9]},
-  saw:{'minecraft:oak_log':['minecraft:oak_planks',1,4],'minecraft:spruce_log':['minecraft:spruce_planks',1,4],'minecraft:birch_log':['minecraft:birch_planks',1,4],'minecraft:jungle_log':['minecraft:jungle_planks',1,4],'minecraft:acacia_log':['minecraft:acacia_planks',1,4],'minecraft:dark_oak_log':['minecraft:dark_oak_planks',1,4],'minecraft:mangrove_log':['minecraft:mangrove_planks',1,4],'minecraft:cherry_log':['minecraft:cherry_planks',1,4]}
+  press:{'minecraft:sugar_cane':['minecraft:paper',3,3],'minecraft:wheat':['minecraft:hay_block',9,1],'minecraft:dried_kelp':['minecraft:dried_kelp_block',9,1],'minecraft:clay_ball':['minecraft:clay',4,1],'minecraft:sand':['minecraft:sandstone',4,1],'minecraft:iron_ingot':['minecraft:iron_nugget',1,9],'minecraft:gold_ingot':['minecraft:gold_nugget',1,9]},
+  saw:{'minecraft:bamboo':['minecraft:stick',2,4],'minecraft:oak_log':['minecraft:oak_planks',1,4],'minecraft:spruce_log':['minecraft:spruce_planks',1,4],'minecraft:birch_log':['minecraft:birch_planks',1,4],'minecraft:jungle_log':['minecraft:jungle_planks',1,4],'minecraft:acacia_log':['minecraft:acacia_planks',1,4],'minecraft:dark_oak_log':['minecraft:dark_oak_planks',1,4],'minecraft:mangrove_log':['minecraft:mangrove_planks',1,4],'minecraft:cherry_log':['minecraft:cherry_planks',1,4]}
  };
  return recipes[kind]?.[id];
 }

@@ -49,6 +49,22 @@ export function setupExpeditionRecords(ctx){
    return `今いる場所から${direction}へ水平約${Math.round(dist)}ブロック（記録範囲まで約${Math.max(0,Math.ceil(dist-16))}ブロック）。今の高さY ${Math.floor(l.y)}。安全な経路の案内ではありません。`;
   }catch{return '現在地を確認できません。';}
  }
+ // Bounded on-demand hint: only the player's current realm and unrecorded
+ // coordinates. This does not scan chunks, generate terrain, or award records.
+ function nearestCandidate(p){
+  try{
+   const id=p.dimension.id;if(!id.startsWith(ns+'realm_'))return {reason:'八界に入ると、その界の近い未発見地点を表示します。'};
+   const realm=Number(id.slice((ns+'realm_').length)),l=p.location;
+   if(!Number.isInteger(realm)||realm<0||realm>7||![l.x,l.y,l.z].every(Number.isFinite))return {reason:'現在地を確認できません。'};
+   const candidates=realms.filter(s=>s.realm===realm&&!has(p,s.id)).map(s=>{let pt;try{pt=coordinates(s);}catch{}return {s,pt,d:pt&&Number.isFinite(pt.x)&&Number.isFinite(pt.z)?Math.hypot(pt.x-l.x,pt.z-l.z):Infinity};}).filter(x=>Number.isFinite(x.d)).sort((a,b)=>a.d-b.d||a.s.id-b.s.id);
+   if(!candidates.length){const remaining=realms.some(s=>s.realm===realm&&!has(p,s.id));return {reason:remaining?'未発見地点の座標を確認できません。':'この界の9地点はすべて記録済みです。'};}
+   return candidates[0];
+  }catch{return {reason:'現在地を確認できません。'};}
+ }
+ function nearestHint(p){
+  const {s,pt,reason}=nearestCandidate(p);if(reason)return reason;
+  return `${s.name}（X ${pt.x} / Z ${pt.z}）\n${approach(p,s,pt)}\n座標への距離順であり、遺跡の存在・安全・道のりを保証しません。`;
+ }
  function ready(s,pt){
   if(s.index<3)return true;
   return Boolean(pt&&frontierWorlds?.isGenerated(s.realm,pt));
@@ -89,10 +105,14 @@ export function setupExpeditionRecords(ctx){
   const count=total(p), progress=realmProgress(p);
   const completed=progress.filter(r=>r.found===r.total).length;
   const overview=progress.map(r=>`${r.found===r.total?'§a◆':'§7◇'} ${r.name}：${r.found}/9`).join('\n');
-  const rows=realms.map(s=>[`${has(p,s.id)?'◆':'◇'} ${s.realmName}｜${s.name}`]);
-  const index=await paged(p,'八界巡礼帳・72地点の記録',`全体進捗：${count}/72（${Math.floor(count/72*100)}%）\n全地点発見：${completed}/8界\n\n【界ごとの記録】\n${overview}\n\n各界の拠点から大遠征地、外縁地帯へと記録が続きます。座標の水平16ブロック以内・高さ24～152で報酬と記録を一緒に受け取ります。目印の建物がない場合もあります。持ち物が満杯なら空きを作り、地点にとどまるか後で戻ってね。`,rows);
-  if(!Number.isInteger(index)||index<0||index>=realms.length||p.isValid===false)return;
-  const s=realms[index],pt=coordinates(s),generated=ready(s,pt);
+  const rows=[['§b今の界で近い未発見地点を開く'],...realms.map(s=>[`${has(p,s.id)?'◆':'◇'} ${s.realmName}｜${s.name}`])];
+  const index=await paged(p,'八界巡礼帳・72地点の記録',`全体進捗：${count}/72（${Math.floor(count/72*100)}%）\n全地点発見：${completed}/8界\n\n【今の界で近い未発見地点】\n${nearestHint(p)}\n\n【界ごとの記録】\n${overview}\n\n各界の拠点から大遠征地、外縁地帯へと記録が続きます。座標の水平16ブロック以内・高さ24～152で報酬と記録を一緒に受け取ります。目印の建物がない場合もあります。持ち物が満杯なら空きを作り、地点にとどまるか後で戻ってね。`,rows);
+  if(!Number.isInteger(index)||index<0||index>realms.length||p.isValid===false)return;
+  // Recalculate after the asynchronous UI: position, dimension and progress
+  // can all change while the menu is open. Never grant a discovery here.
+  const nearest=index===0?nearestCandidate(p):undefined;
+  if(nearest?.reason)return simple(p,'近い未発見地点',nearest.reason+'\n安全な経路や地点の存在は保証しません。');
+  const s=nearest?.s??realms[index-1];let pt;try{pt=nearest?.pt??coordinates(s);}catch{}const generated=ready(s,pt);
   return simple(p,`${s.realmName}｜${s.name}`,`${has(p,s.id)?'§a発見済み':'§7未発見'}\n\n${s.clue}\n目標座標：X ${pt?.x??'不明'} / Z ${pt?.z??'不明'}。水平16ブロック以内、高さ24～152。建物や足場が必ずあるとは限りません。\n${approach(p,s,pt)}\n\n${s.index<3?'界の入口付近にある探索地点です。':s.index<6?(generated?'大遠征地の生成済み地点です。':'旧地形・対象区画の生成記録はありません。'):(generated?'外縁地帯の生成済み地点です。':'旧地形・対象区画の生成記録はありません。')}`);
  }
  return {tick,journal,count:total,clear:id=>nextScan.delete(id)};

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build eight isolated king summons from the approved guardian rigs/textures.
+"""Build eight isolated king summons using individually baked appearances and compatible guardian rigs.
 
 Provisional implementation values are not a balance pass. These are separate
 IDs and families, without normal guardian loot, XP, boss bar or challenge state.
@@ -20,9 +20,12 @@ for realm in range(8):
    c['minecraft:timer']={'looping':False,'time':{'min':60,'max':60},'time_down_event':{'event':'hakkai:retire','target':'self'}}
    node['component_groups']={'hakkai:expired':{'minecraft:instant_despawn':{}}}
    node['events']={'hakkai:retire':{'add':{'component_groups':['hakkai:expired']}}}
-  else:node['description'].pop('spawn_egg',None)
+  else:
+   node['description'].pop('spawn_egg',None)
+   node['description']['geometry']['default']=f'geometry.hakkai.king_guardian_{realm}'
+   node['description']['textures']['default']=f'textures/entity/king_guardian_{realm}'
   path=root/pack/folder/(f'king_guardian_{realm}'+('.json' if pack=='BehaviorPack' else '.entity.json'))
   text=json.dumps(base,ensure_ascii=False,indent=2)+'\n'
   if a.write:path.write_text(text)
   elif not path.exists() or path.read_text()!=text:raise SystemExit('stale: '+str(path))
-print('8 isolated king guardian assets: existing texture and rig, no normal loot/XP; provisional')
+print('8 isolated king guardian assets: separate appearances, compatible animation rig, no normal loot/XP; provisional')

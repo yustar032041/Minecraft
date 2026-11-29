@@ -4,7 +4,7 @@ import { isCombatTarget } from './combat_resonance.js';
 const RANGE={'剣':10,'斧':8,'槍':13};
 const add=(a,v,n)=>({x:a.x+v.x*n,y:a.y+v.y*n,z:a.z+v.z*n});
 const length=(v)=>Math.hypot(v.x,v.y,v.z);
-export function prepareCombatRay(p,range,accept=isCombatTarget,from,aim){
+export function prepareCombatRay(p,range,accept=isCombatTarget,from,aim,ignoredIds){
  if(!Number.isFinite(range)||range<=0||!p?.isValid)return undefined;
  try{
   const d=p.dimension,origin=from??p.getHeadLocation(),raw=aim??p.getViewDirection(),n=length(raw);
@@ -19,7 +19,7 @@ export function prepareCombatRay(p,range,accept=isCombatTarget,from,aim){
    limit=Math.max(0,Math.min(range,length({x:block.x+f.x-origin.x,y:block.y+f.y-origin.y,z:block.z+f.z-origin.z})-.05));
   }
   const hits=d.getEntitiesFromRay(origin,direction,{maxDistance:range,ignoreBlockCollision:false});
-  const others=hits.filter(h=>h.entity?.isValid&&h.entity.id!==p.id);
+  const others=hits.filter(h=>h.entity?.isValid&&h.entity.id!==p.id&&!ignoredIds?.has(h.entity.id));
   // Unknown distances cannot establish that a friendly is behind a target.
   if(others.some(h=>!Number.isFinite(h.distance)||h.distance<0))return undefined;
   const ordered=others.filter(h=>h.distance<=limit).sort((a,b)=>a.distance-b.distance),first=ordered[0];

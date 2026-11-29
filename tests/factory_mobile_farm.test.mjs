@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {gantryStep,gantryAutoTick,gantryState,setGantryMode,armGantry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
+import {gantryStep,gantryAutoTick,gantryState,setGantryMode,armGantry,startGantryTarget} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
 import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64});}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return this.typeId===x.typeId}}
 class Container{constructor(items){this.items=items;this.size=items.length;}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone();if(this.onWrite)this.onWrite(i,v);if(this.fail){this.fail=false;throw Error('after write')}}}
@@ -145,4 +145,13 @@ for(const stage of ['after_move','after_output'])for(const change of ['controlle
  assert.equal(f.out.getItem(0),undefined,stage+' '+change);assert.equal(f.get(P(2,79,0)).permutation.getState('growth'),7,stage+' '+change);
  if(change==='controller')assert.equal(f.get(f.ctrl).typeId,'minecraft:stone');
  if(change==='head')assert.equal(f.get(P(2,80,0)).typeId,'minecraft:stone');
+}
+
+{
+ // A targeted run reuses the real mobile harvest transaction and stops at
+ // the already-moved offset when harvest fails after movement.
+ const f=fixture(),cycleAt=new Map();f.put(P(1,80,0),'hakkai:gantry_harvester');f.crop(2,0);f.out.fail=true;
+ assert.equal(startGantryTarget(f.get(f.ctrl),3,{kineticNetwork:f.opts.kineticNetwork,cycleAt,tick:0}).ok,true);
+ gantryAutoTick(f.get(f.ctrl),{...f.opts,cycleAt,tick:80});assert.deepEqual(gantryState(f.get(f.ctrl)),{offset:1,mode:0});assert.equal(f.out.getItem(0),undefined);assert.equal(f.get(P(2,79,0)).permutation.getState('growth'),7);
+ gantryAutoTick(f.get(f.ctrl),{...f.opts,cycleAt,tick:120});assert.equal(gantryState(f.get(f.ctrl)).offset,1);
 }

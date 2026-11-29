@@ -1,8 +1,8 @@
 import {LINE_RECIPES,RECYCLE_DROPS} from './factory_line_recipes.js';
 // Deterministic recipe priority; surplus ingredients stay in the input barrel.
-export function findLineRecipe(kind,input,total){
+export function findLineRecipe(kind,input,total,allowed=()=>true){
  for(const recipe of LINE_RECIPES[kind]??[]){
-  if(recipe.costs.every(c=>total(input,c.id)>=c.count))return recipe;
+  if(recipe.costs.every(c=>total(input,c.id)>=c.count)&&allowed(recipe))return recipe;
  }
 }
 export function recycleProduct(id){return RECYCLE_DROPS[id];}

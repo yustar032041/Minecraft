@@ -19,3 +19,12 @@ for name in names:
  if name.startswith('fluid_pump') or name in ('fluid_loader','fluid_basin'):
   assert 'hakkai:factory' in load(bp/f'blocks/{name}.json')['minecraft:block']['components']
 print('Liquid/gear assets, state range, materials, ticking, recipes and loot OK (static)')
+# Directional models have physical nozzle geometry while mechanics remain the
+# existing six ID-specific directions. This does not prove client rendering.
+models=load(rp/'models/blocks/fluid_pumps.geo.json')['minecraft:geometry']
+assert len(models)==6
+for name in [x for x in names if x.startswith('fluid_pump')]:
+ b=load(bp/f'blocks/{name}.json')['minecraft:block'];geo=b['components']['minecraft:geometry'];m=next(g for g in models if g['description']['identifier']==geo)
+ assert len(m['bones'][0]['cubes'])>=6
+ assert b['components']['minecraft:material_instances']['*']['texture']=='hakkai_'+name+'_3d'
+print('Six pump block models and material references checked (rendering unverified)')

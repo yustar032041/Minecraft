@@ -27,3 +27,7 @@ gen('gantry_panel','移動パネル','panel',['hakkai:gantry_frame','minecraft:o
 for suffix,label,ingredient in [('', '東',None),('_west','西','minecraft:redstone'),('_north','北','minecraft:flint'),('_south','南','minecraft:string'),('_up','上','minecraft:feather'),('_down','下','minecraft:gravel')]:
  gen('gantry'+suffix,'動力移動装置（'+label+'向き）','drive',['hakkai:gantry',ingredient] if ingredient else ['hakkai:shaft','minecraft:piston','minecraft:iron_ingot'])
 write(atlaspath,atlas)
+
+# Reapply distinct artwork after this legacy generator.
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).with_name('build_unique_directional_art.py')),'--write'],check=True)

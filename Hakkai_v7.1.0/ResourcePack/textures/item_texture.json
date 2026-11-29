@@ -920,6 +920,9 @@
     "hakkai_trail_ration": {
       "textures": "textures/items/hakkai_trail_ration"
     },
+    "hakkai_water_skiff_helm": {
+      "textures": "textures/items/hakkai_water_skiff_helm"
+    },
     "hakkai_travel_pass": {
       "textures": "textures/items/hakkai_travel_pass"
     },
@@ -1219,6 +1222,66 @@
     },
     "hakkai_warden_blade_7": {
       "textures": "textures/items/hakkai_warden_blade_7"
+    },
+    "hakkai_war_pistol": {
+      "textures": "textures/items/hakkai_war_pistol"
+    },
+    "hakkai_war_shotgun": {
+      "textures": "textures/items/hakkai_war_shotgun"
+    },
+    "hakkai_war_rifle": {
+      "textures": "textures/items/hakkai_war_rifle"
+    },
+    "hakkai_war_machine_gun": {
+      "textures": "textures/items/hakkai_war_machine_gun"
+    },
+    "hakkai_war_ammo": {
+      "textures": "textures/items/hakkai_war_ammo"
+    },
+    "hakkai_war_receiver": {
+      "textures": "textures/items/hakkai_war_receiver"
+    },
+    "hakkai_war_cannon": {
+      "textures": "textures/items/hakkai_war_cannon"
+    },
+    "hakkai_war_shell": {
+      "textures": "textures/items/hakkai_war_shell"
+    },
+    "hakkai_war_sniper": {
+      "textures": "textures/items/hakkai_war_sniper"
+    },
+    "hakkai_war_report": {
+      "textures": "textures/items/hakkai_war_report"
+    },
+    "hakkai_war_upgrade_core": {
+      "textures": "textures/items/hakkai_war_upgrade_core"
+    },
+    "hakkai_war_optic_module": {
+      "textures": "textures/items/hakkai_war_optic_module"
+    },
+    "hakkai_war_stabilizer_module": {
+      "textures": "textures/items/hakkai_war_stabilizer_module"
+    },
+    "hakkai_war_magazine_module": {
+      "textures": "textures/items/hakkai_war_magazine_module"
+    },
+    "hakkai_war_mech_frame": {
+      "textures": "textures/items/hakkai_war_mech_frame"
+    },
+    "hakkai_war_mech_controller": {
+      "textures": "textures/items/hakkai_war_mech_controller"
+    },
+    "hakkai_war_sentry_frame": {
+      "textures": "textures/items/hakkai_war_sentry_frame"
+    },
+    "hakkai_war_sentry_controller": {
+      "textures": "textures/items/hakkai_war_sentry_controller"
+    },
+    "hakkai_war_cycle_module": {
+      "textures": "textures/items/hakkai_war_cycle_module"
+    },
+    "hakkai_war_efficiency_module": {
+      "textures": "textures/items/hakkai_war_efficiency_module"
     }
   }
 }

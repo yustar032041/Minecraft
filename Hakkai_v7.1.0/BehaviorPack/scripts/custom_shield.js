@@ -2,7 +2,7 @@
 // The before-hurt callback only reads state and sets cancel; no inventory or
 // world mutations occur there. Unknown sources and stale state fail open.
 import {EntityDamageCause,EquipmentSlot,GameMode} from '@minecraft/server';
-export function setupCustomShield({catalog,prepare=()=>true}){
+export function setupCustomShield({catalog,prepare=()=>true,onRaise=()=>{},suppressed=()=>false}){
  const ids=new Set(catalog.filter(g=>g.kind==='盾').map(g=>'hakkai:'+g.id));
  const raised=new Map(),disabled=new Map();
  const axes=new Set([...catalog.filter(g=>g.kind==='斧').map(g=>'hakkai:'+g.id),'hakkai:ult_axe']);
@@ -16,13 +16,18 @@ export function setupCustomShield({catalog,prepare=()=>true}){
   }catch{}
  }
  function tick(p,t){
-  if(!p?.isValid||p.typeId!=='minecraft:player'||!p.isSneaking||p.isSwimming||p.getGameMode()===GameMode.Spectator){raised.delete(p?.id);return;}
+  if(!p?.isValid||p.typeId!=='minecraft:player'||!p.isSneaking||p.isSwimming||p.getGameMode()===GameMode.Spectator||suppressed(p)){raised.delete(p?.id);return;}
   const item=equipped(p);if(!item||!prepare(p,item)){raised.delete(p.id);return;}
-  const old=raised.get(p.id);if(!old||old.key!==item.key)raised.set(p.id,{key:item.key,readyAt:t+5});
+  const old=raised.get(p.id);if(!old||old.key!==item.key){
+   raised.set(p.id,{key:item.key,readyAt:t+5});
+   // Presentation callback runs only at a new raise, after preparation, and
+   // must never alter the shield's protection if a client API is missing.
+   if(t>=(disabled.get(p.id)??0))try{onRaise(p,item,t);}catch{}
+  }
  }
  function blocks(p,source,t){
   try{
-   if(!p?.isValid||p.typeId!=='minecraft:player'||!p.isSneaking||p.isSwimming||p.getGameMode()===GameMode.Spectator)return false;
+   if(!p?.isValid||p.typeId!=='minecraft:player'||!p.isSneaking||p.isSwimming||p.getGameMode()===GameMode.Spectator||suppressed(p))return false;
    const state=raised.get(p.id),item=equipped(p);
    if(!state||!item||item.key!==state.key||t<state.readyAt||t<(disabled.get(p.id)??0))return false;
    if(![EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(source?.cause))return false;

@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_red_dune_stone",
+          "texture": "hakkai_realm_gallery_dune",
           "render_method": "opaque"
         }
       },

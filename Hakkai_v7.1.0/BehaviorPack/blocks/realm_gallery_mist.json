@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_glow_moss",
+          "texture": "hakkai_realm_gallery_mist",
           "render_method": "opaque"
         }
       },

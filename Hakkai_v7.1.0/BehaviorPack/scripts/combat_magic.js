@@ -40,7 +40,7 @@ export function castNewMagic({p,s,system,kind,notice,mark,visibleFrom,stagger,ha
   const creative=p.getGameMode()===GameMode.Creative;
   if(kind==='moon'&&(!hasTotem||!hasTotem())){notice(p,'§eFUSHIのトーテムを手に持って使ってください');return false;}
   if(kind==='moon'&&(s.cd.get('fushi_moon')??0)>t){notice(p,'§e月のまどろみはまだ再使用できない');return false;}
-  if(!creative&&s.m<spell.cost){notice(p,'§e魔力が足りない');return false;}
+  if(!creative&&(!Number.isFinite(s.m)||s.m<spell.cost)){notice(p,'§e魔力が足りない');return false;}
   let beam,participants=[],targets=[],health;
   if(kind==='light'){
    // Check the launch segment before spending. The rest is checked each tick.

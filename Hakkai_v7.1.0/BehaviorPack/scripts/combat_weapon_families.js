@@ -1,3 +1,4 @@
+import {specializeCatalogMove} from './combat_catalog_action_styles.js';
 // Deliberately designed families for catalog melee. I / II / III are
 // progression tiers of the same named family, not 59 bespoke animations.
 // The II and III finisher changes are explicit for each family.
@@ -86,6 +87,6 @@ export function catalogFamily(g){
 export function catalogFamilyMove(g,stage){
  const family=catalogFamily(g);if(!family||!Number.isInteger(stage)||stage<1||stage>3)return;
  const m=family.stages[stage-1],tier=stage===3&&g.rank>=2?(g.rank===3?family.tier3:family.tier2):{};
- return {...m,...tier,familyAnimation:`family_${FAMILY_CODES[g.kind]}_${g.a}_${stage}_${g.rank}`};
+ return specializeCatalogMove(g,stage,{...m,...tier,familyAnimation:`family_${FAMILY_CODES[g.kind]}_${g.a}_${stage}_${g.rank}`});
 }
 export const CATALOG_FAMILY_COUNT=Object.keys(families).length;

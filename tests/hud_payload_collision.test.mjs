@@ -94,3 +94,11 @@ test('normalization terminates and preserves modeled formatting when marker sequ
     assert.equal(ctx.normalizeHudPayload(normal), normal);
   }
 });
+
+test('support sentry status flows through HUD modes without forging overlay markers',()=>{
+ for(const options of [{},{hide_hud:1},{hud_pos:2}]){const ctx=setup(options);ctx.warSentry={status:()=>`§b支援機 待機｜残り 12秒｜弾薬 7 ${hudTokens.base}`};const result=ctx.hudLine({isOnGround:true},{s:100,m:100,cd:new Map(),until:0},10);assert.match(result,/支援機 待機｜残り 12秒｜弾薬 7/);if(options.hide_hud||options.hud_pos===2)assert.equal(result.includes(hudTokens.base),false);}
+});
+
+test('piloted mech status is routed through the existing safe HUD payload',()=>{
+ for(const options of [{},{hide_hud:1},{hud_pos:2}]){const ctx=setup(options);ctx.warMech={status:()=>`§b搭乗機｜残り 12秒｜砲弾 4 ${hudTokens.base}`};const result=ctx.hudLine({isOnGround:true},{s:100,m:100,cd:new Map(),until:0},10);assert.match(result,/搭乗機｜残り 12秒｜砲弾 4/);if(options.hide_hud||options.hud_pos===2)assert.equal(result.includes(hudTokens.base),false);}
+});

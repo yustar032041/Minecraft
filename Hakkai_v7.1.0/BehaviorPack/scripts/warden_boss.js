@@ -111,14 +111,14 @@ export function wardenPatterns(phase){
  return all;
 }
 const MUSIC_TICKS=[937,1372,613,1325,747];
-export function setupWardenBoss({world,system,property,report,isEvading=()=>false,tryParry=()=>false,spendParry=()=>false,musicMuted=()=>false,decision}){
+export function setupWardenBoss({world,system,property,report,isEvading=()=>false,tryParry=()=>false,spendParry=()=>false,musicMuted=()=>false,musicSuppressed=()=>false,healthMultiplier=()=>1,decision}){
  const states=new Map(),music=new Map(),damageGate=createWardenDamageGate();
  function clearMusic(id){const m=music.get(id);if(!m)return;try{m.sound?.stop();}catch{}music.delete(id);}
  function musicActive(id){return music.has(id);}
  function updateMusic(p,e,t){
   let muted=true;try{muted=musicMuted(p);}catch{}
   let alive=true;try{const h=p.getComponent('minecraft:health');if(h&&h.currentValue<=0)alive=false;}catch{}
-  if(!e||!valid(p)||!alive||muted||world.getDifficulty()===Difficulty.Peaceful){clearMusic(p.id);return;}
+  if(!e||!valid(p)||!alive||muted||musicSuppressed(p,e)||world.getDifficulty()===Difficulty.Peaceful){clearMusic(p.id);return;}
   const phase=states.get(e.id)?.phase;
   if(!(phase>=0&&phase<5)){clearMusic(p.id);return;}
   let m=music.get(p.id);
@@ -223,7 +223,7 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
   // a large burst when a chunk reloads after a long absence.
   const seconds=Math.min(2,Math.floor((t-Math.max(s.lastHeal,s.stopHealUntil))/20));
   if(t<s.stopHealUntil)s.lastHeal=t;
-  else if(seconds>0){try{h.setCurrentValue(Math.min(h.effectiveMax,h.currentValue+seconds*WARDEN_HEAL_PER_SECOND));}catch{}s.lastHeal=t;}
+  else if(seconds>0){try{h.setCurrentValue(Math.min(h.effectiveMax,h.currentValue+seconds*WARDEN_HEAL_PER_SECOND/Math.max(1,healthMultiplier(e))));}catch{}s.lastHeal=t;}
   // Two independently telegraphed slots; a player takes at most one hit
   // per tick even when both fronts overlap. Parry/stagger clears both.
   const hitThisTick=new Set();

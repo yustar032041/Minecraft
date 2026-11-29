@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_brasswork",
+          "texture": "hakkai_display_column",
           "render_method": "opaque"
         }
       },

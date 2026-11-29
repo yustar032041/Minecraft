@@ -4,6 +4,8 @@ from pathlib import Path
 from PIL import Image
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from build_icon_matched_armor import wearable_items,render_texture,texture_maps,geometry,extend_material,turnaround,assembled_turnaround,RP,EQ,SLOTS
+from build_unique_armor_art import PARTS as UNIQUE_ARMOR,render as render_unique,normal_png
+from io import BytesIO
 items=wearable_items();assert len(items)==106
 assert collections.Counter(part for _,part,_ in items)=={'chest':40,'helmet':22,'leggings':22,'boots':22}
 model=json.loads((RP/'models/entity/hakkai_icon_armor.geo.json').read_text())['minecraft:geometry']
@@ -79,14 +81,15 @@ with tempfile.TemporaryDirectory() as directory:
 offsets={'helmet':'helmet','chest':'chestplate','leggings':'leggings','boots':'boots'}
 for name,part,icon in items:
  desc=json.loads((RP/'attachables'/f'{name}.json').read_text())['minecraft:attachable']['description']
- assert desc['geometry']['default']=='geometry.hakkai.icon_armor_'+part
+ assert desc['geometry']['default']==(f'geometry.hakkai.armor_unique_{name}' if name in UNIQUE_ARMOR else 'geometry.hakkai.icon_armor_'+part)
  assert desc['materials']=={'default':'armor','enchanted':'armor_enchanted'}
  assert desc['textures']['enchanted']=='textures/misc/enchanted_actor_glint'
  assert desc['render_controllers']==['controller.render.armor']
  assert 'offset' in desc['scripts']['animate'] and desc['animations']['offset']==f'animation.armor.{offsets[part]}.offset'
- image=Image.open(EQ/f'{name}.png').convert('RGBA');size=256 if name.startswith('ult_') else 128
+ image=Image.open(EQ/f'{name}.png').convert('RGBA');size=1024 if name in UNIQUE_ARMOR else 256 if name.startswith('ult_') else 128
  assert image.size==(size,size)
- assert image.tobytes()==render_texture(icon,part,size).tobytes(),name
+ expected_image=render_unique(name) if name in UNIQUE_ARMOR else render_texture(icon,part,size)
+ assert image.tobytes()==expected_image.tobytes(),name
  # Rear is mirrored material from an emblem-free strip, not a second copy of
  # the front picture. This checks construction, not actual appearance.
  s=size//64;front=image.crop((0,0,16*s,24*s));back=image.crop((16*s,0,32*s,24*s))
@@ -94,6 +97,7 @@ for name,part,icon in items:
  assert back.crop((0,0,8*s,24*s)).transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes()==back.crop((8*s,0,16*s,24*s)).tobytes(),name
  if part=='helmet':assert front.crop((0,0,8*s,24*s)).transpose(Image.Transpose.FLIP_LEFT_RIGHT).tobytes()==front.crop((8*s,0,16*s,24*s)).tobytes(),name
  for suffix,expected in zip(('_n','_mer'),texture_maps(image)):
+  if name in UNIQUE_ARMOR and suffix=='_n':expected=Image.open(BytesIO(normal_png(expected))).convert('RGBA')
   actual=Image.open(EQ/f'{name}{suffix}.png').convert('RGBA')
   assert actual.size==image.size and actual.tobytes()==expected.tobytes(),(name,suffix)
  texture_set=json.loads((EQ/f'{name}.texture_set.json').read_text())['minecraft:texture_set']

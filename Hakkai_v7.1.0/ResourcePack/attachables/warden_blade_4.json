@@ -8,7 +8,7 @@
         "enchanted": "entity_alphatest_glint"
       },
       "textures": {
-        "default": "textures/entity/hakkai_warden_sword_4",
+        "default": "textures/entity/hakkai_player_warden_blade_4",
         "enchanted": "textures/misc/enchanted_item_glint"
       },
       "geometry": {

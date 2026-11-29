@@ -20,20 +20,20 @@ for(const change of [p=>p.isSneaking=true,p=>p.isSwimming=true,p=>p.isFlying=tru
 for(const g of weapons){
  const hits=[],particles=[],d={id:'d',spawnParticle:(id)=>particles.push(id),isChunkLoaded:()=>true,getEntitiesFromRay:()=>[]},p=mkPlayer(d),s={s:20,m:20},system={currentTick:1};
  const z=enemy(d,'z',2);z.applyDamage=n=>hits.push(n);d.getEntities=()=>[z];
- const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>true});assert.equal(ctrl.cast(p,s,g),true,g.id);assert.deepEqual(hits,[ultimateDamage(ultimateSignature(g),p.location,z.location)],g.id);assert.equal(s.s,0);assert.equal(s.m,10);assert.ok(particles.includes(`hakkai:${g.visualId??g.id}`));assert.equal(ctrl.cast(p,{s:20,m:20},g),false,'cooldown');
+ const jobs=[],handTiming={canStart:()=>true,start:(_p,_g,_delay,fn)=>(jobs.push(fn),true)};const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>true,handTiming});assert.equal(ctrl.cast(p,s,g),true,g.id);if(jobs.length){assert.deepEqual(hits,[]);jobs.shift()();}assert.deepEqual(hits,[ultimateDamage(ultimateSignature(g),p.location,z.location)],g.id);assert.equal(s.s,0);assert.equal(s.m,10);assert.ok(particles.includes(`hakkai:${g.visualId??g.id}`));assert.equal(ctrl.cast(p,{s:20,m:20},g),false,'cooldown');
 }
 // The new weapon cost has no upper resource threshold; insufficient
 // resources never pay for a failed ultimate.
 for(const [stamina,mana,ok] of [[100,100,true],[19,100,false],[20,9,false]]){
- const d={id:'d',spawnParticle:()=>{},isChunkLoaded:()=>true,getEntitiesFromRay:()=>[]},p=mkPlayer(d),s={s:stamina,m:mana},g=weapons[0],z=enemy(d,'z',2),system={currentTick:1};d.getEntities=()=>[z];
- const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>true});assert.equal(ctrl.cast(p,s,g),ok);
+ const d={id:'d',spawnParticle:()=>{},isChunkLoaded:()=>true,getEntitiesFromRay:()=>[]},p=mkPlayer(d),s={s:stamina,m:mana},g=weapons.find(g=>g.id==='ult_axe'),z=enemy(d,'z',2),system={currentTick:1};d.getEntities=()=>[z];
+ const handTiming={canStart:()=>true,start:()=>true};const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>true,handTiming});assert.equal(ctrl.cast(p,s,g),ok);
  if(ok){assert.equal(s.s,80);assert.equal(s.m,90);}else{assert.equal(s.s,stamina);assert.equal(s.m,mana);}
 }
 // Weapon ultimates do not consume stamina when a friend or unloaded path blocks the target.
 for(const obstacle of ['friend','unloaded','wall','outside']){
  const hits=[],d={id:'d',spawnParticle:()=>{},isChunkLoaded:()=>obstacle!=='unloaded'},p=mkPlayer(d),g=weapons.find(g=>g.kind==='槍'),s={s:20,m:20},system={currentTick:1};
  const z=enemy(d,'z',obstacle==='outside'?-2:4);z.applyDamage=n=>hits.push(n);const cow=enemy(d,'cow',2,'minecraft:cow');d.getEntities=()=>[z,cow];d.getEntitiesFromRay=()=>obstacle==='friend'?[{entity:cow,distance:2}]:[];
- const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>obstacle!=='wall'});assert.equal(ctrl.cast(p,s,g),false,obstacle);assert.equal(s.s,20);assert.equal(hits.length,0);
+ const handTiming={canStart:()=>true,start:()=>true};const ctrl=setupCombatUltimate({system,notice:()=>{},visibleFrom:()=>obstacle!=='wall',handTiming});assert.equal(ctrl.cast(p,s,g),false,obstacle);assert.equal(s.s,20);assert.equal(hits.length,0);
 }
 // A player joining in midair must land before aerial attacks can arm.
 {

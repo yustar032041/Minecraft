@@ -1,0 +1,60 @@
+import {inventoryTransaction} from './inventory_exchange.js';
+
+// Separate property preserves the three-book v1 stock bit assignments. These
+// are actual existing items, not a new wallet or bypass of weapon tier checks.
+export const SUPPLY_STOCK_KEY='hakkai:merchant_supplies_v1';
+export const SUPPLY_OFFERS=Object.freeze([
+ Object.freeze({label:'工業資材',discoveries:3,species:0,emeralds:8,fragments:1,products:Object.freeze([['minecraft:iron_ingot',8],['minecraft:copper_ingot',8]])}),
+ Object.freeze({label:'博物館の照明',discoveries:3,species:2,emeralds:4,fragments:1,products:Object.freeze([['hakkai:display_lamp',2]])}),
+ Object.freeze({label:'動力資材',discoveries:9,species:0,emeralds:8,fragments:2,products:Object.freeze([['minecraft:redstone',16],['minecraft:copper_ingot',4]])}),
+ Object.freeze({label:'遠征の携行品',discoveries:6,species:0,emeralds:3,fragments:1,products:Object.freeze([['minecraft:bread',8],['minecraft:torch',16]])}),
+ Object.freeze({label:'季節農園の種',discoveries:3,species:0,emeralds:4,fragments:1,products:Object.freeze([['hakkai:summer_corn_seed',4],['hakkai:autumn_squash_seed',4]])}),
+ Object.freeze({label:'博物館の展示建材',discoveries:6,species:2,emeralds:6,fragments:1,products:Object.freeze([['hakkai:display_column',2],['hakkai:display_frame',2]])}),
+ Object.freeze({label:'工業搬送の部品',discoveries:6,species:0,emeralds:6,fragments:1,products:Object.freeze([['hakkai:item_duct',4],['minecraft:hopper',1]])})
+]);
+function readStock(world,charter){
+ const raw=world.getDynamicProperty(SUPPLY_STOCK_KEY),time=world.getAbsoluteTime();
+ if(!Number.isSafeInteger(time)||time<0)throw Error('invalid time');const day=Math.floor(time/24000);let value;
+ if(raw!==undefined){if(typeof raw!=='string')throw Error('invalid supply stock');value=JSON.parse(raw);
+  if(!value||value.v!==1||typeof value.charter!=='string'||!Number.isSafeInteger(value.day)||value.day<0||!Number.isInteger(value.sold)||value.sold<0||value.sold>=2**SUPPLY_OFFERS.length)throw Error('invalid supply stock');}
+ if(!value||value.charter!==charter)return {raw,day,sold:0};
+ return {raw,day:Math.max(day,value.day),sold:day>value.day?0:value.sold};
+}
+function readProgress(getProgress,p,charter){
+ const r=getProgress(p,charter);if(!r||!Number.isInteger(r.discoveries)||r.discoveries<0||r.discoveries>72||!Number.isInteger(r.species)||r.species<0||r.species>24)throw Error('invalid expedition or museum record');return r;
+}
+const unlocked=(o,p)=>p.discoveries>=o.discoveries&&p.species>=o.species;
+const NAMES={'minecraft:iron_ingot':'鉄インゴット','minecraft:copper_ingot':'銅インゴット','minecraft:redstone':'レッドストーン','hakkai:display_lamp':'八界の光彩ランプ','minecraft:bread':'パン','minecraft:torch':'たいまつ','hakkai:summer_corn_seed':'夏陽トウモロコシの種','hakkai:autumn_squash_seed':'紅葉カボチャの種','hakkai:display_column':'八界の展示柱','hakkai:display_frame':'八界の展示フレーム','hakkai:item_duct':'アイテム搬送ダクト','minecraft:hopper':'ホッパー'};
+const items=o=>o.products.map(([id,n])=>`${NAMES[id]??id} ×${n}`).join(' + ');
+export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,space,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
+ try{
+  if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
+  if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
+  const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
+  if(!unlocked(offer,current))return notice(p,'§e本人の探索記録または国の展示登録が足りません');
+  if(state.sold&(1<<choice))return notice(p,'§e本日は売り切れです');
+  const yes=await form(p,'§6素材の交換',`${offer.label}：${items(offer)}。エメラルド ${offer.emeralds}個と旅路の風記の断片 ${offer.fragments}個を支払います。共有在庫は1ゲーム日ごとに補充されます。`,[['交換する'],['戻る']]);
+  if(yes!==0||!eligible())return;
+  const fresh=readProgress(getProgress,p,charter),latest=readStock(world,charter);
+  if(!unlocked(offer,fresh))return notice(p,'§e探索や展示の記録が変わりました');
+  if(latest.sold&(1<<choice))return notice(p,'§e先に交換されました');
+  const products=offer.products.map(([id,count])=>{const item=new ItemStack(id,count);if(item.typeId!==id||item.amount!==count)throw Error('unexpected product');return item;});
+  if(!eligible()||!unlocked(offer,readProgress(getProgress,p,charter)))return;
+  let stockWriteAttempted=false;
+  const result=inventoryTransaction({container:space(p),costs:[{id:'minecraft:emerald',count:offer.emeralds},{id:'hakkai:chronicle_fragment',count:offer.fragments}],products,report,
+   commitExternal:()=>{
+    // Inventory writes can trigger world updates. Do not overwrite another
+    // buyer's stock or honor conditions that changed during those writes.
+    const live=readStock(world,charter);
+    if(!eligible()||!unlocked(offer,readProgress(getProgress,p,charter))||live.raw!==latest.raw||live.day!==latest.day||live.sold!==latest.sold)throw Error('merchant transaction changed');
+    stockWriteAttempted=true;world.setDynamicProperty(SUPPLY_STOCK_KEY,JSON.stringify({v:1,charter,day:latest.day,sold:latest.sold|(1<<choice)}));
+   },
+   rollbackExternal:()=>{if(stockWriteAttempted)world.setDynamicProperty(SUPPLY_STOCK_KEY,latest.raw);}});
+  if(result==='ok')notice(p,`§a${offer.label}を交換しました`);
+  else if(result==='missing')notice(p,'§eエメラルドか旅路の風記の断片が足りません');
+  else if(result==='full')notice(p,'§e持ち物に空きがありません');
+  else notice(p,'§e交換できませんでした。持ち物と在庫を確認してください');
+ }catch(err){report('探索と展示の取引',err);notice(p,'§e記録または交換を確認できません。持ち物と在庫を確認してください');}
+}

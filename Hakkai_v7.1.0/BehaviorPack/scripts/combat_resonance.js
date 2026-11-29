@@ -10,6 +10,7 @@ const WEAPONS=new Set(['剣','斧','槍']);
 export function isCombatTarget(entity,attacker){
  if(!entity)return false;
  if(entity.typeId==='minecraft:player')return isPlayerOpponent(attacker,entity);
+ if(entity.typeId==='hakkai:war_mech')try{return entity.hasTag('hakkai_mech_hostile');}catch{return false;}
  if(entity.typeId==='hakkai:time_warden'||entity.typeId==='hakkai:fushi_chief'||/^hakkai:ender_[0-7]$/.test(entity.typeId??''))return true;
  try{return !!entity.getComponent('minecraft:type_family')?.hasTypeFamily('monster');}catch{return false;}
 }

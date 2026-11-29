@@ -1,3 +1,4 @@
+import {test} from "node:test";
 import {factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
 // Runs the actual transfer function with simulated Minecraft objects.
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
@@ -45,6 +46,13 @@ for(const fail of ['inventory','block']){
 console.log('Actual machine transfer: mill, kiln, compressor, sorter and miner with failure rollback OK (simulated)');
 // Exercise the real transfer function for every new production branch.
 for(const [kind,raw,count,out,amount] of [
+ ['crusher','minecraft:sugar_cane',1,'minecraft:sugar',2],
+ ['press','minecraft:sugar_cane',3,'minecraft:paper',3],
+ ['press','minecraft:wheat',9,'minecraft:hay_block',1],
+ ['press','minecraft:dried_kelp',9,'minecraft:dried_kelp_block',1],
+ ['saw','minecraft:bamboo',2,'minecraft:stick',4],
+ ['kiln','minecraft:kelp',1,'minecraft:dried_kelp',1],
+ ['kiln','minecraft:cactus',1,'minecraft:green_dye',1],
  ['crusher','minecraft:cobblestone',1,'minecraft:gravel',1],
  ['crusher','minecraft:bone',1,'minecraft:bone_meal',3],
  ['press','minecraft:clay_ball',4,'minecraft:clay',1],
@@ -472,3 +480,24 @@ for(const fault of ['no_fuel','full','unloaded','night_skip','rain_skip']){
  f.b.dimension.getBlock=p=>p.x===0&&p.y===80&&p.z===1?{typeId:'hakkai:water_wheel',...p,location:p}:p.x===0&&p.y===80&&p.z===2?{typeId:'minecraft:water'}:get(p);
  f.run();assert.equal(f.ore.typeId,'minecraft:air');assert.equal(f.to.getItem(0).typeId,'hakkai:crystal_3');assert.equal(f.from.getItem(0),undefined);
 }
+
+// Peaceful kiln routes are actual inventory transactions, not guide-only entries.
+for(const [raw,out] of [
+ ['minecraft:cobblestone','minecraft:stone'],['minecraft:stone','minecraft:smooth_stone'],
+ ['minecraft:mutton','minecraft:cooked_mutton'],['minecraft:rabbit','minecraft:cooked_rabbit'],
+ ['minecraft:chorus_fruit','minecraft:popped_chorus_fruit'],
+ ...['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry'].map(x=>[`minecraft:${x}_log`,'minecraft:charcoal'])
+]){
+ test(`peaceful kiln ${raw}: batch, fuel and capacity are transactional`,()=>{
+  assert.deepEqual(factoryRecipe('kiln',raw),[out,1,1]);
+  const f=fixture('kiln',[item('minecraft:coal'),item(raw,3)]);f.run();assert.deepEqual(snap(f.from),[undefined,undefined]);assert.deepEqual(snap(f.to),[[out,3],undefined]);
+  const blocked=fixture('kiln',[item('minecraft:coal'),item(raw,3)],[item('minecraft:dirt',64),item('minecraft:dirt',64)]);blocked.run();assert.deepEqual(snap(blocked.from),[['minecraft:coal',1],[raw,3]]);assert.deepEqual(snap(blocked.to),[['minecraft:dirt',64],['minecraft:dirt',64]]);
+  const failure=fixture('kiln',[item('minecraft:coal'),item(raw,3)]);failure.to.failOnce=true;failure.run();assert.deepEqual(snap(failure.from),[['minecraft:coal',1],[raw,3]]);assert.deepEqual(snap(failure.to),[undefined,undefined]);
+ });
+}
+
+test('logs used for both kiln material and fuel reserve a separate unit and never produce a free charcoal',()=>{
+ for(const [logs,output,remaining] of [[1,0,1],[2,1,0],[3,2,0],[4,2,1]]){
+  const f=fixture('kiln',[item('minecraft:oak_log',logs)]);f.run();assert.equal(f.to.getItem(0)?.amount??0,output,`logs ${logs}`);assert.equal(f.from.getItem(0)?.amount??0,remaining,`logs ${logs}`);
+ }
+});

@@ -7,7 +7,7 @@ import {MINER_DEPTH,miningGuideTargets,miningResult,miningPassable} from '../Hak
 import {attrs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
 import {FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
 test('all listed processing recipes derive from the actual machine implementation',()=>{
- assert.equal(MACHINE_RECIPE_GROUPS.length,16);assert.equal(MACHINE_RECIPES.length,215);
+ assert.equal(MACHINE_RECIPE_GROUPS.length,16);assert.equal(MACHINE_RECIPES.length,254);
  for(const r of MACHINE_RECIPES){
   if(r.kind==='mixer'||r.kind==='assembler'){
    assert.ok(LINE_RECIPES[r.kind].some(x=>x.output===r.out&&x.amount===r.count&&JSON.stringify(x.costs)===JSON.stringify(r.costs)));
@@ -116,4 +116,13 @@ test('extracted miner matcher preserves the previous patterns, including unsuppo
  for(const id of [...miningGuideTargets(attrs.length).map(x=>x.block),'minecraft:gold_ore','minecraft:nether_gold_ore','minecraft:diamond_ore','hakkai:ore_999','hakkai:ore_09','other:ore_0','hakkai:ore_-1','minecraft:iron_ore_extra'])assert.equal(miningResult(id),legacy(id),id);
  assert.equal(miningResult('hakkai:ore_0','custom:'),legacy('hakkai:ore_0','custom:'));
  for(const id of ['minecraft:air','minecraft:stone','minecraft:deepslate','minecraft:tuff','minecraft:granite','minecraft:andesite','minecraft:diorite','minecraft:netherrack','minecraft:water','minecraft:dirt','minecraft:diamond_ore','hakkai:ore_0'])assert.equal(miningPassable(id),id==='minecraft:air'||/^minecraft:(stone|deepslate|tuff|granite|andesite|diorite|netherrack)$/.test(id),id);
+});
+
+test('peaceful kiln additions are searchable by Japanese name and item ID',()=>{
+ for(const [input,output] of [['minecraft:cobblestone','minecraft:stone'],['minecraft:stone','minecraft:smooth_stone'],['minecraft:mutton','minecraft:cooked_mutton'],['minecraft:rabbit','minecraft:cooked_rabbit'],['minecraft:chorus_fruit','minecraft:popped_chorus_fruit'],...['oak','spruce','birch','jungle','acacia','dark_oak','mangrove','cherry'].map(x=>[`minecraft:${x}_log`,'minecraft:charcoal'])])assert.ok(searchMachineRecipes(input).some(r=>r.kind==='kiln'&&r.out===output));
+ for(const word of ['焼き羊肉','焼き兎肉','焼いたコーラスフルーツ','木炭','滑らかな石'])assert.ok(searchMachineRecipes(word).some(r=>r.kind==='kiln'),word);
+});
+
+test('new gun mechanisms have searchable tier-four industrial assembly recipes',()=>{
+ for(const [jp,id] of [['高速機構部品','hakkai:war_cycle_module'],['省力機構部品','hakkai:war_efficiency_module']]){const r=searchMachineRecipes(jp).find(x=>x.kind==='assembler'&&x.out===id);assert.ok(r);assert.match(r.details,/工業段階4/);assert.equal(r.count,1);}
 });

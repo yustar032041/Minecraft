@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ],
+    "description": {
+      "identifier": "hakkai:war_report"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:book"
+      },
+      {
+        "item": "minecraft:compass"
+      },
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ],
+    "result": {
+      "item": "hakkai:war_report",
+      "count": 1
+    }
+  }
+}

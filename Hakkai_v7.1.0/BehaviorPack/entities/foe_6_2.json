@@ -92,6 +92,129 @@
             "max_distance": 80
           }
         }
+      },
+      "hakkai:village_war": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 14
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "villager"
+              },
+              "max_dist": 20
+            }
+          ]
+        }
+      },
+      "hakkai:frontline": {
+        "minecraft:type_family": {
+          "family": [
+            "hakkai_wildlife",
+            "mob",
+            "monster",
+            "brute",
+            "hakkai_front_6"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_0"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_1"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_2"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_3"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_4"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_5"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "hakkai_front_7"
+              },
+              "max_dist": 24
+            },
+            {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              },
+              "max_dist": 14
+            }
+          ]
+        }
+      },
+      "hakkai:territory_soldier": {
+        "minecraft:health": {
+          "value": 380,
+          "max": 380
+        },
+        "minecraft:attack": {
+          "damage": 16
+        }
+      },
+      "hakkai:territory_captain": {
+        "minecraft:health": {
+          "value": 650,
+          "max": 650
+        },
+        "minecraft:attack": {
+          "damage": 22
+        }
       }
     },
     "events": {
@@ -99,6 +222,34 @@
         "add": {
           "component_groups": [
             "hakkai:wild"
+          ]
+        }
+      },
+      "hakkai:village_war": {
+        "add": {
+          "component_groups": [
+            "hakkai:village_war"
+          ]
+        }
+      },
+      "hakkai:frontline": {
+        "add": {
+          "component_groups": [
+            "hakkai:frontline"
+          ]
+        }
+      },
+      "hakkai:territory_soldier": {
+        "add": {
+          "component_groups": [
+            "hakkai:territory_soldier"
+          ]
+        }
+      },
+      "hakkai:territory_captain": {
+        "add": {
+          "component_groups": [
+            "hakkai:territory_captain"
           ]
         }
       }

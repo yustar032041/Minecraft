@@ -4,9 +4,10 @@ import {ultimateSignature,ultimateDamage,ultimateShow,ultimateStatus,ultimateSel
 import {GameMode} from '@minecraft/server';
 import {combatEnemies,applyCombatHit,isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
 import {isTraceWeapon} from './combat_weapon_trace.js';
+import {handcraftedCombat} from './combat_handcrafted.js';
 const COOLDOWN=600,DURATION=20;
 const excluded=new Set(['void','selfDestruct','override']);
-export function setupCombatUltimate({system,notice,visibleFrom,selected}){
+export function setupCombatUltimate({system,notice,visibleFrom,selected,handTiming,onHandBegin=()=>{}}){
  const entries=new Map();
  function active(p,t){const e=entries.get(p?.id);return !!(e&&p?.isValid&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode())&&p.dimension.id===e.dim&&t<e.until);}
  function blocks(p,source,t){return active(p,t)&&typeof source?.cause==='string'&&!excluded.has(source.cause);}
@@ -23,10 +24,11 @@ export function setupCombatUltimate({system,notice,visibleFrom,selected}){
    if(!p?.isValid||p.typeId!=='minecraft:player'||![GameMode.Survival,GameMode.Creative].includes(p.getGameMode())||s.busy||s.menu)return false;
    const t=system.currentTick,e=entries.get(p.id);
    if(e&&t<e.ready){notice(p,'§e必殺技はまだ再使用できません');return false;}
-   const weapon=isTraceWeapon(g)?g:undefined;
+   const weapon=isTraceWeapon(g)?g:undefined,hand=handcraftedCombat(weapon);
+   if(hand&&!handTiming?.canStart(p,weapon))return false;
    const castDim=p.dimension.id,slot=p.selectedSlotIndex,itemId=selected?.(p)?.typeId,origin={...p.location};
    if(weapon&&selected&&itemId!==`hakkai:${weapon.id}`)return false;
-   const castValid=()=>{try{return p.isValid&&p.dimension.id===castDim&&p.selectedSlotIndex===slot&&(!selected||selected(p)?.typeId===itemId)&&!s.menu&&!s.busy&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode())&&Math.hypot(p.location.x-origin.x,p.location.y-origin.y,p.location.z-origin.z)<=.5;}catch{return false;}};
+   const castValid=()=>{try{return p.isValid&&p.dimension.id===castDim&&p.selectedSlotIndex===slot&&(!selected||selected(p)?.typeId===itemId)&&!s.menu&&!s.busy&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode())&&Math.hypot(p.location.x-origin.x,p.location.y-origin.y,p.location.z-origin.z)<=(hand?1.5:.5);}catch{return false;}};
    if(p.getGameMode()!==GameMode.Creative){
     if(weapon&&(!Number.isFinite(s.s)||!Number.isFinite(s.m)||s.s<20||s.m<10)){notice(p,'§e必殺にはスタミナ20と魔力10が必要',45);return false;}
     if(!weapon&&!(s.s>0&&s.s<=20&&s.m>=0&&s.m<=20)){notice(p,'§e護符はスタミナと魔力が両方20以下の時に使えます');return false;}
@@ -47,11 +49,10 @@ export function setupCombatUltimate({system,notice,visibleFrom,selected}){
    if(!targets.length){notice(p,'§e見通せる敵が近くにいません');return false;}
    const baseProfile=weapon?ultimateSignature(weapon):undefined;
    const profile=authored?{...baseProfile,effect:authored.effect??baseProfile.effect,push:authored.push??baseProfile.push}:baseProfile;
-   if(p.getGameMode()!==GameMode.Creative){if(weapon){s.s-=20;s.m-=10;}else s.s=0;}entries.set(p.id,{dim:p.dimension.id,until:t+DURATION,ready:t+COOLDOWN});
-   if(profile)try{ultimateSelf(p,profile);}catch{}
+   const deliverUltimate=(valid=()=>true)=>{
    const seen=new Set();
    for(const target of targets){
-    if(!castValid())break;
+    if(!valid()||!castValid())break;
     if(seen.has(target.id))continue;seen.add(target.id);
     // Every hit is independently revalidated in case an earlier damage
     // callback changed teams, dimension, entity validity or visibility.
@@ -63,18 +64,25 @@ export function setupCombatUltimate({system,notice,visibleFrom,selected}){
     let clear=false;try{clear=weapon?weaponLineClear(p,target):visibleFrom(p,target.getHeadLocation());}catch{}if(!clear)continue;
     const landed=applyCombatHit(p,target,profile?ultimateDamage(profile,p.location,target.location)+(authored?authoredUltimateBonus(authored,p.location,target):0):20,profile?-1:2,-1,profile?.push??1.2);
     const major=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(target.typeId??'');
-    if(landed&&castValid()&&combatEffectAllowed(p,target)&&!major&&(!authored||ultimateContains(authored,p.location,view,target.location))&&(!weapon||weaponLineClear(p,target))){
+    if(landed&&valid()&&castValid()&&combatEffectAllowed(p,target)&&!major&&(!authored||ultimateContains(authored,p.location,view,target.location))&&(!weapon||weaponLineClear(p,target))){
      if(profile)ultimateStatus(p,target,profile);
      else try{target.addEffect('slowness',40,{amplifier:1,showParticles:false});}catch{}
     }
     try{p.dimension.spawnParticle('hakkai:wind_burst',{...target.location,y:target.location.y+1});}catch{}
    }
+   };
+   if(hand&&!handTiming.start(p,weapon,hand.ultimateImpact,deliverUltimate))return false;
+   if(p.getGameMode()!==GameMode.Creative){if(weapon){s.s-=20;s.m-=10;}else s.s=0;}entries.set(p.id,{dim:p.dimension.id,until:t+DURATION,ready:t+COOLDOWN});
+   if(hand)try{onHandBegin(p);}catch{}
+   if(profile)try{ultimateSelf(p,profile);}catch{}
+   if(!hand)deliverUltimate();
    if(!castValid())return true;
    if(weapon)try{p.dimension.spawnParticle(`hakkai:${weapon.visualId??weapon.id}`,{...p.location,y:p.location.y+1});}catch{}
    if(authored)try{showAuthoredUltimate(p,authored,view,profile.particle);}catch{}
    else if(profile)try{ultimateShow(p,profile);}catch{}
    else for(let i=0;i<16;i++)try{const a=i*Math.PI/8;p.dimension.spawnParticle('hakkai:wind_burst',{x:p.location.x+Math.cos(a)*2,y:p.location.y+.7,z:p.location.z+Math.sin(a)*2});}catch{}
-   if(individualUltimate(weapon))try{p.playAnimation(`animation.hakkai.action_finisher_${weapon.id.replace('warden_blade_','warden_')}`,{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
+   if(hand?.ultimateAnimation)try{p.playAnimation(`animation.hakkai.${hand.ultimateAnimation}`,{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
+   else if(individualUltimate(weapon))try{p.playAnimation(`animation.hakkai.action_finisher_${weapon.id.replace('warden_blade_','warden_')}`,{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
    else if(weapon)playWeaponMotion(p,weapon,'ultimate');
    else try{p.playAnimation('animation.hakkai.magic_cast',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
    try{p.playSound('random.levelup',{volume:.8,pitch:1.5});}catch{}
@@ -83,7 +91,8 @@ export function setupCombatUltimate({system,notice,visibleFrom,selected}){
   }catch{return false;}
  }
  function status(p,t){return active(p,t)?'§6必殺・攻撃回避中':'';}
- function invalidate(id){const e=entries.get(id);if(e)e.until=0;}
- function clear(id){entries.delete(id);}
- return {cast,active,blocks,status,invalidate,clear};
+ function cooldown(p,t){const e=entries.get(p?.id);return e?Math.max(0,e.ready-t):0;}
+ function invalidate(id){handTiming?.clear(id);const e=entries.get(id);if(e)e.until=0;}
+ function clear(id){handTiming?.clear(id);entries.delete(id);}
+ return {cast,active,blocks,status,cooldown,invalidate,clear};
 }

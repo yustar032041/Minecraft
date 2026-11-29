@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:war_sentry",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/war_sentry"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.war_sentry"
+      },
+      "animations": {
+        "walk": "animation.hakkai.war_sentry.walk",
+        "fire": "animation.hakkai.war_sentry.fire",
+        "step": "animation.hakkai.war_sentry.step"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ]
+    }
+  }
+}

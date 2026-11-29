@@ -13,7 +13,7 @@ for i in range(8):
  assert item['components']['minecraft:icon']==f'hakkai_{name}' and item['components']['hakkai:use']=={}
  recipe=load(BP/'recipes'/f'{name}.json')['minecraft:recipe_shapeless'];assert recipe['result']['item']==ident
  assert {x['item'] for x in recipe['ingredients']}=={'minecraft:netherite_sword','hakkai:warden_core',f'hakkai:guardian_core_{i}',f'hakkai:crystal_{i}'}
- a=load(RP/'attachables'/f'{name}.json')['minecraft:attachable']['description'];assert a['identifier']==ident and a['textures']['default']==f'textures/entity/hakkai_warden_sword_{i}'
+ a=load(RP/'attachables'/f'{name}.json')['minecraft:attachable']['description'];assert a['identifier']==ident and a['textures']['default']==f'textures/entity/hakkai_player_warden_blade_{i}'
  assert a['geometry']['default']==f'geometry.hakkai.{name}' and a['animations']['motion']=='animation.hakkai.warden_blade.motion'
  model_file=load(RP/'models/entity'/f'{name}.geo.json');model=model_file['minecraft:geometry'][0];boss=load(RP/'models/entity'/f'warden_sword_{i}.geo.json')['minecraft:geometry'][0]
  # Slot binding is a modern geometry feature; copying the boss's 1.12 format

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Independently painted wearable armor UV atlases.
+
+Front-oriented artwork is fitted to existing armor geometry; backs and sides
+are approximations from quiet source regions, not hand-painted rear views.
+Normal/MER maps are color-derived approximations. Item icons, stats and recipes
+are not changed. This is not a replacement for the rest of the armor catalogue.
+"""
+import argparse,io,json
+from pathlib import Path
+from PIL import Image,ImageOps,ImageEnhance
+from build_icon_matched_armor import UV,texture_maps,RP,EQ,ROOT
+PARTS={'gear_090':'chest','gear_091':'helmet','gear_092':'boots','series_leggings_05':'leggings',
+ 'gear_170':'chest','gear_171':'helmet','gear_172':'boots','series_leggings_10':'leggings',
+ 'gear_106':'chest','gear_107':'helmet','gear_108':'boots','series_leggings_06':'leggings',
+ 'gear_122':'chest','gear_123':'helmet','gear_124':'boots','series_leggings_07':'leggings',
+ 'gear_138':'chest','gear_139':'helmet','gear_140':'boots','series_leggings_08':'leggings',
+ 'gear_154':'chest','gear_155':'helmet','gear_156':'boots','series_leggings_09':'leggings',
+ 'gear_026':'chest','gear_027':'helmet'}
+SIZE=1024
+# crop coordinates are normalized to each individually created source image
+CROPS={
+'chest':{'main':(.27,.2,.73,.92),'back':(.39,.53,.48,.87),'side':(.30,.28,.39,.76),'trim':(.42,.10,.58,.24),'detail':(.39,.31,.61,.70),'left':(.03,.10,.34,.50),'right':(.66,.10,.97,.50)},
+'helmet':{'main':(.33,.10,.67,.93),'back':(.43,.18,.49,.53),'side':(.24,.20,.37,.71),'trim':(.43,.08,.57,.42),'detail':(.39,.29,.61,.76),'left':(.15,.13,.38,.72),'right':(.62,.13,.85,.72)},
+'leggings':{'main':(.24,.09,.76,.60),'back':(.31,.22,.42,.54),'side':(.30,.2,.45,.75),'trim':(.29,.10,.71,.24),'detail':(.27,.31,.73,.65),'left':(.24,.20,.49,.90),'right':(.51,.20,.76,.90)},
+'boots':{'main':(.20,.06,.48,.69),'back':(.30,.25,.43,.70),'side':(.28,.18,.44,.75),'trim':(.22,.08,.48,.24),'detail':(.20,.22,.48,.62),'left':(.19,.10,.49,.77),'right':(.51,.10,.81,.77),'toeleft':(.08,.72,.50,.96),'toeright':(.50,.72,.92,.96)} }
+
+def render(name):
+ if name not in PARTS:raise ValueError(name)
+ part=PARTS[name];im=Image.open(ROOT/f'art_sources/unique_armor/{name}.jpg').convert('RGB');W,H=im.size;tex=Image.new('RGBA',(SIZE,SIZE),(44,52,60,255));scale=SIZE//64
+ def region(key,shade=1,symmetric=False,area=None):
+  x,y,w,h=area or UV[key];xy=(x*scale,y*scale);wh=(w*scale,h*scale);crop=im.crop(tuple(round(v*(W if i%2==0 else H)) for i,v in enumerate(CROPS[part][key])))
+  if symmetric:
+   half=ImageOps.fit(crop,(wh[0]//2,wh[1]),Image.Resampling.LANCZOS);patch=Image.new('RGB',wh);patch.paste(half,(0,0));patch.paste(ImageOps.mirror(half),(wh[0]//2,0))
+  else:patch=ImageOps.fit(crop,wh,Image.Resampling.LANCZOS)
+  if shade!=1:patch=ImageEnhance.Brightness(patch).enhance(shade)
+  tex.paste(patch.convert('RGBA'),xy)
+ region('main',symmetric=part=='helmet');region('back',.8,True);region('side',.85)
+ # top uses the trim source but occupies its own UV island
+ x,y,w,h=UV['top'];crop=im.crop(tuple(round(v*(W if i%2==0 else H)) for i,v in enumerate(CROPS[part]['trim'])));tex.paste(ImageOps.fit(crop,(w*scale,h*scale),Image.Resampling.LANCZOS).convert('RGBA'),(x*scale,y*scale))
+ for n in ('detail','trim'):region(n)
+ if part=='boots':
+  for n in ('toeleft','toeright'):region(n)
+ for n in ('left','right'):
+  x,y,w,h=UV[n];region(n,area=(x,y,w,9) if part=='chest' else None)
+ return tex
+
+def png(im):
+ out=io.BytesIO();im.convert('RGB').save(out,format='PNG',optimize=True);return out.getvalue()
+def normal_png(im):
+ # These are approximate color-derived normals, smoothed to suppress noise.
+ # Color art remains full-resolution; explicit RGB channels are preserved.
+ smooth=im.resize((160,160),Image.Resampling.BOX).resize((SIZE,SIZE),Image.Resampling.BILINEAR)
+ return png(smooth)
+
+def build(name):
+ image=render(name);normal,mer=texture_maps(image)
+ return {EQ/f'{name}.png':png(image),EQ/f'{name}_n.png':normal_png(normal),EQ/f'{name}_mer.png':png(mer)}
+def main():
+ parser=argparse.ArgumentParser();group=parser.add_mutually_exclusive_group(required=True);group.add_argument('--write',action='store_true');group.add_argument('--check',action='store_true');args=parser.parse_args()
+ for name,part in PARTS.items():
+  ap=RP/f'attachables/{name}.json';obj=json.loads(ap.read_text(encoding='utf8'));desc=obj['minecraft:attachable']['description'];expected=f'geometry.hakkai.armor_unique_{name}'
+  if args.write:
+   desc['geometry']['default']=expected;ap.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+  elif desc['geometry']['default']!=expected or desc['textures']['default']!=f'textures/hakkai/equipment/{name}':raise SystemExit(f'wrong armor binding: {name}')
+  for path,data in build(name).items():
+   if args.write:path.write_bytes(data)
+   elif not path.exists() or path.read_bytes()!=data:raise SystemExit(f'stale {path}')
+ from build_unique_armor_models import apply_models
+ apply_models(write=args.write)
+ print(f'{len(PARTS)} independent 1024px wearable armor atlases and 3D forms', 'written' if args.write else 'verified')
+if __name__=='__main__':main()

@@ -104,3 +104,7 @@ test('eight guardian records strengthen each base spell and reduce mana cost wit
  }
  const f=fixture();f.p.getDynamicProperty=()=>255;element(f,[f.enemy()],0,1);assert.equal(f.hits[0][1],12);assert.equal(f.s.m,81);
 });
+
+test('element spells do not start at zero stamina',()=>{
+ const f=fixture(),enemy=f.enemy();f.s.s=0;element(f,[enemy],0);assert.equal(f.hits.length,0);assert.equal(f.s.m,100);assert.equal(f.particles.length,0);
+});

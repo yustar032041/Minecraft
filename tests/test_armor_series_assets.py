@@ -1,6 +1,8 @@
 """Series armor recipes and geometry checks; Bedrock rendering is not tested."""
-import json
+import json,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from build_unique_armor_art import PARTS as UNIQUE_ARMOR
 from PIL import Image
 root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 model=json.loads((rp/'models/entity/hakkai_icon_armor.geo.json').read_text())['minecraft:geometry'];assert len(model)==4
@@ -29,7 +31,7 @@ for i in range(11):
  r=json.loads((bp/'recipes'/f'{name}.json').read_text())['minecraft:recipe_shapeless'];ing=tuple(sorted(x['item'] for x in r['ingredients']));assert ing not in recipes;recipes.add(ing);assert (f'hakkai:series_leggings_{i-5:02}' if i>=5 else 'minecraft:iron_leggings') in ing and r['result']['item']==f'hakkai:{name}'
  assert atlas['hakkai_'+name]['textures']==f'textures/items/hakkai_{name}'
  for n,part in [(name,'leggings'),(chest,'chest'),(head,'helmet'),(boot,'boots')]:
-  a=json.loads((rp/'attachables'/f'{n}.json').read_text())['minecraft:attachable']['description'];assert a['geometry']['default']==f'geometry.hakkai.icon_armor_{part}'
+  a=json.loads((rp/'attachables'/f'{n}.json').read_text())['minecraft:attachable']['description'];assert a['geometry']['default']==(f'geometry.hakkai.armor_unique_{n}' if n in UNIQUE_ARMOR else f'geometry.hakkai.icon_armor_{part}')
   normal=Image.open(rp/f'textures/hakkai/equipment/{n}_n.png').convert('RGBA');assert len(set(normal.getdata()))>5, n
  for lang in ['ja_JP','en_US']:assert f'item.hakkai:{name}.name=' in (rp/'texts'/f'{lang}.lang').read_text()
 for part in ('helmet','chest','leggings','boots'):

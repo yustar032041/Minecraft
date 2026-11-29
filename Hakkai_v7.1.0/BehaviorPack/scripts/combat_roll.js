@@ -90,7 +90,7 @@ export function planRollSegment(d,start,dir,distance,requireSupport=false){
  }
  return travel>0?{pos,travel}:undefined;
 }
-export function setupCombatRoll({notice,safe}){
+export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false}){
  const entries=new Map();
  function move(p,e){
   try{
@@ -122,6 +122,7 @@ export function setupCombatRoll({notice,safe}){
     e.down=false;e.first=undefined;e.motion=undefined;return;
    }
    if(e.motion)move(p,e);
+   if(suppressed(p)){e.down=false;e.first=undefined;e.firstDir=undefined;return;}
    // Releasing sneak after the gesture must not truncate an active roll to
    // its first movement step. Sneak is required only to start another roll.
    if(!p.isSneaking){e.down=false;e.first=undefined;return;}
@@ -152,6 +153,7 @@ export function setupCombatRoll({notice,safe}){
    if(p.getGameMode()!==GameMode.Creative)s.s-=COST;e.until=t+INVULNERABLE;e.cooldownUntil=t+COOLDOWN;
    // One follow-up counter opportunity, consumed only by a confirmed hit.
    e.counterFrom=t;e.counterUntil=t+30;
+   try{onStart(p);}catch{}
    try{p.playAnimation('animation.hakkai.dodge_roll',{blendOutTime:.12,stopExpression:'query.any_animation_finished'});}catch{}
    try{p.playSound('random.orb',{volume:.22,pitch:1.25});}catch{}
    for(let i=0;i<8;i++)try{const a=i*Math.PI/4;d.spawnParticle('hakkai:wind_trace',{x:at.x+Math.cos(a)*.5,y:at.y+.3,z:at.z+Math.sin(a)*.5});}catch{}

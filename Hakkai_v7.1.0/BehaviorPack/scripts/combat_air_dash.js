@@ -3,7 +3,7 @@ import {GameMode,InputPermissionCategory} from '@minecraft/server';
 // One dash per airtime. Bedrock collision handles obstacles; only loaded
 // nearby chunks are required. A successful dash arms one landing fall block.
 const DOUBLE_TAP=14,COST=15,IMPULSE=1.50;
-export function setupAirDash({notice}){
+export function setupAirDash({notice,onStart=()=>{}}){
  const entries=new Map();
  function tick(p,s,t){
   let e=entries.get(p.id);
@@ -32,6 +32,7 @@ export function setupAirDash({notice}){
    if(!d.isChunkLoaded(at)||!d.isChunkLoaded({x:at.x+x*2,y:at.y,z:at.z+z*2})){notice(p,'§e前方が読み込まれていません',35);return;}
    p.applyImpulse({x:x*IMPULSE,y:0,z:z*IMPULSE});
    if(p.getGameMode()!==GameMode.Creative)s.s-=COST;e.used=true;e.protected=true;e.landed=undefined;
+   try{onStart(p);}catch{}
    try{p.playAnimation('animation.hakkai.air_dash',{blendOutTime:.12,stopExpression:'query.any_animation_finished'});}catch{}
    try{p.playSound('random.orb',{volume:.24,pitch:1.4});}catch{}
    for(let i=0;i<10;i++)try{const u=i/10;d.spawnParticle('hakkai:wind_trace',{x:at.x-x*u,y:at.y+.5+u*.4,z:at.z-z*u});}catch{}

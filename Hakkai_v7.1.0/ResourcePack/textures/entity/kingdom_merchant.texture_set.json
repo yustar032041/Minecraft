@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "kingdom_merchant",
+    "metalness_emissive_roughness": "kingdom_merchant_mer",
+    "normal": "kingdom_merchant_n"
+  }
+}

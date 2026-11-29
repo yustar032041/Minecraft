@@ -21,6 +21,7 @@ assert.equal(combatResonance.level(p,g),3);system.currentTick=30;
 const context={system,combatResonance,notice,prepareWindRay,renderWindRay,state:()=>s,isCreative:()=>false,num:()=>0,property:(...v)=>props.push(v),home:[],aspect:()=>0,currentPlace:()=>undefined,world:{getTimeOfDay:()=>6000},enemies:()=>[target],visibleFrom:()=>true,hit:(...v)=>{damage.push(v);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along:()=>{}};
 vm.createContext(context);vm.runInContext(code,context);
 s.m=0;context.cast(p,g);assert.equal(combatResonance.level(p,g),3,'insufficient resources must not consume charge');
+for(const invalid of [NaN,undefined]){s.m=invalid;context.cast(p,g);assert.equal(damage.length,0);assert.equal(s.s,100);assert.equal(combatResonance.level(p,g),3);}
 s.m=100;s.cd.set(g.id,31);context.cast(p,g);assert.equal(combatResonance.level(p,g),3,'cooldown must not consume charge');
 s.cd.clear();context.cast(p,g);assert.equal(combatResonance.level(p,g),0);
 assert.equal(s.m,95);assert.equal(s.s,95);assert.equal(s.cd.get(g.id),90);

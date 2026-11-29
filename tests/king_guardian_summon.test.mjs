@@ -26,7 +26,7 @@ function fixture(options={}){
   sendMessage:m=>messages.push([now,m]),applyDamage:()=>true,addEffect:()=>{},applyImpulse:()=>{}};
  const king={id:'king',typeId:'hakkai:eclipse_colossus',isValid:true,dimension:d,location:{x:0,y:80,z:0},getComponent:()=>({currentValue:100,effectiveMax:100,setCurrentValue:()=>{}}),playAnimation:()=>{}};
  const system={currentTick:0},world={getDifficulty:()=>Difficulty.Normal,getAllPlayers:()=>[p]};
- const ctrl=setupMobSystem({allowKingMelee:()=>false,ns:'hakkai:',world,system,num:()=>0,property:()=>{},report:()=>{}});
+ const ctrl=setupMobSystem({allowKingMelee:()=>false,isRushEnemy:()=>Boolean(options.rush),ns:'hakkai:',world,system,num:()=>0,property:()=>{},report:()=>{}});
  const go=t=>{now=system.currentTick=t;ctrl.tickBosses(p,t);ctrl.tickBosses(p,t);};
  return {go,all,spawns,messages,king,ctrl,d,setScan:v=>brokenScan=v,setBlocked:v=>blocked=v};
 }
@@ -63,4 +63,8 @@ test('rotation reaches all eight and death removes only loaded owned summons',()
  assert.deepEqual(f.spawns.slice(0,8).map(([,e])=>e.typeId),Array.from({length:8},(_,i)=>`hakkai:king_guardian_${i}`));
  const own=f.spawns[0][1],other=f.spawns[1][1];own.isValid=true;other.isValid=true;other.setDynamicProperty('hakkai:king_owner','other-king');
  f.ctrl.onDeath({deadEntity:f.king});assert.equal(own.isValid,false);assert.equal(other.isValid,true);
+});
+
+test('rush king uses its attack cycle without spawning untracked soldiers or guardian shadows',()=>{
+ const f=fixture({rush:true});run(f,2700);assert.equal(f.spawns.length,0);assert.ok(f.messages.some(([,m])=>m.includes('八界断ち')));
 });

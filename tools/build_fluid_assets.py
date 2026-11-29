@@ -51,3 +51,11 @@ for base,label in [('gear_up','増速'),('gear_down','減速')]:
  for axis,jp,ingredient in [('z','北南','minecraft:flint'),('y','上下','minecraft:feather')]:
   name=f'{base}_{axis}';j=read(bp/f'blocks/{base}.json');b=j['minecraft:block'];b['description']['identifier']='hakkai:'+name;b['components']['minecraft:display_name']=f'tile.hakkai:{name}.name';b['components']['minecraft:loot']=f'loot_tables/hakkai/blocks/{name}.json';texture(name,'gear',1 if axis=='z' else 2);b['components']['minecraft:material_instances']=material(name);write(bp/f'blocks/{name}.json',j);loot(name);lang(name,label+'歯車箱（'+jp+'）');recipe(name,['hakkai:'+base,ingredient])
 write(atlasp,atlas)
+# Reapply the directional 3D pump geometry after regenerating base assets.
+import runpy
+runpy.run_path(str(Path(__file__).with_name('build_pump_models.py')))
+
+# Restore independent machine surfaces and gear housings after legacy generation.
+import subprocess,sys
+for script in ('build_unique_kinetic_housings.py','build_fluid_machine_art.py'):
+ subprocess.run([sys.executable,str(Path(__file__).with_name(script)),'--write'],check=True)

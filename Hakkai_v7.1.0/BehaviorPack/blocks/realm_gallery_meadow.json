@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_windworn_sandstone",
+          "texture": "hakkai_realm_gallery_meadow",
           "render_method": "opaque"
         }
       },

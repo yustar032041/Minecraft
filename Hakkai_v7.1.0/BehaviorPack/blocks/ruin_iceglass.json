@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_ore_5",
+          "texture": "hakkai_ruin_iceglass",
           "render_method": "opaque"
         }
       },

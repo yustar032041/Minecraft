@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_thunderstone",
+          "texture": "hakkai_realm_gallery_thunder",
           "render_method": "opaque"
         }
       },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
-function fixture(){
+function fixture(onStart=()=>{}){
  const moves=[],animations=[],particles=[],notes=[],checks=[];let input={x:0,y:0};
  const d={id:'realm',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}}),spawnParticle:(...v)=>particles.push(v)};
  const p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:true,isSwimming:false,isGliding:false,isFlying:false,isOnGround:true,
@@ -9,7 +9,7 @@ function fixture(){
   inputPermissions:{isPermissionCategoryEnabled:()=>true},inputInfo:{getMovementVector:()=>input},getViewDirection:()=>({x:1,y:.9,z:0}),
   clearVelocity:()=>{},tryTeleport(pos,opts){assert.equal(opts.checkForBlocks,true);moves.push({...pos});this.location={...pos};return true;},
   playAnimation:(...v)=>animations.push(v),playSound:()=>{}};
- const s={s:50,busy:false,menu:false},ctrl=setupCombatRoll({notice:(...v)=>notes.push(v),safe:(dim,pos)=>{checks.push(pos);return true;}});
+ const s={s:50,busy:false,menu:false},ctrl=setupCombatRoll({onStart,notice:(...v)=>notes.push(v),safe:(dim,pos)=>{checks.push(pos);return true;}});
  return {p,s,d,ctrl,moves,animations,particles,notes,checks,set:(x,y)=>input={x,y}};
 }
 function tap(f,t){f.set(0,1);f.ctrl.tick(f.p,f.s,t);f.set(0,0);f.ctrl.tick(f.p,f.s,t+1);f.set(0,1);f.ctrl.tick(f.p,f.s,t+2);}
@@ -117,3 +117,5 @@ console.log('Roll: four directions, checked 3-block target, stamina, attack immu
  const f=fixture();f.p.getViewDirection=()=>({x:0,y:1,z:0});f.p.getRotation=()=>({x:-90,y:0});tap(f,0);
  assert.equal(f.s.s,40);assert.ok(f.p.location.z>.5,'vertical view falls back to yaw');
 }
+
+{let starts=0;const f=fixture(()=>starts++);f.s.s=9;tap(f,0);assert.equal(starts,0);f.s.s=20;f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(starts,1);}

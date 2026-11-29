@@ -70,7 +70,19 @@ def unique():
     if phase=='back':a[0]+=8;b[0]-=7
     if phase=='charged':a,b=scale(a,1.08),scale(b,1.12)
     if phase=='ultimate':a,b=scale(a,1.2),scale(b,1.25)
-    bones[bone]={'rotation':{'0.0':[0,0,0],f'{duration*.10:.3f}':a,f'{duration*.25:.3f}':b,f'{duration:.3f}':[0,0,0]}}
+    frames={'0.0':[0,0,0],f'{duration*.10:.3f}':a,f'{duration*.25:.3f}':b}
+    if phase in ('charged','ultimate'):
+     # Two additional follow-through poses: broad counter-rotation and a
+     # distinct recoil, while keeping the immediate strike timing unchanged.
+     sign=1 if digest[21]%2 else -1
+     follow=b[:];recoil=a[:]
+     if bone=='body':follow[1]+=sign*(55 if phase=='ultimate' else 28);recoil[1]-=sign*20
+     elif bone=='rightarm':follow[0]+=30;follow[1]+=sign*35;follow[2]-=sign*32;recoil[0]+=25
+     elif bone=='leftarm':follow[2]+=sign*28;recoil[0]-=18
+     elif bone in ('rightleg','leftleg'):follow[0]+=sign*(16 if bone=='rightleg' else -16)
+     follow=[max(-170,min(170,x)) for x in follow];recoil=[max(-170,min(170,x)) for x in recoil]
+     frames[f'{duration*.55:.3f}']=follow;frames[f'{duration*.75:.3f}']=recoil
+    frames[f'{duration:.3f}']=[0,0,0];bones[bone]={'rotation':frames}
    result[f'animation.hakkai.unique_weapon_{ident}_{phase}']={'loop':False,'animation_length':duration,'bones':bones}
  return (json.dumps({'format_version':'1.8.0','animations':result},separators=(',',':'))+'\n').encode()
 if __name__=='__main__':

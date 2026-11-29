@@ -8,7 +8,7 @@ import {attrs,pairs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
 const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
 const sections=[['function castElement(', '\nasync function form('],['function castMagic(p,kind){','async function totemMagicMenu('],['const TOME_SPELLS=','function shore(p){']];
 test('each of 18 real tome routes spends its mana without realm visits or ordinary cooldown',()=>{
- let selection=0;const notices=[],marks=[],s={m:100,cd:new Map([['spell',9999]])};
+ let selection=0;const notices=[],marks=[],s={s:100,m:100,cd:new Map([['spell',9999]])};
  const health={currentValue:10,effectiveMax:20,setCurrentValue(v){this.currentValue=v}};
  const d={id:'minecraft:overworld',isChunkLoaded:()=>true,getBlockFromRay:()=>undefined,getEntitiesFromRay:()=>[],getEntities:()=>[],getPlayers:()=>[],spawnParticle:()=>{}};
  const p={id:'p',isValid:true,typeId:'minecraft:player',dimension:d,location:{x:0,y:64,z:0},getGameMode:()=>GameMode.Survival,

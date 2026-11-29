@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_aether_stone",
+          "texture": "hakkai_gallery_ceiling",
           "render_method": "opaque"
         }
       },

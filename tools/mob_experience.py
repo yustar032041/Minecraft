@@ -1,4 +1,4 @@
-"""Experience balance for living 8界風記 entities (not vehicles/visuals).
+"""Experience balance for combat/wildlife entities (not vehicles/visuals or the temporary merchant).
 
 Bedrock emits ordinary shared XP orbs using its last-hit query, independently of
 our scripted per-participant item rewards. This is a tuning baseline, not an

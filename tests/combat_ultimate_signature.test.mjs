@@ -26,13 +26,13 @@ test('ultimate class spacing rewards have clear boundaries and ignore native att
  }
 });
 test('real cast uses bounded class damage, costs, boss protection and only applies status after accepted hit',()=>{
- for(const g of [weapons.find(x=>x.kind==='斧'),weapons.find(x=>x.kind==='盾'),...WARDEN_BLADES]){
+ for(const g of [weapons.find(x=>x.id==='ult_axe'),weapons.find(x=>x.kind==='盾'),...WARDEN_BLADES]){
   const calls=[],particles=[],effects=[],d={id:'realm',isChunkLoaded:()=>true,getEntitiesFromRay:()=>[],spawnParticle:(...v)=>particles.push(v)};
   const p={id:'p',typeId:'minecraft:player',isValid:true,dimension:d,location:{x:0,y:0,z:0},getHeadLocation:()=>({x:0,y:1,z:0}),getViewDirection:()=>({x:1,y:0,z:0}),getGameMode:()=> 'survival',getEffect:()=>undefined,addEffect:id=>effects.push(id),playAnimation(){},playSound(){}};
   const e=(id,type,accept)=>({id,typeId:type,isValid:true,dimension:d,location:{x:2,y:0,z:0},getHeadLocation:()=>({x:2,y:1,z:0}),getComponent:()=>({hasTypeFamily:()=>true}),getEffect:()=>undefined,applyDamage:n=>(calls.push([id,n]),accept),addEffect:effect=>effects.push(`${id}:${effect}`),applyKnockback(){}});
   d.getEntities=()=>[e('ok','minecraft:zombie',true),e('fail','minecraft:zombie',false),e('boss','hakkai:time_warden',true)];
-  const notices=[],s={s:20,m:10},ctrl=setupCombatUltimate({system:{currentTick:10},notice:(_p,msg)=>notices.push(msg),visibleFrom:()=>true});
-  assert.equal(ctrl.cast(p,s,g),true);assert.equal(s.s,0);assert.equal(s.m,0);assert.equal(calls.length,3);assert.ok(calls.every(x=>x[1]===ultimateDamage(ultimateSignature(g),p.location,{x:2,y:0,z:0})));
+  const notices=[],s={s:20,m:10},jobs=[],handTiming={canStart:()=>true,start:(_p,_g,_delay,fn)=>(jobs.push(fn),true)},ctrl=setupCombatUltimate({system:{currentTick:10},notice:(_p,msg)=>notices.push(msg),visibleFrom:()=>true,handTiming});
+  assert.equal(ctrl.cast(p,s,g),true);assert.equal(s.s,0);assert.equal(s.m,0);if(jobs.length){assert.equal(calls.length,0);jobs.shift()();}assert.equal(calls.length,3);assert.ok(calls.every(x=>x[1]===ultimateDamage(ultimateSignature(g),p.location,{x:2,y:0,z:0})));
   assert.ok(!effects.some(x=>x.startsWith('boss:')||x.startsWith('fail:')));assert.equal(particles.filter(([id])=>id===ultimateSignature(g).particle).length>0,true);assert.match(notices.at(-1),/極式/);
  }
 });

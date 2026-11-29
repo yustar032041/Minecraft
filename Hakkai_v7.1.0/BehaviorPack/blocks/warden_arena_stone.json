@@ -9,7 +9,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_clockstone",
+          "texture": "hakkai_warden_arena_stone",
           "render_method": "opaque"
         }
       },

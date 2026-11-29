@@ -4,6 +4,9 @@ import {EntityDamageCause,GameMode} from '@minecraft/server';
 import {isCombatTarget} from './combat_resonance.js';
 import {prepareCombatRay} from './combat_wind_ray.js';
 import {linkFinisher} from './combat_link_finish.js';
+import {catalogBowSignature} from './combat_ranged_signatures.js';
+import {catalogStaffShieldSignature} from './combat_staff_shield_signatures.js';
+import {rangedAirStyle,applyRangedAirEffect} from './combat_ranged_air_styles.js';
 // The 95 catalog weapons plus the two ultimate weapons use their own
 // pre-existing skill particles. Tools, armor, accessories and vanilla items
 // are deliberately outside this catalog-specific effect system.
@@ -46,9 +49,9 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
   try{
    const p=e.player,item=e.heldItemStack,g=gear.get(item?.typeId),t=system.currentTick;
    if(!enabled||e.swingSource!=='Attack'||!p?.isValid||p.typeId!=='minecraft:player'||p.getGameMode()===GameMode.Spectator||!isTraceWeapon(g)||selected(p)?.typeId!==item.typeId)return false;
-   const s=state(p);if(s.busy||s.menu||t-(lastSwing.get(p.id)??-100)<4)return false;
+   const s=state(p);if(s.busy||s.menu||p.getGameMode()!==GameMode.Creative&&(!Number.isFinite(s.s)||s.s<=0)||t-(lastSwing.get(p.id)??-100)<4)return false;
    const view=p.getViewDirection(),n=Math.hypot(view.x,view.z),full=Math.hypot(view.x,view.y,view.z);if(!Number.isFinite(full)||full<.01||!Number.isFinite(n))return false;
-   const aim={x:view.x/full,y:view.y/full,z:view.z/full},origin={...p.location},dim=p.dimension.id,slot=p.selectedSlotIndex;let range=RANGE[g.kind],cone=CONE[g.kind];
+   const aim={x:view.x/full,y:view.y/full,z:view.z/full},origin={...p.location},dim=p.dimension.id,slot=p.selectedSlotIndex,bow=catalogBowSignature(g),individual=catalogStaffShieldSignature(g);let range=bow?.trace.range??individual?.trace.range??RANGE[g.kind],cone=bow?.trace.cone??individual?.trace.cone??CONE[g.kind];
    const style=resolveSwingStyle(styles.get(p.id),p,g,t);
    // Linked attacks are a deliberate, stamina-priced commitment. Running out
    // of stamina breaks the chain without charging, instead of giving free
@@ -62,13 +65,16 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
    const geometry=styleGeometry(style.direction,range,cone);range=geometry.range;cone=geometry.cone;
    // Linked technique damage is defined by class/rank/chain, not the native
    // attack component. Direct-hit deduplication and ally/wall checks remain.
-   const fallback=(style.linked?linkedTechnique(g,style):g.damage)*(p.getGameMode()!==GameMode.Creative&&s.s<=0?.55:1);
+   const fallback=style.linked?linkedTechnique(g,style):g.damage;
    lastSwing.set(p.id,t);const token=tokens.get(p.id)??{};tokens.set(p.id,token);
    const aerial=airAttack(p,s,g,t);
    const variant=motionIndex.get(p.id)??0;motionIndex.set(p.id,variant+1);
-   playWeaponMotion(p,g,'attack',variant,style.direction);
+   // beginSwing already plays the aerial pose. Do not immediately replace it
+   // with the ordinary swing after a successful aerial initiation.
+   if(!aerial)playWeaponMotion(p,g,'attack',variant,style.direction);
    if(style.linked&&style.stage===3)try{p.playSound('random.orb',{volume:.35,pitch:1.4});}catch{}
-   if(aerial){range+=g.kind==='杖'?2:.5;cone=Math.max(.2,cone-.1);}
+   const airStyle=aerial?rangedAirStyle(g):undefined;
+   if(aerial){range+=airStyle?.range??(g.kind==='杖'?2:.5);cone=Math.max(.2,cone-(airStyle?.widen??.1));}
    // Each weapon class has an intentionally different trace silhouette.
    // Staff is the exception: its damaging visual moves forward over time.
    if(g.kind!=='杖'){
@@ -77,7 +83,7 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
      const u=i/12,angle=(u*2-1)*maxAngle,c=Math.cos(angle),sn=Math.sin(angle);
      const r=g.kind==='槍'?1+u*(range-1):g.kind==='ハンマー'?range*(.35+u*.65):range*(i%2?.88:.55);
      const y=g.kind==='ハンマー'?origin.y+.15:g.kind==='盾'?origin.y+.4+u*1.2:origin.y+1+(aerial?.3*Math.sin(u*Math.PI):0);
-     try{p.dimension.spawnParticle(g.kind==='ハンマー'?'hakkai:wind_burst':'hakkai:wind_trace',{x:origin.x+(f.x*c-f.z*sn)*r,y,z:origin.z+(f.z*c+f.x*sn)*r});}catch{}
+     try{p.dimension.spawnParticle(g.kind==='ハンマー'?'hakkai:wind_burst':bow?.trail.particle??individual?.trace.particle??'hakkai:wind_trace',{x:origin.x+(f.x*c-f.z*sn)*r,y,z:origin.z+(f.z*c+f.x*sn)*r});}catch{}
     }
    }
    if(aerial)for(let i=0;i<8;i++){const a=i*Math.PI/4;try{p.dimension.spawnParticle('hakkai:wind_burst',{x:origin.x+Math.cos(a),y:origin.y+.3,z:origin.z+Math.sin(a)});}catch{}}
@@ -120,7 +126,17 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
        }catch(err){report('連撃の追加技',err);}
       }
      }
-     const damage=fallback;
+     const damage=fallback+(airStyle?.bonus??0);
+     // Damage handlers may synchronously swap items, move or invalidate the
+     // attacker/target, change teams, or introduce a friendly obstruction.
+     // Only add the short style status after revalidating all of those.
+     function airEffectOnHit(target,landed,atHit){
+      try{
+       if(!landed||!airStyle?.effect||tokens.get(p.id)!==token||!p.isValid||p.dimension.id!==dim||p.selectedSlotIndex!==slot||selected(p)?.typeId!==item.typeId||s.busy||s.menu||d3(p.location,origin)>1.5||!target?.isValid||target.dimension?.id!==dim||!isCombatTarget(target,p)||!atHit||d3(target.location,atHit)>.5||d3(p.location,target.location)>range+1||!lineClear(p,target))return;
+       if(g.kind!=='杖'){const dx=target.location.x-strikeOrigin.x,dz=target.location.z-strikeOrigin.z,r=Math.hypot(dx,dz);if(r<.25||r>range||Math.abs(target.location.y-strikeOrigin.y)>2.25||(dx*f.x+dz*f.z)/r<cone)return;}
+       applyRangedAirEffect(p,target,airStyle,true);
+      }catch{}
+     }
      // For a successful scripted hit (rather than a native direct hit), spend
      // the same one-shot roll counter only after damage was accepted.
      function counterOnHit(target){
@@ -145,8 +161,8 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
         const travel=beam.distance;
         for(let k=.25;k<=travel+.01;k+=.5)try{p.dimension.spawnParticle('hakkai:wind_trace',{x:pos.x+aim.x*k,y:pos.y+aim.y*k,z:pos.z+aim.z*k});}catch{}
         const end={x:pos.x+aim.x*travel,y:pos.y+aim.y*travel,z:pos.z+aim.z*travel};
-        if((steps++%2)===0)try{p.dimension.spawnParticle(`hakkai:${g.visualId??g.id}`,end);}catch{}
-        if(beam.target){try{if(beam.target.isValid&&beam.target.dimension.id===dim&&isCombatTarget(beam.target,p)){const landed=beam.target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p});linkFinisher(p,beam.target,g,style,landed);if(landed)counterOnHit(beam.target);p.dimension.spawnParticle('hakkai:wind_burst',end);}}catch(err){report('杖の弾',err);}return;}
+        if((steps++%2)===0){try{p.dimension.spawnParticle(`hakkai:${g.visualId??g.id}`,end);}catch{}if(individual)try{p.dimension.spawnParticle(individual.trace.particle,end);}catch{}}
+        if(beam.target){try{if(beam.target.isValid&&beam.target.dimension.id===dim&&isCombatTarget(beam.target,p)){const atHit={...beam.target.location},landed=beam.target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p});linkFinisher(p,beam.target,g,style,landed);airEffectOnHit(beam.target,landed,atHit);if(landed)counterOnHit(beam.target);p.dimension.spawnParticle('hakkai:wind_burst',end);}}catch(err){report('杖の弾',err);}return;}
         if(beam.blocked)return;
         pos=end;remaining-=length;if(remaining>0)system.runTimeout(step,1);
        }catch(err){report('杖の弾',err);}
@@ -169,7 +185,7 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
       // Magic cause avoids retriggering native melee/airstrike/affinity hooks;
       // Neutral damage uses the base attack; linked technique damage uses its
       // own class/rank/chain value. Exhaustion and armor can alter final loss.
-      try{const landed=target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p});linkFinisher(p,target,g,style,landed);if(landed)counterOnHit(target);}catch(err){report('武器の軌跡ダメージ',err);}
+      try{const atHit={...target.location},landed=target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p});linkFinisher(p,target,g,style,landed);airEffectOnHit(target,landed,atHit);if(landed)counterOnHit(target);}catch(err){report('武器の軌跡ダメージ',err);}
      }
     }catch(err){report('武器の軌跡',err);}
    },4);

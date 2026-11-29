@@ -47,6 +47,6 @@ for(const [kind,cost,idx] of [['wind',8,15],['water',10,16],['fire',12,17]]){
  f.system.currentTick=220;assert.equal(f.go('moon'),true);assert.equal(f.totems,1);assert.equal(f.s.m,12);assert.equal(f.s.cd.get('fushi_moon'),340);
 }
 {
- const f=fixture();f.s.m=0;assert.equal(f.go('light'),false);f.p.getGameMode=()=> 'creative';assert.equal(f.go('light'),true);assert.equal(f.s.m,0);
+ const f=fixture();for(const n of [0,NaN,undefined]){f.s.m=n;assert.equal(f.go('light'),false);}f.s.m=0;f.p.getGameMode=()=> 'creative';assert.equal(f.go('light'),true);assert.equal(f.s.m,0);
 }
 console.log('Six spells: projectile travel, blockers, area effects, reusable moon totem and separate cooldown (mocked)');

@@ -58,3 +58,7 @@ write(bp/'recipes/clutch.json',{'format_version':'1.21.90','minecraft:recipe_sha
 for lang in ('ja_JP','en_US'):
  p=rp/f'texts/{lang}.lang';s=p.read_text(encoding='utf8').rstrip();line='tile.hakkai:clutch.name=動力クラッチ'
  if line not in s:p.write_text(s+'\n'+line+'\n',encoding='utf8')
+
+# The legacy clutch block above uses shaft art; restore unique housing states.
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).with_name('build_unique_kinetic_housings.py')),'--write'],check=True)

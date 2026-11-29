@@ -1,0 +1,59 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "hakkai:war_sentry",
+      "is_summonable": true,
+      "is_spawnable": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "hakkai_war_sentry"
+        ]
+      },
+      "minecraft:health": {
+        "value": 100,
+        "max": 100
+      },
+      "minecraft:transient": {},
+      "minecraft:collision_box": {
+        "width": 1.25,
+        "height": 1.65
+      },
+      "minecraft:physics": {
+        "has_gravity": true,
+        "has_collision": true
+      },
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:timer": {
+        "looping": false,
+        "time": {
+          "min": 180,
+          "max": 180
+        },
+        "time_down_event": {
+          "event": "hakkai:retire",
+          "target": "self"
+        }
+      }
+    },
+    "component_groups": {
+      "hakkai:expired": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "hakkai:retire": {
+        "add": {
+          "component_groups": [
+            "hakkai:expired"
+          ]
+        }
+      }
+    }
+  }
+}

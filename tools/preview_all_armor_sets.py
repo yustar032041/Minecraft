@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 from PIL import Image, ImageDraw
 from build_icon_matched_armor import ROOT, EQ, wearable_items, assembled_turnaround
+from build_unique_armor_art import PARTS as UNIQUE_PARTS
+from build_unique_armor_models import model
 
 OUT = ROOT / 'art_sources/armor_wear_previews/all_sets'
 PARTS = ('helmet', 'chest', 'leggings', 'boots')
@@ -52,7 +54,8 @@ def render_sheets():
                 icon=Image.open(items[name][1]).convert('RGBA').resize((32,32),Image.Resampling.LANCZOS)
                 image.paste(icon,(x+240+i*36,y+2),icon)
                 worn[part]=Image.open(EQ/(name+'.png')).convert('RGBA')
-            view=assembled_turnaround(worn).resize((384,384),Image.Resampling.LANCZOS)
+            unique_geometry={part:model(name) for name,part in zip(row['items'],PARTS) if name in UNIQUE_PARTS}
+            view=assembled_turnaround(worn,unique_geometry).resize((384,384),Image.Resampling.LANCZOS)
             image.paste(view,(x+8,y+34))
         yield sheet,image
 

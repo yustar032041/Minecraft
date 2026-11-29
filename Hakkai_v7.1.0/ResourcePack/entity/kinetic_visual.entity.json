@@ -7,7 +7,26 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/hakkai_kinetic"
+        "default": "textures/entity/hakkai_kinetic_shaft",
+        "wind_rotor": "textures/entity/hakkai_kinetic_wind_rotor",
+        "water_wheel": "textures/entity/hakkai_kinetic_water_wheel",
+        "gear_up": "textures/entity/hakkai_kinetic_gear_up",
+        "gear_down": "textures/entity/hakkai_kinetic_gear_down",
+        "gear_up_z": "textures/entity/hakkai_kinetic_gear_up_z",
+        "gear_down_z": "textures/entity/hakkai_kinetic_gear_down_z",
+        "gear_up_y": "textures/entity/hakkai_kinetic_gear_up_y",
+        "gear_down_y": "textures/entity/hakkai_kinetic_gear_down_y",
+        "clutch": "textures/entity/hakkai_kinetic_clutch",
+        "crusher": "textures/entity/hakkai_kinetic_crusher",
+        "saw": "textures/entity/hakkai_kinetic_saw",
+        "press": "textures/entity/hakkai_kinetic_press",
+        "washer": "textures/entity/hakkai_kinetic_washer",
+        "mixer": "textures/entity/hakkai_kinetic_mixer",
+        "assembler": "textures/entity/hakkai_kinetic_assembler",
+        "fluid_basin": "textures/entity/hakkai_kinetic_fluid_basin",
+        "farm_harvester": "textures/entity/hakkai_kinetic_farm_harvester",
+        "farm_fertilizer": "textures/entity/hakkai_kinetic_farm_fertilizer",
+        "farm_planter": "textures/entity/hakkai_kinetic_farm_planter"
       },
       "geometry": {
         "default": "geometry.hakkai.kinetic_visual"

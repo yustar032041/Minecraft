@@ -1,0 +1,15 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.hakkai_bow": {
+      "arrays": {
+        "geometries": {
+          "array.bow_frames": ["geometry.default", "geometry.pull_1", "geometry.pull_2", "geometry.pull_3"]
+        }
+      },
+      "geometry": "array.bow_frames[query.get_animation_frame]",
+      "materials": [{"*": "variable.is_enchanted ? material.enchanted : material.default"}],
+      "textures": ["texture.default", "texture.enchanted"]
+    }
+  }
+}

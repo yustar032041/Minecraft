@@ -9,7 +9,7 @@
         }
       ],
       "textures": [
-        "Texture.default"
+        "Array.machine[query.property('hakkai:visual_variant')]"
       ],
       "part_visibility": [
         {
@@ -36,7 +36,33 @@
         {
           "assembly": "query.property('hakkai:kind') == 8"
         }
-      ]
+      ],
+      "arrays": {
+        "textures": {
+          "Array.machine": [
+            "Texture.default",
+            "Texture.wind_rotor",
+            "Texture.water_wheel",
+            "Texture.gear_up",
+            "Texture.gear_down",
+            "Texture.gear_up_z",
+            "Texture.gear_down_z",
+            "Texture.gear_up_y",
+            "Texture.gear_down_y",
+            "Texture.clutch",
+            "Texture.crusher",
+            "Texture.saw",
+            "Texture.press",
+            "Texture.washer",
+            "Texture.mixer",
+            "Texture.assembler",
+            "Texture.fluid_basin",
+            "Texture.farm_harvester",
+            "Texture.farm_fertilizer",
+            "Texture.farm_planter"
+          ]
+        }
+      }
     }
   }
 }

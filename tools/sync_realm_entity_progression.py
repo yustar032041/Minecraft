@@ -30,8 +30,15 @@ def main():
    if realm and (new['health']<=prevh or new['damage']<prevd):raise ValueError(ident+' progression regression')
    prevh,prevd=new['health'],new['damage'];stats[ident]=new
    if row:
-    raw,n=re.subn(r'("minecraft:health"\s*:\s*\{\s*"value"\s*:\s*)\d+(\s*,\s*"max"\s*:\s*)\d+',lambda m:m[1]+str(new['health'])+m[2]+str(new['health']),raw);assert n==1
-    raw,n=re.subn(r'("minecraft:attack"\s*:\s*\{\s*"damage"\s*:\s*)\d+',lambda m:m[1]+str(new['damage']),raw);assert n==1
+    # Only rewrite the root components object, never opt-in combat groups.
+    match=re.search(r'"components"\s*:\s*(\{)',raw)
+    if not match:raise ValueError(ident+' missing components')
+    start=match.start(1);parsed,length=json.JSONDecoder().raw_decode(raw[start:])
+    if parsed!=c:raise ValueError(ident+' ambiguous components')
+    block=raw[start:start+length]
+    block,n=re.subn(r'("minecraft:health"\s*:\s*\{\s*"value"\s*:\s*)\d+(\s*,\s*"max"\s*:\s*)\d+',lambda m:m[1]+str(new['health'])+m[2]+str(new['health']),block);assert n==1
+    block,n=re.subn(r'("minecraft:attack"\s*:\s*\{\s*"damage"\s*:\s*)\d+',lambda m:m[1]+str(new['damage']),block);assert n==1
+    raw=raw[:start]+block+raw[start+length:]
     pending[path]=raw.encode('utf8')
  if not set(by)<=set(stats):raise ValueError('unknown policy id')
  changed=[p for p,v in pending.items() if p.read_bytes()!=v]

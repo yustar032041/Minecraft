@@ -15,7 +15,7 @@ function fixture(kind='剣',counter={hasCounter:()=>false,consumeCounter:()=>fal
   getGameMode:()=>GameMode.Survival,getComponent:()=>undefined,getHeadLocation(){return {...this.location,y:this.location.y+1};},getViewDirection:()=>({x:1,y:0,z:0}),inputInfo:{getMovementVector:()=>input},playSound(){},playAnimation:id=>animations.push(id),applyImpulse:v=>impulses.push(v)};
  const makeEnemy=(id,x,z)=>({id,typeId:'minecraft:zombie',isValid:true,dimension:d,location:{x,y:80,z},getHeadLocation(){return {...this.location,y:this.location.y+1};},getComponent:()=>({hasTypeFamily:()=>true}),applyDamage:n=>(hits.push([id,n]),true)});
  const front=makeEnemy('front',2.5,.5),back=makeEnemy('back',-1.5,.5);d.getEntities=()=>[front,back];
- const g={id:'gear_008',kind,rank:1},s={s:100};const gear=new Map([[item,g]]);
+ const g={id:'gear_008',kind,rank:1},s={s:100,m:100};const gear=new Map([[item,g]]);
  const ctrl=setupActionCombat({system,gear,selected:()=>({typeId:item}),state:()=>s,enabled:()=>enabled,visibleFrom:()=>visible,onHit:(...args)=>onHits.push(args),...counter});
  return {p,d,g,s,front,back,ctrl,system,hits,animations,impulses,onHits,
   setEnabled:x=>enabled=x,setItem:x=>item=x,setInput:(x,y)=>input={x,y},setRay:x=>ray=x,setVisible:x=>visible=x,
@@ -34,9 +34,9 @@ test('replaces only opted-in survival melee damage on hostile targets',()=>{
 test('timed combo has windup, stamina, spacing and a real 360 degree third attack',()=>{
  const f=fixture();assert.equal(f.swing(),true);assert.equal(f.s.s,94);assert.deepEqual(f.hits,[]);
  f.advance(3);assert.deepEqual(f.hits,[]);f.advance(4);assert.deepEqual(f.hits,[['front',19]],'fallback sword sweet spot bonus');
- f.advance(11);assert.equal(f.swing(),true);assert.equal(f.s.s,86);f.advance(15);assert.deepEqual(f.hits,[['front',19],['front',23]]);
+ f.advance(11);assert.equal(f.swing(),true);assert.equal(f.s.s,86);f.advance(15);assert.deepEqual(f.hits,[['front',19],['front',28]]);
  f.advance(22);assert.equal(f.swing(),true);assert.equal(f.s.s,74);assert.equal(f.animations.at(-1),'animation.hakkai.action_spin');
- f.advance(26);assert.deepEqual(f.hits,[['front',19],['front',23],['front',27],['back',27]]);assert.equal(f.onHits.length,4);
+ f.advance(26);assert.deepEqual(f.hits,[['front',19],['front',28],['front',38],['back',38]]);assert.equal(f.onHits.length,4);
 });
 test('button mashing during recovery blocks combos and never creates a hit',()=>{
  const f=fixture();assert.equal(f.swing(),true);f.advance(3);assert.equal(f.swing(),false);assert.equal(f.s.s,94);
@@ -74,7 +74,7 @@ test('roll counter augments the actual strike once and is retained after rejecte
  let ready=true,spent=0;const f=fixture('剣',{hasCounter:()=>ready,consumeCounter:()=>{ready=false;spent++;return true;}});
  f.front.applyDamage=()=>false;f.swing();f.advance(4);assert.equal(spent,0);
  f.front.applyDamage=n=>(f.hits.push(['front',n]),true);f.advance(11);f.swing();f.advance(15);
- assert.deepEqual(f.hits,[['front',31]]);assert.equal(spent,1);
+ assert.deepEqual(f.hits,[['front',36]]);assert.equal(spent,1);
  f.advance(22);f.swing();f.advance(26);assert.equal(spent,1);
 });
 test('weapon class changes range and sweet spot',()=>{
@@ -132,9 +132,9 @@ test('actual action hit reads bounded weapon enchantments and target type',()=>{
 
 test('real catalog weapon resolves its family animation through the swing handler',()=>{
  const f=fixture('槍');f.g.id='gear_037';f.g.a=17;f.g.rank=1;f.swing();
- assert.equal(f.animations.at(-1),'animation.hakkai.family_spear_17_1_1');
+ assert.equal(f.animations.at(-1),'animation.hakkai.action_weapon_gear_037_1');
  f.advance(5);assert.equal(f.hits.length,1);
- f.advance(13);f.swing();assert.equal(f.animations.at(-1),'animation.hakkai.family_spear_17_2_1');
+ f.advance(13);f.swing();assert.equal(f.animations.at(-1),'animation.hakkai.action_weapon_gear_037_2');
 });
 
 test('listed weapon attack damage contributes to real action hits with an upper bound',()=>{
@@ -168,4 +168,31 @@ test('special sword first and second stages select their own timing tracks',()=>
  assert.equal(f.animations.at(-1),'animation.hakkai.action_special_warden_blade_4_1');
  f.advance(10);assert.equal(f.swing(),true);
  assert.equal(f.animations.at(-1),'animation.hakkai.action_special_warden_blade_4_2');
+});
+
+test('tier-II wind sword runs its own double second-stage move with revalidation',()=>{
+ const f=fixture();Object.assign(f.g,{id:'gear_160',a:0,rank:2,damage:15});
+ assert.equal(f.swing(),true);assert.equal(f.animations.at(-1),'animation.hakkai.action_weapon_gear_160_1');
+ f.advance(12);assert.equal(f.hits.length,2,'first stage has two pulses');assert.equal(f.swing(),true);assert.equal(f.animations.at(-1),'animation.hakkai.action_weapon_gear_160_2');
+ f.advance(16);assert.equal(f.hits.length,3);f.advance(22);assert.equal(f.hits.length,3);
+ f.advance(23);assert.equal(f.hits.length,4);assert.equal(f.swing(),false,'recovery includes the second pulse');
+ const blocked=fixture();Object.assign(blocked.g,{id:'gear_160',a:0,rank:2,damage:15});blocked.swing();blocked.advance(12);blocked.swing();blocked.advance(16);blocked.setVisible(false);blocked.advance(23);assert.equal(blocked.hits.length,3,'second pulse does not pierce a new wall');
+});
+
+test('weapon choreography moves from neutral only with a checked level path and paid attack',()=>{
+ const f=fixture();Object.assign(f.g,{id:'warden_blade_6',wardenBlade:6,rank:3,damage:27});
+ assert.equal(f.swing(),true);assert.equal(f.impulses.length,1);assert.ok(f.impulses[0].x>0);assert.ok(f.impulses[0].y>0);
+ const blocked=fixture();Object.assign(blocked.g,{id:'warden_blade_6',wardenBlade:6,rank:3,damage:27});blocked.d.getBlock=()=>({isAir:false});
+ assert.equal(blocked.swing(),true);assert.equal(blocked.impulses.length,0,'blocked path cannot move');
+ const empty=fixture();Object.assign(empty.g,{id:'warden_blade_6',wardenBlade:6,rank:3,damage:27});empty.s.s=0;assert.equal(empty.swing(),false);assert.equal(empty.impulses.length,0);
+});
+
+test('mana weapons charge each executed stage once, not at delayed impact',()=>{
+ const f=fixture();Object.assign(f.g,{id:'warden_blade_4',wardenBlade:4,rank:3,damage:27});
+ f.s.m=1;assert.equal(f.swing(),false);assert.equal(f.s.s,100);assert.equal(f.s.m,1);assert.deepEqual(f.animations,[]);
+ f.s.m=2;assert.equal(f.swing(),true);assert.equal(f.s.s,94);assert.equal(f.s.m,0);f.advance(3);assert.equal(f.hits.length,1,'paid strike lands even if payment exhausted mana');
+ f.advance(10);assert.equal(f.swing(),false);assert.equal(f.s.s,94,'insufficient mana never charges stamina');
+ f.s.m=3;assert.equal(f.swing(),true);assert.equal(f.s.m,0);assert.equal(f.s.s,86);f.advance(13);assert.equal(f.hits.length,2);
+ const normal=fixture();Object.assign(normal.g,{id:'gear_001',kind:'斧',a:1,rank:1});normal.s.m=0;assert.equal(normal.swing(),true);assert.equal(normal.s.m,0,'physical attack has no extra mana charge');
+ for(const bad of [NaN,undefined,-1]){const x=fixture();Object.assign(x.g,{id:'warden_blade_0',rank:3});x.s.m=bad;assert.equal(x.swing(),false);assert.equal(x.s.s,100);}
 });

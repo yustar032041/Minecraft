@@ -37,7 +37,7 @@ export function bossVisualAnimation(kind,phase){
 }
 
 export function setupMobSystem(ctx){
- const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,allowKingMelee=()=>true}=ctx;
+ const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
  const mobStates=new Map(), bossStates=new Map(), lastBossTick=new Map();
  const targetMarks=createMobTargetMarks();
  let summonedBoss;
@@ -63,7 +63,7 @@ export function setupMobSystem(ctx){
   try{return Boolean(target.applyDamage(damage,{cause:EntityDamageCause.entityAttack,damagingEntity:source}));}catch{return false;}
  }
  function heal(entity,amount){
-  try{const h=entity.getComponent('minecraft:health');if(h)h.setCurrentValue(Math.min(h.effectiveMax,h.currentValue+amount));}catch{}
+  try{const h=entity.getComponent('minecraft:health');if(h)h.setCurrentValue(Math.min(h.effectiveMax,h.currentValue+amount/Math.max(1,healthMultiplier(entity))));}catch{}
  }
  function addEffect(target,id,ticks,amplifier=0){if(target.typeId==='minecraft:player'&&isEvading(target))return;try{target.addEffect(id,ticks,{amplifier,showParticles:false});}catch{}}
  function signatureEcho(entity,target,profile){
@@ -383,6 +383,8 @@ export function setupMobSystem(ctx){
   const attacks=phase===0?['cleave','starfall','time_snare','eclipse_burst','star_collapse','summon','guardian_summon']:
    phase===1?['cleave','starfall','time_snare','eclipse_burst','star_collapse','summon','rift_wave','guardian_summon']:
    ['cleave','starfall','time_snare','eclipse_burst','star_collapse','summon','rift_wave','roar','rewind','guardian_summon'];
+  // Rush-owned kings cannot leave untracked summons behind after a run.
+  if(isRushEnemy(entity))for(let i=attacks.length-1;i>=0;i--)if(attacks[i]==='summon'||attacks[i]==='guardian_summon')attacks.splice(i,1);
   // Alternate a close, explicitly warned hand strike with the usual skills.
   // No native melee: the scaled engine hitbox previously reached too far
   // without any actionable windup. Keep other skills from being starved.

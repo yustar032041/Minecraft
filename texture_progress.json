@@ -1,5 +1,5 @@
 {
-  "note": "redrawn_existing は個別・形状加工、derived_existing/derived_extra_existing/refined_misc_existing は共通原画の加工、provisional_misc_existing は簡易図案。planned_art_only は画像・atlas のみで機能未実装。いずれもゲーム内表示や最終品質の保証ではない。",
+  "note": "redrawn_existing は個別・形状加工、derived_existing/derived_extra_existing/refined_misc_existing は共通原画の加工、provisional_misc_existing は簡易図案。planned_art_only は画像・atlas のみで機能未実装。いずれもゲーム内表示や最終品質の保証ではない。 war_generated_existing は戦役・搭乗機試作の生成アイコン。reused_existing は別アイテムのアイコンを暫定再利用し、新規描画ではない。",
   "redrawn_existing": [
     "crystal_0",
     "crystal_10",
@@ -59,7 +59,8 @@
     "shard_4",
     "shard_6",
     "shard_7",
-    "warden_sigil"
+    "warden_sigil",
+    "water_skiff_helm"
   ],
   "planned_art_only": [
     "magic_tsuki"
@@ -418,5 +419,28 @@
     "washed_gold",
     "crushed_copper",
     "washed_copper"
-  ]
+  ],
+  "war_generated_existing": [
+    "war_ammo",
+    "war_cannon",
+    "war_cycle_module",
+    "war_efficiency_module",
+    "war_machine_gun",
+    "war_magazine_module",
+    "war_mech_controller",
+    "war_mech_frame",
+    "war_optic_module",
+    "war_pistol",
+    "war_receiver",
+    "war_report",
+    "war_rifle",
+    "war_shell",
+    "war_shotgun",
+    "war_sniper",
+    "war_stabilizer_module",
+    "war_upgrade_core",
+    "war_sentry_frame",
+    "war_sentry_controller"
+  ],
+  "reused_existing": {}
 }

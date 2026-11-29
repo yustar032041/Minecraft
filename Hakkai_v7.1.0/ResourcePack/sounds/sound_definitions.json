@@ -690,6 +690,16 @@
           "stream": true
         }
       ]
+    },
+    "hakkai.rush_theme": {
+      "category": "music",
+      "sounds": [
+        {
+          "name": "sounds/hakkai/rush_theme",
+          "volume": 0.8,
+          "stream": true
+        }
+      ]
     }
   }
 }

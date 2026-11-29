@@ -42,3 +42,11 @@ for(const [axis,v] of [['z',[0,0,1]],['y',[0,1,0]]])for(const [gear,rpm] of [['g
  const sideways=axis==='z'?[1,80,1]:[1,81,0];put(...sideways,'press');assert.equal(kineticNetwork(d,{x:sideways[0],y:sideways[1],z:sideways[2]}).status,'no_source');
 }
 console.log('Vertical and north/south gearbox axes, speed ratios and side isolation OK (simulated)');
+{
+ // Geothermal generation is peaceful, stationary and does not consume lava.
+ const map=new Map(),key=p=>`${p.x},${p.y},${p.z}`,d={isChunkLoaded:()=>true,getBlock:p=>map.get(key(p))??{typeId:'minecraft:air'}};
+ const put=(p,type,depth)=>map.set(key(p),{...p,location:p,typeId:type,permutation:{getState:k=>k==='liquid_depth'?depth:undefined}});
+ put({x:0,y:80,z:0},'hakkai:geothermal_engine');put({x:1,y:80,z:0},'hakkai:shaft');put({x:2,y:80,z:0},'hakkai:crusher');put({x:0,y:79,z:0},'minecraft:lava',0);
+ let result=kineticNetwork(d,{x:2,y:80,z:0});assert.equal(result.status,'running');assert.equal(result.capacity,256);assert.equal(result.rpm,16);assert.equal(result.demand,32);assert.equal(d.getBlock({x:0,y:79,z:0}).typeId,'minecraft:lava');
+ put({x:0,y:79,z:0},'minecraft:lava',1);assert.equal(kineticNetwork(d,{x:2,y:80,z:0}).status,'no_source');put({x:0,y:79,z:0},'minecraft:water',0);assert.equal(kineticNetwork(d,{x:2,y:80,z:0}).status,'no_source');
+}

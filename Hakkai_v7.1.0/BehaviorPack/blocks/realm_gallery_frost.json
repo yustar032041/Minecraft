@@ -12,7 +12,7 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "hakkai_mirror_ice",
+          "texture": "hakkai_realm_gallery_frost",
           "render_method": "opaque"
         }
       },
