@@ -35,6 +35,7 @@ for i in range(11):
   normal=Image.open(rp/f'textures/hakkai/equipment/{n}_n.png').convert('RGBA');assert len(set(normal.getdata()))>5, n
  for lang in ['ja_JP','en_US']:assert f'item.hakkai:{name}.name=' in (rp/'texts'/f'{lang}.lang').read_text()
 for part in ('helmet','chest','leggings','boots'):
- a=json.loads((rp/'attachables'/f'ult_{part}.json').read_text())['minecraft:attachable']['description'];assert a['geometry']['default']==f'geometry.hakkai.icon_armor_{part}'
+ name=f'ult_{part}';assert UNIQUE_ARMOR[name]==part
+ a=json.loads((rp/'attachables'/f'{name}.json').read_text())['minecraft:attachable']['description'];assert a['geometry']['default']==f'geometry.hakkai.armor_unique_{name}'
  assert len(set(Image.open(rp/f'textures/hakkai/equipment/ult_{part}_n.png').convert('RGBA').getdata()))>5
 print('11 armor series and ultimate: recipes, per-face UV geometry and nonflat normals (static only)')

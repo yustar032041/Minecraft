@@ -118,12 +118,15 @@ def catalog():
 
 
 def main():
+    # Dedicated wearable icons have their own source art and must not be
+    # overwritten by the older shared-template catalog renderer.
+    from build_unique_armor_art import PARTS as unique_armor
     bases={kind:Image.open(TEMPLATES/(file+'.png')).convert('RGBA') for kind,file in KINDS.items()}
     progress_path=ROOT/'texture_progress.json'
     progress=json.loads(progress_path.read_text(encoding='utf-8'))
     rendered=[]
     for gear in catalog():
-        if gear['kind'] not in bases: continue
+        if gear['kind'] not in bases or gear['id'] in unique_armor: continue
         name=gear['id']; attr=gear['a'];modifier=gear['modifier'];rank=gear['rank']
         if not (0<=attr<len(COLORS) and 0<=modifier<len(COLORS)):
             raise ValueError(f'unknown attribute for {name}')

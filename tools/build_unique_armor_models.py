@@ -36,7 +36,10 @@ PROFILES={'gear_090':'mist2','gear_091':'mist2','gear_092':'mist2','series_leggi
  'guardian_armor_4_helmet':'guardian_storm_companion','guardian_armor_4_leggings':'guardian_storm_companion','guardian_armor_4_boots':'guardian_storm_companion',
  'guardian_armor_5_helmet':'guardian_garden_companion','guardian_armor_5_leggings':'guardian_garden_companion','guardian_armor_5_boots':'guardian_garden_companion',
  'guardian_armor_6_helmet':'guardian_sky_companion','guardian_armor_6_leggings':'guardian_sky_companion','guardian_armor_6_boots':'guardian_sky_companion',
- 'guardian_armor_7_helmet':'guardian_time_companion','guardian_armor_7_leggings':'guardian_time_companion','guardian_armor_7_boots':'guardian_time_companion'}
+ 'guardian_armor_7_helmet':'guardian_time_companion','guardian_armor_7_leggings':'guardian_time_companion','guardian_armor_7_boots':'guardian_time_companion',
+ 'nightwalker_armor_helmet':'nightwalker_companion','nightwalker_armor_leggings':'nightwalker_companion','nightwalker_armor_boots':'nightwalker_companion',
+ 'united_armor_helmet':'united_companion','united_armor_leggings':'united_companion','united_armor_boots':'united_companion',
+ 'ult_helmet':'ultimate','ult_chest':'ultimate','ult_leggings':'ultimate','ult_boots':'ultimate'}
 
 def piece(origin,size,region='trim',rotation=None,pivot=None):
  c={'origin':origin,'size':size,'uv':face_uv(region)}
@@ -79,6 +82,17 @@ def model(name):
    head.append(piece([-2.4,33,-1.7],[4.8,.55,2.8],'trim'))
    for x in (-2.2,2.2):head.append(piece([x-.28,32.5,-1.7],[.56,2,2.8],'trim'))
    head.append(piece([-.65,31,-4.85],[1.3,1.3,.45],'detail'))
+  elif style=='nightwalker_companion':
+   head.append(piece([-.45,33,-2],[.9,2.8,3],'detail'))
+   for sign in (-1,1):
+    for i in range(3):head.append(piece([sign*(4.4+i*.5)-.3,29.8+i*.5,-1],[.6,3.5-i*.5,2],'trim',[0,0,sign*(43+i*12)],[sign*4.4,29.8,0]))
+  elif style=='united_companion':
+   for x,h in [(-1.6,2),(-.8,2.8),(0,3.5),(.8,2.8),(1.6,2)]:head.append(piece([x-.3,33,-1.9],[.6,h,3],'trim',[0,0,x*10],[x,33,0]))
+   for sign in (-1,1):head.append(piece([sign*4.5-.35,29,-1],[.7,3.3,2],'detail',[0,0,sign*42],[sign*4.5,29,0]))
+  elif style=='ultimate':
+   for x,h in [(-2,2),(-1,3.4),(0,4.5),(1,3.4),(2,2)]:head.append(piece([x-.32,33,-2],[.64,h,3.2],'trim',[0,0,x*9],[x,33,0]))
+   head.append(piece([-.7,30.8,-4.9],[1.4,1.8,.5],'detail'))
+   for sign in (-1,1):head.append(piece([sign*4.6-.35,29.5,-1],[.7,4.1,2],'trim',[0,0,sign*50],[sign*4.6,29.5,0]))
   elif style=='mist1':
    for sign in (-1,1):head.append(piece([sign*4.5-.3,29,-1],[.6,3.1,2],'trim',[0,0,sign*24],[sign*4.5,29,0]))
   elif style=='thunder1':
@@ -117,6 +131,9 @@ def model(name):
  elif part=='chest':
   body=bones['body']['cubes'];body.append(piece([-.85,19,-3.2],[1.7,2.1,.35],'detail'))
   body.append(piece([-3.2,23,-1.8],[6.4,.7,3.6],'trim'))
+  if style=='ultimate':
+   body.append(piece([-1.8,18.3,-3.35],[3.6,3,.45],'detail'))
+   body.append(piece([-3.3,16.5,-3.15],[6.6,.8,.4],'trim'))
   if style.startswith(('nightwalker_','united_')):
    tier=int(style[-1]);width=1.3 if style.startswith('nightwalker_') else 1.8
    body.append(piece([-width,18.5,-3.35],[2*width,1.2+tier*.6,.4],'detail'))
@@ -127,7 +144,10 @@ def model(name):
    if tier>1:body.append(piece([-2.2,16.6,-3.12],[4.4,.4+tier*.12,.35],'trim'))
   for side,x,sign in [('rightArm',-8,-1),('leftArm',4,1)]:
    arm=bones[side]['cubes'];region='left' if sign<0 else 'right'
-   if style.startswith(('nightwalker_','united_')):
+   if style=='ultimate':
+    for i in range(4):arm.append(piece([x-.55+i*.22,22+i*.5,-2.9],[5.1-i*.35,.65,5.8],region,[0,0,sign*(22+i*9)],[x+2,22,0]))
+    arm.append(piece([x+1.2,21,-3.1],[1.6,2,.4],'detail'))
+   elif style.startswith(('nightwalker_','united_')):
     tier=int(style[-1]);count=tier+1
     for i in range(count):
      if style.startswith('nightwalker_'):arm.append(piece([x+.3+i*.85,22+i*.1,-2.6],[.7,2.5+i*.25,5.2],region,[0,0,sign*(35+i*11)],[x+2,22,0]))
@@ -191,6 +211,15 @@ def model(name):
    if style=='guardian_time_companion':
     leg.append(piece([x+.4,8.6,-3.35],[3.2,.55,.45],'trim'));leg.append(piece([x+.8,7,-3.4],[2.4,1.5,.45],'detail'))
     leg.append(piece([x+3.3,9,-2.2],[.55,1.7,4.4],'trim'))
+   if style=='nightwalker_companion':
+    for i in range(2):leg.append(piece([x+3.1+i*.25,8.8+i*.45,-2.2],[.58,2.7-i*.35,4.4],'trim',[0,0,sign*(36+i*12)],[x+2,10,0]))
+    leg.append(piece([x+1.4,6.7,-3.4],[1.2,2,.45],'detail'))
+   if style=='united_companion':
+    leg.append(piece([x+.35,8.9,-3.35],[3.3,.7,.45],'trim'))
+    for i in range(2):leg.append(piece([x+3.15+i*.2,9+i*.45,-2.2],[.5,2.1-i*.3,4.4],'detail',[0,0,sign*(35+i*10)],[x+2,10,0]))
+   if style=='ultimate':
+    leg.append(piece([x+.3,8.8,-3.4],[3.4,.8,.5],'trim'));leg.append(piece([x+1.2,6.7,-3.45],[1.6,2.1,.5],'detail'))
+    for i in range(2):leg.append(piece([x+3.1+i*.22,9+i*.45,-2.2],[.6,2.4-i*.35,4.4],'trim',[0,0,sign*(28+i*14)],[x+2,10,0]))
    if style=='mist1':leg.append(piece([x+1.6,6,-3.25],[.8,2.2,.35],'trim'))
    if style=='thunder1':leg.append(piece([x+1.45,6.8,-3.3],[1,2.6,.4],'trim',[0,0,sign*12],[x+2,9,0]))
    if style=='shadow1':leg.append(piece([x+3.5,8,-2.1],[.55,1.7,4.2],'trim',[0,0,sign*18],[x+2,10,0]))
@@ -231,6 +260,15 @@ def model(name):
    if style=='guardian_time_companion':
     leg.append(piece([x+.4,3.9,-3.35],[3.2,.55,.45],'trim'));leg.append(piece([x+.8,2.3,-3.4],[2.4,1.3,.45],'detail'))
     leg.append(piece([x+3.3,3.7,-2.2],[.55,1.5,4.4],'trim'))
+   if style=='nightwalker_companion':
+    for i in range(2):leg.append(piece([x+3.1+i*.2,3.7+i*.35,-2.2],[.58,2-i*.3,4.4],'trim',[0,0,sign*(36+i*12)],[x+2,5,0]))
+    leg.append(piece([x+1.4,2.2,-3.4],[1.2,1.5,.45],'detail'))
+   if style=='united_companion':
+    leg.append(piece([x+.35,3.9,-3.35],[3.3,.7,.45],'trim'))
+    for i in range(2):leg.append(piece([x+3.15+i*.2,3.8+i*.35,-2.2],[.5,1.7-i*.25,4.4],'detail',[0,0,sign*(35+i*10)],[x+2,5,0]))
+   if style=='ultimate':
+    leg.append(piece([x+.3,3.8,-3.4],[3.4,.8,.5],'trim'));leg.append(piece([x+1.2,2,-3.45],[1.6,1.6,.5],'detail'))
+    for i in range(2):leg.append(piece([x+3.1+i*.22,3.8+i*.35,-2.2],[.6,1.8-i*.25,4.4],'trim',[0,0,sign*(28+i*14)],[x+2,5,0]))
    if style=='mist1':leg.append(piece([x+1.6,3.5,-3.25],[.8,1.3,.35],'trim'))
    if style=='thunder1':leg.append(piece([x+1.5,2.8,-3.3],[.9,2,.4],'detail',[0,0,sign*12],[x+2,5,0]))
    if style=='shadow1':leg.append(piece([x+3.5,4,-2.2],[.5,1.9,4.4],'trim',[0,0,sign*17],[x+2,5,0]))

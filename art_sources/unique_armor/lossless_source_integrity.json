@@ -844,6 +844,45 @@
     "pixel_sha256": "e834c7406208536d59e51b69b4b58b8128f3c4266122315c314aab88f16765c6",
     "original_png_sha256": "4ec9f614c2d0826ba0e4424c589368a33f31bcb943a92792b448190bb92e2544"
   },
+  "nightwalker_armor_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "613195637fd6c3a65fe2b678907be436ca8244bfdfe987a23f913035f1c2039a",
+    "original_png_sha256": "103a3a22961a879b6d4f4bf5b5beb75cc16892ecc3359272a5c30cc06450a2dc"
+  },
+  "nightwalker_armor_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "975c889f4677742b76ccb92414d1e851d42df71bf5caf020244ebe07e8291e1e",
+    "original_png_sha256": "b7c7df3c3d0b9335ebab67af38eab327669c6b8d5903c8240475393465829b15"
+  },
+  "nightwalker_armor_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "93fce904ddda13eeb43de0d35d592f7a780bd37d30ae41c43a81e5da23e28d71",
+    "original_png_sha256": "710f1cd5d5452902fa7f6d1c9ab938653783ca192d5b7e6a51b9948cc5e42824"
+  },
   "series_leggings_00.jxl": {
     "size": [
       1254,
@@ -908,5 +947,96 @@
     ],
     "pixel_sha256": "d5c078f0264f7b94c83a1a157d772fa56d4d7730ad79b45e70a14072a62d520e",
     "original_png_sha256": "db53c8469a23aa2da8cfdf52c0303e4d2a57618b8fffb77d55d4814e8167fb3d"
+  },
+  "ult_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "71fb1fe9156fce0e592fb5e0bc28275372c7e2cf06c146893fa57576ea184bc4",
+    "original_png_sha256": "0afe68222617f28d38530ce354c0c5da705f77af4bbe6fbdf8b7790604888d6f"
+  },
+  "ult_chest.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "b0cd924c5fe0c7e84d2433babd14148c5e1bb284b0dcd47f95cb09070684f22e",
+    "original_png_sha256": "5e46204b81df725e9f8ee6738575fea2ef00b8d497ed0c282bc72cad531ad0ad"
+  },
+  "ult_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "a239f5057167d17bf48fe47648312f2e4b0136a8012c88760838c20fcb66c134",
+    "original_png_sha256": "06afba0395f919d0be80d3e347dd3e2cde934806c2b1b7c69526a54bc2e8e5c2"
+  },
+  "ult_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "d2aea2cf9e6a5f78b855a79a50c65e223fa8787f6f1f3ac03727b94027b775db",
+    "original_png_sha256": "0942c20dc8e5341b1c3a8cb7eeed8fab5b8b36aec42e1da1b62614966d644a91"
+  },
+  "united_armor_boots.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "426c52036375ffec79d4dc01177b022d1617ea93b7df22a7a4a626a25de4d970",
+    "original_png_sha256": "e8ed095a728be1264d01e53df90d6ba11c433c597065e4c17574bfe3c2467ced"
+  },
+  "united_armor_helmet.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "ef18e58ec7c2c4dc36237b6d8874e3f0cc7d31c02ffe1c84332338c8f7970ae1",
+    "original_png_sha256": "dea482d74c188a9ce4ae7cad878a806f35916654a037cf58f6b3fa25e4e452df"
+  },
+  "united_armor_leggings.jxl": {
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "dpi": [
+      72.009,
+      72.009
+    ],
+    "pixel_sha256": "04da51384993fc625eb89338cf9a43878e28d82bd2da5ec085c07377702d6432",
+    "original_png_sha256": "c6bd06b50a625a0ae8093ca843f07b5199a3898689a093d50befb125d016bb21"
   }
 }

@@ -37,8 +37,13 @@ def markdown(rows):
  counts=Counter(state for _,_,state in rows);parts={'helmet':'頭','chest':'胴','leggings':'脚','boots':'足'}
  lines=['# 防具制作の進捗（静的棚卸し）','',f"装備 {len(rows)}部位：原画・モデル接続済み {counts['原画・モデル接続済み']}、未対応 {counts['未対応']}、接続要確認 {counts['接続要確認']}。",'',
  'これはファイルの存在・寸法・個別形状の接続を調べた数で、見た目の完成数ではありません。Bedrock実機の装着、UV、アニメーション、質感、性能、アイコンや一式の見た目の整合性は未検証です。','',
- '未対応は従来のアイコン由来テクスチャ・汎用形状が残るものです。別の装備と画素が同一かどうかは `テクスチャ重複_棚卸し.md` も確認してください。','', '## 未対応','', '| 部位 | アイテムID |','|---|---|']
- lines += [f'| {parts[part]} | hakkai:{name} |' for name,part,state in rows if state!='原画・モデル接続済み']
+ '未対応は従来のアイコン由来テクスチャ・汎用形状が残るものです。別の装備と画素が同一かどうかは `テクスチャ重複_棚卸し.md` も確認してください。','', '## 未対応','']
+ pending=[(name,part,state) for name,part,state in rows if state!='原画・モデル接続済み']
+ if pending:
+  lines += ['| 部位 | アイテムID |','|---|---|']
+  lines += [f'| {parts[part]} | hakkai:{name} |' for name,part,_ in pending]
+ else:
+  lines.append('原画・モデル接続が未対応の部位はありません。ただし実機検証と見た目の仕上げは別途必要です。')
  return '\n'.join(lines)+'\n'
 
 def main():

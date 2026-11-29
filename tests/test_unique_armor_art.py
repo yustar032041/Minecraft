@@ -32,6 +32,25 @@ def test_new_wearable_art_is_independent_and_regenerable():
  for group in data['attachables']['shared_paths']+data['attachables']['identical_pixels']:assert not targets.intersection(group['assets']),group
  assert not [x for x in unknown+missing if x[0]=='attachables']
 
+def test_helmet_center_emblem_is_not_duplicated(monkeypatch,tmp_path):
+ from PIL import ImageDraw
+ import build_unique_armor_art as art
+ source=Image.new('RGB',(200,200),(0,0,0))
+ ImageDraw.Draw(source).rectangle((98,0,101,199),fill=(255,255,255))
+ path=tmp_path/'helmet.png';source.save(path)
+ monkeypatch.setattr(art,'source_path',lambda name:path)
+ rendered=art.render('ult_helmet')
+ # Main face is a 16x24 island at 16 pixels per UV unit. A centered
+ # stripe must remain centered rather than being mirrored into two crests.
+ front=rendered.crop((0,0,256,384)).convert('RGB')
+ xs={x for x in range(256) if front.getpixel((x,180))[0]>200}
+ assert xs and min(xs)>100 and max(xs)<156,sorted(xs)
+
+def test_registry_covers_every_wearable_piece():
+ from build_icon_matched_armor import wearable_items
+ assert len(PARTS)==106
+ assert {name:part for name,part,_ in wearable_items()}==PARTS
+
 def test_all_guardian_companion_parts_have_independent_bindings():
  # This must not silently become a partial set if a registry entry is removed.
  expected={f'guardian_armor_{realm}_{part}':part for realm in range(8) for part in ('helmet','leggings','boots')}

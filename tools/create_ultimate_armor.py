@@ -6,7 +6,7 @@ pack assets recolored for a consistent violet/gold endgame set.
 # Historical generator: it replaces current item art and/or wearable assets.
 import sys
 if __name__ == '__main__' and '--allow-legacy-overwrite' not in sys.argv:
- raise SystemExit('Legacy generator would overwrite current armor. Pass --allow-legacy-overwrite explicitly; rebuild current armor afterwards.')
+ raise SystemExit('Legacy generator would overwrite current armor and icons. Pass --allow-legacy-overwrite explicitly; rebuild current armor, icons and progress metadata afterwards.')
 
 from pathlib import Path
 import json

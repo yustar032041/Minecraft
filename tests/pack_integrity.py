@@ -118,17 +118,23 @@ progress = load(root.parent / 'texture_progress.json')
 for icon in sum((progress.get(group, []) for group in ('redrawn_existing', 'derived_existing', 'derived_extra_existing', 'refined_misc_existing', 'provisional_misc_existing', 'planned_art_only')), []):
     name = 'hakkai_' + icon
     directory = rp / 'textures/items'
-    texture_set = load(directory / (name + '.texture_set.json')).get('minecraft:texture_set', {})
-    for channel, expected in (('color', name), ('normal', name + '_normal'),
-                              ('metalness_emissive_roughness', name + '_mer')):
-        if texture_set.get(channel) != expected:
+    # These eight hand-painted blades intentionally have only a color icon.
+    # Texture sets are optional in Bedrock; no exception applies to armor.
+    optional_blades = {f'warden_blade_{i}' for i in range(8)}
+    set_path = directory / (name + '.texture_set.json')
+    color_only = icon in optional_blades and not set_path.exists()
+    texture_set = {} if color_only else load(set_path).get('minecraft:texture_set', {})
+    channels = (('color', name),) if color_only else (('color', name), ('normal', name + '_normal'),
+                              ('metalness_emissive_roughness', name + '_mer'))
+    for channel, expected in channels:
+        if not color_only and texture_set.get(channel) != expected:
             errors.append(f'{name}: wrong {channel} texture reference')
         path = directory / (expected + '.png')
         try:
             header = path.read_bytes()[:24]
             source = root.parent / 'art_sources/mob_drop_elements' / (icon.removeprefix('drop_element_') + '.png')
             bespoke_drop = icon.startswith('drop_element_') and source.is_file()
-            size = (1024, 1024) if icon in {'guide', 'industrial_guide', 'return_stone'} else (512, 512) if bespoke_drop else (128, 128)
+            size = (1024, 1024) if icon in {'guide', 'industrial_guide', 'return_stone', 'water_skiff_helm'} else (512, 512) if bespoke_drop else (128, 128)
             if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', header[16:24]) != size:
                 errors.append(f'{path}: expected {size} PNG')
         except (OSError, struct.error) as exc:
@@ -136,4 +142,4 @@ for icon in sum((progress.get(group, []) for group in ('redrawn_existing', 'deri
 if errors:
     print('\n'.join(errors))
     raise SystemExit(1)
-print('JSON, manifests, identifiers, recipe/loot references, PNGs and item icons OK (static checks only)')
+print('JSON, manifests, identifiers, recipe/loot references, PNGs and item icons OK (static only; eight blade icons have no optional PBR maps)')

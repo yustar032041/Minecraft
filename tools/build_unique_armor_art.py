@@ -38,7 +38,10 @@ PARTS={'gear_090':'chest','gear_091':'helmet','gear_092':'boots','series_legging
  'guardian_armor_4_helmet':'helmet','guardian_armor_4_leggings':'leggings','guardian_armor_4_boots':'boots',
  'guardian_armor_5_helmet':'helmet','guardian_armor_5_leggings':'leggings','guardian_armor_5_boots':'boots',
  'guardian_armor_6_helmet':'helmet','guardian_armor_6_leggings':'leggings','guardian_armor_6_boots':'boots',
- 'guardian_armor_7_helmet':'helmet','guardian_armor_7_leggings':'leggings','guardian_armor_7_boots':'boots'}
+ 'guardian_armor_7_helmet':'helmet','guardian_armor_7_leggings':'leggings','guardian_armor_7_boots':'boots',
+ 'nightwalker_armor_helmet':'helmet','nightwalker_armor_leggings':'leggings','nightwalker_armor_boots':'boots',
+ 'united_armor_helmet':'helmet','united_armor_leggings':'leggings','united_armor_boots':'boots',
+ 'ult_helmet':'helmet','ult_chest':'chest','ult_leggings':'leggings','ult_boots':'boots'}
 SIZE=1024
 # crop coordinates are normalized to each individually created source image
 CROPS={
@@ -59,6 +62,11 @@ def render(name):
  def region(key,shade=1,symmetric=False,area=None):
   x,y,w,h=area or UV[key];xy=(x*scale,y*scale);wh=(w*scale,h*scale);crop=im.crop(tuple(round(v*(W if i%2==0 else H)) for i,v in enumerate(CROPS[part][key])))
   if symmetric:
+   # Helmet artwork is already a centered face. Mirroring the full source
+   # into each half duplicated its central jewel and visor. Mirror only the
+   # left half around the original center instead. Rear material remains the
+   # separately sampled quiet strip and is still just an approximation.
+   if part=='helmet' and key=='main':crop=crop.crop((0,0,(crop.width+1)//2,crop.height))
    half=ImageOps.fit(crop,(wh[0]//2,wh[1]),Image.Resampling.LANCZOS);patch=Image.new('RGB',wh);patch.paste(half,(0,0));patch.paste(ImageOps.mirror(half),(wh[0]//2,0))
   else:patch=ImageOps.fit(crop,wh,Image.Resampling.LANCZOS)
   if shade!=1:patch=ImageEnhance.Brightness(patch).enhance(shade)

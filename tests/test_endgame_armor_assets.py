@@ -14,9 +14,9 @@ for family,chests,materials in [('nightwalker',['gear_186','gear_187'],['hakkai:
   assert item['components']['minecraft:wearable']=={'slot':f'slot.armor.{slot}','protection':protect}
   recipe=json.loads((bp/'recipes'/f'{id}.json').read_text())['minecraft:recipe_shapeless'];key=collections.Counter(x['item'] for x in recipe['ingredients']);assert key==collections.Counter(['minecraft:'+base,*materials]);recipes[id]=key
   assert recipe['result']=={'item':ident,'count':1}
-  a=json.loads((rp/'attachables'/f'{id}.json').read_text())['minecraft:attachable']['description'];assert a['identifier']==ident and a['geometry']['default']==f'geometry.hakkai.icon_armor_{part}' and a['textures']['default']==f'textures/hakkai/equipment/{id}'
+  a=json.loads((rp/'attachables'/f'{id}.json').read_text())['minecraft:attachable']['description'];assert a['identifier']==ident and a['geometry']['default']==f'geometry.hakkai.armor_unique_{id}' and a['textures']['default']==f'textures/hakkai/equipment/{id}'
   for suffix in ['.png','_n.png','_mer.png']:
-   assert Image.open(rp/'textures/hakkai/equipment'/f'{id}{suffix}').size==(128,128)
+   assert Image.open(rp/'textures/hakkai/equipment'/f'{id}{suffix}').size==(1024,1024)
    assert (rp/'textures/items'/f'hakkai_{id}{"_normal.png" if suffix=="_n.png" else suffix}').exists()
   for lang in ['ja_JP','en_US']:assert f'item.{ident}.name=' in (rp/'texts'/f'{lang}.lang').read_text()
 r=json.loads((bp/'recipes/gear_186.json').read_text())['minecraft:recipe_shapeless'];recipes['gear_186']=collections.Counter(x['item'] for x in r['ingredients']);assert recipes['gear_186']==collections.Counter(['hakkai:gear_106','hakkai:crystal_6','hakkai:shard_18','minecraft:emerald','minecraft:netherite_scrap'])

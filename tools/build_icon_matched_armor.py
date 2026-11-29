@@ -250,7 +250,7 @@ def main():
             previews[name]=preview_piece(sample_image,part);images[name]=sample_image
         if name.startswith('ult_'):
             dest=ROOT/'art_sources/armor_wear_previews'/f'{name}_turn.png';dest.parent.mkdir(parents=True,exist_ok=True)
-            turnaround(im,part).save(dest)
+            turnaround(sample_image,part).save(dest)
         if args.write:
             im.save(EQ/f'{name}.png');normal,mer=texture_maps(im);normal.save(EQ/f'{name}_n.png');mer.save(EQ/f'{name}_mer.png')
             write_json(EQ/f'{name}.texture_set.json',{'format_version':'1.16.100','minecraft:texture_set':{'color':name,'normal':name+'_n','metalness_emissive_roughness':name+'_mer'}})

@@ -11,11 +11,12 @@ for part,slot,protection in [('helmet','head',11),('chest','chest',20),('legging
  assert recipe['result']['item']==f'hakkai:{name}'
  attach=json.loads((rp/'attachables'/f'{name}.json').read_text())['minecraft:attachable']['description']
  assert attach['identifier']==f'hakkai:{name}' and attach['textures']['default']==f'textures/hakkai/equipment/{name}'
+ assert attach['geometry']['default']==f'geometry.hakkai.armor_unique_{name}'
  for suffix in ('','_n','_mer'):
-  assert Image.open(rp/f'textures/hakkai/equipment/{name}{suffix}.png').size==(256,256)
+  assert Image.open(rp/f'textures/hakkai/equipment/{name}{suffix}.png').size==(1024,1024)
  assert (rp/f'textures/hakkai/equipment/{name}.texture_set.json').exists()
  for lang in ['ja_JP','en_US']:assert f'item.hakkai:{name}.name=' in (rp/'texts'/f'{lang}.lang').read_text()
-print('Final armor: 4 definitions, unique upgrade recipes, attachables and 256px texture maps (static only)')
+print('Final armor: 4 definitions, unique upgrade recipes, attachables and 1024px texture maps (static only)')
 # The ultimate definitions are at least the highest value on every other
 # custom item for the corresponding slot; actual Bedrock mitigation differs.
 for slot,part in [('head','helmet'),('chest','chest'),('legs','leggings'),('feet','boots')]:

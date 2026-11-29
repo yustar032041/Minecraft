@@ -7,9 +7,11 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'tools'))
 from render_gear_icons import KINDS, TEMPLATES, ITEMS, catalog, make_icon
+from build_unique_armor_art import PARTS as UNIQUE_ARMOR
 
 progress = json.loads((root / 'texture_progress.json').read_text(encoding='utf-8'))
-expected = {item['id'] for item in catalog() if item['kind'] in KINDS}
+expected = {item['id'] for item in catalog() if item['kind'] in KINDS and item['id'] not in UNIQUE_ARMOR}
+assert set(UNIQUE_ARMOR) <= set(progress['redrawn_existing'])
 assert set(progress['derived_existing']) == expected
 for gear in catalog():
     if gear['id'] not in expected:

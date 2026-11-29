@@ -72,5 +72,5 @@ def main():
  subprocess.run([sys.executable,str(ROOT/'tools/build_unique_armor_art.py'),'--write'],check=True)
  print('11 leggings, 11 series plus final armor raised geometry and non-flat normal maps created')
 if __name__=='__main__' and '--allow-legacy-overwrite' not in __import__('sys').argv:
- raise SystemExit('Legacy generator would overwrite current armor. Pass --allow-legacy-overwrite explicitly; rebuild current armor afterwards.')
+ raise SystemExit('Legacy generator would overwrite current armor and icons. Pass --allow-legacy-overwrite explicitly; rebuild current armor, icons and progress metadata afterwards.')
 if __name__=='__main__':main()

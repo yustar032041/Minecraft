@@ -22,25 +22,50 @@ NAMES = [f'guardian_armor_{realm}_{part}' for realm in range(8)
 
 
 def make_icon(name):
-    if name not in NAMES or name not in PARTS:
-        raise ValueError(f'unknown guardian companion piece: {name}')
-    rgb = np.asarray(Image.open(source_path(name)).convert('RGB').resize((512, 512), Image.Resampling.LANCZOS))
+    if name not in PARTS:
+        raise ValueError(f'unknown armor piece: {name}')
+    image = Image.open(source_path(name)).convert('RGB')
+    # Some older source illustrations are portrait rather than square. Preserve
+    # their proportions and pad with the dark edge color for segmentation.
+    image.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    if image.size != (512, 512):
+        background = Image.new('RGB', (512, 512), image.getpixel((0, 0)))
+        background.paste(image, ((512-image.width)//2, (512-image.height)//2))
+        image = background
+    rgb = np.asarray(image)
     high = rgb.max(axis=2).astype(np.int16)
     low = rgb.min(axis=2).astype(np.int16)
-    mask = np.full((512, 512), cv2.GC_PR_FGD, np.uint8)
-    mask[(high < 50) & (high - low < 13)] = cv2.GC_PR_BGD
-    mask[(high > 100) | (high - low > 35)] = cv2.GC_FGD
-    # The particularly dark Deep Jade leg plates need foreground seeds to
-    # prevent the nearly-black metal being mistaken for the background.
-    if name == 'guardian_armor_5_leggings':
-        for x in (180, 332):
-            cv2.rectangle(mask, (x-10, 85), (x+10, 455), cv2.GC_FGD, -1)
+    special = name in {'gear_026', 'gear_028', 'series_leggings_01', 'series_leggings_03', 'gear_187'}
+    if name in {'gear_028', 'series_leggings_01'}:
+        # Black-violet metal on a lighter gray ground needs inverse seeding.
+        mask = np.full((512, 512), cv2.GC_PR_BGD, np.uint8)
+        for x in (95, 277):
+            cv2.rectangle(mask, (x, 30), (x+140, 480), cv2.GC_PR_FGD, -1)
+        for x in (165, 347):
+            cv2.rectangle(mask, (x-15, 75), (x+15, 445), cv2.GC_FGD, -1)
+    else:
+        mask = np.full((512, 512), cv2.GC_PR_FGD, np.uint8)
+        threshold = 75 if name == 'series_leggings_03' else 25 if name in {'gear_026', 'gear_187'} else 50
+        chroma = 14 if name == 'series_leggings_03' else 12 if name in {'gear_026', 'gear_187'} else 13
+        mask[(high < threshold) & (high - low < chroma)] = cv2.GC_PR_BGD
+        mask[(high > (110 if name == 'series_leggings_03' else 100)) | (high - low > 35)] = cv2.GC_FGD
+        # Hand-placed seeds preserve dark metal which otherwise resembles its background.
+        if name == 'guardian_armor_5_leggings':
+            for x in (180, 332):
+                cv2.rectangle(mask, (x-10, 85), (x+10, 455), cv2.GC_FGD, -1)
+        elif name == 'series_leggings_03':
+            for x in (175, 337):
+                cv2.rectangle(mask, (x-8, 100), (x+8, 440), cv2.GC_FGD, -1)
+        elif name in {'gear_026', 'gear_187'}:
+            cv2.rectangle(mask, (230, 150), (282, 370), cv2.GC_FGD, -1)
+            for x in (155, 357):
+                cv2.rectangle(mask, (x-12, 125), (x+12, 205), cv2.GC_FGD, -1)
     mask[:8, :] = mask[-8:, :] = mask[:, :8] = mask[:, -8:] = cv2.GC_BGD
     background = np.zeros((1, 65), np.float64)
     foreground = np.zeros((1, 65), np.float64)
     cv2.setRNGSeed(32)
     cv2.grabCut(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), mask, None,
-                background, foreground, 4, cv2.GC_INIT_WITH_MASK)
+                background, foreground, 5 if special else 4, cv2.GC_INIT_WITH_MASK)
     alpha = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
     alpha = cv2.GaussianBlur(alpha, (3, 3), .5)
     image = Image.fromarray(rgb).convert('RGBA')
