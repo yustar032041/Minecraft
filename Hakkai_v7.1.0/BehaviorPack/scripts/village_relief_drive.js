@@ -33,8 +33,8 @@ export async function openReliefDrive(p,t,ctx){
   const data=c.data,drive=readReliefDrive(data),food=foodOf(data),today=day();
   if(data.warBattle!==undefined||!Number.isSafeInteger(today)||today<0)return notice(p,'§e戦争または村の日付を確認してください');
   const summary=drive?`戦争 #${drive.battleId}｜${drive.state==='active'?'進行中':drive.state==='complete'?'完了':'中止'}｜${RELIEF_DRIVE_ITEMS.map((m,i)=>`${m.name} ${drive.counts[i]}/${m.goal}`).join('・')}`:'まだ支援募集はありません。';
-  const choice=await form(p,'§b戦後の救護物資持ち寄り',`${summary}\n村の救護物資 ${food}/9\n\n村戦争の勝利・敗北ごとに1回、パン6個とニンジン6個を皆で持ち寄ると、共有の救護物資が2増えます。実際の食料を消費し、現物報酬はありません。物資は戦争時の救護や戦後の村人救護で共有。完成には物資が7以下である必要があります。別の村とは共有せず、戦闘中は操作できません。`,[['支援募集を始める'],['食料を持ち寄る'],['§c進行中の募集を中止'],['戻る']]);
-  if(![0,1,2].includes(choice))return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+  const choice=await form(p,'§b戦後の救護物資持ち寄り',`${summary}\n村の救護物資 ${food}/9\n\n村戦争の勝利・敗北ごとに1回、パン6個とニンジン6個を皆で持ち寄ると、共有の救護物資が2増えます。実際の食料を消費し、現物報酬はありません。物資は戦争時の救護や戦後の村人救護で共有。完成には物資が7以下である必要があります。別の村とは共有せず、戦闘中は操作できません。`,[['支援募集を始める'],['食料を持ち寄る'],['§c進行中の募集を中止'],['戻る'],['必要な食料を2個ずつ持ち寄る']]);
+  if(![0,1,2,4].includes(choice))return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
   if(choice===0){
    const b=lastBattle(data);if(drive?.state==='active')return notice(p,'§e進行中の募集を完成するか中止してください');
    if(!b||drive&&b.id<=drive.battleId)return notice(p,'§e新しい勝利または敗北の戦争記録が必要です');
@@ -53,20 +53,33 @@ export async function openReliefDrive(p,t,ctx){
    return notice(p,'§e募集を中止しました。寄付した食料は戻りません');
   }
   if(!drive||drive.state!=='active')return notice(p,'§e進行中の募集はありません');
-  const pick=await form(p,'§b持ち寄る食料',`各自の持ち物から2個か4個ずつ寄付します。寄付は取り消せません。最後の寄付には救護物資の空き2が必要です。`,[...RELIEF_DRIVE_ITEMS.map((m,i)=>[`${m.name} ${drive.counts[i]}/${m.goal}`]),['戻る']]);
-  if(!Number.isInteger(pick)||pick<0||pick>=RELIEF_DRIVE_ITEMS.length)return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
-  const material=RELIEF_DRIVE_ITEMS[pick],remaining=material.goal-drive.counts[pick];if(!remaining)return notice(p,'§eこの食料は集まりました');
-  const amount=await form(p,'§b持ち寄る数',`${material.name}は残り${remaining}個。必要数を超えて寄付できません。`,[['2個'],['4個'],['戻る']]);
-  if(![0,1].includes(amount))return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
-  const count=amount===0?2:4;if(count>remaining)return notice(p,'§e必要な残り数を超えています');
-  const counts=drive.counts.slice();counts[pick]+=count;const complete=counts.every((n,i)=>n===RELIEF_DRIVE_ITEMS[i].goal);
-  if(complete&&food>7)return notice(p,'§e救護物資を2受け取る空きがありません。7以下にしてから最後に寄付してください');
-  const answer=await form(p,'§b食料寄付の確認',`${material.name}${count}個を消費します。${complete?'最後の寄付となり共有救護物資が2増えます。':'共同の進捗に加わります。'}取り消しや返却はできません。持ち物と台帳の書込は非原子的で、失敗時の結果が不明なら自動返却しない場合があります。`,[['寄付する'],['戻る']]);
-  if(answer!==0)return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+  let contributions,counts,complete;
+  if(choice===4){
+   contributions=RELIEF_DRIVE_ITEMS.map((m,i)=>({m,i,count:drive.counts[i]<m.goal?2:0})).filter(x=>x.count);
+   if(!contributions.length)return notice(p,'§e寄付できる食料がありません');
+   counts=drive.counts.slice();for(const x of contributions)counts[x.i]+=x.count;
+   complete=counts.every((n,i)=>n===RELIEF_DRIVE_ITEMS[i].goal);
+   if(complete&&food>7)return notice(p,'§e救護物資を2受け取る空きがありません。7以下にしてから最後に寄付してください');
+   const lines=contributions.map(x=>`${x.m.name}：2個（${drive.counts[x.i]}/${x.m.goal} → ${counts[x.i]}/${x.m.goal}）`).join('\n');
+   const answer=await form(p,'§b必要な食料を2個ずつ寄付？',`${lines}\n\n本人の持ち物から表示した全種類を2個ずつ消費します。集まり済みの種類には寄付しません。1種類でも不足すれば寄付しません。${complete?'最後の寄付となり共有救護物資が2増えます。':''}取り消しや返却はできません。持ち物と台帳の書込は非原子的で、失敗時の結果が不明なら自動返却しない場合があります。`,[['寄付する'],['戻る']]);
+   if(answer!==0)return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+  }else{
+   const pick=await form(p,'§b持ち寄る食料',`各自の持ち物から2個か4個ずつ寄付します。寄付は取り消せません。最後の寄付には救護物資の空き2が必要です。`,[...RELIEF_DRIVE_ITEMS.map((m,i)=>[`${m.name} ${drive.counts[i]}/${m.goal}`]),['戻る']]);
+   if(!Number.isInteger(pick)||pick<0||pick>=RELIEF_DRIVE_ITEMS.length)return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+   const material=RELIEF_DRIVE_ITEMS[pick],remaining=material.goal-drive.counts[pick];if(!remaining)return notice(p,'§eこの食料は集まりました');
+   const amount=await form(p,'§b持ち寄る数',`${material.name}は残り${remaining}個。必要数を超えて寄付できません。`,[['2個'],['4個'],['戻る']]);
+   if(![0,1].includes(amount))return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+   const count=amount===0?2:4;if(count>remaining)return notice(p,'§e必要な残り数を超えています');
+   counts=drive.counts.slice();counts[pick]+=count;complete=counts.every((n,i)=>n===RELIEF_DRIVE_ITEMS[i].goal);
+   if(complete&&food>7)return notice(p,'§e救護物資を2受け取る空きがありません。7以下にしてから最後に寄付してください');
+   const answer=await form(p,'§b食料寄付の確認',`${material.name}${count}個を消費します。${complete?'最後の寄付となり共有救護物資が2増えます。':'共同の進捗に加わります。'}取り消しや返却はできません。持ち物と台帳の書込は非原子的で、失敗時の結果が不明なら自動返却しない場合があります。`,[['寄付する'],['戻る']]);
+   if(answer!==0)return;if(!c.valid()||day()!==today)return notice(p,'§e村や戦況が変わりました。開き直してください');
+   contributions=[{m:material,i:pick,count}];
+  }
   let next={...data,lifeReliefDrive:{...drive,counts,state:complete?'complete':'active'}};
   if(complete)next=addVillageMemory({...next,warFood:food+2},today,'皆で救護物資を持ち寄った（救護物資+2）',p.name);
-  const result=donateRecoveryMaterials({container:space(p),item:material.id,count,c,world,t,townRecord:read,townSave:save,next,verify:()=>c.valid()&&day()===today,afterSave:()=>c.live()&&day()===today,report,label:'救護物資の持ち寄り'});
+  const result=donateRecoveryMaterials({container:space(p),items:contributions.map(x=>({id:x.m.id,count:x.count})),c,world,t,townRecord:read,townSave:save,next,verify:()=>c.valid()&&day()===today,afterSave:()=>c.live()&&day()===today,report,label:'救護物資の持ち寄り'});
   if(result!=='ok')return notice(p,result==='missing'?'§e必要な食料が足りません':'§e寄付を確認できません。持ち物と村の記録を確認してください');
-  return notice(p,complete?'§a持ち寄りが完了！ 村の救護物資 +2':`§a${material.name}を${count}個持ち寄りました`);
+  return notice(p,complete?'§a持ち寄りが完了！ 村の救護物資 +2':`§a${contributions.map(x=>`${x.m.name}を${x.count}個`).join('・')}持ち寄りました`);
  }catch(err){report('救護物資の持ち寄り',err);notice(p,'§e持ち寄りを確認できません。持ち物と村の記録を確認してください');}
 }

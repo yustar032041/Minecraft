@@ -32,18 +32,20 @@ function itemRows(project,plan){return plan.items.map((x,i)=>[`${x.name} ${proje
 function sameStack(a,b){if(!a||!b)return !a&&!b;return a.typeId===b.typeId&&a.amount===b.amount&&typeof a.isStackableWith==='function'&&a.isStackableWith(b);}
 // Prefer a reported uncertainty over returning items when a contribution may
 // already have committed. Slot and record recovery are conditional, not blind.
-export function donateRecoveryMaterials({container,item,count,c,world,t,townRecord,townSave,next,verify,afterSave,report,label='復興事業'}){
+export function donateRecoveryMaterials({container,item,count,items,c,world,t,townRecord,townSave,next,verify,afterSave,report=()=>{},label='復興事業'}){
  const changes=[],nextRaw=JSON.stringify(next),beforeRaw=JSON.stringify(c.data);let attemptedSave=false;
  try{
   if(!container||!Number.isInteger(container.size)||container.size<0||container.size>256||!verify())throw Error('invalid contribution context');
-  let left=count;
-  for(let i=0;i<container.size&&left;i++){
-   const source=container.getItem(i);if(source?.typeId!==item)continue;
+  const costs=items??[{id:item,count}];
+  if(!Array.isArray(costs)||!costs.length||costs.length>3||costs.some(x=>!x||typeof x.id!=='string'||!x.id||!Number.isSafeInteger(x.count)||x.count<1||x.count>64)||new Set(costs.map(x=>x.id)).size!==costs.length)throw Error('invalid contribution materials');
+  const remaining=new Map(costs.map(x=>[x.id,x.count]));
+  for(let i=0;i<container.size&&[...remaining.values()].some(n=>n>0);i++){
+   const source=container.getItem(i),left=remaining.get(source?.typeId)??0;if(!left)continue;
    const old=source.clone();if(!sameStack(source,old)||!Number.isSafeInteger(old.amount)||old.amount<1)throw Error('unsupported item stack');
    const n=Math.min(left,old.amount),nextItem=old.amount===n?undefined:old.clone();if(nextItem)nextItem.amount-=n;
-   changes.push({i,old,next:nextItem,written:false});left-=n;
+   changes.push({i,old,next:nextItem,written:false});remaining.set(source.typeId,left-n);
   }
-  if(left)return 'missing';
+  if([...remaining.values()].some(n=>n>0))return 'missing';
   for(const x of changes){
    if(!verify()||!sameStack(container.getItem(x.i),x.old))throw Error('inventory or project changed');
    x.written=true;container.setItem(x.i,x.next);
@@ -85,8 +87,8 @@ export async function openRecoveryProject(p,t,ctx){
   const c=capture(p,t,ctx);if(!c)return notice(p,'§e村の記録を開ける場所で確認してください');
   const data=c.data,project=readRecoveryProject(data),busy=war.active()||data.warBattle!==undefined,b=canStart(data,project);
   const plan=project&&projectFor(project.kind),summary=project?`${plan.name}｜戦争 #${project.battleId}｜${project.state==='complete'?'完了':project.state==='abandoned'?'中止':plan.items.map((x,i)=>`${x.name} ${project.counts[i]}/${x.goal}`).join('・')}`:'事業はまだありません。';
-  const select=await form(p,'§6村の復興持ち寄り',`${summary}\n\n同じ村の台帳にある村戦争の勝利・敗北後、共同事業を1つ選びます。別の鐘や文化名所の台帳とは共有しません。みんなで現物を持ち寄り、完了時に共有備蓄を最大8増やし、村の復興実績と思い出を記録。元の建物・住人・荷物は戻りません。鐘の戦争画面から完成後に別途、場所を指定した施設建設と新しい住人の受入を選べます。物品報酬や保護はありません。戦争中は操作できません。`,[['事業を始める'],['材料を持ち寄る'],['戻る'],['進行中の事業を中止']]);
-  if(select!==0&&select!==1&&select!==3)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
+  const select=await form(p,'§6村の復興持ち寄り',`${summary}\n\n同じ村の台帳にある村戦争の勝利・敗北後、共同事業を1つ選びます。別の鐘や文化名所の台帳とは共有しません。みんなで現物を持ち寄り、完了時に共有備蓄を最大8増やし、村の復興実績と思い出を記録。元の建物・住人・荷物は戻りません。鐘の戦争画面から完成後に別途、場所を指定した施設建設と新しい住人の受入を選べます。物品報酬や保護はありません。戦争中は操作できません。`,[['事業を始める'],['材料を持ち寄る'],['戻る'],['進行中の事業を中止'],['必要な各材料を2個ずつ持ち寄る']]);
+  if(select!==0&&select!==1&&select!==3&&select!==4)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
   if(busy)return notice(p,'§e戦争中は復興事業を操作できません');
   if(select===3){
    if(!project||project.state!=='active')return notice(p,'§e中止できる事業はありません');
@@ -108,23 +110,37 @@ export async function openRecoveryProject(p,t,ctx){
    townSave(t,next);const nextRaw=JSON.stringify(next);if(!c.live()||war.active()||world.getDynamicProperty('hakkai:'+c.key)!==nextRaw||JSON.stringify(townRecord(t))!==nextRaw||!c.live()||war.active()||world.getDynamicProperty('hakkai:'+c.key)!==nextRaw)throw Error('recovery project start not confirmed');notice(p,'§a復興事業を開始しました。材料は各自の持ち物から寄付します');return;
   }
   if(!project||project.state!=='active')return notice(p,'§e進行中の復興事業はありません');
-  const selected=await form(p,`§6${plan.name}`,`各材料を本人の持ち物から2個か4個ずつ寄付します。進捗は村で共有され、寄付した現物は戻りません。完了で備蓄を最大8増やします。`,[...itemRows(project,plan),['戻る']]);
-  if(!Number.isInteger(selected)||selected<0||selected>=plan.items.length)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
-  const material=plan.items[selected],remaining=material.goal-project.counts[selected];if(!remaining)return notice(p,'§eこの材料は集まりました');
-  const choice=await form(p,'§6持ち寄る数',`${material.name}：残り${remaining}個。必要数を超える寄付や一部分だけの寄付はしません。`,[['2個'],['4個'],['戻る']]);
-  if(!Number.isInteger(choice)||choice<0||choice>1)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
-  const count=choice===0?2:4;if(count>remaining)return notice(p,'§e必要な残り数を超えています');
-  const answer=await form(p,'§6寄付の確認',`${material.name}${count}個を消費し、村の共有事業に寄付します。取消や材料の返却はできません。持ち物と村の記録の書込は非原子的で、結果が不明な時は重複を避けるため自動返却しない場合があります。`,[['寄付する'],['戻る']]);
-  if(answer!==0)return;if(!c.valid()||war.active()||c.data.warBattle!==undefined)return notice(p,'§e村や戦況が変わりました。開き直してください');
+  let contributions;
+  if(select===4){
+   // Each unfinished requirement receives exactly two, no substitutes or
+   // partial sets. All types are planned before any slot is written.
+   contributions=plan.items.map((m,i)=>({m,i,count:project.counts[i]<m.goal?2:0})).filter(x=>x.count);
+   if(!contributions.length)return notice(p,'§e寄付できる材料がありません');
+   const lines=contributions.map(x=>`${x.m.name}：2個（${project.counts[x.i]}/${x.m.goal} → ${project.counts[x.i]+2}/${x.m.goal}）`).join('\n');
+   const complete=project.counts.every((n,i)=>n+(contributions.some(x=>x.i===i)?2:0)===plan.items[i].goal);
+   const answer=await form(p,'§6各材料を2個ずつ寄付？',`${lines}\n\n本人の持ち物から表示した全種類を2個ずつ消費します。集まり済みの種類には寄付しません。1種類でも不足すれば寄付しません。${complete?'この寄付で事業が完了します。':''}寄付は取り消せず、持ち物と台帳の書込は非原子的です。失敗時に結果が不明なら重複を避けるため自動返却しない場合があります。`,[['了承して寄付'],['戻る']]);
+   if(answer!==0)return;if(!c.valid()||war.active()||c.data.warBattle!==undefined)return notice(p,'§e村や戦況が変わりました。開き直してください');
+  }else{
+   const selected=await form(p,`§6${plan.name}`,`各材料を本人の持ち物から2個か4個ずつ寄付します。進捗は村で共有され、寄付した現物は戻りません。完了で備蓄を最大8増やします。`,[...itemRows(project,plan),['戻る']]);
+   if(!Number.isInteger(selected)||selected<0||selected>=plan.items.length)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
+   const material=plan.items[selected],remaining=material.goal-project.counts[selected];if(!remaining)return notice(p,'§eこの材料は集まりました');
+   const choice=await form(p,'§6持ち寄る数',`${material.name}：残り${remaining}個。必要数を超える寄付や一部分だけの寄付はしません。`,[['2個'],['4個'],['戻る']]);
+   if(!Number.isInteger(choice)||choice<0||choice>1)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
+   const count=choice===0?2:4;if(count>remaining)return notice(p,'§e必要な残り数を超えています');
+   const answer=await form(p,'§6寄付の確認',`${material.name}${count}個を消費し、村の共有事業に寄付します。取消や材料の返却はできません。持ち物と村の記録の書込は非原子的で、結果が不明な時は重複を避けるため自動返却しない場合があります。`,[['寄付する'],['戻る']]);
+   if(answer!==0)return;if(!c.valid()||war.active()||c.data.warBattle!==undefined)return notice(p,'§e村や戦況が変わりました。開き直してください');
+   contributions=[{m:material,i:selected,count}];
+  }
   if(!Number.isSafeInteger(data.goods)||data.goods<0||data.goods>200||!Number.isSafeInteger(data.lifeRecoveries??0)||(data.lifeRecoveries??0)<0||(data.lifeRecoveries??0)>100000)throw Error('invalid village recovery ledger');
   const day=seasonDay();if(!Number.isSafeInteger(day)||day<0)throw Error('invalid recovery day');
-  const counts=project.counts.slice();counts[selected]+=count;const complete=counts.every((n,i)=>n===plan.items[i].goal),gain=complete?Math.min(8,200-data.goods):0;
+  const counts=project.counts.slice();for(const x of contributions)counts[x.i]+=x.count;
+  const complete=counts.every((n,i)=>n===plan.items[i].goal),gain=complete?Math.min(8,200-data.goods):0;
   let next={...data,lifeRecoveryProject:{...project,counts,state:complete?'complete':'active'}};
   if(complete)next=addVillageMemory({...next,goods:data.goods+gain,lifeRecoveries:Math.min(100000,(data.lifeRecoveries??0)+1)},day,`${plan.name}を皆で完了（備蓄+${gain}）`,p.name);
   const verify=()=>c.valid()&&!war.active()&&seasonDay()===day;
   const afterSave=()=>c.live()&&!war.active()&&seasonDay()===day;
-  const result=donateRecoveryMaterials({container:space(p),item:material.id,count,c,world,t,townRecord,townSave,next,verify,afterSave,report});
+  const result=donateRecoveryMaterials({container:space(p),items:contributions.map(x=>({id:x.m.id,count:x.count})),c,world,t,townRecord,townSave,next,verify,afterSave,report});
   if(result!=='ok')return notice(p,result==='missing'?'§e必要な材料が足りません':'§e寄付に失敗しました。持ち物と村の記録を確認してください');
-  notice(p,complete?`§a${plan.name}が完了！ 村の備蓄 +${gain}、復興を記録しました`:`§a${material.name}を${count}個持ち寄りました`);
+  notice(p,complete?`§a${plan.name}が完了！ 村の備蓄 +${gain}、復興を記録しました`:`§a${contributions.map(x=>`${x.m.name}を${x.count}個`).join('・')}持ち寄りました`);
  }catch(err){report('村の復興持ち寄り',err);notice(p,'§e復興事業を確認できません。持ち物と村の記録を確認してください');}
 }
