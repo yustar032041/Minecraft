@@ -4654,6 +4654,7 @@ async function dispatchGuide(p,ix){
  if(ix===53)return openCreatureGuide(p);
  if(ix===54)return colossusGuide(p);
  if(ix===55)return wardenArena?.open(p);
+ if(ix===56)return expeditionRecords?.routeMenu(p);
  if(ix===0)return map(p);if(ix===1)return help(p);if(ix===2)return details(p);if(ix===3)return quest(p);if(ix===4)return fishing(p);if(ix===5)return settings(p);
  if(ix===6)notice(p,restore(p)?'§aガイド本と帰還石は持ち物にある':'§e持ち物に空きを作ってね');
  if(ix===7){
@@ -6804,8 +6805,9 @@ function hudLine(p,s,t){
  const skillInfo=canTrace&&(p.isOnGround||charged)?(remaining?`§7武器技 再使用 ${Math.ceil(remaining/20)}秒`:`§7技の費用 スタミナ${skillEffort}・魔力${skillCost}${!(typeof isCreative==='function'&&isCreative(p))&&(!Number.isFinite(s.s)||!Number.isFinite(s.m)||s.s<skillEffort||s.m<skillCost)?' §c不足':''}`):canTrace&&ultWait?`§7必殺 再使用 ${Math.ceil(ultWait/20)}秒`:undefined;
  const followHint=follow?(p.isOnGround||charged?'§d連撃追撃：武器技の威力+25%':'§d連撃追撃：着地か、しゃがみ技'):undefined;
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
- const extraRaw=[rushHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const hidden=Boolean(num(p,'hide_hud'));
+ const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?expeditionRecords?.routeHud?.(p,t):'';
+ const extraRaw=[rushHud,routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden)return extra||undefined;
  if(mode===2){
@@ -7047,7 +7049,7 @@ system.runInterval(()=>{
 
 // v5.2.0: integrate the non-combat frontier terrain and 72 expedition records.
 frontierWorlds=setupFrontierWorlds({ns,world,system,num,property,report});
-expeditionRecords=setupExpeditionRecords({ns,places,num,notice,paged,simple,frontierWorlds,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})});
+expeditionRecords=setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})});
 
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.

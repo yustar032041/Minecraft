@@ -6,12 +6,12 @@ import { mobContentList } from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_conten
 const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
 const dispatch=main.slice(main.indexOf('async function dispatchGuide('),main.indexOf('async function magicIndex('));
 const routes=[...dispatch.matchAll(/if\(ix===(\d+)\)/g)].map(m=>Number(m[1]));
-assert.equal(GUIDE_ENTRIES.length,56);assert.equal(GUIDE_ICONS.length,GUIDE_ENTRIES.length);
+assert.equal(GUIDE_ENTRIES.length,57);assert.equal(GUIDE_ICONS.length,GUIDE_ENTRIES.length);
 for(const icon of GUIDE_ICONS)assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/textures/items/hakkai_${icon}.png`),icon);
 const ids=GUIDE_SECTIONS.flatMap(section=>section.ids);
-assert.equal(ids.length,56);assert.equal(new Set(ids).size,56);
-assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:56},(_,i)=>i));
-assert.deepEqual([...new Set(routes)].sort((a,b)=>a-b),Array.from({length:56},(_,i)=>i));
+assert.equal(ids.length,57);assert.equal(new Set(ids).size,57);
+assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:57},(_,i)=>i));
+assert.deepEqual([...new Set(routes)].sort((a,b)=>a-b),Array.from({length:57},(_,i)=>i));
 for(const group of GUIDE_SECTIONS){
  assert.ok(group.title&&group.hint&&group.ids.length);
  assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/textures/items/hakkai_${group.icon}.png`));

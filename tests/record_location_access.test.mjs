@@ -132,7 +132,7 @@ test('expedition guide computes local bearing after selection, without claiming 
 
 
 test('expedition journal rejects a stale or invalid menu result',async()=>{
- for(const index of [undefined,-1,73,1.5]){
+ for(const index of [undefined,-1,74,1.5]){
   const r=setupExpeditionRecords({ns:'hakkai:',places,num:()=>0,notice:()=>{},frontierWorlds:{},claimDiscovery:()=>{},paged:async()=>index,simple:()=>assert.fail('invalid result must not open detail')});
   await r.journal({id:'p',isValid:true,dimension:{id:'hakkai:realm_0'}});
  }

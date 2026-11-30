@@ -102,3 +102,12 @@ test('support sentry status flows through HUD modes without forging overlay mark
 test('piloted mech status is routed through the existing safe HUD payload',()=>{
  for(const options of [{},{hide_hud:1},{hud_pos:2}]){const ctx=setup(options);ctx.warMech={status:()=>`§b搭乗機｜残り 12秒｜砲弾 4 ${hudTokens.base}`};const result=ctx.hudLine({isOnGround:true},{s:100,m:100,cd:new Map(),until:0},10);assert.match(result,/搭乗機｜残り 12秒｜砲弾 4/);if(options.hide_hud||options.hud_pos===2)assert.equal(result.includes(hudTokens.base),false);}
 });
+test('optional expedition route respects hidden HUD and higher-priority combat displays',()=>{
+ const p={isOnGround:true},s={s:100,m:100,cd:new Map(),until:0},make=options=>{const ctx=setup(options);ctx.expeditionRecords={routeHud:()=>`§b巡礼：目的地${hudTokens.base}`};return ctx;};
+ const normal=make({}).hudLine(p,s,10);assert.match(normal,/巡礼：目的地/);assert.equal(normal.slice(hudTokens.base.length).includes(hudTokens.base),false);
+ const hidden=make({hide_hud:1}).hudLine(p,s,10);assert.ok(!hidden||!hidden.includes('巡礼'));
+ const boss=make({});boss.mobSystem={bossHudLine:()=> '§cボス戦'};assert.ok(!boss.hudLine(p,s,10).includes('巡礼'));
+ const rush=make({});rush.rushArena={hudLine:()=> '§c競技中'};assert.ok(!rush.hudLine(p,s,10).includes('巡礼'));
+ const combat=make({});combat.actionCombat={prompt:()=> '§c戦闘の合図',followup:()=>false};assert.ok(!combat.hudLine(p,s,10).includes('巡礼'));
+ const plain=make({hud_pos:2}).hudLine(p,s,10);assert.match(plain,/巡礼：目的地/);assert.equal(plain.includes(hudTokens.base),false);
+});

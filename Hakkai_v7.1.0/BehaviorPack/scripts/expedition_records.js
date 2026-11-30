@@ -1,7 +1,8 @@
+import {setupExpeditionRoute} from './expedition_route.js';
 // Non-combat compatibility layer for the 72 expedition discoveries from v2.6.1.
 // Keeps discovery records and rewards, while leaving the old combat-contract hooks disabled.
 export function setupExpeditionRecords(ctx){
- const {ns,places,num,notice,paged,simple,frontierWorlds,claimDiscovery}=ctx;
+ const {ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery}=ctx;
  const offsets=[[22,0],[-18,19],[-20,-21]], nextScan=new Map();
  const baseNames=['風の道標','忘れられた野営地','見晴らしの岩棚'];
  const frontierNames=['古代の境界塔','風脈の渡り場','封印された見張り台'];
@@ -95,6 +96,7 @@ export function setupExpeditionRecords(ctx){
    try{p.dimension.spawnParticle('minecraft:endrod',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.orb',{volume:.5,pitch:1.25});}catch{}
   }
  }
+ const route=setupExpeditionRoute({ns,realms,has:(p,id)=>has(p,id),coordinates,form,notice,report});
  function realmProgress(p){
   return Array.from({length:8},(_,realm)=>{
    const found=realms.reduce((n,s)=>n+(s.realm===realm&&has(p,s.id)?1:0),0);
@@ -105,9 +107,10 @@ export function setupExpeditionRecords(ctx){
   const count=total(p), progress=realmProgress(p);
   const completed=progress.filter(r=>r.found===r.total).length;
   const overview=progress.map(r=>`${r.found===r.total?'§a◆':'§7◇'} ${r.name}：${r.found}/9`).join('\n');
-  const rows=[['§b今の界で近い未発見地点を開く'],...realms.map(s=>[`${has(p,s.id)?'◆':'◇'} ${s.realmName}｜${s.name}`])];
+  const rows=[['§b今の界で近い未発見地点を開く'],...realms.map(s=>[`${has(p,s.id)?'◆':'◇'} ${s.realmName}｜${s.name}`]),['§b巡礼ルート案内']];
   const index=await paged(p,'八界巡礼帳・72地点の記録',`全体進捗：${count}/72（${Math.floor(count/72*100)}%）\n全地点発見：${completed}/8界\n\n【今の界で近い未発見地点】\n${nearestHint(p)}\n\n【界ごとの記録】\n${overview}\n\n各界の拠点から大遠征地、外縁地帯へと記録が続きます。座標の水平16ブロック以内・高さ24～152で報酬と記録を一緒に受け取ります。目印の建物がない場合もあります。持ち物が満杯なら空きを作り、地点にとどまるか後で戻ってね。`,rows);
-  if(!Number.isInteger(index)||index<0||index>realms.length||p.isValid===false)return;
+  if(!Number.isInteger(index)||index<0||index>realms.length+1||p.isValid===false)return;
+  if(index===realms.length+1)return route.menu(p);
   // Recalculate after the asynchronous UI: position, dimension and progress
   // can all change while the menu is open. Never grant a discovery here.
   const nearest=index===0?nearestCandidate(p):undefined;
@@ -115,5 +118,5 @@ export function setupExpeditionRecords(ctx){
   const s=nearest?.s??realms[index-1];let pt;try{pt=nearest?.pt??coordinates(s);}catch{}const generated=ready(s,pt);
   return simple(p,`${s.realmName}｜${s.name}`,`${has(p,s.id)?'§a発見済み':'§7未発見'}\n\n${s.clue}\n目標座標：X ${pt?.x??'不明'} / Z ${pt?.z??'不明'}。水平16ブロック以内、高さ24～152。建物や足場が必ずあるとは限りません。\n${approach(p,s,pt)}\n\n${s.index<3?'界の入口付近にある探索地点です。':s.index<6?(generated?'大遠征地の生成済み地点です。':'旧地形・対象区画の生成記録はありません。'):(generated?'外縁地帯の生成済み地点です。':'旧地形・対象区画の生成記録はありません。')}`);
  }
- return {tick,journal,count:total,clear:id=>nextScan.delete(id)};
+ return {tick,journal,routeMenu:route.menu,routeHud:route.hud,count:total,clear:id=>{nextScan.delete(id);route.clear(id);}};
 }
