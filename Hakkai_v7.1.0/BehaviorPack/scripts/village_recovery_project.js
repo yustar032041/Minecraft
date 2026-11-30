@@ -32,7 +32,7 @@ function itemRows(project,plan){return plan.items.map((x,i)=>[`${x.name} ${proje
 function sameStack(a,b){if(!a||!b)return !a&&!b;return a.typeId===b.typeId&&a.amount===b.amount&&typeof a.isStackableWith==='function'&&a.isStackableWith(b);}
 // Prefer a reported uncertainty over returning items when a contribution may
 // already have committed. Slot and record recovery are conditional, not blind.
-function donate({container,item,count,c,world,t,townRecord,townSave,next,verify,afterSave,report}){
+export function donateRecoveryMaterials({container,item,count,c,world,t,townRecord,townSave,next,verify,afterSave,report,label='復興事業'}){
  const changes=[],nextRaw=JSON.stringify(next),beforeRaw=JSON.stringify(c.data);let attemptedSave=false;
  try{
   if(!container||!Number.isInteger(container.size)||container.size<0||container.size>256||!verify())throw Error('invalid contribution context');
@@ -63,15 +63,15 @@ function donate({container,item,count,c,world,t,townRecord,townSave,next,verify,
     refund=world.getDynamicProperty('hakkai:'+c.key)===beforeRaw&&JSON.stringify(townRecord(t))===beforeRaw;
    }
    if(!refund)uncertain=true;
-  }catch(e){uncertain=true;report('復興事業の記録復旧失敗',e);}
+  }catch(e){uncertain=true;report(`${label}の記録復旧失敗`,e);}
   const stableRecord=()=>{const raw=world.getDynamicProperty('hakkai:'+c.key);return (raw===c.raw||raw===beforeRaw)&&JSON.stringify(townRecord(t))===beforeRaw&&world.getDynamicProperty('hakkai:'+c.key)===raw;};
   if(refund)for(const x of changes.reverse())if(x.written)try{
    if(attemptedSave&&!stableRecord())throw Error('record changed during item recovery');
    const value=container.getItem(x.i);if(sameStack(value,x.old))continue;
    if(!sameStack(value,x.next))throw Error('item stack changed');
    container.setItem(x.i,x.old);if(!sameStack(container.getItem(x.i),x.old)||attemptedSave&&!stableRecord())throw Error('item restore not confirmed');
-  }catch(e){uncertain=true;report('復興事業の持ち物復旧失敗',e);}
-  report(uncertain?'復興事業失敗（復旧要確認）':'復興事業失敗（復旧を試行）',err);
+  }catch(e){uncertain=true;report(`${label}の持ち物復旧失敗`,e);}
+  report(uncertain?`${label}失敗（復旧要確認）`:`${label}失敗（復旧を試行）`,err);
   return 'error';
  }
 }
@@ -123,7 +123,7 @@ export async function openRecoveryProject(p,t,ctx){
   if(complete)next=addVillageMemory({...next,goods:data.goods+gain,lifeRecoveries:Math.min(100000,(data.lifeRecoveries??0)+1)},day,`${plan.name}を皆で完了（備蓄+${gain}）`,p.name);
   const verify=()=>c.valid()&&!war.active()&&seasonDay()===day;
   const afterSave=()=>c.live()&&!war.active()&&seasonDay()===day;
-  const result=donate({container:space(p),item:material.id,count,c,world,t,townRecord,townSave,next,verify,afterSave,report});
+  const result=donateRecoveryMaterials({container:space(p),item:material.id,count,c,world,t,townRecord,townSave,next,verify,afterSave,report});
   if(result!=='ok')return notice(p,result==='missing'?'§e必要な材料が足りません':'§e寄付に失敗しました。持ち物と村の記録を確認してください');
   notice(p,complete?`§a${plan.name}が完了！ 村の備蓄 +${gain}、復興を記録しました`:`§a${material.name}を${count}個持ち寄りました`);
  }catch(err){report('村の復興持ち寄り',err);notice(p,'§e復興事業を確認できません。持ち物と村の記録を確認してください');}
