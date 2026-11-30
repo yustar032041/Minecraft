@@ -971,3 +971,6 @@ action.interact.ride.hakkai_water_skiff=Ride Prototype Skiff
 entity.hakkai:depths_entrance_warden.name=Entrance Stone Sentinel
 entity.hakkai:depths_corridor_stalker.name=Corridor Stalker
 entity.hakkai:depths_abyss_guardian.name=Abyss Guardian
+entity.hakkai:plague_revenant.name=Plague Revenant
+entity.hakkai:ash_stalker.name=Ash Stalker
+entity.hakkai:blight_captain.name=Blight Captain
