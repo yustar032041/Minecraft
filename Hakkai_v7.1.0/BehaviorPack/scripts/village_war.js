@@ -6,7 +6,7 @@ import {DEFENSE_PERSONAL_KEY,DEFENSE_PARTY_MAX,defenseBit,readDefensePersonal} f
 // belong exclusively to this controller; native attacker AI remains in charge
 // of moving and attacking people. No explosions or inventory access here.
 export const WAR_TAG='hakkai_village_war_enemy';
-// These types are reserved for village-war raids (undead and pandemic);
+// These types are reserved for village raids and outpost expeditions;
 // untracked loaded instances, including summons, are removed. Legacy tagged
 // vanilla mobs still clean up.
 export const PANDEMIC_ENEMY_TYPES=Object.freeze(['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain']);
@@ -219,8 +219,8 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }catch(err){report('疫禍の感染効果',err);}
  }
  function stopPandemic(t){if(!battle||battle.end||(t&&battle.town.key!==t.key)||battle.plan.faction!=='pandemic')return false;end('interrupted');return true;}
- function onLoad(e){try{
-  if(!e?.isValid||spawning||battle?.enemies.has(e.id))return;
+ function onLoad(e,ownedByOutpost=false){try{
+  if(!e?.isValid||spawning||battle?.enemies.has(e.id)||ownedByOutpost)return;
   if(PANDEMIC_ENEMY_TYPES.includes(e.typeId))removeOrphan(e);
   else if(e.hasTag(WAR_TAG))e.remove(); // old and other tagged war mobs
  }catch(err){report('村の戦争残敵の除去',err);}}

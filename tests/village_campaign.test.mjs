@@ -132,3 +132,12 @@ test('outpost recognizes an ambiguous victory-state write and never repeats its 
  for(let t=f.system.currentTick;t<9000&&camp.active();t+=10){f.system.currentTick=t;camp.tick(t);for(const e of f.entities.filter(e=>e.isValid)){camp.onDeath({deadEntity:e});e.isValid=false;}}
  assert.equal(failed,true);assert.equal(camp.active(),false);assert.equal(camp.load().phase,'defeated');assert.equal(f.read(f.town).goods,65);
 });
+
+test('undead outpost enemies survive village-war load cleanup while tracked and are removed after restart',async()=>{
+ const {setupVillageWar,PANDEMIC_ENEMY_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js');const f=fixture();const args={world:f.world,system:f.system,getTown:()=>f.town,readTown:f.read,saveTown:f.save,safeNear:(_d,p)=>p,report:f.report};let camp=setupVillageOutpost(args);const war=setupVillageWar({world:f.world,system:f.system,townRecord:f.read,townSave:f.save,safeNear:(_d,p)=>p,notice:()=>{},report:f.report});
+ f.p.location={x:76,y:80,z:0};assert.equal(camp.register(f.p,f.town,'undead',{x:70,y:79,z:0}),'ok');for(let i=0;i<100&&camp.load().phase==='building';i++){f.system.currentTick+=10;camp.tick(f.system.currentTick);}assert.equal(camp.start(f.p),true);
+ const original=f.d.spawnEntity;f.d.spawnEntity=(type,at)=>{const e=original.call(f.d,type,at);war.onLoad(e,camp.isSpawning()||camp.isEnemy(e));camp.onLoad(e);return e;};
+ for(let i=0;i<15&&!f.entities.some(e=>PANDEMIC_ENEMY_TYPES.includes(e.typeId));i++){f.system.currentTick+=30;camp.tick(f.system.currentTick);}
+ const foe=f.entities.find(e=>PANDEMIC_ENEMY_TYPES.includes(e.typeId));assert.ok(foe);assert.equal(foe.isValid,true);war.onLoad(foe,camp.isSpawning()||camp.isEnemy(foe));camp.onLoad(foe);assert.equal(foe.isValid,true);
+ camp=setupVillageOutpost(args);war.onLoad(foe,camp.isSpawning()||camp.isEnemy(foe));camp.onLoad(foe);assert.equal(foe.isValid,false);camp.tick(f.system.currentTick+10);assert.equal(camp.load().phase,'ready');
+});

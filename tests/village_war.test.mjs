@@ -59,7 +59,7 @@ test('restart recovery records interruption and cleans loaded tagged attackers, 
 });
 test('real entry points include both types of bell and hook spawn, death, and periodic updates',()=>{
  const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- assert.match(main,/minecraft:bell/);assert.match(main,/town_bell/);assert.match(main,/村の戦争と復興/);assert.match(main,/villageWar\.start\(t,p,options\)/);assert.match(main,/villageWar\.onDeath\(e\)/);assert.match(main,/villageWar\.tick\(t\)/);assert.match(main,/villageWar\.isSpawning\(\)/);assert.match(main,/villageWar\.onLoad\(entity\)/);
+ assert.match(main,/minecraft:bell/);assert.match(main,/town_bell/);assert.match(main,/村の戦争と復興/);assert.match(main,/villageWar\.start\(t,p,options\)/);assert.match(main,/villageWar\.onDeath\(e\)/);assert.match(main,/villageWar\.tick\(t\)/);assert.match(main,/villageWar\.isSpawning\(\)/);assert.match(main,/villageWar\.onLoad\(entity,villageOutpost\.isSpawning\(\)\|\|villageOutpost\.isEnemy\(entity\)\)/);
 });
 
 test('defense preparation limits actual breach damage and reduces defeat loss',()=>{
