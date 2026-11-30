@@ -28,6 +28,7 @@ import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from '.
 import {restoreDefenseBatch} from './village_recovery_batch.js';
 import {openRecoveryProject} from './village_recovery_project.js';
 import {setupRecoveryBuild,recoveryBlueprint} from './village_recovery_build.js';
+import {openFacilityRepair} from './village_recovery_upkeep.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -5335,19 +5336,20 @@ async function recoveryBuildInspection(p,t,near){
  const names={battle:'戦闘中または前の戦争の処理待ち',bell_unloaded:'鐘が未読込',bell_missing:'登録した鐘がありません',unattended:'鐘の32ブロック以内に人がいません',monster:'鐘か施設の28ブロック以内に敵対生物',entities:'施設の周囲5ブロック以内に人または生物等',unloaded:'この地点が未読込',floor:'この地点の床が対応外・水浸し',modified:'設置済み部分が変更されています',occupied_block:'空けるべき空間が塞がっています'};
  const issues=result.issues.map(i=>`${names[i.code]??i.code}${i.at?`：${i.at.x}, ${i.at.y}, ${i.at.z}`:''}${i.actual?`（現在 ${i.actual}／必要 ${i.expected}）`:''}`);
  const next=result.next?`次の建材：${result.next.type}（${result.next.x}, ${result.next.y}, ${result.next.z}）`:'設置する建材はありません。';
- await form(p,'§b復興施設の点検',`戦争 #${result.battleId}｜${label[result.state]}｜設計${result.version}\n進捗 ${result.index}/${result.total}｜起点 ${result.at.x}, ${result.at.y}, ${result.at.z}\n${next}\n住人受入 ${result.residentUsed}/${result.residentLimit}｜鐘から23ブロック以内の読込中の村人 ${result.nearbyVillagers>=65?'65人以上':result.nearbyVillagers+'人'}\n\n【現在の確認】\n${issues.length?issues.join('\n'):'建設場所の妨げは検出されませんでした。'}\n\nこの画面は表示時点の読込済み範囲だけを点検します。人数は村全体の人口ではなく、受入上限にも影響しません。場所や戦況は変わり、安全や出現を保証しません。途中の設置は「再開・途中を確認」で確認します。完成した菜園の耕地と作物は許容しますが、自動栽培や水の供給はありません。`,[['戻る']]);
+ await form(p,'§b復興施設の点検',`戦争 #${result.battleId}｜${label[result.state]}｜設計${result.version}\n進捗 ${result.index}/${result.total}｜起点 ${result.at.x}, ${result.at.y}, ${result.at.z}\n${next}\n${result.repairPending!==undefined?'施設の手入れ予約があります。「完成施設の手入れ」で確認してください。\n':''}住人受入 ${result.residentUsed}/${result.residentLimit}｜鐘から23ブロック以内の読込中の村人 ${result.nearbyVillagers>=65?'65人以上':result.nearbyVillagers+'人'}\n\n【現在の確認】\n${issues.length?issues.join('\n'):'建設場所の妨げは検出されませんでした。'}\n\nこの画面は表示時点の読込済み範囲だけを点検します。人数は村全体の人口ではなく、受入上限にも影響しません。場所や戦況は変わり、安全や出現を保証しません。途中の設置は「再開・途中を確認」で確認します。完成した菜園の耕地と作物は許容しますが、自動栽培や水の供給はありません。`,[['戻る']]);
 }
 async function recoveryBuildMenu(p,t,near){
  let s,data;try{data=freshWarTown(t);s=recoveryBuild.status(t);}catch(err){report('復興建設状況',err);return notice(p,'§e復興建設の記録を読めません');}
- const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind,s.v).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
- const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。新設の施設には光源も付きます。畑の耕作・水・種は各自で用意してください。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。該当記録が直近または戦績10件に残らない・矛盾する場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止'],['§b施設の点検']]);
+ const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind,s.v).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.repair?'（手入れ予約中）':''}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
+ const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。新設の施設には光源も付きます。畑の耕作・水・種は各自で用意してください。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。該当記録が直近または戦績10件に残らない・矛盾する場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止'],['§b施設の点検'],['§6完成施設の手入れ']]);
  if(!near())return;
  if(choice===6)return recoveryBuildInspection(p,t,near);
+ if(choice===7)return openFacilityRepair(p,t,{world,near,form,recoveryBuild,notice,report});
  if(world.getDynamicProperty(ns+t.key)!==expected)return notice(p,'§e村の記録が変わりました。開き直してください');
  if(choice===1)return notice(p,recoveryBuild.pause(p,t,expected)?'§e建設を停止しました。設置済みのブロックは残ります':'§e停止できません');
  if(choice===2)return notice(p,recoveryBuild.resume(p,t,expected)==='ok'?'§a建設を再開しました':'§e再開できません。場所・危険・途中の設置を確認してください');
  if(choice===5){
-  const answer=await form(p,'§c復興施設を中止？','設置済みブロックは残ります。この戦争の施設は再登録できず、残りの住人受入枠も失われます。次の事業では別の施設を登録できます。', [['中止する'],['戻る']]);
+  const answer=await form(p,'§c復興施設を中止？','設置済みブロックは残ります。この戦争の施設は再登録できず、残りの住人受入枠も失われます。手入れの予約中なら消費済みの備蓄も戻りません。次の事業では別の施設を登録できます。', [['中止する'],['戻る']]);
   if(answer===0&&near())notice(p,recoveryBuild.abandon(p,t,expected)?'§e復興施設を中止しました。ブロックは残ります':'§e中止できません。記録を確認してください');return;
  }
  if(choice!==0&&choice!==3)return;

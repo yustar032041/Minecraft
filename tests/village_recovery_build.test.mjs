@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode} from '@minecraft/server';
 import {setupRecoveryBuild,recoveryBlueprint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_build.js';
+import {openFacilityRepair} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_upkeep.js';
 const at={x:8,y:79,z:0},spawnAt={x:16,y:79,z:0},bell={x:0,y:80,z:0};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function fixture(kind='shelter',losses=4){
@@ -116,4 +117,62 @@ test('legacy pending intent reconciles the original block, not the new light sou
 });
 test('inspection screen is connected with a non-mutating read and legacy-aware progress',async()=>{
  const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===6\)return recoveryBuildInspection/);assert.match(main,/recoveryBuild\.inspect\(t\)/);assert.match(main,/recoveryBlueprint\(s.kind,s.v\)/);
+});
+function damage(f,index=0){const s=f.api.status(f.t),b=recoveryBlueprint(s.kind,s.v)[index],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};f.blocks.set(f.key(pos),'minecraft:air');return {index,pos,b};}
+test('completed facility upkeep repairs exactly one missing blueprint block for one shared supply',()=>{
+ const f=fixture('shelter');f.register();assert.equal(f.api.repairSurvey(f.t).state,'unfinished');finish(f);const {pos}=damage(f);const before=f.t.data.goods,survey=f.api.repairSurvey(f.t);assert.equal(survey.state,'ready');assert.deepEqual(survey.candidates[0],{index:0,...pos,type:'minecraft:oak_planks'});
+ assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'repaired');assert.equal(f.blocks.get(f.key(pos)),'minecraft:oak_planks');assert.equal(f.t.data.goods,before-1);assert.equal(f.api.status(f.t).repair,undefined);assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'blocked');assert.equal(f.t.data.goods,before-1);
+});
+test('upkeep survey distinguishes air from renovations, unloaded blocks and cultivated farmland',()=>{
+ const f=fixture('farm');f.register();finish(f);const a=damage(f),b=damage(f,1);f.blocks.set(f.key(b.pos),'minecraft:chest');const soil={x:9,y:81,z:1};f.blocks.set(f.key(soil),'minecraft:farmland');const before=f.raw();let s=f.api.repairSurvey(f.t);assert.equal(s.candidates.length,1);assert.equal(s.candidates[0].index,a.index);assert.equal(s.modified,1);assert.equal(f.raw(),before);f.unloaded(true);s=f.api.repairSurvey(f.t);assert.equal(s.candidates.length,0);assert.equal(s.unloaded,recoveryBlueprint('farm').length);
+});
+test('upkeep refuses stale records, no supplies, danger, actors, and invalid targets without spending',()=>{
+ for(const change of [f=>f.busy(true),f=>f.unloaded(true),f=>f.monsters([{location:bell,isValid:true}]),f=>f.others([{location:{x:8.5,y:80.5,z:.5},isValid:true}]),f=>f.blocks.set(f.key({x:8,y:79,z:0}),'minecraft:water')]){const f=fixture('farm');f.register();finish(f);damage(f);const goods=f.t.data.goods;change(f);assert.notEqual(f.api.startRepair(f.p,f.t,0,f.raw()),'repaired');assert.equal(f.t.data.goods,goods);assert.equal(f.api.status(f.t).repair,undefined);}
+ const f=fixture('farm');f.register();finish(f);damage(f);assert.equal(f.api.startRepair(f.p,f.t,0,'stale'),'changed');assert.equal(f.api.startRepair(f.p,f.t,-1,f.raw()),'unavailable');f.save({...f.t.data,goods:0});assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'supplies');
+});
+test('repair reserves durably and explicit retry resolves ambiguous block writes once',()=>{
+ for(const mode of ['before','after']){const f=fixture('lighting');f.register();finish(f);const {pos}=damage(f);const prior=f.t.data.goods;f.failBlock(mode);assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'uncertain');assert.equal(f.t.data.goods,prior-1);assert.equal(f.api.status(f.t).repair.index,0);assert.equal(f.api.repairSurvey(f.t).state,'pending');assert.equal(f.api.finishRepair(f.p,f.t,'stale'),'changed');assert.equal(f.api.finishRepair(f.p,f.t,f.raw()),'repaired');assert.equal(f.blocks.get(f.key(pos)),'minecraft:cobblestone');assert.equal(f.t.data.goods,prior-1);assert.equal(f.api.finishRepair(f.p,f.t,f.raw()),'missing');}
+});
+test('ambiguous reservation save is not refunded or repeated; cancellation never removes blocks',()=>{
+ const f=fixture('farm');f.register();finish(f);const {pos}=damage(f);const before=f.t.data.goods;f.failSave('after');assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'uncertain');assert.equal(f.t.data.goods,before-1);assert.equal(f.api.status(f.t).repair.index,0);f.blocks.set(f.key(pos),'minecraft:chest');assert.equal(f.api.finishRepair(f.p,f.t,f.raw()),'blocked');assert.equal(f.api.abandonRepair(f.p,f.t,'stale'),false);assert.equal(f.api.abandonRepair(f.p,f.t,f.raw()),true);assert.equal(f.t.data.goods,before-1);assert.equal(f.blocks.get(f.key(pos)),'minecraft:chest');
+});
+test('repair reservation detects world interference after charging and never overwrites',()=>{
+ const f=fixture('farm');f.register();finish(f);const {pos}=damage(f);const before=f.t.data.goods;f.onSave(()=>{f.onSave(()=>{});f.blocks.set(f.key(pos),'minecraft:chest')});assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'blocked');assert.equal(f.api.status(f.t).repair.index,0);assert.equal(f.blocks.get(f.key(pos)),'minecraft:chest');assert.equal(f.t.data.goods,before-1);
+});
+test('garden soil repair does not disturb crops and accepts old blueprint versions',()=>{
+ for(const version of [1,2]){const f=fixture('farm');f.register();if(version===1)f.save({...f.t.data,lifeRecoveryBuild:{...f.t.data.lifeRecoveryBuild,v:1}});finish(f);const blue=recoveryBlueprint('farm',version),i=blue.findIndex(b=>b.type==='minecraft:dirt');const {pos}=damage(f,i),crop={...pos,y:pos.y+1};f.blocks.set(f.key(crop),'minecraft:wheat');const goods=f.t.data.goods;assert.equal(f.api.startRepair(f.p,f.t,i,f.raw()),'blocked');assert.equal(f.blocks.get(f.key(crop)),'minecraft:wheat');assert.equal(f.t.data.goods,goods);f.blocks.set(f.key(crop),'minecraft:air');assert.equal(f.api.startRepair(f.p,f.t,i,f.raw()),'repaired');assert.equal(f.blocks.get(f.key(pos)),'minecraft:dirt');}
+});
+test('unfinished upkeep blocks new residents and replacing the facility until resolved',()=>{
+ const f=fixture('farm',1);f.register();finish(f);damage(f);f.failBlock('before');f.api.startRepair(f.p,f.t,0,f.raw());f.p.location={x:16,y:80,z:-4};assert.equal(f.api.spawn(f.p,f.t,spawnAt,f.raw()),'limit');f.save({...f.t.data,warLast:{id:2,outcome:'victory',losses:1},lifeRecoveryProject:{...f.t.data.lifeRecoveryProject,battleId:2}});const other={x:13,y:79,z:4};f.p.location={x:13,y:80,z:-2};assert.equal(f.api.register(f.p,f.t,other,f.raw()),'project');assert.equal(f.api.abandonRepair(f.p,f.t,f.raw()),true);assert.equal(f.api.register(f.p,f.t,other,f.raw()),'ok');
+});
+test('invalid repair intents are never used and upkeep UI routes to confirmation',async()=>{
+ const f=fixture('farm');f.register();finish(f);f.t.data.lifeRecoveryBuild.repair={index:999};assert.equal(f.api.repairSurvey(f.t).state,'error');assert.throws(()=>f.api.status(f.t));
+ const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===7\)return openFacilityRepair/);const ui=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_upkeep.js','utf8');assert.match(ui,/recoveryBuild\.startRepair\(p,t,a.index,expected\)/);assert.match(ui,/recoveryBuild\.finishRepair\(p,t,expected\)/);
+});
+test('world placement followed by failed ledger completion is reconciled with no second charge',()=>{
+ const f=fixture('shelter');f.register();finish(f);const {pos}=damage(f),goods=f.t.data.goods;
+ f.onSave(()=>{f.onSave(()=>{});f.failSave('before')});assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'uncertain');assert.equal(f.blocks.get(f.key(pos)),'minecraft:oak_planks');assert.equal(f.t.data.goods,goods-1);assert.equal(f.api.status(f.t).repair.index,0);assert.equal(f.api.finishRepair(f.p,f.t,f.raw()),'repaired');assert.equal(f.t.data.goods,goods-1);
+});
+test('simultaneous stale participants cannot charge or place the same repair twice',()=>{
+ const f=fixture('farm');f.register();finish(f);damage(f);const expected=f.raw(),goods=f.t.data.goods;assert.equal(f.api.startRepair(f.p,f.t,0,expected),'repaired');assert.equal(f.api.startRepair(f.p,f.t,0,expected),'changed');assert.equal(f.t.data.goods,goods-1);
+});
+test('cancelling a whole facility explicitly forfeits an outstanding repair reservation',()=>{
+ const f=fixture('farm');f.register();finish(f);damage(f);f.failBlock('before');assert.equal(f.api.startRepair(f.p,f.t,0,f.raw()),'uncertain');const goods=f.t.data.goods;assert.equal(f.api.abandon(f.p,f.t,f.raw()),true);assert.equal(f.api.status(f.t).repair,undefined);assert.equal(f.t.data.goods,goods);assert.equal(f.api.finishRepair(f.p,f.t,f.raw()),'missing');
+});
+function uiFixture(f,answers,hook=()=>{}){
+ const pages=[],notices=[],reports=[],ctx={world:{getDynamicProperty:()=>f.raw()},near:()=>f.p.isValid,form:async(_p,title,body,rows)=>{pages.push({title,body,rows});hook(title);return answers.shift()},recoveryBuild:f.api,notice:(_p,msg)=>notices.push(msg),report:(...x)=>reports.push(x)};
+ return {pages,notices,reports,run:()=>openFacilityRepair(f.p,f.t,ctx)};
+}
+test('upkeep UI pages through all candidates and confirms a single selected repair',async()=>{
+ const f=fixture('shelter');f.register();finish(f);for(let i=0;i<15;i++)damage(f,i);const before=f.t.data.goods,u=uiFixture(f,[13,0,0]);await u.run();assert.equal(u.pages.length,3);assert.match(u.pages[1].body,/2\/2/);assert.equal(f.t.data.goods,before-1);const b=recoveryBlueprint('shelter')[12],pos={x:at.x+b.x,y:at.y+b.y,z:at.z+b.z};assert.equal(f.blocks.get(f.key(pos)),b.type);assert.equal(f.api.repairSurvey(f.t).candidates.length,14);assert.ok(u.notices.at(-1).includes('1箇所'));
+});
+test('upkeep UI cancellation and stale confirmations never spend supplies',async()=>{
+ for(const answers of [[undefined],[0,1],[0,undefined]]){const f=fixture('farm');f.register();finish(f);damage(f);const before=f.raw(),u=uiFixture(f,answers);await u.run();assert.equal(f.raw(),before);}
+ const f=fixture('farm');f.register();finish(f);damage(f);const goods=f.t.data.goods,u=uiFixture(f,[0,0],title=>{if(title.includes('この1箇所'))f.save({...f.t.data,goods:goods-1})});await u.run();assert.equal(f.t.data.goods,goods-1);assert.equal(f.api.status(f.t).repair,undefined);assert.equal(f.api.repairSurvey(f.t).candidates.length,1);
+});
+test('upkeep UI explicitly confirms continuation or forfeiture of a paid reservation',async()=>{
+ for(const choice of [0,1]){const f=fixture('farm');f.register();finish(f);damage(f);const goods=f.t.data.goods;f.failBlock('before');f.api.startRepair(f.p,f.t,0,f.raw());const u=uiFixture(f,[choice,0]);await u.run();assert.equal(f.t.data.goods,goods-1);assert.equal(f.api.status(f.t).repair,undefined);assert.equal(f.api.repairSurvey(f.t).candidates.length,choice===0?0:1);assert.equal(u.pages.length,2);}
+});
+test('upkeep UI handles form errors without performing a repair',async()=>{
+ const f=fixture('farm');f.register();finish(f);damage(f);const goods=f.t.data.goods,u=uiFixture(f,[0],()=>{throw Error('form failure')});await u.run();assert.equal(f.t.data.goods,goods);assert.equal(f.api.status(f.t).repair,undefined);assert.equal(u.reports.length,1);
 });

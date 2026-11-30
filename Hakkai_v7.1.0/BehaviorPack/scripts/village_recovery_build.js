@@ -44,6 +44,7 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
   if(!s||![1,2].includes(s.v)||!Number.isSafeInteger(s.battleId)||s.battleId<1||!coord(s.at)||dist(s.at,t.l)>20||!['shelter','farm','lighting'].includes(s.kind)||!Number.isInteger(s.index)||s.index<0||s.index>recoveryBlueprint(s.kind,s.v).length||!Number.isInteger(s.residentLimit)||s.residentLimit<0||s.residentLimit>2||!Number.isInteger(s.residentUsed)||s.residentUsed<0||s.residentUsed>s.residentLimit||typeof s.enabled!=='boolean')throw Error('invalid recovery construction');
   if(s.abandoned!==undefined&&typeof s.abandoned!=='boolean'||s.abandoned&&(s.enabled||s.pending!==undefined))throw Error('invalid construction abandonment');
   if(s.pending!==undefined&&(!Number.isInteger(s.pending)||s.pending!==s.index||s.pending>=recoveryBlueprint(s.kind,s.v).length||s.enabled))throw Error('invalid construction intent');
+  if(s.repair!==undefined&&(!s.repair||!Number.isInteger(s.repair.index)||s.repair.index<0||s.repair.index>=recoveryBlueprint(s.kind,s.v).length||s.index!==recoveryBlueprint(s.kind,s.v).length||s.pending!==undefined||s.abandoned))throw Error('invalid repair intent');
   return s;
  }
  const write=(t,old,expected,next)=>{
@@ -79,7 +80,7 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
  function inspect(t){
   try{
    const data=read(t),s=state(data,t);if(!s)return {state:'missing'};
-   const blue=recoveryBlueprint(s.kind,s.v),result={state:s.abandoned?'abandoned':s.pending!==undefined?'pending':s.index===blue.length?'complete':s.enabled?'building':'paused',index:s.index,total:blue.length,at:{...s.at},kind:s.kind,version:s.v,battleId:s.battleId,residentUsed:s.residentUsed,residentLimit:s.residentLimit,issues:[]};
+   const blue=recoveryBlueprint(s.kind,s.v),result={state:s.abandoned?'abandoned':s.pending!==undefined?'pending':s.index===blue.length?'complete':s.enabled?'building':'paused',index:s.index,total:blue.length,at:{...s.at},kind:s.kind,version:s.v,battleId:s.battleId,residentUsed:s.residentUsed,residentLimit:s.residentLimit,repairPending:s.repair?.index,issues:[]};
    // A bounded view of loaded nearby villagers, not a population census.
    result.nearbyVillagers=t.d.getEntities({families:['villager'],location:t.l,maxDistance:23,closest:65}).filter(e=>e.isValid&&['minecraft:villager','minecraft:villager_v2'].includes(e.typeId)).length;
    if(s.index<blue.length){const b=blue[s.index];result.next={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z,type:b.type};}
@@ -100,7 +101,7 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
   try{
    if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
    const data=read(t),project=readRecoveryProject(data),old=state(data,t);
-   if(!project||project.state!=='complete'||old?.battleId===project.battleId||old&&!old.abandoned&&old.index<recoveryBlueprint(old.kind,old.v).length)return 'project';
+   if(!project||project.state!=='complete'||old?.battleId===project.battleId||old?.repair!==undefined||old&&!old.abandoned&&old.index<recoveryBlueprint(old.kind,old.v).length)return 'project';
    const blue=recoveryBlueprint(project.kind);if(!clearArea(t.d,at,blue,0)||!safe(t,at))return 'blocked';
    const limit=recoveryResidentLimit(data,project);
    const next={...data,lifeRecoveryBuild:{v:2,battleId:project.battleId,kind:project.kind,at:{...at},index:0,enabled:true,residentLimit:limit,residentUsed:0}};
@@ -139,12 +140,81 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
  }
  function pause(p,t,expected){try{if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s)return false;write(t,data,raw(t),{...data,lifeRecoveryBuild:{...s,enabled:false}});return true;}catch(e){report('復興建設停止',e);return false;}}
  function abandon(p,t,expected){
-  try{if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s||s.abandoned)return false;write(t,data,expected,{...data,lifeRecoveryBuild:{...s,enabled:false,pending:undefined,abandoned:true}});return true;}catch(e){report('復興建設中止',e);return false;}
+  try{if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s||s.abandoned)return false;write(t,data,expected,{...data,lifeRecoveryBuild:{...s,enabled:false,pending:undefined,repair:undefined,abandoned:true}});return true;}catch(e){report('復興建設中止',e);return false;}
+ }
+ // Completed-facility upkeep is never automatic. Only explicit, individually
+ // confirmed air cells from the saved blueprint may be restored. A durable
+ // reservation spends one abstract supply before the world write. Interrupted
+ // reservations can be resumed or forfeited, never silently refunded.
+ function repairSurvey(t){
+  try{
+   const data=read(t),s=state(data,t);if(!s||s.abandoned)return {state:'missing'};
+   const blue=recoveryBlueprint(s.kind,s.v);if(s.index!==blue.length)return {state:'unfinished'};
+   const candidates=[],modified=[],unloaded=[];
+   for(let i=0;i<blue.length;i++){
+    const b=blue[i],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};
+    if(!t.d.isChunkLoaded(pos)){unloaded.push(pos);continue;}
+    const block=t.d.getBlock(pos);if(!block){unloaded.push(pos);continue;}
+    if(block.isAir)candidates.push({index:i,...pos,type:b.type});
+    else if(block.typeId!==b.type&&!(s.kind==='farm'&&b.type==='minecraft:dirt'&&block.typeId==='minecraft:farmland'))modified.push(pos);
+   }
+   const target=s.repair?repairTarget(t,s,s.repair.index):undefined;
+   return {state:s.repair?'pending':'ready',pending:s.repair?.index,target:target?{...target.at,type:target.b.type}:undefined,candidates,modified:modified.length,unloaded:unloaded.length,goods:data.goods};
+  }catch(e){report('復興施設修復点検',e);return {state:'error'};}
+ }
+ function repairTarget(t,s,i){
+  const b=recoveryBlueprint(s.kind,s.v)[i];if(!b)throw Error('invalid repair index');
+  const at={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};return {b,at,center:{x:at.x+.5,y:at.y+.5,z:at.z+.5}};
+ }
+ function repairSafe(t,s,target){
+  const {at,center,b}=target,d=t.d,floor={x:at.x,y:s.at.y,z:at.z};
+  if(!live(t)||!d.isChunkLoaded(floor)||!solid(d.getBlock(floor))||!d.isChunkLoaded(at)||!d.getBlock(at)?.isAir)return false;
+  if(d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)||d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid))return false;
+  if(d.getEntities({location:center,maxDistance:1.5}).some(e=>e.isValid)||d.getPlayers({location:center,maxDistance:1.5}).some(e=>e.isValid))return false;
+  // Filling a missing garden soil cell beneath an existing crop can trigger a
+  // block update and destroy the crop, so require air above that cell too.
+  if(s.kind==='farm'&&b.type==='minecraft:dirt'){
+   const above={x:at.x,y:at.y+1,z:at.z};if(!d.isChunkLoaded(above)||!d.getBlock(above)?.isAir)return false;
+  }
+  return true;
+ }
+ function finishRepair(p,t,expected){
+  try{
+   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return 'changed';
+   const data=read(t),s=state(data,t);if(!s?.repair)return 'missing';
+   const target=repairTarget(t,s,s.repair.index),d=t.d;if(!d.isChunkLoaded(target.at))return 'blocked';
+   let block=d.getBlock(target.at);if(!block)return 'blocked';
+   // A matching block may be our interrupted placement or another player's;
+   // acknowledge it without edits or refunds. Never replace a different block.
+   if(block.isAir){
+    if(!repairSafe(t,s,target)||raw(t)!==expected||!allowed(p,t))return 'blocked';
+    block=d.getBlock(target.at);if(!block?.isAir||!repairSafe(t,s,target)||raw(t)!==expected)return 'blocked';
+    block.setType(target.b.type);
+    if(!allowed(p,t)||!live(t)||raw(t)!==expected||!d.isChunkLoaded(target.at)||d.getBlock(target.at)?.typeId!==target.b.type)return 'pending';
+   }else if(block.typeId!==target.b.type)return 'blocked';
+   const next={...data,lifeRecoveryBuild:{...s,repair:undefined}};write(t,data,expected,next);return 'repaired';
+  }catch(e){report('復興施設修復',e);return 'uncertain';}
+ }
+ function startRepair(p,t,i,expected){
+  try{
+   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return 'changed';const data=read(t),s=state(data,t);
+   if(!s||s.abandoned||s.repair!==undefined||s.index!==recoveryBlueprint(s.kind,s.v).length||!Number.isInteger(i)||i<0||i>=s.index)return 'unavailable';
+   if(!Number.isSafeInteger(data.goods)||data.goods<1||data.goods>200)return 'supplies';
+   const target=repairTarget(t,s,i);if(!repairSafe(t,s,target)||raw(t)!==expected||!allowed(p,t))return 'blocked';
+   const next={...data,goods:data.goods-1,lifeRecoveryBuild:{...s,repair:{index:i}}};write(t,data,expected,next);
+   return finishRepair(p,t,JSON.stringify(next));
+  }catch(e){report('復興施設修復予約',e);return 'uncertain';}
+ }
+ function abandonRepair(p,t,expected){
+  try{
+   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s?.repair)return false;
+   write(t,data,expected,{...data,lifeRecoveryBuild:{...s,repair:undefined}});return true;
+  }catch(e){report('復興施設修復中止',e);return false;}
  }
  function spawn(p,t,at,expected){
   try{
    if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
-   const data=read(t),s=state(data,t);if(!s||s.abandoned||s.index!==recoveryBlueprint(s.kind,s.v).length||s.residentUsed>=s.residentLimit)return 'limit';
+   const data=read(t),s=state(data,t);if(!s||s.abandoned||s.repair!==undefined||s.index!==recoveryBlueprint(s.kind,s.v).length||s.residentUsed>=s.residentLimit)return 'limit';
    if(!clearArea(t.d,s.at,recoveryBlueprint(s.kind,s.v),s.index,s.kind==='farm'))return 'blocked';
    const d=t.d,center={x:at.x+.5,y:at.y+1,z:at.z+.5};
    const clear=()=>{
@@ -160,5 +230,5 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
    d.spawnEntity('minecraft:villager_v2',center);return 'ok';
   }catch(e){report('復興住人受入',e);return 'uncertain';}
  }
- return {register,tick,resume,pause,abandon,spawn,inspect,status:t=>state(read(t),t)};
+ return {register,tick,resume,pause,abandon,spawn,inspect,repairSurvey,startRepair,finishRepair,abandonRepair,status:t=>state(read(t),t)};
 }
