@@ -11,6 +11,7 @@ export function prepareCombatRay(p,range,accept=isCombatTarget,from,aim,ignoredI
   if(!Number.isFinite(n)||n<.01||![origin.x,origin.y,origin.z].every(Number.isFinite))return undefined;
   const direction={x:raw.x/n,y:raw.y/n,z:raw.z/n};
   for(let step=0;step<=range;step++)if(!d.isChunkLoaded(add(origin,direction,step)))return undefined;
+  if(!Number.isInteger(range)&&!d.isChunkLoaded(add(origin,direction,range)))return undefined;
   let limit=range;
   const wall=d.getBlockFromRay(origin,direction,{maxDistance:range});
   if(wall){

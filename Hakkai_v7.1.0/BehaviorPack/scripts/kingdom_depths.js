@@ -1,6 +1,7 @@
 import {Difficulty,GameMode} from '@minecraft/server';
 import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 import {DEPTHS_PERSONAL_KEY,readDepthsPersonal,showDepthsGallery} from './depths_discoveries.js';
+import {tickDepthsAttack} from './kingdom_depths_attacks.js';
 export {DEPTHS_PERSONAL_KEY} from './depths_discoveries.js';
 
 // Player-built, opt-in three-floor expedition. Lodestones identify actual
@@ -57,7 +58,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    retryOrphans();recover();const c=load();if(orphans.size||!c||fight||otherActive()||!charterSame(c)||c.phase!=='ready'||c.floors.length!==3||!validPlayer(p,at)||dist(at,c.floors[c.cleared])!==0||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return false;
    const d=p.dimension;if(d.getEntities({families:['villager'],location:at,maxDistance:24,closest:1}).length)return false;
    if(typeof p.id!=='string'||!p.id||p.id.length>256)return false;
-   save({...c,phase:'combat'});fight={c,d,at:{...at},floor:c.cleared,participants:new Set([p.id]),pending:LEVELS[c.cleared].enemies.slice(),enemies:new Map(),next:system.currentTick+100,warningUntil:system.currentTick+100,deadline:system.currentTick+7200,emptySince:undefined,failures:0,outcome:undefined};
+   save({...c,phase:'combat'});fight={c,d,at:{...at},floor:c.cleared,participants:new Set([p.id]),pending:LEVELS[c.cleared].enemies.slice(),enemies:new Map(),attack:{next:system.currentTick+140},next:system.currentTick+100,warningUntil:system.currentTick+100,deadline:system.currentTick+7200,emptySince:undefined,failures:0,outcome:undefined};
    tell(fight,`§c${LEVELS[fight.floor].name}：5秒後に階層の守り手が現れます。協力する人は磁石で参加。参加しない人も被害を受けます。`);return true;
   }catch(err){report('地下遠征開始',err);return false;}
  }
@@ -127,17 +128,23 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
  // untracked instance is never adopted into a fight, even if manually summoned.
  // Tagged legacy vanilla enemies are still cleaned up after an upgrade.
  function onLoad(e){try{if(e?.isValid&&!spawning&&!fight?.enemies.has(e.id)&&(DEPTHS_ENEMY_TYPES.includes(e.typeId)||e.hasTag(DEPTHS_TAG)))removeOrphan(e);}catch(err){report('地下遠征の残敵',err);}}
+ function attackAllowed(f){try{
+  const c=load();return fight===f&&!f.outcome&&!!c&&world.getDynamicProperty(DEPTHS_KEY)===JSON.stringify({...f.c,phase:'combat'})&&charterSame(c)&&f.d.isChunkLoaded(f.at)&&f.d.getBlock(f.at)?.typeId==='minecraft:lodestone'&&world.getDifficulty()!==Difficulty.Peaceful&&world.gameRules.doMobSpawning&&system.currentTick<f.deadline;
+ }catch{return false;}}
  function tick(t){try{
   retryOrphans();if(!fight){recover();return;}const f=fight;if(f.outcome){finish();return;}
   if(orphans.size){end('interrupted');return;}
   const c=load();if(!c||c.id!==f.c.id||c.phase!=='combat'||!charterSame(c)||!f.d.isChunkLoaded(f.at)||f.d.getBlock(f.at)?.typeId!=='minecraft:lodestone'||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline){end('interrupted');return;}
-  const present=presentParty(f).length>0;
+  const party=presentParty(f),present=party.length>0;
   if(!present){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
   for(const e of f.enemies.values())if(!e.isValid){end('interrupted');return;}
   // Reuse existing particles: a bounded ring makes the pre-fight warning
   // visible without touching terrain, adding entities or changing combat.
   if(t<f.warningUntil&&t%20===0)for(let i=0;i<8;i++)try{const a=i*Math.PI/4;f.d.spawnParticle('hakkai:wind_burst',{x:f.at.x+.5+Math.cos(a)*3,y:f.at.y+1,z:f.at.z+.5+Math.sin(a)*3});}catch{}
   if(present&&f.pending.length&&f.enemies.size<3&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
+  // Isolated special controller: a failed visual/raycast must not end or win
+  // the expedition. Its own guard rechecks fight, charter and game rules.
+  if(!f.outcome)try{tickDepthsAttack(f,t,party,()=>attackAllowed(f),{notice,report});}catch(err){report('地下遠征の特殊攻撃',err);}
   if(!f.pending.length&&!f.enemies.size){const victors=presentParty(f);end(victors.length?'victory':'interrupted',victors);}
  }catch(err){report('地下遠征進行',err);if(fight)end('interrupted');}}
  async function open(p,at){try{

@@ -166,3 +166,25 @@ test('discovery gallery uses three distinct icons and only opens unlocked fictio
 test('gallery refuses stale country, position, record and lost personal unlock after menu',async()=>{
  const key=await recordKey();for(const why of ['charter','distance','world','personal']){const f=fixture();f.registerAll();f.move(0);f.p.personal.set(key,1);let calls=0;const orig=f.args.form;f.args.form=async(...args)=>{const r=await orig(...args);if(++calls===2){if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')f.p.location.x+=40;if(why==='world')f.props.set(DEPTHS_KEY,'changed');if(why==='personal')f.p.personal.set(key,0);}return r};f.answer([8,0,0]);await f.dungeon.open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='入口の刻板'),why);}
 });
+
+test('special attacks are integrated into active fights and cancel when encounter state changes',()=>{
+ for(const why of ['normal','withdraw','enemyDeath','playerDeath','charter','record','lodestone','peaceful','noSpawning']){
+  const f=fixture(),hits=[],particles=[];f.registerAll();f.move(0);
+  f.dim.spawnParticle=(id,at)=>particles.push({id,at});f.dim.getBlockFromRay=()=>undefined;
+  f.dim.getEntitiesFromRay=(origin,_dir,opts)=>[{entity:f.p,distance:Math.max(0,Math.hypot(origin.x-f.p.location.x,origin.y-(f.p.location.y+.9),origin.z-f.p.location.z)-.2)}].filter(x=>x.distance<=opts.maxDistance);
+  f.p.applyDamage=(amount)=>hits.push(amount);assert.equal(f.dungeon.start(f.p,f.floors[0]),true);f.tick(100);
+  f.enemies[0].dimension=f.dim;f.enemies[0].location={x:82,y:70,z:0};
+  for(const t of [110,120,130]){f.tick(t);for(const e of f.enemies)e.dimension=f.dim;}
+  f.tick(140);assert.ok(particles.some(x=>x.id==='hakkai:depths_stone_warning'),why);
+  f.tick(150);f.tick(160);for(const e of f.enemies)e.dimension=f.dim;f.tick(170);
+  if(why==='withdraw')f.dungeon.leave(f.p.id);
+  if(why==='enemyDeath')f.dungeon.onDeath({deadEntity:f.enemies[0]});
+  if(why==='playerDeath')f.dungeon.onDeath({deadEntity:f.p});
+  if(why==='charter')f.props.delete(KINGDOM_KEY);
+  if(why==='record'){const c=JSON.parse(f.props.get(DEPTHS_KEY));c.owner='different';f.props.set(DEPTHS_KEY,JSON.stringify(c));}
+  if(why==='lodestone')f.locations.delete('80,70,0');
+  if(why==='peaceful')f.setDifficulty(Difficulty.Peaceful);
+  if(why==='noSpawning')f.world.gameRules.doMobSpawning=false;
+  f.tick(180);assert.equal(hits.length,why==='normal'?1:0,why);
+ }
+});
