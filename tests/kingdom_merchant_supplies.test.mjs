@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
- const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
+ const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
  const world={getAbsoluteTime:()=>time,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(writeError){writeError=false;throw Error('failed')}if(v===undefined)props.delete(k);else props.set(k,v)}};
  const inventory={size:slots.length,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
  const p={id:'traveler'},deps={world,charter:'nation',eligible:()=>valid,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});onForm(forms.length);return answers.shift()},space:()=>inventory,ItemStack:Item,getProgress:()=>({...progress}),notice:(_p,s)=>notes.push(s),report:(...a)=>reports.push(a)};
@@ -123,4 +123,15 @@ test('main wires the actual personal property into merchant progress',async()=>{
 });
 test('corrupt personal depths data blocks only depth-specific offers, not existing trades',async()=>{
  const {depthsForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();f.p.getDynamicProperty=()=>{throw Error('unavailable')};f.deps.getProgress=p=>({discoveries:9,species:2,depths:depthsForTrading(p,(...a)=>f.reports.push(a))});f.answers([7,0]);await f.run();assert.equal(f.props.size,0);assert.ok(f.reports.length);f.answers([0,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:iron_ingot');
+});
+
+test('three defense offers use the buyer\u0027s corresponding history and preserve old stock bits',async()=>{
+ for(const [index,mask] of [[10,1],[11,2],[12,4]]){const f=fixture(),o=SUPPLY_OFFERS[index],before=snapshot(f);f.props.set(SUPPLY_STOCK_KEY,JSON.stringify({v:1,charter:'nation',day:2,sold:1023}));f.progress({discoveries:0,species:0,depths:0,defense:7^mask});f.answers([index,0]);await f.run();assert.deepEqual(snapshot(f),before);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1023);assert.match(f.notes.at(-1),/防衛記録/);
+ f.progress({discoveries:0,species:0,depths:0,defense:mask});f.answers([index,0]);await f.run();assert.deepEqual(f.slots.slice(2,4).map(x=>[x.typeId,x.amount]),o.products);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1023|(1<<index));}
+});
+test('defense trades fail closed if history, eligibility, day or stock changes during payment',async()=>{
+ for(const index of [10,11,12])for(const stage of ['form','inventory','stock','write']){const f=fixture(),before=snapshot(f);let progress={discoveries:0,species:0,depths:0,defense:7};f.deps.getProgress=()=>({...progress});f.answers([index,0]);if(stage==='form')f.onForm(n=>{if(n===2)progress.defense=0});if(stage==='write')f.fail();if(stage==='inventory'){const set=f.inventory.setItem.bind(f.inventory);let once=false;f.inventory.setItem=(i,v)=>{set(i,v);if(!once){once=true;progress.defense=0}};}if(stage==='stock'){const set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(!once){once=true;progress.defense=0}};}await f.run();assert.deepEqual(snapshot(f),before,`${index}:${stage}`);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false,`${index}:${stage}`);}
+});
+test('real defense record and corruption fallback do not disable existing unrelated offers',async()=>{
+ const {DEFENSE_PERSONAL_KEY,defenseForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:9,species:2,depths:0,defense:defenseForTrading(p,(...args)=>f.reports.push(args))});f.answers([10,0]);await f.run();assert.equal(f.props.size,0);personal.set(DEFENSE_PERSONAL_KEY,1);f.answers([10,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:oak_planks');personal.set(DEFENSE_PERSONAL_KEY,'broken');f.slots.push(undefined);f.inventory.size=6;f.answers([0,0]);await f.run();assert.ok(f.reports.length);assert.ok(f.slots.some(x=>x?.typeId==='minecraft:iron_ingot'));
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build three exclusive epidemic raid mobs from independent original art.
+"""Build three village-war raid mobs from independent original art.
 
 Box projections approximate the unseen sides and back; not a turnaround or a
 Bedrock renderer. No generated enemy has natural spawning, XP or loot.

@@ -1,6 +1,7 @@
 import {GameMode} from '@minecraft/server';
 import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 import {showDepthsGallery} from './depths_discoveries.js';
+import {showDefenseGallery} from './village_defense_records.js';
 
 // This registry never moves, cages, renames, tags, removes, spawns or modifies
 // an entity or block. Players bring living mobs to their own enclosures. IDs
@@ -73,9 +74,10 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
  async function visit(p,desk){try{
   const c=load(),raw=world.getDynamicProperty(MUSEUM_KEY);if(!c||!sameCharter(c)||!atDesk(p,c)||dist(desk,c.desk)!==0)return;
   const rows=c.exhibits.map(x=>status(x,c)),present=rows.filter(x=>x.entity).length;
-  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大24件）。未読込と消失は区別できません。展示の生物は固定・保護されません。実物の近くで時渡りの羅針盤を持ってしゃがみ、使うと観察・展示登録ができます。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料']]);
+  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大24件）。未読込と消失は区別できません。展示の生物は固定・保護されません。実物の近くで時渡りの羅針盤を持ってしゃがみ、使うと観察・展示登録ができます。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料'],['自分の防衛記録']]);
   if(!atDesk(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw||!sameCharter(c))return;
   if(answer===5)return await showDepthsGallery(p,{form,notice,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
+  if(answer===6)return await showDefenseGallery(p,{form,notice,report,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
   if(answer===0){const selected=await form(p,'展示一覧','会場内：読み込まれた個体が範囲内。会場外：個体は見えるが範囲外。未読込または不在：死亡とは限りません。',[...c.exhibits.map((x,i)=>[`${i+1}. ${label(x.type)}｜${rows[i].text}`]),['戻る']]);
    if(!atDesk(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw||!sameCharter(c)||!Number.isInteger(selected)||selected<0||selected>=c.exhibits.length)return;
    const x=c.exhibits[selected],current=status(x,c);return form(p,label(x.type),`${current.text}。${current.point?directionTo(p.location,current.point):'\n位置は表示できません。'}\n登録個体を自動で動かしたり、保護・復元したりしません。観察記録は、会場内の実物を近くで使った人にだけ記録を試みます。`,[['戻る']]);}

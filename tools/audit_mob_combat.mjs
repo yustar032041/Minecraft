@@ -20,7 +20,7 @@ function scriptRoute(id,profile){
  if(/^hakkai:guardian_[0-7]$/.test(id))return '守護獣の固有技（guardian_boss）';
  if(/^hakkai:ender_[0-7]$/.test(id))return '界渡りの固有技（realm_ender）';
  if(/^hakkai:depths_(entrance_warden|corridor_stalker|abyss_guardian)$/.test(id))return '地下遠征の専用近接AI・予告付き単体攻撃（kingdom_depths）';
- if(['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain'].includes(id))return '疫禍襲撃の専用近接AI・直接攻撃時の毒（village_war）';
+ if(['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain'].includes(id))return '疫禍・亡者軍の近接AI、毒は疫禍のみ（village_war）';
  if(id==='hakkai:fushi_chief')return 'チーフの固有技・突進／月光の弾（fushi_system／fushi_chief_charge／fushi_moon_projectile）';
  if(id==='hakkai:eclipse_colossus')return '八界王の固有技（mob_system）';
  if(id==='hakkai:time_warden')return '管理者の固有技（warden_boss 他）';

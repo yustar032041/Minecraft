@@ -23,6 +23,7 @@ import { setupWeaponTrace, isTraceWeapon } from './combat_weapon_trace.js';
 import { tomeSpells, tomeCurrent, tomeNext, tomeCrouchTick } from './spell_tome.js';
 import { VILLAGE_GUIDE_CHAPTERS } from './village_guide.js';
 import { setupVillageWar, WAR_REALMS, WAR_FACTIONS } from './village_war.js';
+import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading} from './village_defense_records.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -5323,7 +5324,7 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5352,6 +5353,9 @@ async function townWarMenu(p,t){
   await form(p,'§7村の戦績',h.length?h.map(x=>`#${x.id} ${x.outcome==='victory'?'勝利':x.outcome==='defeat'?'敗北':'中断'} 難度${x.tier??1} ${WAR_FACTIONS[x.faction]??x.faction??'混成軍'} 第${x.wave}陣 破壊${x.broken} 村人被害${x.losses}`).join('\n'):'戦績はまだありません。',[['戻る']]);return;
  }
  if(choice===5)return warStrategyMenu(p,t);
+ if(choice===7)return manageDefenseParty(p,t,{war:villageWar,form,notice,report});
+ if(choice===8)return showDefenseGallery(p,{form,notice,report,eligible:()=>{try{return near()&&p.typeId==='minecraft:player'&&p.getGameMode()!==GameMode.Spectator&&t.d.isChunkLoaded(t.l);}catch{return false;}}});
+ if(choice===9)return showDefenseBrief(p,t,{war:villageWar,form,notice,report});
  if(choice!==0)return;
  const factionChoice=await form(p,'§c敵軍の種類','敵軍の編成を選択。隊長は最終陣の最後に登場します。異世界の軍勢は追加世界の敵を使います。',[['混成軍'],['略奪軍'],['亡者軍'],['§d異世界の軍勢'],['戻る']]);
  if(!near()||![0,1,2,3].includes(factionChoice))return;
@@ -5426,7 +5430,7 @@ const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:
 const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report)}),notice,report});
+const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report)}),notice,report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
  ['地下牢の風記','スポナーに向かって、ガイド本から調べる。','旅人は石牢に風を通すため、松明を一列に並べた。'],
@@ -6703,7 +6707,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 const bar=n=>'■'.repeat(Math.floor(n/20))+'□'.repeat(5-Math.floor(n/20));
 // Keep HUD control codes out of the extra player-facing text. Consecutive
 // reset+color pairs are redundant; a full base marker ends in reset. Replacing

@@ -44,7 +44,7 @@ for(const file of fs.readdirSync(bp).filter(f=>f.endsWith('.json')).sort()){
  }
  stats.all++;stats[protectedAsset?'protected':'candidates']++;
  const label=protectedAsset?'管理者（別工程）':prototypeIds.has(id)?'見た目試作中・要現物確認':'要現物確認';
- const role=profile?`${profile.realmName} / ${profile.temper} / ${profile.actionName}`:id.startsWith('hakkai:depths_')?'地下遠征の守り手':['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain'].includes(id)?'疫禍の襲撃専用':id.includes('guardian_')?'守護獣':id.includes('ender_')?'界渡り':id.includes('village_')?'村の見回り':id==='hakkai:kingdom_merchant'?'珍本の旅商人':id==='hakkai:eclipse_colossus'?'八界王':id==='hakkai:time_warden'?'時空の管理者':id.includes('fushi')?'FUSHI関連':'要確認';
+ const role=profile?`${profile.realmName} / ${profile.temper} / ${profile.actionName}`:id.startsWith('hakkai:depths_')?'地下遠征の守り手':['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain'].includes(id)?'疫禍・亡者軍の村戦争専用':id.includes('guardian_')?'守護獣':id.includes('ender_')?'界渡り':id.includes('village_')?'村の見回り':id==='hakkai:kingdom_merchant'?'珍本の旅商人':id==='hakkai:eclipse_colossus'?'八界王':id==='hakkai:time_warden'?'時空の管理者':id.includes('fushi')?'FUSHI関連':'要確認';
  rows.push(`| ${escape(id)} | ${escape(language.get(id)??profile?.name??'名称未確認')} | ${escape(role)} | ${label} | ${escape(models.join('<br>')||'未発見')} | ${escape(textures.join('<br>')||'未発見')} |`);
 }
 if(stats.all!==158||stats.protected!==1)throw Error(`Unexpected scope ${JSON.stringify(stats)}`);

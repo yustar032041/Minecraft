@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
+import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,PANDEMIC_ENEMY_TYPES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 
 function fixture(id='minecraft:overworld'){
@@ -13,7 +13,7 @@ function fixture(id='minecraft:overworld'){
    let entities=q.families?.includes('villager')?villagers:enemies;
    return entities.filter(e=>e.isValid&&(!q.tags||q.tags.every(t=>e.tags.has(t)))&&(!q.location||Math.hypot(e.location.x-q.location.x,e.location.y-q.location.y,e.location.z-q.location.z)<=q.maxDistance));
   },spawnEntity(type,at){const e={id:'war-'+(++counter),isValid:true,typeId:type,dimension:dim,location:{...at},tags:new Set(),addTag(t){this.tags.add(t);},hasTag(t){return this.tags.has(t)},remove(){this.isValid=false},triggerEvent(event){(this.events??=[]).push(event)},playAnimation(){}};enemies.push(e);return e;}};
- const p={id:'player',isValid:true,dimension:dim,location:{x:0,y:80,z:0},getGameMode:()=>GameMode.Survival,sendMessage:s=>messages.push(s)};players.push(p);
+ const p={id:'player',typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:0,y:80,z:0},personal:new Map(),getDynamicProperty(k){return this.personal.get(k)},setDynamicProperty(k,v){this.personal.set(k,v)},getGameMode:()=>GameMode.Survival,sendMessage:s=>messages.push(s)};players.push(p);
  const v={id:'villager',isValid:true,typeId:'minecraft:villager_v2',dimension:dim,location:{x:2,y:80,z:0}};villagers.push(v);
  const town={key:`town:${id}:0:80:0`,d:dim,l:bell,data:{goods:50,warFort:0}};
  const world={gameRules:{doMobSpawning:true,mobGriefing:true},getDifficulty:()=>difficulty,getDynamicProperty:k=>properties.get(k),setDynamicProperty:(k,v)=>properties.set(k,v)};
@@ -96,7 +96,7 @@ function container(type,count){
 }
 function battleToEnd(f){for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}}
 test('enemy factions and tiers have bounded, differentiated forces and locked progression',()=>{
- assert.deepEqual(warPlan('raiders',3).forces.map(x=>x.length),[6,7,8]);assert.ok(warPlan('undead',2).forces.flat().every(x=>['minecraft:zombie','minecraft:husk'].includes(x)));
+ assert.deepEqual(warPlan('raiders',3).forces.map(x=>x.length),[6,7,8]);assert.ok(warPlan('undead',2).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)));
  assert.throws(()=>warPlan('invalid',1));assert.throws(()=>warPlan('mixed',4));
  const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),false);f.town.data.warWins=1;
  assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),true);battleToEnd(f);
@@ -176,4 +176,60 @@ test('realm selection confirms selected faction and prevents start on stale or c
   vm.createContext(ctx);vm.runInContext(code,ctx);await ctx.townWarMenu(p,town);
   assert.equal(calls.length,mode==='confirm'?1:0);if(calls.length){assert.equal(calls[0].faction,`realm_${r}`);assert.equal(calls[0].tier,1);}
  }
+});
+
+function warFriend(f,id){const p={...f.p,id,location:{...f.p.location},personal:new Map()};f.players.push(p);return p;}
+function finishWarThroughVictory(f){for(let t=f.system.currentTick+10;t<20000&&f.war.active()&&f.war.status(f.town)!=='結果の保存中';t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(f.war.status(f.town),'結果の保存中');}
+async function defenseKey(){return (await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js')).DEFENSE_PERSONAL_KEY;}
+test('undead raids mix the new exclusive soldiers with vanilla and never apply pandemic poison or buffs',()=>{
+ const f=fixture();f.world.gameRules.mobGriefing=false;assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);let poison=0;f.p.getEffect=()=>undefined;f.p.addEffect=()=>poison++;
+ for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onHurt({hurtEntity:f.p,damageSource:{cause:'entityAttack',damagingEntity:e}});f.war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.read().warLast.outcome,'victory');assert.deepEqual(new Set(f.enemies.map(e=>e.typeId)),new Set(['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES]));assert.equal(f.enemies.at(-1).typeId,PANDEMIC_ENEMY_TYPES[2]);assert.equal(poison,0);
+});
+test('voluntary defense has eight slots, proximity and identity checks, and clears on death or leave',()=>{
+ const f=fixture();assert.equal(f.war.start(f.town,f.p),true);const id=f.war.partyView(f.town,f.p).id;assert.equal(f.war.changeParty(f.town,f.p,true,id),'joined');assert.equal(f.war.changeParty(f.town,f.p,true,id),'already');
+ for(let i=0;i<7;i++)assert.equal(f.war.changeParty(f.town,warFriend(f,'friend'+i),true,id),'joined');const extra=warFriend(f,'extra');assert.equal(f.war.changeParty(f.town,extra,true,id),'full');f.war.onDeath({deadEntity:f.players[1]});assert.equal(f.war.changeParty(f.town,extra,true,id),'joined');f.war.leave(extra.id);assert.equal(f.war.changeParty(f.town,extra,false,id),'not_joined');
+ extra.location.x=24;assert.equal(f.war.changeParty(f.town,extra,true,id),'invalid');extra.location.x=0;extra.getGameMode=()=>GameMode.Creative;assert.equal(f.war.changeParty(f.town,extra,true,id),'invalid');extra.getGameMode=()=>GameMode.Survival;assert.equal(f.war.changeParty(f.town,extra,true,id+1),'invalid');
+});
+test('each victory records only nearby voluntary surviving participants, without affecting the shared reward',async()=>{
+ const key=await defenseKey();for(const [faction,bit] of [['mixed',1],['undead',2],['pandemic',4]]){
+  const f=fixture();if(faction==='pandemic')continue;const friend=warFriend(f,'friend'),bystander=warFriend(f,'bystander'),left=warFriend(f,'left'),far=warFriend(f,'far');assert.equal(f.war.start(f.town,f.p,{faction,tier:1}),true);const id=f.war.partyView(f.town,f.p).id;
+  for(const p of [f.p,friend,left,far])assert.equal(f.war.changeParty(f.town,p,true,id),'joined');f.war.changeParty(f.town,left,false,id);far.location.x=60;friend.personal.set(key,4);finishWarThroughVictory(f);assert.equal(f.p.personal.has(key),false);f.tick(f.system.currentTick+10);
+  assert.equal(f.p.personal.get(key),bit);assert.equal(friend.personal.get(key),4|bit);for(const p of [bystander,left,far])assert.equal(p.personal.has(key),false,p.id);assert.equal(f.read().goods,65);assert.equal(f.read().warLast.outcome,'victory');
+ }
+});
+test('victory record waits for durable shared victory and tolerates ambiguous save without duplicating reward',async()=>{
+ const key=await defenseKey();const f=fixture();f.war.start(f.town,f.p);const id=f.war.partyView(f.town,f.p).id;f.war.changeParty(f.town,f.p,true,id);finishWarThroughVictory(f);f.throwAfter();f.tick(f.system.currentTick+10);assert.equal(f.p.personal.has(key),false);assert.equal(f.read().goods,65);f.tick(f.system.currentTick+10);assert.equal(f.read().goods,65);assert.equal(f.p.personal.get(key),1);assert.equal(f.war.active(),false);
+});
+test('death or logout after victory prevents later personal write, but shared victory still commits',async()=>{
+ const key=await defenseKey();for(const why of ['death','leave']){const f=fixture();f.war.start(f.town,f.p);const id=f.war.partyView(f.town,f.p).id;f.war.changeParty(f.town,f.p,true,id);finishWarThroughVictory(f);if(why==='death')f.war.onDeath({deadEntity:f.p});else f.war.leave(f.p.id);f.tick(f.system.currentTick+10);assert.equal(f.p.personal.has(key),false);assert.equal(f.read().goods,65);}
+});
+test('corrupt records, ambiguous personal writes and reentrancy cannot duplicate shared victory',async()=>{
+ const key=await defenseKey();for(const why of ['bad','before','after','reenter']){const f=fixture();f.war.start(f.town,f.p);const id=f.war.partyView(f.town,f.p).id;f.war.changeParty(f.town,f.p,true,id);if(why==='bad')f.p.personal.set(key,'bad');if(why==='before')f.p.setDynamicProperty=()=>{throw Error('write failed')};if(why==='after')f.p.setDynamicProperty=(k,v)=>{f.p.personal.set(k,v);throw Error('after write')};let writes=0;if(why==='reenter')f.p.setDynamicProperty=(k,v)=>{writes++;f.war.tick(f.system.currentTick);f.p.personal.set(k,v)};finishWarThroughVictory(f);f.tick(f.system.currentTick+10);assert.equal(f.war.active(),false,why);assert.equal(f.read().goods,65,why);assert.equal(f.read().warWins,1,why);assert.equal(f.p.personal.get(key),why==='bad'?'bad':why==='before'?undefined:1,why);if(why==='reenter')assert.equal(writes,1);}
+});
+test('party controls reject stale records and combat state without rewriting the town',()=>{
+ for(const why of ['record','differentTown','unloaded','bell','player']){const f=fixture();f.war.start(f.town,f.p);const id=f.war.partyView(f.town,f.p).id;if(why==='record'){const data=f.read();data.warBattle.id++;f.properties.set('hakkai:'+f.town.key,JSON.stringify(data));}if(why==='differentTown')f.town.key='different';if(why==='unloaded')f.dim.isChunkLoaded=()=>false;if(why==='bell')f.block(f.town.l,'minecraft:air');if(why==='player')f.p.isValid=false;const before=new Map(f.properties);assert.equal(f.war.changeParty(f.town,f.p,true,id),'invalid',why);assert.deepEqual(f.properties,before);}
+});
+
+test('live battle briefing reports bounded initial waves, damage and participation without edits',()=>{
+ const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);const props=new Map(f.properties),text=f.war.battleBrief(f.town,f.p,view.id);assert.match(text,/亡者軍｜難度1/);assert.match(text,/襲撃警告中/);assert.match(text,/ゾンビ/);assert.match(text,/ハスク/);assert.match(text,/苔鎧兵/);assert.match(text,/灰歩き/);assert.match(text,/災冠隊長/);assert.match(text,/参加1\/8/);assert.match(text,/生存や全敵の位置・安全を保証しません/);assert.deepEqual(f.properties,props);assert.equal(f.war.battleBrief(f.town,f.p,view.id+1),undefined);f.tick(600);assert.match(f.war.battleBrief(f.town,f.p,view.id),/第1陣｜未出現3・追跡中1/);
+});
+
+test('interrupted and recovered wars never issue voluntary personal records',async()=>{
+ const key=await defenseKey();for(const why of ['interrupted','restart']){const f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);f.tick(600);if(why==='interrupted'){f.enemies[0].isValid=false;f.tick(610);f.tick(620);}else setupVillageWar(f.args).recover(f.town);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.p.personal.has(key),false);assert.equal(f.read().goods,50);}
+});
+test('a concurrent personal history change is never overwritten by a stale snapshot',async()=>{
+ const key=await defenseKey(),f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);let reads=0;f.p.getDynamicProperty=function(k){if(k===key&&++reads===2)this.personal.set(k,4);return this.personal.get(k)};finishWarThroughVictory(f);f.tick(f.system.currentTick+10);assert.equal(f.p.personal.get(key),4);assert.equal(f.read().goods,65);
+});
+test('village result cannot double settle if the victory callback reenters the tick',async()=>{
+ const key=await defenseKey(),f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);let nested=false;const original=f.dim.getPlayers;f.dim.getPlayers=q=>{if(!nested&&f.war.status(f.town)==='結果の保存中'){nested=true;f.war.tick(f.system.currentTick)}return original(q)};finishWarThroughVictory(f);f.tick(f.system.currentTick+10);assert.equal(f.read().goods,65);assert.equal(f.read().warWins,1);assert.equal(f.p.personal.get(key),1);assert.equal(nested,true);
+});
+
+test('party entry rejects identity or ledger changes during the final bell query',()=>{
+ for(const why of ['record','identity']){const f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p),old=f.dim.getBlock;let count=0;f.dim.getBlock=pos=>{const result=old(pos);if(++count===2){if(why==='identity')f.p.id='other';else f.properties.set('hakkai:'+f.town.key,'changed');}return result};assert.equal(f.war.changeParty(f.town,f.p,true,view.id),'invalid',why);}
+});
+
+test('stale confirmation is rejected even when another volunteer joins and leaves before it returns',async()=>{
+ const {manageDefenseParty}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture();f.war.start(f.town,f.p);const friend=warFriend(f,'friend'),id=f.war.partyView(f.town,f.p).id,notes=[];
+ await manageDefenseParty(f.p,f.town,{war:f.war,form:async()=>{assert.equal(f.war.changeParty(f.town,friend,true,id),'joined');assert.equal(f.war.changeParty(f.town,friend,false,id),'left');return 0},notice:(_p,s)=>notes.push(s)});assert.equal(f.war.partyView(f.town,f.p).joined,false);assert.match(notes.at(-1),/変わった/);
 });

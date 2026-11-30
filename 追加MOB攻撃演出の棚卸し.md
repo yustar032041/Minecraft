@@ -15,8 +15,8 @@
 
 | ID | 名称 | エンジンAIの定義 | 既知のスクリプト経路 | クライアント別名（存在のみ） |
 |---|---|---|---|---|
-| hakkai:ash_stalker | 疫禍の灰歩き | 近接 | 疫禍襲撃の専用近接AI・直接攻撃時の毒（village_war） | 該当別名なし |
-| hakkai:blight_captain | 疫禍の災冠隊長 | 近接 | 疫禍襲撃の専用近接AI・直接攻撃時の毒（village_war） | 該当別名なし |
+| hakkai:ash_stalker | 疫禍の灰歩き | 近接 | 疫禍・亡者軍の近接AI、毒は疫禍のみ（village_war） | 該当別名なし |
+| hakkai:blight_captain | 疫禍の災冠隊長 | 近接 | 疫禍・亡者軍の近接AI、毒は疫禍のみ（village_war） | 該当別名なし |
 | hakkai:depths_abyss_guardian | 深淵の守護者 | 近接 | 地下遠征の専用近接AI・予告付き単体攻撃（kingdom_depths） | 該当別名なし |
 | hakkai:depths_corridor_stalker | 回廊の徘徊者 | 近接 | 地下遠征の専用近接AI・予告付き単体攻撃（kingdom_depths） | 該当別名なし |
 | hakkai:depths_entrance_warden | 入口の石衛兵 | 近接 | 地下遠征の専用近接AI・予告付き単体攻撃（kingdom_depths） | 該当別名なし |
@@ -144,7 +144,7 @@
 | hakkai:king_guardian_6 | 八界王の影・浮島の雲獣 | 近接 | 八界王の特別守護獣・固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:king_guardian_7 | 八界王の影・終着駅の時守 | 近接 | 八界王の特別守護獣・固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:kingdom_merchant | 珍本の旅商人 | 定義なし | 非戦闘の期間限定商人（kingdom_merchant_visit） | 該当別名なし |
-| hakkai:plague_revenant | 疫禍の苔鎧兵 | 近接 | 疫禍襲撃の専用近接AI・直接攻撃時の毒（village_war） | 該当別名なし |
+| hakkai:plague_revenant | 疫禍の苔鎧兵 | 近接 | 疫禍・亡者軍の近接AI、毒は疫禍のみ（village_war） | 該当別名なし |
 | hakkai:time_warden | 時空の管理者 | 定義なし | 管理者の固有技（warden_boss 他） | warning、slash、sky_cast、slam、thunder_cast、moon_cast |
 | hakkai:village_archer | 風記の弓兵 | 遠隔 | バニラ矢・衝突後演出（mob_attack_visuals） | patrol_shot |
 | hakkai:village_mage | 風記の魔法使い | 近接 | 見回り魔法（main） | patrol_strike、patrol_cast |

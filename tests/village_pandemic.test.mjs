@@ -10,7 +10,7 @@ function fixture({real=false}={}){
  const props=new Map(),players=[],villagers=[],enemies=[],messages=[],reports=[],forms=[],system={currentTick:0};let absolute=0,difficulty=Difficulty.Normal,loaded=true,other=false,count=0,answers=[],afterForm=()=>{},failSave=false;
  const bell={x:0,y:80,z:0},distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),townKey='town:minecraft:overworld:0:80:0';
  const d={id:'minecraft:overworld',isChunkLoaded:()=>loaded,getBlock:()=>({typeId:'minecraft:bell'}),getPlayers(q={}){return players.filter(p=>p.isValid&&(!q.location||distance(p.location,q.location)<=q.maxDistance));},getEntities(q={}){return (q.families?.includes('villager')?villagers:enemies).filter(e=>e.isValid&&(!q.tags||q.tags.every(x=>e.tags.has(x)))&&(!q.location||distance(e.location,q.location)<=q.maxDistance));},spawnEntity(type,location){const effects=[];const health={effectiveMax:144,currentValue:20,setCurrentValue(v){this.currentValue=v}};const e={id:`z${++count}`,typeId:type,isValid:true,dimension:d,location:{...location},effects,tags:new Set(),addTag(x){this.tags.add(x)},hasTag(x){return this.tags.has(x)},remove(){this.isValid=false},addEffect(n,duration,options){effects.push({n,duration,options})},getComponent:()=>health};enemies.push(e);return e;}};
- const p={id:'founder',typeId:'minecraft:player',isValid:true,dimension:d,location:{...bell},getGameMode:()=>GameMode.Survival,sendMessage:m=>messages.push(m)};players.push(p);const v={id:'v',typeId:'minecraft:villager_v2',isValid:true,location:{x:2,y:80,z:0},dimension:d};villagers.push(v);
+ const p={id:'founder',typeId:'minecraft:player',isValid:true,dimension:d,location:{...bell},personal:new Map(),getDynamicProperty(k){return this.personal.get(k)},setDynamicProperty(k,v){this.personal.set(k,v)},getGameMode:()=>GameMode.Survival,sendMessage:m=>messages.push(m)};players.push(p);const v={id:'v',typeId:'minecraft:villager_v2',isValid:true,location:{x:2,y:80,z:0},dimension:d};villagers.push(v);
  const town={key:townKey,d,l:bell,data:{goods:50,warWins:0}},world={gameRules:{doMobSpawning:true,mobGriefing:false},getAbsoluteTime:()=>absolute,getDifficulty:()=>difficulty,getDimension:()=>d,getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>v===undefined?props.delete(k):props.set(k,v)};
  props.set(KINGDOM_KEY,JSON.stringify({v:1,name:'国',owner:p.id,dimension:d.id,bell}));
  const read=t=>{const x=props.get('hakkai:'+t.key);if(x!==undefined)t.data=JSON.parse(x);return {...t.data}};
@@ -75,12 +75,13 @@ test('stopping a pandemic never interrupts a different active village war',()=>{
  const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);assert.equal(f.pandemic.configure(f.p,f.town,false),true);f.war.tick(10);assert.equal(f.war.active(),true);assert.equal(f.read(f.town).warBattle.faction,'undead');
 });
 
-test('exclusive foes are limited to epidemic waves; other factions keep their original composition',()=>{
+test('exclusive foes occur in epidemic and undead waves only; other factions keep their original composition',()=>{
  for(const tier of [1,2,3]){
   const plan=warPlan('pandemic',tier),all=plan.forces.flat();assert.ok(all.every(x=>PANDEMIC_ENEMY_TYPES.includes(x)));assert.equal(all.filter(x=>x===PANDEMIC_ENEMY_TYPES[2]).length,1);assert.equal(plan.forces[2].at(-1),PANDEMIC_ENEMY_TYPES[2]);
-  for(const faction of ['mixed','undead','raiders','realm_0'])assert.ok(warPlan(faction,tier).forces.flat().every(x=>!PANDEMIC_ENEMY_TYPES.includes(x)));
+  for(const faction of ['mixed','raiders','realm_0'])assert.ok(warPlan(faction,tier).forces.flat().every(x=>!PANDEMIC_ENEMY_TYPES.includes(x)));
+  const undead=warPlan('undead',tier).forces.flat();for(const type of [...PANDEMIC_ENEMY_TYPES,'minecraft:zombie','minecraft:husk'])assert.ok(undead.includes(type),type);
  }
- assert.ok(warPlan('undead',1).forces.flat().every(x=>['minecraft:zombie','minecraft:husk'].includes(x)));
+ assert.ok(warPlan('undead',1).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)));
 });
 test('loaded untracked exclusive foes and old tagged attackers are cleaned, ordinary mobs are untouched',()=>{
  const f=fixture({real:true});for(const typeId of PANDEMIC_ENEMY_TYPES){const e={typeId,id:typeId,isValid:true,hasTag:()=>false,remove(){this.isValid=false}};f.war.onLoad(e);assert.equal(e.isValid,false);}
@@ -104,4 +105,16 @@ test('briefing reports continuous warning and temporary conditions without promi
 });
 test('briefing permits nearby visitors but discards stale charter, town, position and unloaded home',async()=>{
  for(const why of ['visitor','charter','record','distance','unloaded']){const f=fixture();f.pandemic.configure(f.p,f.town,true);if(why==='visitor')f.p.id='visitor';f.onForm(title=>{if(title!=='§4疫禍の亡者')return;if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='record')f.save(f.town,{...f.read(f.town),goods:51});if(why==='distance')f.p.location.x=30;if(why==='unloaded')f.setLoaded(false)});f.answer([3,0]);await f.pandemic.open(f.p,f.town);assert.equal(f.forms.some(x=>x.title==='§6疫禍の備えと予定'),why==='visitor',why);}
+});
+
+test('a voluntary survivor earns pandemic record only after real victory',async()=>{
+ const {DEFENSE_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();const view=f.war.partyView(f.town,f.p);assert.ok(view);assert.equal(f.war.changeParty(f.town,f.p,true,view.id),'joined');
+ for(let t=f.system.currentTick+10;t<10000&&f.war.active();t+=10){f.system.currentTick=t;f.war.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.read(f.town).warLast.outcome,'victory');assert.equal(f.p.personal.get(DEFENSE_PERSONAL_KEY),4);assert.equal(f.read(f.town).goods,65);
+});
+
+test('ordinary undead recruits receive neither epidemic enhancement nor contact poison',()=>{
+ const f=fixture({real:true}),hit=[];assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);f.p.getEffect=()=>undefined;f.p.addEffect=(...args)=>hit.push(args);
+ for(let t=10;t<9000&&f.war.active();t+=10){f.system.currentTick=t;f.war.tick(t);for(const e of f.enemies.filter(x=>x.isValid)){f.war.onHurt({hurtEntity:f.p,damageSource:{cause:EntityDamageCause.entityAttack,damagingEntity:e}});f.war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.read(f.town).warLast.outcome,'victory');assert.ok(f.enemies.some(x=>PANDEMIC_ENEMY_TYPES.includes(x.typeId)));assert.ok(f.enemies.every(x=>!x.effects.some(v=>['health_boost','resistance','fire_resistance','strength'].includes(v.n))));assert.deepEqual(hit,[]);
 });

@@ -95,7 +95,7 @@ def markdown(data,unknown,missing):
    for x in group[key]:lines.append(f'- {label}：{", ".join(x["assets"])} → {", ".join(x["textures"])}')
   lines.append('')
  lines += [f'未解決参照：{len(unknown)}件／画像の欠落・読込不能：{len(missing)}件。',
-  '装着表示も調査対象に追加。装備用のバニラエンチャント光沢エフェクトは画像所有の対象外として除外。装備画像の完全一致は未解決。静的対象以外の参照や似た絵の検出も未対応。通常の疫禍のバニラゾンビ・ハスクを使う処理も、静的な追加エンティティの一覧に現れない別途の未対応項目。',
+  '装着表示も調査対象。装備用のバニラエンチャント光沢エフェクトは画像所有の対象外。完全一致の結果は上記の件数を参照。静的対象以外の参照や似た絵の検出は未対応。疫禍は専用の敵を使い、亡者軍はその敵とバニラのゾンビ・ハスクを併用する。バニラエンティティは本監査の対象外。',
   '歯車箱・クラッチのブロック材質に加え、動力機械の kinetic_visual は種類ごとに別素材を選ぶ。動的な選択の対応は専用の回帰テストで確認する。形状・アニメーションは共有。',
   '古い工業・液体生成器は専用アートを上書きし得る。再生成後には build_unique_kinetic_housings.py --write・build_unique_kinetic_visuals.py --write・build_fluid_machine_art.py --write・build_unique_directional_art.py --write を実行し、その後にこの棚卸しを更新する。',
   '小舟は専用エンティティ・モデル・テクスチャ、操縦符は専用アイコンに変更済み。試作アートであり、Bedrockの描画・動作は未検証。','']

@@ -15,7 +15,11 @@ export const SUPPLY_OFFERS=Object.freeze([
  // Appended to preserve all earlier daily stock bit assignments.
  Object.freeze({label:'入口の建築資材',discoveries:0,species:0,depthMask:1,emeralds:4,fragments:1,products:Object.freeze([['minecraft:stone_bricks',16],['minecraft:lantern',4]])}),
  Object.freeze({label:'回廊の調査資材',discoveries:0,species:0,depthMask:2,emeralds:6,fragments:1,products:Object.freeze([['minecraft:amethyst_shard',4],['minecraft:glass',8]])}),
- Object.freeze({label:'深淵の工業資材',discoveries:0,species:0,depthMask:4,emeralds:8,fragments:2,products:Object.freeze([['hakkai:item_duct',4],['minecraft:redstone',12]])})
+ Object.freeze({label:'深淵の工業資材',discoveries:0,species:0,depthMask:4,emeralds:8,fragments:2,products:Object.freeze([['hakkai:item_duct',4],['minecraft:redstone',12]])}),
+ // Appended bits preserve all earlier sales; individual history unlocks only.
+ Object.freeze({label:'村の再建資材',discoveries:0,species:0,defenseMask:1,emeralds:4,fragments:1,products:Object.freeze([['minecraft:oak_planks',16],['minecraft:cobblestone',16]])}),
+ Object.freeze({label:'亡者対策の物資',discoveries:0,species:0,defenseMask:2,emeralds:5,fragments:1,products:Object.freeze([['minecraft:iron_ingot',4],['minecraft:torch',16]])}),
+ Object.freeze({label:'疫禍後の携行品',discoveries:0,species:0,defenseMask:4,emeralds:5,fragments:1,products:Object.freeze([['hakkai:bandage',2],['minecraft:bread',8]])})
 ]);
 function readStock(world,charter){
  const raw=world.getDynamicProperty(SUPPLY_STOCK_KEY),time=world.getAbsoluteTime();
@@ -27,24 +31,25 @@ function readStock(world,charter){
 }
 function readProgress(getProgress,p,charter){
  const r=getProgress(p,charter);if(!r||!Number.isInteger(r.discoveries)||r.discoveries<0||r.discoveries>72||!Number.isInteger(r.species)||r.species<0||r.species>24)throw Error('invalid expedition or museum record');
- const depths=r.depths===undefined?0:r.depths;if(!Number.isInteger(depths)||depths<0||depths>7)throw Error('invalid depths record');return {...r,depths};
+ const depths=r.depths===undefined?0:r.depths;if(!Number.isInteger(depths)||depths<0||depths>7)throw Error('invalid depths record');
+ const defense=r.defense===undefined?0:r.defense;if(!Number.isInteger(defense)||defense<0||defense>7)throw Error('invalid defense record');return {...r,depths,defense};
 }
-const unlocked=(o,p)=>p.discoveries>=o.discoveries&&p.species>=o.species&&(!o.depthMask||(p.depths&o.depthMask)===o.depthMask);
-const NAMES={'minecraft:stone_bricks':'石レンガ','minecraft:lantern':'ランタン','minecraft:amethyst_shard':'アメジストの欠片','minecraft:glass':'ガラス','minecraft:iron_ingot':'鉄インゴット','minecraft:copper_ingot':'銅インゴット','minecraft:redstone':'レッドストーン','hakkai:display_lamp':'八界の光彩ランプ','minecraft:bread':'パン','minecraft:torch':'たいまつ','hakkai:summer_corn_seed':'夏陽トウモロコシの種','hakkai:autumn_squash_seed':'紅葉カボチャの種','hakkai:display_column':'八界の展示柱','hakkai:display_frame':'八界の展示フレーム','hakkai:item_duct':'アイテム搬送ダクト','minecraft:hopper':'ホッパー'};
+const unlocked=(o,p)=>p.discoveries>=o.discoveries&&p.species>=o.species&&(!o.depthMask||(p.depths&o.depthMask)===o.depthMask)&&(!o.defenseMask||(p.defense&o.defenseMask)===o.defenseMask);
+const NAMES={'minecraft:oak_planks':'オークの板材','minecraft:cobblestone':'丸石','hakkai:bandage':'包帯','minecraft:stone_bricks':'石レンガ','minecraft:lantern':'ランタン','minecraft:amethyst_shard':'アメジストの欠片','minecraft:glass':'ガラス','minecraft:iron_ingot':'鉄インゴット','minecraft:copper_ingot':'銅インゴット','minecraft:redstone':'レッドストーン','hakkai:display_lamp':'八界の光彩ランプ','minecraft:bread':'パン','minecraft:torch':'たいまつ','hakkai:summer_corn_seed':'夏陽トウモロコシの種','hakkai:autumn_squash_seed':'紅葉カボチャの種','hakkai:display_column':'八界の展示柱','hakkai:display_frame':'八界の展示フレーム','hakkai:item_duct':'アイテム搬送ダクト','minecraft:hopper':'ホッパー'};
 const items=o=>o.products.map(([id,n])=>`${NAMES[id]??id} ×${n}`).join(' + ');
 export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,space,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
  try{
   if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
-  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
-   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
   const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
-  if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征記録または国の展示登録が足りません');
+  if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征・防衛記録または国の展示登録が足りません');
   if(state.sold&(1<<choice))return notice(p,'§e本日は売り切れです');
   const yes=await form(p,'§6素材の交換',`${offer.label}：${items(offer)}。エメラルド ${offer.emeralds}個と旅路の風記の断片 ${offer.fragments}個を支払います。共有在庫は1ゲーム日ごとに補充されます。`,[['交換する'],['戻る']]);
   if(yes!==0||!eligible())return;
   const fresh=readProgress(getProgress,p,charter),latest=readStock(world,charter);
-  if(!unlocked(offer,fresh))return notice(p,'§e探索・展示・地下遠征の記録が変わりました');
+  if(!unlocked(offer,fresh))return notice(p,'§e探索・展示・地下遠征・防衛の記録が変わりました');
   if(latest.sold&(1<<choice))return notice(p,'§e先に交換されました');
   const products=offer.products.map(([id,count])=>{const item=new ItemStack(id,count);if(item.typeId!==id||item.amount!==count)throw Error('unexpected product');return item;});
   if(!eligible()||!unlocked(offer,readProgress(getProgress,p,charter)))return;

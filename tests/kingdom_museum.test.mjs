@@ -105,3 +105,7 @@ test('museum depth gallery rechecks desk, museum, country and personal progress 
 test('guide explains the depths gallery is virtual and trades need payment',async()=>{
  const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='地下遠征の発見資料');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/想像上の資料/);assert.match(page[1],/博物館の演台/);assert.match(page[1],/エメラルド/);assert.match(page[1],/実機未検証/);
 });
+
+test('museum opens defense records without registering exhibits and rechecks all async conditions',async()=>{
+ const {DEFENSE_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');for(const why of ['ok','desk','museum','charter','player','progress']){const f=fixture();await f.prepare();f.move(f.desk);f.p.personal.set(DEFENSE_PERSONAL_KEY,2);const initial=f.props.get(MUSEUM_KEY);f.onForm(title=>{if(title!=='§b自分の村防衛記録')return;if(why==='desk')f.blocks.delete('20,80,0');if(why==='museum')f.props.set(MUSEUM_KEY,'changed');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='player')f.move({x:100,y:80,z:0});if(why==='progress')f.p.personal.set(DEFENSE_PERSONAL_KEY,0)});f.setChoices([6,1,0]);await f.museum.visit(f.p,f.desk);assert.equal(f.forms.some(x=>x.title==='亡者を退けた門'),why==='ok',why);if(why==='ok'){assert.equal(f.props.get(MUSEUM_KEY),initial);assert.equal(f.museum.load().exhibits.length,0);assert.deepEqual(f.observed,[]);}}
+});
