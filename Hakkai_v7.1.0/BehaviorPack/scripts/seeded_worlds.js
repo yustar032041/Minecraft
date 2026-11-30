@@ -1,4 +1,5 @@
 import { BlockVolume, BlockPermutation, ItemStack, LiquidType } from '@minecraft/server';
+import { darkDungeonColumn, DARK_DUNGEON_FLOOR, DARK_DUNGEON_CEILING } from './dark_dungeon_plan.js';
 import { repeatSitePlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
 import { placeMoonShrine } from './moon_shrine.js';
@@ -489,6 +490,19 @@ export function setupSeededWorlds(ctx){
      if(existing?.typeId===mat.rock){
       const light=['hakkai:glow_moss','hakkai:glow_moss','hakkai:sky_crystal','hakkai:frost_crystal','hakkai:storm_crystal','hakkai:glow_moss','hakkai:sky_crystal','hakkai:timeglass'][realm];
       d.setBlockType(floor,light);
+     }
+    }
+    // Lay the first dark-realm dungeon level as part of the same preflighted
+    // terrain column. Never retrofit generated chunks or intersect site chunks.
+    // Generation can still be interrupted and existing reserved areas can
+    // interrupt routes; this is only the first level, not infinite descent.
+    if(realm===5&&!sites.length){
+     const plan=darkDungeonColumn(x,z,hash);
+     if(plan){
+      d.fillBlocks(new BlockVolume({x,y:sectorMin,z},{x,y:DARK_DUNGEON_FLOOR-1,z}),'minecraft:deepslate');
+      d.setBlockType({x,y:DARK_DUNGEON_FLOOR,z},plan.floor);
+      d.fillBlocks(new BlockVolume({x,y:DARK_DUNGEON_FLOOR+1,z},{x,y:DARK_DUNGEON_CEILING-1,z}),plan.inside?'minecraft:air':plan.wall);
+      d.setBlockType({x,y:DARK_DUNGEON_CEILING,z},plan.ceiling);
      }
     }
     yield;

@@ -478,3 +478,17 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
   f.run();assert.equal(f.dimension.writes.filter(w=>w.type==='minecraft:water').length,0,mode);
  }
 }
+
+// The dark realm's first dungeon level is produced inside fresh terrain
+// columns, rather than requiring players to build rooms. Adjacent chunk plans
+// agree; old chunks and site/reservation gaps remain outside this test.
+{
+ const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
+ const at=(x,y,z)=>f.dimension.getBlock({x,y,z}).typeId;
+ assert.equal(at(1600,-48,1600),'minecraft:deepslate');
+ assert.notEqual(at(1600,-36,1600),'minecraft:air');
+ for(let y=-35;y<-30;y++)assert.equal(at(1600,y,1600),'minecraft:air');
+ assert.equal(at(1600,-30,1600),'minecraft:deepslate_bricks');
+ assert.notEqual(at(1607,-33,1607),'minecraft:air');
+ assert.equal(f.reports.length,0);
+}
