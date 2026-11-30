@@ -1,0 +1,122 @@
+import {GameMode} from '@minecraft/server';
+import {readRecoveryProject} from './village_recovery_project.js';
+
+// A small, deterministic, one-time project build. The deposited items have
+// already been consumed: this is a project benefit, not a material refund.
+const ground=new Set(['minecraft:grass_block','minecraft:dirt','minecraft:coarse_dirt','minecraft:stone','minecraft:cobblestone','minecraft:oak_planks']);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+const solid=b=>Boolean(b&&ground.has(b.typeId)&&!b.isLiquid&&!b.isWaterlogged);
+const coord=a=>a&&['x','y','z'].every(k=>Number.isSafeInteger(a[k])&&Math.abs(a[k])<30000000);
+export function recoveryBlueprint(kind){
+ if(!['shelter','farm','lighting'].includes(kind))throw Error('invalid recovery kind');
+ const blocks=[];
+ for(let x=0;x<5;x++)for(let z=0;z<5;z++)blocks.push({x,y:1,z,type:kind==='shelter'?'minecraft:oak_planks':'minecraft:cobblestone'});
+ if(kind==='shelter'){
+  for(let y=2;y<=3;y++)for(let x=0;x<5;x++)for(let z=0;z<5;z++)if((x===0||x===4||z===0||z===4)&&!(z===0&&x===2))blocks.push({x,y,z,type:y===3&&((x===0||x===4)&&z===2)?'minecraft:glass':'minecraft:oak_planks'});
+  for(let x=0;x<5;x++)for(let z=0;z<5;z++)blocks.push({x,y:4,z,type:'minecraft:oak_planks'});
+ }else if(kind==='farm'){
+  // Raised empty beds, not farmland/crops: no fluid or block states to overwrite.
+  for(let x=1;x<4;x++)for(let z=1;z<4;z++)blocks.push({x,y:2,z,type:'minecraft:dirt'});
+ }else{
+  for(const [x,z] of [[0,0],[0,4],[4,0],[4,4]])for(let y=2;y<=4;y++)blocks.push({x,y,z,type:y===4?'minecraft:glass':'minecraft:cobblestone'});
+  for(let y=2;y<=4;y++)blocks.push({x:2,y,z:2,type:y===4?'minecraft:glass':'minecraft:cobblestone'});
+ }
+ return blocks;
+}
+export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}}){
+ const raw=t=>world.getDynamicProperty('hakkai:'+t.key);
+ const live=t=>!busy()&&read(t).warBattle===undefined&&t.d.isChunkLoaded(t.l)&&['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId);
+ const allowed=(p,t)=>p?.isValid&&p.typeId==='minecraft:player'&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24;
+ function state(data,t){
+  const s=data.lifeRecoveryBuild;if(s===undefined)return;
+  if(!s||s.v!==1||!Number.isSafeInteger(s.battleId)||s.battleId<1||!coord(s.at)||dist(s.at,t.l)>20||!['shelter','farm','lighting'].includes(s.kind)||!Number.isInteger(s.index)||s.index<0||s.index>recoveryBlueprint(s.kind).length||!Number.isInteger(s.residentLimit)||s.residentLimit<0||s.residentLimit>2||!Number.isInteger(s.residentUsed)||s.residentUsed<0||s.residentUsed>s.residentLimit||typeof s.enabled!=='boolean')throw Error('invalid recovery construction');
+  if(s.abandoned!==undefined&&typeof s.abandoned!=='boolean'||s.abandoned&&(s.enabled||s.pending!==undefined))throw Error('invalid construction abandonment');
+  if(s.pending!==undefined&&(!Number.isInteger(s.pending)||s.pending!==s.index||s.pending>=recoveryBlueprint(s.kind).length||s.enabled))throw Error('invalid construction intent');
+  return s;
+ }
+ const write=(t,old,expected,next)=>{
+  if(raw(t)!==expected||JSON.stringify(read(t))!==JSON.stringify(old)||!live(t))throw Error('construction context changed');
+  const json=JSON.stringify(next);save(t,next);
+  if(raw(t)!==json||JSON.stringify(read(t))!==json||!live(t))throw Error('construction save uncertain');
+ };
+ function clearArea(d,at,blue,index){
+  const built=new Map(blue.slice(0,index).map(b=>[`${b.x},${b.y},${b.z}`,b.type]));
+  for(let x=0;x<5;x++)for(let z=0;z<5;z++){
+   const floor={x:at.x+x,y:at.y,z:at.z+z};if(!d.isChunkLoaded(floor)||!solid(d.getBlock(floor)))return false;
+   for(let y=1;y<=4;y++){
+    const pos={x:floor.x,y:at.y+y,z:floor.z};if(!d.isChunkLoaded(pos))return false;
+    const b=d.getBlock(pos),expected=built.get(`${x},${y},${z}`);if(!b||(expected?b.typeId!==expected:!b.isAir))return false;
+   }
+  }
+  return true;
+ }
+ function safe(t,at){
+  const center={x:at.x+2.5,y:at.y+2,z:at.z+2.5};
+  return !t.d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)&&!t.d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid)&&!t.d.getEntities({location:center,maxDistance:5}).some(e=>e.isValid)&&!t.d.getPlayers({location:center,maxDistance:5}).some(e=>e.isValid);
+ }
+ function register(p,t,at,expected){
+  try{
+   if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
+   const data=read(t),project=readRecoveryProject(data),old=state(data,t);
+   if(!project||project.state!=='complete'||old?.battleId===project.battleId||old&&!old.abandoned&&old.index<recoveryBlueprint(old.kind).length)return 'project';
+   const blue=recoveryBlueprint(project.kind);if(!clearArea(t.d,at,blue,0)||!safe(t,at))return 'blocked';
+   const last=data.warLast,limit=last?.id===project.battleId&&Number.isSafeInteger(last.losses)&&last.losses>=0?Math.min(2,last.losses):0;
+   const next={...data,lifeRecoveryBuild:{v:1,battleId:project.battleId,kind:project.kind,at:{...at},index:0,enabled:true,residentLimit:limit,residentUsed:0}};
+   write(t,data,expected,next);return 'ok';
+  }catch(e){report('復興建設登録',e);return 'error';}
+ }
+ function tick(t){
+  try{
+   if(!live(t))return 'busy';const data=read(t),s=state(data,t);if(!s?.enabled)return 'disabled';
+   const blue=recoveryBlueprint(s.kind);if(s.index>=blue.length)return 'complete';
+   if(!t.d.getPlayers({location:t.l,maxDistance:32}).some(p=>p.isValid)||!safe(t,s.at)||!clearArea(t.d,s.at,blue,s.index))return 'blocked';
+   const b=blue[s.index],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z},expected=raw(t);
+   // Persist the next index first. An interrupted write is resolved only if the
+   // pending cell is still air or the exact expected block; never overwrite.
+   const next={...data,lifeRecoveryBuild:{...s,enabled:false,pending:s.index}};write(t,data,expected,next);
+   if(!live(t)||!safe(t,s.at)||!clearArea(t.d,s.at,blue,s.index)||raw(t)!==JSON.stringify(next))return 'pending';
+   t.d.getBlock(pos).setType(b.type);
+   if(!live(t)||raw(t)!==JSON.stringify(next)||t.d.getBlock(pos)?.typeId!==b.type)return 'pending';
+   const done={...next,lifeRecoveryBuild:{...next.lifeRecoveryBuild,index:s.index+1,pending:undefined,enabled:true}};
+   write(t,next,JSON.stringify(next),done);return 'placed';
+  }catch(e){report('復興建設',e);return 'error';}
+ }
+ function resume(p,t,expected){
+  try{
+   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return 'blocked';const data=read(t),s=state(data,t);if(!s)return 'missing';if(s.abandoned)return 'blocked';const blue=recoveryBlueprint(s.kind),i=s.pending;
+   if(i!==undefined){
+    if(i!==s.index||i>=blue.length)throw Error('invalid pending construction');
+    const b=blue[i],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};if(!t.d.isChunkLoaded(pos))return 'blocked';
+    const cell=t.d.getBlock(pos);if(!cell?.isAir&&cell?.typeId!==b.type)return 'blocked';
+    // If already placed, validate the whole structure with this cell included.
+    const index=cell.isAir?i:i+1;if(!clearArea(t.d,s.at,blue,index)||!safe(t,s.at))return 'blocked';
+    const next={...data,lifeRecoveryBuild:{...s,index,pending:undefined,enabled:true}};write(t,data,raw(t),next);return 'ok';
+   }
+   write(t,data,raw(t),{...data,lifeRecoveryBuild:{...s,enabled:true}});return 'ok';
+  }catch(e){report('復興建設再開',e);return 'error';}
+ }
+ function pause(p,t,expected){try{if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s)return false;write(t,data,raw(t),{...data,lifeRecoveryBuild:{...s,enabled:false}});return true;}catch(e){report('復興建設停止',e);return false;}}
+ function abandon(p,t,expected){
+  try{if(!allowed(p,t)||!live(t)||raw(t)!==expected)return false;const data=read(t),s=state(data,t);if(!s||s.abandoned)return false;write(t,data,expected,{...data,lifeRecoveryBuild:{...s,enabled:false,pending:undefined,abandoned:true}});return true;}catch(e){report('復興建設中止',e);return false;}
+ }
+ function spawn(p,t,at,expected){
+  try{
+   if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
+   const data=read(t),s=state(data,t);if(!s||s.abandoned||s.index!==recoveryBlueprint(s.kind).length||s.residentUsed>=s.residentLimit)return 'limit';
+   if(!clearArea(t.d,s.at,recoveryBlueprint(s.kind),s.index))return 'blocked';
+   const d=t.d,center={x:at.x+.5,y:at.y+1,z:at.z+.5};
+   const clear=()=>{
+    if(!live(t)||d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)||d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid)||d.getEntities({location:center,maxDistance:2.5}).some(e=>e.isValid)||d.getPlayers({location:center,maxDistance:2.5}).some(e=>e.isValid))return false;
+    for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++){const floor={x:at.x+x,y:at.y,z:at.z+z};if(!d.isChunkLoaded(floor)||!solid(d.getBlock(floor)))return false;for(let y=1;y<=3;y++){const pos={...floor,y:floor.y+y};if(!d.isChunkLoaded(pos)||!d.getBlock(pos)?.isAir)return false;}}
+    return true;
+   };
+   if(!clear())return 'blocked';
+   // At-most-once: consume the allowance before spawn. If a native write or
+   // spawn fails ambiguously, no automatic retry/refund can duplicate people.
+   const next={...data,lifeRecoveryBuild:{...s,residentUsed:s.residentUsed+1}};write(t,data,expected,next);
+   if(raw(t)!==JSON.stringify(next)||!allowed(p,t)||!clear()||!clearArea(t.d,s.at,recoveryBlueprint(s.kind),s.index))return 'spent';
+   d.spawnEntity('minecraft:villager_v2',center);return 'ok';
+  }catch(e){report('復興住人受入',e);return 'uncertain';}
+ }
+ return {register,tick,resume,pause,abandon,spawn,status:t=>state(read(t),t)};
+}

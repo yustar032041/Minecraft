@@ -27,6 +27,7 @@ import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading
 import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from './village_defense_preparation.js';
 import {restoreDefenseBatch} from './village_recovery_batch.js';
 import {openRecoveryProject} from './village_recovery_project.js';
+import {setupRecoveryBuild,recoveryBlueprint} from './village_recovery_build.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -4849,6 +4850,7 @@ function townRoutine(t){
  if(system.currentTick<(t.duty??0))return;
  t.duty=system.currentTick+75;
  const citizens=d.getEntities({families:['villager'],location:l,maxDistance:t.factoryVillage?60:23,closest:t.factoryVillage?40:12}).filter(e=>e.typeId.startsWith('minecraft:villager'));
+ try{if(typeof recoveryBuild!=='undefined')recoveryBuild.tick(t);}catch(err){report('復興建設',err);}
  if(!citizens.length)return;
  try{if(typeof villageCampaign!=='undefined')villageCampaign.tick(t);if(typeof villageRebuild!=='undefined')villageRebuild.tick(t);}catch(err){report('村の戦役と再建',err);}
  const hostile=d.getEntities({families:['monster'],location:l,maxDistance:20,closest:6}).filter(e=>['minecraft:zombie','minecraft:husk','minecraft:drowned','minecraft:pillager','minecraft:vindicator','minecraft:witch','minecraft:ravager','minecraft:skeleton'].includes(e.typeId));
@@ -5292,6 +5294,13 @@ function warSelectionHit(p,at,dimension){
  if(pick.kind==='rebuild'&&!pick.first){pick.first=at;return notice(p,'§b反対側の角をしゃがんで使ってください');}
  state(p).warSelection=undefined;
  menu(p,async p=>{
+  if(pick.kind==='recoveryBuild'||pick.kind==='recoveryResident'){
+   const building=pick.kind==='recoveryBuild',t=pick.town;
+   const answer=await form(p,building?'§6ここに復興施設を建てる？':'§6ここに新しい村人を迎える？',building?`${at.x}, ${at.y}, ${at.z} を北西の床として5×5、高さ4の空き空間に順次設置します。地面は残します。周囲に人や生物がいると止まります。寄付の完成特典であり追加の現物消費はありません。保護アドオン非対応。途中停止・再開・中止ができますが設置済みブロックは残り、同じ戦争で別の場所には建て直せません。バックアップと村の皆の了承が必要です。`:`${at.x}, ${at.y}, ${at.z} の上に新しい村人を1人出現させます。元の名前・取引・持ち物・個体IDは戻りません。安全検査が必要です。処理失敗時も枠を消費する場合があり、自動再試行しません。`,[['了承する'],['戻る']]);
+   if(answer!==0||!p.isValid||p.dimension.id!==dimension||dist(p.location,at)>7||dist(p.location,t.l)>=24)return;
+   const result=building?recoveryBuild.register(p,t,at,pick.expected):recoveryBuild.spawn(p,t,at,pick.expected);
+   return notice(p,result==='ok'?(building?'§a復興施設の建設を開始しました。空間から離れてください':'§a新しい村人を迎えました'):`§e実行できません（${result}）。場所・危険・記録を確認してください。枠消費が不明な場合は台帳を確認してください`);
+  }
   if(pick.kind==='frontline'){
    const answer=await form(p,'§4ここを前線に登録？',`${at.x}, ${at.y}, ${at.z} 付近で ${WAR_FACTIONS[pick.a]} と ${WAR_FACTIONS[pick.b]} が自動交戦します。5分以降、近くに人がいる時に60秒警告後に出現。地形を直接書き換えませんが、敵や技により周囲に実害があります。`,[['§4登録する'],['戻る']]);
    if(answer!==0||!p.isValid||p.dimension.id!==dimension||dist(p.location,at)>7)return;
@@ -5318,6 +5327,22 @@ async function outpostMenu(p){
  const answer=await form(p,'§4敵拠点に遠征しますか？',`${WAR_FACTIONS[c.faction]}の守備隊が2陣で現れます。同時最大3体。村に備蓄15、同じ軍勢の自律襲撃を2日間遅らせます。実際に敵と戦います。遠征中断時は再挑戦できます。`,[['§c守備隊に挑戦'],['戻る']]);
  if(answer===0&&p.isValid&&p.dimension.id===c.dimension&&dist(p.location,c.at)<=12){try{const current=villageOutpost.load();if(current?.id!==c.id||current.phase!=='ready')return notice(p,'§e拠点の状態が変わりました');notice(p,villageOutpost.start(p)?'§c遠征開始！':'§e遠征を開始できません');}catch(err){report('遠征開始',err);}}
 }
+async function recoveryBuildMenu(p,t,near){
+ let s,data;try{data=freshWarTown(t);s=recoveryBuild.status(t);}catch(err){report('復興建設状況',err);return notice(p,'§e復興建設の記録を読めません');}
+ const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
+ const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。最新戦争が異なる場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止']]);
+ if(!near())return;
+ if(world.getDynamicProperty(ns+t.key)!==expected)return notice(p,'§e村の記録が変わりました。開き直してください');
+ if(choice===1)return notice(p,recoveryBuild.pause(p,t,expected)?'§e建設を停止しました。設置済みのブロックは残ります':'§e停止できません');
+ if(choice===2)return notice(p,recoveryBuild.resume(p,t,expected)==='ok'?'§a建設を再開しました':'§e再開できません。場所・危険・途中の設置を確認してください');
+ if(choice===5){
+  const answer=await form(p,'§c復興施設を中止？','設置済みブロックは残ります。この戦争の施設は再登録できず、残りの住人受入枠も失われます。次の事業では別の施設を登録できます。', [['中止する'],['戻る']]);
+  if(answer===0&&near())notice(p,recoveryBuild.abandon(p,t,expected)?'§e復興施設を中止しました。ブロックは残ります':'§e中止できません。記録を確認してください');return;
+ }
+ if(choice!==0&&choice!==3)return;
+ state(p).villageBarrelPick=undefined;state(p).warSelection={kind:choice===0?'recoveryBuild':'recoveryResident',town:t,expected,expires:system.currentTick+6000};
+ notice(p,'§b5分以内に鐘から20ブロック以内の地面をしゃがんで使ってください。範囲の外に立って選択します',160);
+}
 async function townWarMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
  try{if(!villageWar.recover(t)&&!villageWar.status(t))return notice(p,'§e前の戦争を処理しています');}catch(err){report('村の戦争復旧',err);return notice(p,'§e前の戦争を復旧できません');}
@@ -5328,7 +5353,7 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り'],['§6復興施設・住人の受入']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5366,6 +5391,7 @@ async function townWarMenu(p,t){
  if(choice===11)return prepareDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,trade:townTrade,notice,report});
  if(choice===12)return showDefenseDamageSurvey(p,t,{world,war:villageWar,form,near,townRecord,notice,report});
  if(choice===13)return restoreDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,space,notice,report});
+ if(choice===15)return recoveryBuildMenu(p,t,near);
  if(choice===14)return openRecoveryProject(p,t,{world,war:villageWar,form,near,townRecord,townSave,space,seasonDay,notice,report});
  if(choice!==0)return;
  const factionChoice=await form(p,'§c敵軍の種類','敵軍の編成を選択。隊長は最終陣の最後に登場します。異世界の軍勢は追加世界の敵を使います。',[['混成軍'],['略奪軍'],['亡者軍'],['§d異世界の軍勢'],['戻る']]);
@@ -5442,6 +5468,7 @@ const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
 const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report)}),notice,report});
+const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
  ['地下牢の風記','スポナーに向かって、ガイド本から調べる。','旅人は石牢に風を通すため、松明を一列に並べた。'],
@@ -5677,7 +5704,11 @@ safeSub('world','before','playerInteractWithBlock',e=>{
  if(type==='minecraft:enchanting_table'&&tome){e.cancel=true;menu(p,p=>transferRuneBook(p,at,Number(tome[1])));}
  if(type==='minecraft:bell'){
    e.cancel=true;menu(p,p=>{
-     if(!villagerNear(p,23))return simple(p,'村の鐘','近くに村人がいる鐘を使ってね。');
+     if(!villagerNear(p,23)){
+       // Previously recorded village battles remain accessible after total loss.
+       let last;try{last=JSON.parse(String(world.getDynamicProperty(ns+townKey(p.dimension,at))??'')).warLast;}catch{}
+       if(!Number.isSafeInteger(last?.id)||last.id<1||!['victory','defeat'].includes(last.outcome))return simple(p,'村の鐘','近くに村人がいる鐘、または戦後記録のある鐘を使ってね。');
+     }
      const town=townGet(p.dimension,at,true);
      if(town){town.vanilla=true;property(p,'vanilla_bell',JSON.stringify({...at,id:at.dim}));return townMenu(p,town);}
    });

@@ -1,8 +1,8 @@
 import {GameMode} from '@minecraft/server';
 import {addVillageMemory} from './village_life.js';
 
-// A village-local shared ledger project, NOT protection, physical rebuilding,
-// a cure, a personal reward or a census. At most one project per battle ID.
+// A village-local shared project. Optional physical construction is managed
+// separately, at a selected bell, and is not a cure, protection or a census.
 export const RECOVERY_PROJECTS=Object.freeze([
  Object.freeze({id:'shelter',name:'住まいの備え',items:Object.freeze([Object.freeze({id:'minecraft:oak_planks',name:'オークの板材',goal:8}),Object.freeze({id:'minecraft:cobblestone',name:'丸石',goal:8}),Object.freeze({id:'minecraft:bread',name:'パン',goal:4})])}),
  Object.freeze({id:'farm',name:'畑と食卓の備え',items:Object.freeze([Object.freeze({id:'minecraft:wheat',name:'小麦',goal:8}),Object.freeze({id:'minecraft:carrot',name:'ニンジン',goal:8}),Object.freeze({id:'minecraft:bone_meal',name:'骨粉',goal:4})])}),
@@ -85,7 +85,7 @@ export async function openRecoveryProject(p,t,ctx){
   const c=capture(p,t,ctx);if(!c)return notice(p,'§e村の記録を開ける場所で確認してください');
   const data=c.data,project=readRecoveryProject(data),busy=war.active()||data.warBattle!==undefined,b=canStart(data,project);
   const plan=project&&projectFor(project.kind),summary=project?`${plan.name}｜戦争 #${project.battleId}｜${project.state==='complete'?'完了':project.state==='abandoned'?'中止':plan.items.map((x,i)=>`${x.name} ${project.counts[i]}/${x.goal}`).join('・')}`:'事業はまだありません。';
-  const select=await form(p,'§6村の復興持ち寄り',`${summary}\n\n同じ村の台帳にある村戦争の勝利・敗北後、共同事業を1つ選びます。別の鐘や文化名所の台帳とは共有しません。みんなで現物を持ち寄り、完了時に共有備蓄を最大8増やし、村の復興実績と思い出を記録。建物・住人・荷物は戻らず、物品報酬や保護はありません。戦争中は操作できません。`,[['事業を始める'],['材料を持ち寄る'],['戻る'],['進行中の事業を中止']]);
+  const select=await form(p,'§6村の復興持ち寄り',`${summary}\n\n同じ村の台帳にある村戦争の勝利・敗北後、共同事業を1つ選びます。別の鐘や文化名所の台帳とは共有しません。みんなで現物を持ち寄り、完了時に共有備蓄を最大8増やし、村の復興実績と思い出を記録。元の建物・住人・荷物は戻りません。鐘の戦争画面から完成後に別途、場所を指定した施設建設と新しい住人の受入を選べます。物品報酬や保護はありません。戦争中は操作できません。`,[['事業を始める'],['材料を持ち寄る'],['戻る'],['進行中の事業を中止']]);
   if(select!==0&&select!==1&&select!==3)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
   if(busy)return notice(p,'§e戦争中は復興事業を操作できません');
   if(select===3){
@@ -102,7 +102,7 @@ export async function openRecoveryProject(p,t,ctx){
    if(!b)return notice(p,'§e新しい勝利または敗北の戦争記録が必要です');
    const choice=await form(p,'§6復興事業を選ぶ','今回の戦争につき1種類。開始後の変更はできず、中止しても材料は返却されません。後の戦争後も残りを続けられます。',[...RECOVERY_PROJECTS.map(x=>[`${x.name}：${x.items.map(i=>`${i.name}${i.goal}`).join('・')}`]),['戻る']]);
    if(!Number.isInteger(choice)||choice<0||choice>=RECOVERY_PROJECTS.length)return;if(!c.valid()||war.active())return notice(p,'§e村や戦況が変わりました。開き直してください');
-   const selected=RECOVERY_PROJECTS[choice],answer=await form(p,'§6この復興事業を開始？',`${selected.name}：${selected.items.map(x=>`${x.name}${x.goal}個`).join('、')}を参加者が消費して共同で集めます。完了で村の抽象備蓄を最大8増やし、復興実績を1記録。実物の建築・栽培・照明は自動で行いません。種類の変更や材料の返却はできず、中止しても同じ戦争でやり直せません。村のみんなに確認してください。`,[['開始する'],['戻る']]);
+   const selected=RECOVERY_PROJECTS[choice],answer=await form(p,'§6この復興事業を開始？',`${selected.name}：${selected.items.map(x=>`${x.name}${x.goal}個`).join('、')}を参加者が消費して共同で集めます。完了で村の抽象備蓄を最大8増やし、復興実績を1記録。完成後は鐘の戦争画面で確認と場所指定を行うと別途、施設を建設できます。元の建物や村人は復元しません。次の事業を開始すると前の完成特典を使えなくなる場合があります。種類の変更や材料の返却はできず、中止しても同じ戦争でやり直せません。村のみんなに確認してください。`,[['開始する'],['戻る']]);
    if(answer!==0)return;if(!c.valid()||war.active()||!canStart(c.data,readRecoveryProject(c.data)))return notice(p,'§e村や戦況が変わりました。開き直してください');
    const next={...data,lifeRecoveryProject:{v:1,battleId:b.id,outcome:b.outcome,kind:selected.id,state:'active',counts:[0,0,0]}};
    townSave(t,next);const nextRaw=JSON.stringify(next);if(!c.live()||war.active()||world.getDynamicProperty('hakkai:'+c.key)!==nextRaw||JSON.stringify(townRecord(t))!==nextRaw||!c.live()||war.active()||world.getDynamicProperty('hakkai:'+c.key)!==nextRaw)throw Error('recovery project start not confirmed');notice(p,'§a復興事業を開始しました。材料は各自の持ち物から寄付します');return;
