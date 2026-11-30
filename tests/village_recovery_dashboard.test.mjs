@@ -30,11 +30,11 @@ test('all project and relief states show actual numbers with no last-donation wa
  }
 });
 test('opening and closing dashboard performs no world, inventory or ledger writes',async()=>{
- const f=fixture(),before=JSON.stringify(f.t.data),raw=f.props.get('hakkai:town1');await f.run();assert.equal(f.pages.length,1);assert.equal(f.pages[0].rows.length,6);assert.equal(f.calls.length,0);assert.equal(JSON.stringify(f.t.data),before);assert.equal(f.props.get('hakkai:town1'),raw);assert.equal(f.p.inv,undefined);
+ const f=fixture(),before=JSON.stringify(f.t.data),raw=f.props.get('hakkai:town1');await f.run();assert.equal(f.pages.length,1);assert.equal(f.pages[0].rows.length,7);assert.equal(f.calls.length,0);assert.equal(JSON.stringify(f.t.data),before);assert.equal(f.props.get('hakkai:town1'),raw);assert.equal(f.p.inv,undefined);
 });
 test('five destinations receive same player and village only after a valid selection',async()=>{
- for(let i=0;i<5;i++){const f=fixture();f.choice(i);await f.run();assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],i);assert.equal(f.calls[0][1],f.p);assert.equal(f.calls[0][2],f.t);}
- for(const i of [undefined,-1,5,6,1.5,'0']){const f=fixture();f.choice(i);await f.run();assert.equal(f.calls.length,0);}
+ for(const i of [0,1,2,3,4,6]){const f=fixture();f.choice(i);await f.run();assert.equal(f.calls.length,1);assert.equal(f.calls[0][0],i);assert.equal(f.calls[0][1],f.p);assert.equal(f.calls[0][2],f.t);}
+ for(const i of [undefined,-1,5,7,1.5,'0']){const f=fixture();f.choice(i);await f.run();assert.equal(f.calls.length,0);}
 });
 test('identity, distance, dimension, bell, snapshot or raw changes after display refuse navigation',async()=>{
  for(const why of ['id','invalid','type','distance','dimension','town','key','position','raw','cache','near','bell','loaded']){

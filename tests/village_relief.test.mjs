@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {openVillageRelief} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief.js';
+import {openVillageRelief,assessReliefVillager,inspectReliefVillagers,reliefCandidates} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief.js';
+import {openReliefTriage,reliefTriageText} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief_triage.js';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function fixture(){
  const props=new Map(),pages=[],notices=[],reports=[];let entities=[],busy=false,loaded=true,near=true,answers=[],formHook=()=>{},saveHook=()=>{},fail='',day=5;
@@ -82,4 +83,44 @@ test('safely stops when the candidate scan or form fails before payment',async()
 });
 test('may use defeat history but not a different dimension or missing health component',async()=>{
  const f=fixture();f.save({...f.t.data,warLast:{id:4,outcome:'defeat'}});const a=f.add('a'),b=f.add('b');b.dimension={id:'minecraft:the_nether'};const c=f.add('c');c.getComponent=()=>undefined;f.answers([0]);await f.run();assert.equal(f.t.data.warFood,1);assert.equal(a.applied.length,1);assert.equal(b.applied.length+c.applied.length,0);
+});
+function triage(f,openRelief=()=>{}){return openReliefTriage(f.p,f.t,{...f.ctx,openRelief})}
+test('triage and actual candidate scan share eligibility, order, duplicate and maximum-five rules',()=>{
+ const f=fixture(),patients=Array.from({length:7},(_,i)=>f.add('v'+i,{x:i+1}));f.add('healthy',{hp:20,x:8});f.add('effect',{regen:true,x:9});const invalid=f.add('nan',{hp:NaN,x:10});
+ const result=inspectReliefVillagers(f.t),chosen=result.rows.filter(x=>x.chosen).map(x=>x.position.x);assert.deepEqual(chosen,[1,2,3,4,5]);assert.deepEqual(reliefCandidates(f.t).map(x=>x.id),patients.slice(0,5).map(x=>x.id));assert.equal(result.scanned,10);assert.equal(result.selected,5);assert.equal(result.rows.filter(x=>x.status==='regeneration').length,1);assert.equal(assessReliefVillager(invalid,f.d,f.t.l).status,'unknown');
+});
+test('triage distinguishes health, existing effects, enemies, unloaded and unreadable properties',()=>{
+ const f=fixture(),good=f.add('good',{x:2}),full=f.add('full',{x:3,hp:20}),dead=f.add('dead',{x:4,hp:0}),regen=f.add('regen',{x:5,regen:true});assert.equal(assessReliefVillager(good,f.d,f.t.l).status,'eligible');assert.equal(assessReliefVillager(full,f.d,f.t.l).status,'healthy');assert.equal(assessReliefVillager(dead,f.d,f.t.l).status,'dead');assert.equal(assessReliefVillager(regen,f.d,f.t.l).status,'regeneration');
+ f.add('z',{type:'minecraft:zombie',family:'monster',x:10});assert.equal(assessReliefVillager(good,f.d,f.t.l).status,'danger');f.loaded(false);assert.equal(assessReliefVillager(good,f.d,f.t.l).status,'unloaded');f.loaded(true);good.getComponent=()=>{throw Error('native')};assert.equal(assessReliefVillager(good,f.d,f.t.l).status,'unknown');good.location.x=NaN;assert.equal(assessReliefVillager(good,f.d,f.t.l).status,'invalid');
+});
+test('triage is read-only and shows only snapshot guidance; reopening actual aid rechecks everyone',async()=>{
+ const f=fixture(),a=f.add('a',{x:2}),b=f.add('b',{x:3,regen:true}),before=f.raw();f.answers([1]);await triage(f);assert.equal(f.raw(),before);assert.equal(a.applied.length+b.applied.length,0);assert.equal(f.pages.length,1);assert.match(f.pages[0].body,/現在 1人/);assert.match(f.pages[0].body,/既に再生中/);assert.match(f.pages[0].body,/体力 8\/20/);assert.match(f.pages[0].body,/一部の読込範囲/);assert.match(f.pages[0].body,/共有救護物資1を先払い/);
+ f.answers([0,1]);await triage(f,async()=>{a.hp=20;b.regen=false;await f.run()});assert.match(f.pages.at(-1).body,/対象候補 1人/);assert.match(f.pages.at(-1).body,/3, 80, 0/);assert.equal(f.raw(),before);assert.equal(b.applied.length,0);
+});
+test('triage shows blockers and uncertainty rather than promising treatment or safety',async()=>{
+ const f=fixture();f.add('v');f.save({...f.t.data,warLast:{id:2,outcome:'interrupted'},warFood:0,warBattle:{id:9}});f.busy(true);f.add('z',{family:'monster',type:'minecraft:zombie',x:5});f.p.getGameMode=()=>GameMode.Creative;f.answers([1]);await triage(f);const text=f.pages.at(-1).body;for(const x of ['戦争記録を確認できません','救護物資がありません','戦闘または戦争処理中','鐘の近くに敵対生物','サバイバル','近くに敵','保証ではありません'])assert.ok(text.includes(x),x);
+});
+test('triage scans at most 32 and limits details to 10 without revealing it as total population',async()=>{
+ const f=fixture();for(let i=0;i<40;i++)f.add(`v${i}`,{x:2});f.answers([1]);await triage(f);const text=f.pages.at(-1).body;assert.match(text,/最大32体/);assert.match(text,/上限に達した/);assert.match(text,/ほか 22件は省略/);assert.match(text,/人口や安全の保証ではありません/);assert.match(text,/候補外（上限・重複）/);assert.equal(f.t.data.warFood,2);
+});
+test('triage handles bad IDs, duplicate entities and finite coordinates without affecting rescue',()=>{
+ const f=fixture(),a=f.add('same',{x:1}),b=f.add('same',{x:2}),c=f.add('',{x:3});const scan=inspectReliefVillagers(f.t);assert.equal(scan.selected,1);assert.equal(scan.rows.filter(x=>x.chosen).length,1);assert.equal(scan.rows[1].chosen,false);assert.equal(scan.rows[2].status,'invalid');assert.deepEqual(reliefCandidates(f.t),[a]);assert.equal(b.applied.length+c.applied.length,0);
+});
+test('stale triage form cannot navigate on player, position, bell, dimension or ledger change',async()=>{
+ for(const why of ['player','move','dimension','bell','unloaded','near','raw','record']){const f=fixture();f.add('v');let opened=0;f.answers([0]);f.formHook(()=>{if(why==='player')f.p.id='other';if(why==='move')f.p.location.x=50;if(why==='dimension')f.p.dimension={id:'other'};if(why==='bell')f.d.getBlock=()=>({typeId:'minecraft:air'});if(why==='unloaded')f.loaded(false);if(why==='near')f.near(false);if(why==='raw')f.props.set('hakkai:'+f.t.key,'other');if(why==='record')f.save({...f.t.data,goods:9})});await triage(f,()=>opened++);assert.equal(opened,0,why);assert.match(f.notices.at(-1),/変わりました/,why);assert.equal(f.t.data.warFood,2,why);}
+});
+test('changed ledger during scan, throwing native getters and invalid player fail safely',async()=>{
+ for(const why of ['scan','changed','mode','invalid']){const f=fixture(),v=f.add('v');if(why==='scan')f.d.getEntities=()=>{throw Error('native')};if(why==='mode')f.p.getGameMode=()=>{throw Error('native')};if(why==='invalid')f.p.isValid=false;if(why==='changed'){const get=f.d.getEntities;let once=true;f.d.getEntities=o=>{if(once){once=false;f.save({...f.t.data,goods:9})}return get(o)}}const before=f.t.data.warFood;f.answers([0]);await triage(f,()=>assert.fail('no navigation'));assert.equal(f.pages.length,0,why);assert.equal(v.applied.length,0,why);assert.equal(f.t.data.warFood,before,why);}
+});
+test('triage failure to assess combat or nearby monsters is explicitly uncertain',async()=>{
+ const f=fixture();f.add('v');const base=f.d.getEntities;f.d.getEntities=o=>{if(o.families?.includes('monster')&&o.maxDistance===28)throw Error('threat');return base(o)};f.ctx.busy=()=>{throw Error('busy')};f.answers([1]);await triage(f);assert.match(f.pages.at(-1).body,/戦闘または戦争処理中/);assert.match(f.pages.at(-1).body,/敵を確認できません/);assert.equal(f.reports.length,2);
+});
+test('triage button uses original town and delegates only to existing consent-based relief',async()=>{
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>19,openReliefTriage:async(p,t,ctx)=>{assert.equal(t,f.t);await ctx.openRelief(p,t)},openVillageRelief:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
+});
+test('enemy appearing after triage cannot bypass actual relief safety checks',async()=>{
+ const f=fixture(),v=f.add('v');f.answers([0]);f.formHook(()=>f.add('z',{family:'monster',type:'minecraft:zombie',x:5}));await triage(f,()=>f.run());assert.equal(f.t.data.warFood,2);assert.equal(v.applied.length,0);assert.match(f.notices.at(-1),/魔物/);
+});
+test('dashboard shortcut opens triage with the same player and bell',async()=>{
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>18,recoveryBuild:{inspect:()=>({state:'missing'})},openRecoveryDashboard:async(p,t,ctx)=>ctx.open(6,p,t),openReliefTriage:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
 });

@@ -69,8 +69,8 @@ export async function openRecoveryDashboard(p,t,{world,read,near,inspect,damageC
   try{damage=damageCount(t);}catch(err){report('復興の状況・修復候補',err);}
   try{active=busy();}catch(err){report('復興の状況・戦闘',err);active=true;}
   if(!valid())return notice(p,'§e村の記録や位置が変わりました。開き直してください');
-  const choice=await form(p,'§6戦後の復興状況',recoveryDashboardText(data,facility,damage,active),[['復興の持ち寄り'],['施設・住人・手入れ'],['戦後の村人救護'],['救護物資の持ち寄り'],['修復候補の内訳'],['戻る']]);
-  if(!Number.isInteger(choice)||choice<0||choice>=5)return;
+  const choice=await form(p,'§6戦後の復興状況',recoveryDashboardText(data,facility,damage,active),[['復興の持ち寄り'],['施設・住人・手入れ'],['戦後の村人救護'],['救護物資の持ち寄り'],['修復候補の内訳'],['戻る'],['戦後救護の事前点検']]);
+  if(![0,1,2,3,4,6].includes(choice))return;
   if(!valid())return notice(p,'§e村の記録や位置が変わりました。開き直してください');
   return await open(choice,p,t);
  }catch(err){report('復興の状況画面',err);notice(p,'§e復興の状況を確認できません。村の台帳を開き直してください');}
