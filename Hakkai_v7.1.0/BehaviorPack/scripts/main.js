@@ -29,6 +29,7 @@ import {restoreDefenseBatch} from './village_recovery_batch.js';
 import {openRecoveryProject} from './village_recovery_project.js';
 import {setupRecoveryBuild,recoveryBlueprint} from './village_recovery_build.js';
 import {openFacilityRepair} from './village_recovery_upkeep.js';
+import {openFacilityRepairBatch} from './village_recovery_upkeep_batch.js';
 import {openVillageRelief} from './village_relief.js';
 import {openReliefDrive} from './village_relief_drive.js';
 import {openRecoveryDashboard} from './village_recovery_dashboard.js';
@@ -5345,10 +5346,11 @@ async function recoveryBuildInspection(p,t,near){
 async function recoveryBuildMenu(p,t,near){
  let s,data;try{data=freshWarTown(t);s=recoveryBuild.status(t);}catch(err){report('復興建設状況',err);return notice(p,'§e復興建設の記録を読めません');}
  const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind,s.v).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.repair?'（手入れ予約中）':''}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
- const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。新設の施設には光源も付きます。畑の耕作・水・種は各自で用意してください。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。該当記録が直近または戦績10件に残らない・矛盾する場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止'],['§b施設の点検'],['§6完成施設の手入れ']]);
+ const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。新設の施設には光源も付きます。畑の耕作・水・種は各自で用意してください。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。該当記録が直近または戦績10件に残らない・矛盾する場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止'],['§b施設の点検'],['§6完成施設の手入れ'],['§6完成施設のまとめ手入れ']]);
  if(!near())return;
  if(choice===6)return recoveryBuildInspection(p,t,near);
  if(choice===7)return openFacilityRepair(p,t,{world,near,form,recoveryBuild,notice,report});
+ if(choice===8)return openFacilityRepairBatch(p,t,{world,read:freshWarTown,near,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),form,recoveryBuild,notice,report});
  if(world.getDynamicProperty(ns+t.key)!==expected)return notice(p,'§e村の記録が変わりました。開き直してください');
  if(choice===1)return notice(p,recoveryBuild.pause(p,t,expected)?'§e建設を停止しました。設置済みのブロックは残ります':'§e停止できません');
  if(choice===2)return notice(p,recoveryBuild.resume(p,t,expected)==='ok'?'§a建設を再開しました':'§e再開できません。場所・危険・途中の設置を確認してください');
