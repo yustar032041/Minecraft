@@ -24,6 +24,7 @@ import { tomeSpells, tomeCurrent, tomeNext, tomeCrouchTick } from './spell_tome.
 import { VILLAGE_GUIDE_CHAPTERS } from './village_guide.js';
 import { setupVillageWar, WAR_REALMS, WAR_FACTIONS } from './village_war.js';
 import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading} from './village_defense_records.js';
+import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from './village_defense_preparation.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -5324,13 +5325,15 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
   const now=townRecord(t),level=Math.max(0,Math.min(3,Number.isSafeInteger(now.warFort)?now.warFort:0));
   if(level>=3)return notice(p,'§e防衛準備は最大です');
-  if(townTrade(p,t,[['minecraft:oak_planks',8]],[],{...now,warFort:level+1,goods:Math.min(200,now.goods+5)}))notice(p,'§a防衛準備を強化し、村の備蓄を5補充しました');return;
+  const id=p.id,raw=world.getDynamicProperty(ns+t.key),snapshot=JSON.stringify(now);
+  const verify=()=>{try{return p.isValid&&p.id===id&&near()&&!villageWar.active()&&world.getDynamicProperty(ns+t.key)===raw&&JSON.stringify(townRecord(t))===snapshot;}catch{return false;}};
+  if(townTrade(p,t,[['minecraft:oak_planks',8]],[],{...now,warFort:level+1,goods:Math.min(200,now.goods+5)},{},{verify}))notice(p,'§a防衛準備を強化し、村の備蓄を5補充しました');return;
  }
  if(choice===2){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5356,6 +5359,9 @@ async function townWarMenu(p,t){
  if(choice===7)return manageDefenseParty(p,t,{war:villageWar,form,notice,report});
  if(choice===8)return showDefenseGallery(p,{form,notice,report,eligible:()=>{try{return near()&&p.typeId==='minecraft:player'&&p.getGameMode()!==GameMode.Spectator&&t.d.isChunkLoaded(t.l);}catch{return false;}}});
  if(choice===9)return showDefenseBrief(p,t,{war:villageWar,form,notice,report});
+ if(choice===10)return showDefensePlanning(p,t,{world,war:villageWar,form,near,townRecord,notice,report});
+ if(choice===11)return prepareDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,trade:townTrade,notice,report});
+ if(choice===12)return showDefenseDamageSurvey(p,t,{world,war:villageWar,form,near,townRecord,notice,report});
  if(choice!==0)return;
  const factionChoice=await form(p,'§c敵軍の種類','敵軍の編成を選択。隊長は最終陣の最後に登場します。異世界の軍勢は追加世界の敵を使います。',[['混成軍'],['略奪軍'],['亡者軍'],['§d異世界の軍勢'],['戻る']]);
  if(!near()||![0,1,2,3].includes(factionChoice))return;
