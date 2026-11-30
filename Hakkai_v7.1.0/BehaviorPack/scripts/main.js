@@ -26,6 +26,7 @@ import { setupVillageWar, WAR_REALMS, WAR_FACTIONS } from './village_war.js';
 import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading} from './village_defense_records.js';
 import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from './village_defense_preparation.js';
 import {restoreDefenseBatch} from './village_recovery_batch.js';
+import {openRecoveryProject} from './village_recovery_project.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -5052,7 +5053,7 @@ async function villageLifeMenu(p,t){
 ${fest.title}：${fest.open?'今日開催':'季節の2日目に開催'}　｜　警戒：${crisis}
 
 村の発展度 ${tier.points}。建物・持ち寄り・祭り・復興の実績で変わります。自然な見た目や住人の行動は実機未検証です。`,[
-  ['みんなの季節のお願い'],['界の四季祭り'],['住人の仕事と共同備蓄'],['危機と復興'],['村の思い出掲示板'],['建築係の自動修理'],['閉じる']
+  ['みんなの季節のお願い'],['界の四季祭り'],['住人の仕事と共同備蓄'],['危機と復興'],['村の思い出掲示板'],['建築係の自動修理'],['閉じる'],['§6戦後の復興持ち寄り']
  ]);
  if(ix===undefined||!lifeNear(p,t))return;
  if(ix===0)return villageSharedRequest(p,t);
@@ -5060,6 +5061,7 @@ ${fest.title}：${fest.open?'今日開催':'季節の2日目に開催'}　｜　
  if(ix===2)return villageSupplyMenu(p,t);
  if(ix===3)return villageCrisisMenu(p,t);
  if(ix===5)return villageRepairMenu(p,t);
+ if(ix===7)return openRecoveryProject(p,t,{world,war:villageWar,form,near:()=>lifeNear(p,t),townRecord,townSave,space,seasonDay,notice,report});
  if(ix===4){const entries=Array.isArray(townRecord(t).lifeHistory)?townRecord(t).lifeHistory.slice(-20).reverse():[];
   return simple(p,'村の思い出掲示板',entries.length?entries.map(x=>`第${x.day+1}日｜${x.who?x.who+'：':''}${x.text}`).join('\n'):'まだ記録はありません。みんなで村を助けたり、祭りに参加したりしてみましょう。');}
 }
@@ -5326,7 +5328,7 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5364,6 +5366,7 @@ async function townWarMenu(p,t){
  if(choice===11)return prepareDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,trade:townTrade,notice,report});
  if(choice===12)return showDefenseDamageSurvey(p,t,{world,war:villageWar,form,near,townRecord,notice,report});
  if(choice===13)return restoreDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,space,notice,report});
+ if(choice===14)return openRecoveryProject(p,t,{world,war:villageWar,form,near,townRecord,townSave,space,seasonDay,notice,report});
  if(choice!==0)return;
  const factionChoice=await form(p,'§c敵軍の種類','敵軍の編成を選択。隊長は最終陣の最後に登場します。異世界の軍勢は追加世界の敵を使います。',[['混成軍'],['略奪軍'],['亡者軍'],['§d異世界の軍勢'],['戻る']]);
  if(!near()||![0,1,2,3].includes(factionChoice))return;

@@ -298,3 +298,7 @@ test('a failed block rollback does not prevent independent best-effort ledger re
  const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air'),inv=container('minecraft:oak_planks',1),save=f.args.townSave;let loaded=true,once=true;f.dim.isChunkLoaded=q=>q.x===entry.x?loaded:true;f.args.townSave=(t,v)=>{save(t,v);if(once){once=false;loaded=false;}};const war=setupVillageWar(f.args);
  assert.equal(war.repair(f.p,f.town,inv,entry),'failed');assert.equal(inv.amount(),1);assert.deepEqual(f.read().warDamage,[entry]);assert.equal(b.typeId,'minecraft:oak_planks','unloaded block could not be rolled back');assert.ok(f.reports.length);
 });
+
+test('starting and finishing a later village war preserves a shared unfinished recovery project',()=>{
+ const f=fixture(),project={v:1,battleId:1,outcome:'victory',kind:'shelter',state:'active',counts:[4,0,0]};f.town.data.lifeRecoveryProject=structuredClone(project);assert.equal(f.war.start(f.town,f.p),true);assert.deepEqual(f.read().lifeRecoveryProject,project);battleToEnd(f);assert.equal(f.read().warLast.outcome,'victory');assert.deepEqual(f.read().lifeRecoveryProject,project);
+});
