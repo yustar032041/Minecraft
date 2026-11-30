@@ -978,3 +978,6 @@ action.interact.ride.hakkai_water_skiff=試作小舟に乗る
 entity.hakkai:depths_entrance_warden.name=入口の石衛兵
 entity.hakkai:depths_corridor_stalker.name=回廊の徘徊者
 entity.hakkai:depths_abyss_guardian.name=深淵の守護者
+entity.hakkai:plague_revenant.name=疫禍の苔鎧兵
+entity.hakkai:ash_stalker.name=疫禍の灰歩き
+entity.hakkai:blight_captain.name=疫禍の災冠隊長

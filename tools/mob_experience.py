@@ -12,6 +12,7 @@ NO_XP = frozenset({
     'kinetic_visual', 'shore_ferry', 'water_skiff', 'time_train', 'war_mech',
     'war_sentry', 'kingdom_merchant', 'depths_entrance_warden',
     'depths_corridor_stalker', 'depths_abyss_guardian',
+    'plague_revenant', 'ash_stalker', 'blight_captain',
 }) | frozenset(f'king_guardian_{i}' for i in range(8)) | frozenset(f'warden_sword_{i}' for i in range(8))
 
 

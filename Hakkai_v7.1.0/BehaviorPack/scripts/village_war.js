@@ -5,6 +5,9 @@ import {depositToVillage} from './village_life.js';
 // belong exclusively to this controller; native attacker AI remains in charge
 // of moving and attacking people. No explosions or inventory access here.
 export const WAR_TAG='hakkai_village_war_enemy';
+// These types are reserved for this controller; untracked loaded instances
+// (including summons) are removed. Legacy tagged vanilla mobs still clean up.
+export const PANDEMIC_ENEMY_TYPES=Object.freeze(['hakkai:plague_revenant','hakkai:ash_stalker','hakkai:blight_captain']);
 const SERIAL='hakkai:village_war_serial_v1';
 const FORCES=[['minecraft:zombie','minecraft:zombie','minecraft:pillager','minecraft:vindicator'],['minecraft:zombie','minecraft:vindicator','minecraft:pillager','minecraft:zombie','minecraft:vindicator'],['minecraft:vindicator','minecraft:zombie','minecraft:pillager','minecraft:vindicator','minecraft:zombie','minecraft:vindicator']];
 export const WAR_REALMS=Object.freeze([
@@ -16,14 +19,14 @@ export const WAR_REALMS=Object.freeze([
 export const WAR_FACTIONS=Object.freeze({mixed:'混成軍',raiders:'略奪軍',undead:'亡者軍',pandemic:'疫禍の亡者軍',...Object.fromEntries(WAR_REALMS.map(x=>[x.id,x.name]))});
 export function warPlan(faction='mixed',tier=1){
  if(!Object.hasOwn(WAR_FACTIONS,faction)||!Number.isInteger(tier)||tier<1||tier>3)throw Error('invalid war plan');
- const pools={mixed:['minecraft:zombie','minecraft:pillager','minecraft:vindicator'],raiders:['minecraft:pillager','minecraft:vindicator'],undead:['minecraft:zombie','minecraft:husk'],pandemic:['minecraft:zombie','minecraft:husk']};
+ const pools={mixed:['minecraft:zombie','minecraft:pillager','minecraft:vindicator'],raiders:['minecraft:pillager','minecraft:vindicator'],undead:['minecraft:zombie','minecraft:husk'],pandemic:PANDEMIC_ENEMY_TYPES.slice(0,2)};
  const realm=/^realm_([0-7])$/.exec(faction);
  if(realm)pools[faction]=[0,1,2].map(i=>`hakkai:foe_${realm[1]}_${i}`);
  const forces=FORCES.map((original,w)=>{
   const row=faction==='mixed'?original.slice():original.map((_,i)=>pools[faction][(i+w)%pools[faction].length]);
   for(let i=1;i<tier;i++)row.push(pools[faction][(i+w)%pools[faction].length]);
   // The last soldier of the last wave is the named captain.
-  if(w===2)row[row.length-1]=realm?pools[faction][2]:['undead','pandemic'].includes(faction)?'minecraft:husk':'minecraft:vindicator';
+  if(w===2)row[row.length-1]=realm?pools[faction][2]:faction==='pandemic'?PANDEMIC_ENEMY_TYPES[2]:faction==='undead'?'minecraft:husk':'minecraft:vindicator';
   return row;
  });
  return {faction,tier,name:WAR_FACTIONS[faction],forces,reward:15+(tier-1)*10,loss:20+(tier-1)*8,breakBudget:12+(tier-1)*4};
@@ -37,7 +40,12 @@ const tag=id=>`hakkai_war_${id}`;
 const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 
 export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;}}){
- let battle,spawning=false;
+ let battle,spawning=false;const orphans=new Map();
+ function removeOrphan(e){
+  try{if(e?.isValid)e.remove();}catch(err){report('疫禍の残敵撤去',err);}
+  try{if(!e?.isValid)orphans.delete(e?.id);else if(PANDEMIC_ENEMY_TYPES.includes(e.typeId))orphans.set(e.id,e);}catch{}
+ }
+ function retryOrphans(){for(const e of orphans.values())removeOrphan(e);}
  function record(t){
   const raw=world.getDynamicProperty('hakkai:'+t.key);
   if(raw===undefined)return townRecord(t);
@@ -61,7 +69,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  }
  function start(t,p,options={}){
   try{
-   if(battle||!canStart()){notice(p,'§eほかの戦争や遠征が進行中です');return false;}
+   retryOrphans();if(orphans.size||battle||!canStart()){notice(p,'§e残敵の撤去中か、ほかの戦争や遠征が進行中です');return false;}
    if(!supported(t.d.id)){notice(p,'§e通常世界か八界の村で挑戦してください');return false;}
    if(!p.isValid||p.dimension.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return false;
    if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){notice(p,'§eピースフルまたはモブのスポーン無効では開始できません');return false;}
@@ -170,7 +178,11 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }catch(err){report('疫禍の感染効果',err);}
  }
  function stopPandemic(t){if(!battle||battle.end||(t&&battle.town.key!==t.key)||battle.plan.faction!=='pandemic')return false;end('interrupted');return true;}
- function onLoad(e){try{if(e?.isValid&&e.hasTag(WAR_TAG)&&!spawning&&!battle?.enemies.has(e.id))e.remove();}catch(err){report('村の戦争残敵の除去',err);}}
+ function onLoad(e){try{
+  if(!e?.isValid||spawning||battle?.enemies.has(e.id))return;
+  if(PANDEMIC_ENEMY_TYPES.includes(e.typeId))removeOrphan(e);
+  else if(e.hasTag(WAR_TAG))e.remove(); // old and other tagged war mobs
+ }catch(err){report('村の戦争残敵の除去',err);}}
  function spawn(b,t){
   const d=b.town.d,c=b.town.l,offsets=[[16,0],[-16,0],[0,16],[0,-16],[13,13],[-13,13],[13,-13],[-13,-13]];
   for(let i=0;i<offsets.length;i++){
@@ -182,7 +194,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    try{
     spawning=true;e=d.spawnEntity(type,at);if(!e?.isValid)throw Error('spawned attacker unavailable');
     e.addTag(WAR_TAG);e.addTag(tag(b.id));
-    // Only the explicitly enabled pandemic uses these enhanced vanilla mobs.
+    // Only the explicitly enabled pandemic uses these exclusive raid mobs.
     // Failed setup removes the entity instead of silently spawning a weak one.
     if(b.plan.faction==='pandemic'){
      const captain=b.wave===3&&b.pending.length===1;
@@ -201,7 +213,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
      tell(b.town,`§4${b.plan.name}の隊長が出現！`);
     }
     b.enemies.set(e.id,e);b.pending.shift();b.next=t+30;return true;
-   }catch(err){try{if(e?.isValid)e.remove();}catch{}report('敵軍の出現',err);return false;}finally{spawning=false;}
+   }catch(err){if(PANDEMIC_ENEMY_TYPES.includes(type))removeOrphan(e);else try{if(e?.isValid)e.remove();}catch{}report('敵軍の出現',err);return false;}finally{spawning=false;}
   }
   return false;
  }
@@ -240,7 +252,8 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }
  }
  function tick(t){
-  const b=battle;if(!b)return;if(b.end){finish();return;}
+  retryOrphans();const b=battle;if(!b)return;if(b.end){finish();return;}
+  if(orphans.size){end('interrupted');return;}
   try{
    const d=b.town.d;if(t>=b.deadline){end('defeat');return;}if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){end('interrupted');return;}
    if(!d.isChunkLoaded(b.town.l)){end('interrupted');return;}
