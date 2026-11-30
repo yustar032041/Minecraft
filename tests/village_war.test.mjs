@@ -233,3 +233,68 @@ test('stale confirmation is rejected even when another volunteer joins and leave
  const {manageDefenseParty}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture();f.war.start(f.town,f.p);const friend=warFriend(f,'friend'),id=f.war.partyView(f.town,f.p).id,notes=[];
  await manageDefenseParty(f.p,f.town,{war:f.war,form:async()=>{assert.equal(f.war.changeParty(f.town,friend,true,id),'joined');assert.equal(f.war.changeParty(f.town,friend,false,id),'left');return 0},notice:(_p,s)=>notes.push(s)});assert.equal(f.war.partyView(f.town,f.p).joined,false);assert.match(notes.at(-1),/変わった/);
 });
+
+test('repair rechecks player, bell, battle, occupancy and ledger after inventory writes without overwriting concurrent changes',()=>{
+ for(const why of ['ledger','cache','move','identity','bell','occupant','battle']){
+  const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air');let hook=true;
+  const inv=container('minecraft:oak_planks',2),write=inv.setItem;inv.setItem=(slot,value)=>{write(slot,value);if(!hook)return;hook=false;
+   if(why==='ledger')f.properties.set('hakkai:'+f.town.key,JSON.stringify({...f.town.data,goods:42}));
+   if(why==='cache')f.town.data.goods=42;
+   if(why==='move')f.p.location.x=100;
+   if(why==='identity')f.p.id='different';
+   if(why==='bell')f.block(f.town.l,'minecraft:air');
+   if(why==='occupant')f.p.location={...entry};
+   if(why==='battle')assert.equal(f.war.start(f.town,f.p),true);
+  };
+  assert.equal(f.war.repair(f.p,f.town,inv,entry),'failed',why);assert.equal(b.typeId,'minecraft:air',why);assert.equal(inv.amount(),2,why);
+  if(why==='ledger')assert.equal(JSON.parse(f.properties.get('hakkai:'+f.town.key)).goods,42);if(why==='cache')assert.equal(f.town.data.goods,42);if(why==='battle')assert.equal(f.war.active(),true);
+ }
+});
+test('repair rolls back a placed block on post-placement interference, preserving a different shared ledger',()=>{
+ const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air'),set=b.setType;b.setType=function(x){set.call(this,x);if(x==='minecraft:oak_planks')f.properties.set('hakkai:'+f.town.key,JSON.stringify({...f.town.data,goods:13}));};const inv=container('minecraft:oak_planks',1);
+ assert.equal(f.war.repair(f.p,f.town,inv,entry),'failed');assert.equal(b.typeId,'minecraft:air');assert.equal(inv.amount(),1);assert.equal(JSON.parse(f.properties.get('hakkai:'+f.town.key)).goods,13);
+});
+test('a write that commits the repair ledger then throws is rolled back without losing the candidate',()=>{
+ const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air'),inv=container('minecraft:oak_planks',1);f.throwAfter();
+ assert.equal(f.war.repair(f.p,f.town,inv,entry),'failed');assert.equal(b.typeId,'minecraft:air');assert.equal(inv.amount(),1);assert.deepEqual(f.read().warDamage,[entry]);
+});
+
+async function batchFixture({amount=6,entries}={}){
+ const {restoreDefenseBatch}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_batch.js');const f=fixture(),list=entries??[2,3,4].map(x=>({x,y:80,z:0,type:'minecraft:oak_planks'}));f.town.data.warDamage=list.map(x=>({...x}));f.p.location={x:0,y:80,z:10};for(const e of list)f.block(e,'minecraft:air');const inv=container('minecraft:oak_planks',amount),pages=[],notes=[];let choices=[0,1,0],after=()=>{};
+ const ctx={world:f.world,war:f.war,townRecord:f.args.townRecord,near:()=>true,space:()=>inv,form:async(_p,title,body,rows)=>{pages.push({title,body,rows});after(title);return choices.shift()},notice:(_p,s)=>notes.push(s),report:f.args.report};
+ return {...f,ctx,inv,pages,notes,run:()=>restoreDefenseBatch(f.p,f.town,ctx),answers:x=>choices=x,after:x=>after=x};
+}
+test('confirmed batch repairs exact selected positions through the real controller and consumes matching material',async()=>{
+ const f=await batchFixture();await f.run();assert.equal(f.pages.length,3);assert.match(f.pages[2].body,/2, 80, 0/);assert.match(f.pages[2].body,/成功分は残ります/);assert.equal(f.inv.amount(),3);for(const x of [2,3,4])assert.equal(f.dim.getBlock({x,y:80,z:0}).typeId,'minecraft:oak_planks');assert.deepEqual(f.read().warDamage,[]);assert.match(f.notes.at(-1),/成功3/);
+});
+test('batch skips occupied candidates and stops on missing materials with prior repairs intact',async()=>{
+ const f=await batchFixture({amount:1});f.block({x:2,y:80,z:0},'minecraft:diamond_block');await f.run();assert.equal(f.dim.getBlock({x:2,y:80,z:0}).typeId,'minecraft:diamond_block');assert.equal(f.dim.getBlock({x:3,y:80,z:0}).typeId,'minecraft:oak_planks');assert.equal(f.dim.getBlock({x:4,y:80,z:0}).typeId,'minecraft:air');assert.equal(f.inv.amount(),0);assert.deepEqual(f.read().warDamage.map(e=>e.x),[2,4]);assert.match(f.notes.at(-1),/成功1.*見送り1/);assert.match(f.notes.at(-1),/材料不足/);
+});
+test('batch stops after a later placement failure and attempts rollback only for that repair',async()=>{
+ const f=await batchFixture();const b=f.dim.getBlock({x:3,y:80,z:0}),write=b.setType;let fail=true;b.setType=function(x){write.call(this,x);if(fail&&x==='minecraft:oak_planks'){fail=false;throw Error('after block write')}};await f.run();assert.equal(f.inv.amount(),5);assert.equal(f.dim.getBlock({x:2,y:80,z:0}).typeId,'minecraft:oak_planks');assert.equal(b.typeId,'minecraft:air');assert.equal(f.dim.getBlock({x:4,y:80,z:0}).typeId,'minecraft:air');assert.deepEqual(f.read().warDamage.map(e=>e.x),[3,4]);assert.match(f.notes.at(-1),/成功1/);
+});
+test('batch confirmation rejects stale ledger, changed player, missing bell, combat and cancellation',async()=>{
+ for(const why of ['ledger','identity','move','bell','combat','cancel']){const f=await batchFixture();f.after(title=>{if(title!=='§6この候補を順番に修復？')return;if(why==='ledger')f.properties.set('hakkai:'+f.town.key,JSON.stringify({...f.town.data,goods:42}));if(why==='identity')f.p.id='other';if(why==='move')f.p.location.x=50;if(why==='bell')f.block(f.town.l,'minecraft:air');if(why==='combat')assert.equal(f.war.start(f.town,f.p),true)});if(why==='cancel')f.answers([0,1,1]);await f.run();assert.equal(f.inv.amount(),6,why);for(const x of [2,3,4])assert.equal(f.dim.getBlock({x,y:80,z:0}).typeId,'minecraft:air',why);}
+});
+test('batch stops when an inventory callback changes the ledger and never restores stale village data',async()=>{
+ const f=await batchFixture(),write=f.inv.setItem;let once=true;f.inv.setItem=(i,x)=>{write(i,x);if(once){once=false;f.properties.set('hakkai:'+f.town.key,JSON.stringify({...f.town.data,goods:42}));}};await f.run();assert.equal(f.inv.amount(),6);assert.equal(JSON.parse(f.properties.get('hakkai:'+f.town.key)).goods,42);for(const x of [2,3,4])assert.equal(f.dim.getBlock({x,y:80,z:0}).typeId,'minecraft:air');assert.match(f.notes.at(-1),/停止/);
+});
+test('batch selects one material, caps targets to six, and never adds later candidates',async()=>{
+ const entries=[...Array.from({length:8},(_,i)=>({x:i+2,y:80,z:0,type:'minecraft:oak_planks'})),{x:1,y:80,z:3,type:'minecraft:cobblestone'}],f=await batchFixture({amount:12,entries});f.answers([1,2,0]);await f.run();assert.equal(f.inv.amount(),6);assert.equal(f.read().warDamage.length,3);assert.equal(f.read().warDamage.filter(e=>e.type==='minecraft:cobblestone').length,1);assert.equal(f.read().warDamage.filter(e=>e.type==='minecraft:oak_planks').length,2);
+});
+
+test('repair accepts older village ledgers that use default town fields without overwriting unrelated fields',()=>{
+ const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'},old={goods:50,warDamage:[entry]};f.properties.set('hakkai:'+f.town.key,JSON.stringify(old));f.args.townRecord=t=>({level:0,...t.data});const war=setupVillageWar(f.args),inv=container('minecraft:oak_planks',1);f.block(entry,'minecraft:air');f.p.location={x:0,y:80,z:10};assert.equal(war.repair(f.p,f.town,inv,entry),'repaired');assert.deepEqual(f.read(),{goods:50,warDamage:[]});
+});
+test('batch abandons stale or invalid intermediary menus and does not use creativity as free materials',async()=>{
+ for(const why of ['between','invalid','creative','spectator','unloaded']){const f=await batchFixture();if(why==='invalid')f.answers([99]);if(why==='creative')f.p.getGameMode=()=>GameMode.Creative;if(why==='spectator')f.p.getGameMode=()=>GameMode.Spectator;if(why==='unloaded')f.dim.isChunkLoaded=()=>false;f.after(title=>{if(why==='between'&&title==='§6まとめ修復：件数')f.town.data.goods=49});await f.run();assert.equal(f.inv.amount(),6,why);for(const x of [2,3,4])assert.equal(f.dim.getBlock({x,y:80,z:0}).typeId,'minecraft:air',why);}
+});
+
+test('repair verifies the saved result and does not replace later conflicting records',()=>{
+ for(const why of ['player','record']){const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air'),inv=container('minecraft:oak_planks',1),save=f.args.townSave;let once=true;f.args.townSave=(t,v)=>{save(t,v);if(!once)return;once=false;if(why==='player')f.p.location.x=50;else f.properties.set('hakkai:'+t.key,JSON.stringify({...v,goods:17}));};const war=setupVillageWar(f.args);assert.equal(war.repair(f.p,f.town,inv,entry),'failed',why);assert.equal(b.typeId,'minecraft:air',why);assert.equal(inv.amount(),1,why);if(why==='player')assert.deepEqual(f.read().warDamage,[entry]);else assert.equal(f.read().goods,17);}
+});
+
+test('a failed block rollback does not prevent independent best-effort ledger recovery',()=>{
+ const f=fixture(),entry={x:3,y:80,z:0,type:'minecraft:oak_planks'};f.town.data.warDamage=[entry];f.p.location={x:0,y:80,z:10};const b=f.block(entry,'minecraft:air'),inv=container('minecraft:oak_planks',1),save=f.args.townSave;let loaded=true,once=true;f.dim.isChunkLoaded=q=>q.x===entry.x?loaded:true;f.args.townSave=(t,v)=>{save(t,v);if(once){once=false;loaded=false;}};const war=setupVillageWar(f.args);
+ assert.equal(war.repair(f.p,f.town,inv,entry),'failed');assert.equal(inv.amount(),1);assert.deepEqual(f.read().warDamage,[entry]);assert.equal(b.typeId,'minecraft:oak_planks','unloaded block could not be rolled back');assert.ok(f.reports.length);
+});

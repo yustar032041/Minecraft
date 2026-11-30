@@ -166,22 +166,36 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  }
  function repair(p,t,container,expected){
   try{
-   if(battle||!p?.isValid||p.dimension?.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return 'unavailable';
+   if(battle||!p?.isValid||p.typeId!=='minecraft:player'||typeof p.id!=='string'||!p.id||p.id.length>256||p.dimension?.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return 'unavailable';
    const old=record(t),entries=readDamage(old,t);if(!entries.length)return 'empty';
-   const d=t.d;
+   const d=t.d,key=t.key,bell={...t.l},id=p.id,raw=world.getDynamicProperty('hakkai:'+key),snapshot=JSON.stringify(townRecord(t));
+   const live=()=>!battle&&p.isValid&&p.id===id&&p.typeId==='minecraft:player'&&p.dimension?.id===d.id&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())&&distance(p.location,bell)<24&&t.key===key&&t.d===d&&distance(t.l,bell)===0&&d.isChunkLoaded(bell)&&['minecraft:bell','hakkai:town_bell'].includes(d.getBlock(bell)?.typeId);
+   const context=()=>live()&&world.getDynamicProperty('hakkai:'+key)===raw&&JSON.stringify(townRecord(t))===snapshot;
    for(let i=0;i<entries.length;i++){
-    const target=entries[i];if(!expected||!['x','y','z','type'].every(k=>target[k]===expected[k]))continue;const at={x:target.x,y:target.y,z:target.z};
-    if(!d.isChunkLoaded(at)||!d.getBlock(at)?.isAir)continue;
-    const center={x:at.x+.5,y:at.y+.5,z:at.z+.5};
-    if(d.getPlayers({location:center,maxDistance:1.5}).length||d.getEntities({location:center,maxDistance:1.5}).length)continue;
-    const next={...old,warDamage:entries.filter((_,n)=>n!==i)};
+    const target=entries[i];if(!expected||!['x','y','z','type'].every(k=>target[k]===expected[k]))continue;const at={x:target.x,y:target.y,z:target.z},center={x:at.x+.5,y:at.y+.5,z:at.z+.5};
+    const empty=()=>d.isChunkLoaded(at)&&d.getBlock(at)?.isAir===true&&!d.getPlayers({location:center,maxDistance:1.5}).length&&!d.getEntities({location:center,maxDistance:1.5}).length;
+    if(!context()||!empty()||!context())return 'blocked';
+    const next={...old,warDamage:entries.filter((_,n)=>n!==i)},nextRaw=JSON.stringify(next);let blockAttempted=false,saveAttempted=false;
     const ok=depositToVillage(container,target.type,1,()=>{
-     if(!d.isChunkLoaded(at)||!d.getBlock(at)?.isAir)throw Error('repair location changed');
-     d.getBlock(at).setType(target.type);save(t,next);
+     // Native inventory writes can trigger changes; do not overwrite a new
+     // ledger, new war, changed bell, occupied block or moving player.
+     if(!context()||!empty()||!context())throw Error('repair context changed');
+     const destination=d.getBlock(at);if(!destination?.isAir||!context()||!destination.isAir)throw Error('repair position changed');
+     blockAttempted=true;destination.setType(target.type);
+     if(!context()||!d.isChunkLoaded(at)||d.getBlock(at)?.typeId!==target.type||d.getPlayers({location:center,maxDistance:1.5}).length||d.getEntities({location:center,maxDistance:1.5}).length||!context())throw Error('repair context changed after placement');
+     saveAttempted=true;save(t,next);
+     if(!live()||world.getDynamicProperty('hakkai:'+key)!==nextRaw||!d.isChunkLoaded(at)||d.getBlock(at)?.typeId!==target.type||d.getPlayers({location:center,maxDistance:1.5}).length||d.getEntities({location:center,maxDistance:1.5}).length||!live()||world.getDynamicProperty('hakkai:'+key)!==nextRaw)throw Error('repair save not confirmed');
     },report,()=>{
-     if(!d.isChunkLoaded(at))throw Error('repair location unloaded during rollback');
-     const current=d.getBlock(at);if(current?.typeId===target.type)current.setType('minecraft:air');else if(!current?.isAir)throw Error('repair position changed during rollback');
-     save(t,old);
+     let failure;
+     try{if(blockAttempted){
+      if(!d.isChunkLoaded(at))throw Error('repair location unloaded during rollback');
+      const current=d.getBlock(at);if(current?.typeId===target.type)current.setType('minecraft:air');else if(!current?.isAir)throw Error('repair position changed during rollback');
+     }}catch(err){failure=err;}
+     // Only undo our own durable write. Never overwrite a different later
+     // ledger when validation failed before writing or a callback changed it.
+     // Even if block rollback failed, independently attempt ledger recovery.
+     try{if(saveAttempted&&world.getDynamicProperty('hakkai:'+key)===nextRaw)save(t,old);}catch(err){failure??=err;}
+     if(failure)throw failure;
     });
     return ok?'repaired':'failed';
    }

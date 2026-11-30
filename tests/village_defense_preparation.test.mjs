@@ -63,8 +63,8 @@ test('all entry points are exposed after existing stable menu choices',()=>{
 
 test('the real village war menu routes all three new actions without changing old indexes',async()=>{
  const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
- for(const [choice,name] of [[10,'planning'],[11,'batch'],[12,'survey']]){
-  const f=fixture(),calls=[];const c={world:f.world,townRecord:f.ctx.townRecord,villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0},form:async()=>choice,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>false,showDefensePlanning:()=>calls.push('planning'),prepareDefenseBatch:()=>calls.push('batch'),showDefenseDamageSurvey:()=>calls.push('survey')};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.town);assert.deepEqual(calls,[name]);
+ for(const [choice,name] of [[10,'planning'],[11,'batch'],[12,'survey'],[13,'recovery']]){
+  const f=fixture(),calls=[];const c={world:f.world,townRecord:f.ctx.townRecord,villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0},form:async()=>choice,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>false,space:()=>f.container,showDefensePlanning:()=>calls.push('planning'),prepareDefenseBatch:()=>calls.push('batch'),showDefenseDamageSurvey:()=>calls.push('survey'),restoreDefenseBatch:()=>calls.push('recovery')};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.town);assert.deepEqual(calls,[name]);
  }
 });
 test('spectators, creative players, missing bell and corrupt fields cannot spend shared resources',async()=>{
