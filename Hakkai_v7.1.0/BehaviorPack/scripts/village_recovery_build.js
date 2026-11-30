@@ -7,21 +7,33 @@ const ground=new Set(['minecraft:grass_block','minecraft:dirt','minecraft:coarse
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const solid=b=>Boolean(b&&ground.has(b.typeId)&&!b.isLiquid&&!b.isWaterlogged);
 const coord=a=>a&&['x','y','z'].every(k=>Number.isSafeInteger(a[k])&&Math.abs(a[k])<30000000);
-export function recoveryBlueprint(kind){
+export function recoveryBlueprint(kind,version=2){
+ if(![1,2].includes(version))throw Error('invalid blueprint version');
  if(!['shelter','farm','lighting'].includes(kind))throw Error('invalid recovery kind');
  const blocks=[];
  for(let x=0;x<5;x++)for(let z=0;z<5;z++)blocks.push({x,y:1,z,type:kind==='shelter'?'minecraft:oak_planks':'minecraft:cobblestone'});
  if(kind==='shelter'){
   for(let y=2;y<=3;y++)for(let x=0;x<5;x++)for(let z=0;z<5;z++)if((x===0||x===4||z===0||z===4)&&!(z===0&&x===2))blocks.push({x,y,z,type:y===3&&((x===0||x===4)&&z===2)?'minecraft:glass':'minecraft:oak_planks'});
-  for(let x=0;x<5;x++)for(let z=0;z<5;z++)blocks.push({x,y:4,z,type:'minecraft:oak_planks'});
+  for(let x=0;x<5;x++)for(let z=0;z<5;z++)blocks.push({x,y:4,z,type:version===2&&x===2&&z===2?'minecraft:glowstone':'minecraft:oak_planks'});
  }else if(kind==='farm'){
   // Raised empty beds, not farmland/crops: no fluid or block states to overwrite.
   for(let x=1;x<4;x++)for(let z=1;z<4;z++)blocks.push({x,y:2,z,type:'minecraft:dirt'});
+  if(version===2)for(const [x,z] of [[0,0],[0,4],[4,0],[4,4]])for(let y=2;y<=3;y++)blocks.push({x,y,z,type:y===3?'minecraft:glowstone':'minecraft:cobblestone'});
  }else{
   for(const [x,z] of [[0,0],[0,4],[4,0],[4,4]])for(let y=2;y<=4;y++)blocks.push({x,y,z,type:y===4?'minecraft:glass':'minecraft:cobblestone'});
-  for(let y=2;y<=4;y++)blocks.push({x:2,y,z:2,type:y===4?'minecraft:glass':'minecraft:cobblestone'});
+  for(let y=2;y<=4;y++)blocks.push({x:2,y,z:2,type:y===4?(version===2?'minecraft:glowstone':'minecraft:glass'):'minecraft:cobblestone'});
  }
  return blocks;
+}
+// Only actual village-war casualties count. The last ten battle results are
+// retained by village_war; reject conflicting/corrupt copies rather than
+// guessing, and never infer deaths from the present population.
+export function recoveryResidentLimit(data,project){
+ if(!project||project.state!=='complete'||!Number.isSafeInteger(project.battleId)||project.battleId<1)return 0;
+ const h=data.warHistory;if(h!==undefined&&(!Array.isArray(h)||h.length>10))return 0;
+ const matches=[data.warLast,...(h??[])].filter(x=>x?.id===project.battleId);
+ if(!matches.length||matches.some(x=>x.outcome!==project.outcome||!Number.isSafeInteger(x.losses)||x.losses<0||x.losses!==matches[0].losses))return 0;
+ return Math.min(2,matches[0].losses);
 }
 export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}}){
  const raw=t=>world.getDynamicProperty('hakkai:'+t.key);
@@ -29,9 +41,9 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
  const allowed=(p,t)=>p?.isValid&&p.typeId==='minecraft:player'&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24;
  function state(data,t){
   const s=data.lifeRecoveryBuild;if(s===undefined)return;
-  if(!s||s.v!==1||!Number.isSafeInteger(s.battleId)||s.battleId<1||!coord(s.at)||dist(s.at,t.l)>20||!['shelter','farm','lighting'].includes(s.kind)||!Number.isInteger(s.index)||s.index<0||s.index>recoveryBlueprint(s.kind).length||!Number.isInteger(s.residentLimit)||s.residentLimit<0||s.residentLimit>2||!Number.isInteger(s.residentUsed)||s.residentUsed<0||s.residentUsed>s.residentLimit||typeof s.enabled!=='boolean')throw Error('invalid recovery construction');
+  if(!s||![1,2].includes(s.v)||!Number.isSafeInteger(s.battleId)||s.battleId<1||!coord(s.at)||dist(s.at,t.l)>20||!['shelter','farm','lighting'].includes(s.kind)||!Number.isInteger(s.index)||s.index<0||s.index>recoveryBlueprint(s.kind,s.v).length||!Number.isInteger(s.residentLimit)||s.residentLimit<0||s.residentLimit>2||!Number.isInteger(s.residentUsed)||s.residentUsed<0||s.residentUsed>s.residentLimit||typeof s.enabled!=='boolean')throw Error('invalid recovery construction');
   if(s.abandoned!==undefined&&typeof s.abandoned!=='boolean'||s.abandoned&&(s.enabled||s.pending!==undefined))throw Error('invalid construction abandonment');
-  if(s.pending!==undefined&&(!Number.isInteger(s.pending)||s.pending!==s.index||s.pending>=recoveryBlueprint(s.kind).length||s.enabled))throw Error('invalid construction intent');
+  if(s.pending!==undefined&&(!Number.isInteger(s.pending)||s.pending!==s.index||s.pending>=recoveryBlueprint(s.kind,s.v).length||s.enabled))throw Error('invalid construction intent');
   return s;
  }
  const write=(t,old,expected,next)=>{
@@ -39,36 +51,66 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
   const json=JSON.stringify(next);save(t,next);
   if(raw(t)!==json||JSON.stringify(read(t))!==json||!live(t))throw Error('construction save uncertain');
  };
- function clearArea(d,at,blue,index){
+ // Return only the first obstruction, without loading chunks or modifying them.
+ // Completed gardens may be tilled and planted by players; growth and moisture
+ // states are deliberately not part of the durable structure snapshot.
+ function areaIssue(d,at,blue,index,garden=false){
   const built=new Map(blue.slice(0,index).map(b=>[`${b.x},${b.y},${b.z}`,b.type]));
   for(let x=0;x<5;x++)for(let z=0;z<5;z++){
-   const floor={x:at.x+x,y:at.y,z:at.z+z};if(!d.isChunkLoaded(floor)||!solid(d.getBlock(floor)))return false;
+   const floor={x:at.x+x,y:at.y,z:at.z+z};
+   if(!d.isChunkLoaded(floor))return {code:'unloaded',at:floor};
+   if(!solid(d.getBlock(floor)))return {code:'floor',at:floor};
    for(let y=1;y<=4;y++){
-    const pos={x:floor.x,y:at.y+y,z:floor.z};if(!d.isChunkLoaded(pos))return false;
-    const b=d.getBlock(pos),expected=built.get(`${x},${y},${z}`);if(!b||(expected?b.typeId!==expected:!b.isAir))return false;
+    const pos={x:floor.x,y:at.y+y,z:floor.z};if(!d.isChunkLoaded(pos))return {code:'unloaded',at:pos};
+    const b=d.getBlock(pos),expected=built.get(`${x},${y},${z}`);
+    if(!b)return {code:'unloaded',at:pos};
+    const bed=garden&&x>=1&&x<=3&&z>=1&&z<=3;
+    if(bed&&y===2&&expected==='minecraft:dirt'&&b.typeId==='minecraft:farmland')continue;
+    if(bed&&y===3&&!expected&&(b.isAir||['minecraft:wheat','minecraft:carrots','minecraft:potatoes','minecraft:beetroot'].includes(b.typeId)))continue;
+    if(expected?b.typeId!==expected:!b.isAir)return {code:expected?'modified':'occupied_block',at:pos,expected:expected??'minecraft:air',actual:b.typeId};
    }
   }
-  return true;
  }
+ const clearArea=(d,at,blue,index,garden=false)=>!areaIssue(d,at,blue,index,garden);
  function safe(t,at){
   const center={x:at.x+2.5,y:at.y+2,z:at.z+2.5};
   return !t.d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)&&!t.d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid)&&!t.d.getEntities({location:center,maxDistance:5}).some(e=>e.isValid)&&!t.d.getPlayers({location:center,maxDistance:5}).some(e=>e.isValid);
+ }
+ function inspect(t){
+  try{
+   const data=read(t),s=state(data,t);if(!s)return {state:'missing'};
+   const blue=recoveryBlueprint(s.kind,s.v),result={state:s.abandoned?'abandoned':s.pending!==undefined?'pending':s.index===blue.length?'complete':s.enabled?'building':'paused',index:s.index,total:blue.length,at:{...s.at},kind:s.kind,version:s.v,battleId:s.battleId,residentUsed:s.residentUsed,residentLimit:s.residentLimit,issues:[]};
+   // A bounded view of loaded nearby villagers, not a population census.
+   result.nearbyVillagers=t.d.getEntities({families:['villager'],location:t.l,maxDistance:23,closest:65}).filter(e=>e.isValid&&['minecraft:villager','minecraft:villager_v2'].includes(e.typeId)).length;
+   if(s.index<blue.length){const b=blue[s.index];result.next={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z,type:b.type};}
+   if(busy()||data.warBattle!==undefined)result.issues.push({code:'battle'});
+   if(!t.d.isChunkLoaded(t.l))result.issues.push({code:'bell_unloaded'});
+   else if(!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId))result.issues.push({code:'bell_missing'});
+   if(!t.d.getPlayers({location:t.l,maxDistance:32}).some(p=>p.isValid))result.issues.push({code:'unattended'});
+   const center={x:s.at.x+2.5,y:s.at.y+2,z:s.at.z+2.5};
+   if(t.d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)||t.d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid))result.issues.push({code:'monster'});
+   if(t.d.getEntities({location:center,maxDistance:5}).some(e=>e.isValid)||t.d.getPlayers({location:center,maxDistance:5}).some(e=>e.isValid))result.issues.push({code:'entities'});
+   let index=s.index;
+   if(s.pending!==undefined){const b=blue[s.index],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};if(t.d.isChunkLoaded(pos)&&t.d.getBlock(pos)?.typeId===b.type)index++;}
+   const issue=areaIssue(t.d,s.at,blue,index,s.kind==='farm'&&s.index===blue.length);if(issue)result.issues.push(issue);
+   return result;
+  }catch(e){report('復興建設点検',e);return {state:'error',issues:[{code:'error'}]};}
  }
  function register(p,t,at,expected){
   try{
    if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
    const data=read(t),project=readRecoveryProject(data),old=state(data,t);
-   if(!project||project.state!=='complete'||old?.battleId===project.battleId||old&&!old.abandoned&&old.index<recoveryBlueprint(old.kind).length)return 'project';
+   if(!project||project.state!=='complete'||old?.battleId===project.battleId||old&&!old.abandoned&&old.index<recoveryBlueprint(old.kind,old.v).length)return 'project';
    const blue=recoveryBlueprint(project.kind);if(!clearArea(t.d,at,blue,0)||!safe(t,at))return 'blocked';
-   const last=data.warLast,limit=last?.id===project.battleId&&Number.isSafeInteger(last.losses)&&last.losses>=0?Math.min(2,last.losses):0;
-   const next={...data,lifeRecoveryBuild:{v:1,battleId:project.battleId,kind:project.kind,at:{...at},index:0,enabled:true,residentLimit:limit,residentUsed:0}};
+   const limit=recoveryResidentLimit(data,project);
+   const next={...data,lifeRecoveryBuild:{v:2,battleId:project.battleId,kind:project.kind,at:{...at},index:0,enabled:true,residentLimit:limit,residentUsed:0}};
    write(t,data,expected,next);return 'ok';
   }catch(e){report('復興建設登録',e);return 'error';}
  }
  function tick(t){
   try{
    if(!live(t))return 'busy';const data=read(t),s=state(data,t);if(!s?.enabled)return 'disabled';
-   const blue=recoveryBlueprint(s.kind);if(s.index>=blue.length)return 'complete';
+   const blue=recoveryBlueprint(s.kind,s.v);if(s.index>=blue.length)return 'complete';
    if(!t.d.getPlayers({location:t.l,maxDistance:32}).some(p=>p.isValid)||!safe(t,s.at)||!clearArea(t.d,s.at,blue,s.index))return 'blocked';
    const b=blue[s.index],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z},expected=raw(t);
    // Persist the next index first. An interrupted write is resolved only if the
@@ -83,7 +125,7 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
  }
  function resume(p,t,expected){
   try{
-   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return 'blocked';const data=read(t),s=state(data,t);if(!s)return 'missing';if(s.abandoned)return 'blocked';const blue=recoveryBlueprint(s.kind),i=s.pending;
+   if(!allowed(p,t)||!live(t)||raw(t)!==expected)return 'blocked';const data=read(t),s=state(data,t);if(!s)return 'missing';if(s.abandoned)return 'blocked';const blue=recoveryBlueprint(s.kind,s.v),i=s.pending;
    if(i!==undefined){
     if(i!==s.index||i>=blue.length)throw Error('invalid pending construction');
     const b=blue[i],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};if(!t.d.isChunkLoaded(pos))return 'blocked';
@@ -102,8 +144,8 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
  function spawn(p,t,at,expected){
   try{
    if(!coord(at)||dist(at,t.l)>20||!allowed(p,t)||dist(p.location,at)>7||!live(t)||raw(t)!==expected)return 'changed';
-   const data=read(t),s=state(data,t);if(!s||s.abandoned||s.index!==recoveryBlueprint(s.kind).length||s.residentUsed>=s.residentLimit)return 'limit';
-   if(!clearArea(t.d,s.at,recoveryBlueprint(s.kind),s.index))return 'blocked';
+   const data=read(t),s=state(data,t);if(!s||s.abandoned||s.index!==recoveryBlueprint(s.kind,s.v).length||s.residentUsed>=s.residentLimit)return 'limit';
+   if(!clearArea(t.d,s.at,recoveryBlueprint(s.kind,s.v),s.index,s.kind==='farm'))return 'blocked';
    const d=t.d,center={x:at.x+.5,y:at.y+1,z:at.z+.5};
    const clear=()=>{
     if(!live(t)||d.getEntities({families:['monster'],location:t.l,maxDistance:28}).some(e=>e.isValid)||d.getEntities({families:['monster'],location:center,maxDistance:28}).some(e=>e.isValid)||d.getEntities({location:center,maxDistance:2.5}).some(e=>e.isValid)||d.getPlayers({location:center,maxDistance:2.5}).some(e=>e.isValid))return false;
@@ -114,9 +156,9 @@ export function setupRecoveryBuild({world,read,save,busy=()=>false,report=()=>{}
    // At-most-once: consume the allowance before spawn. If a native write or
    // spawn fails ambiguously, no automatic retry/refund can duplicate people.
    const next={...data,lifeRecoveryBuild:{...s,residentUsed:s.residentUsed+1}};write(t,data,expected,next);
-   if(raw(t)!==JSON.stringify(next)||!allowed(p,t)||!clear()||!clearArea(t.d,s.at,recoveryBlueprint(s.kind),s.index))return 'spent';
+   if(raw(t)!==JSON.stringify(next)||!allowed(p,t)||!clear()||!clearArea(t.d,s.at,recoveryBlueprint(s.kind,s.v),s.index,s.kind==='farm'))return 'spent';
    d.spawnEntity('minecraft:villager_v2',center);return 'ok';
   }catch(e){report('復興住人受入',e);return 'uncertain';}
  }
- return {register,tick,resume,pause,abandon,spawn,status:t=>state(read(t),t)};
+ return {register,tick,resume,pause,abandon,spawn,inspect,status:t=>state(read(t),t)};
 }

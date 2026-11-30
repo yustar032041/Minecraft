@@ -5296,7 +5296,7 @@ function warSelectionHit(p,at,dimension){
  menu(p,async p=>{
   if(pick.kind==='recoveryBuild'||pick.kind==='recoveryResident'){
    const building=pick.kind==='recoveryBuild',t=pick.town;
-   const answer=await form(p,building?'§6ここに復興施設を建てる？':'§6ここに新しい村人を迎える？',building?`${at.x}, ${at.y}, ${at.z} を北西の床として5×5、高さ4の空き空間に順次設置します。地面は残します。周囲に人や生物がいると止まります。寄付の完成特典であり追加の現物消費はありません。保護アドオン非対応。途中停止・再開・中止ができますが設置済みブロックは残り、同じ戦争で別の場所には建て直せません。バックアップと村の皆の了承が必要です。`:`${at.x}, ${at.y}, ${at.z} の上に新しい村人を1人出現させます。元の名前・取引・持ち物・個体IDは戻りません。安全検査が必要です。処理失敗時も枠を消費する場合があり、自動再試行しません。`,[['了承する'],['戻る']]);
+   const answer=await form(p,building?'§6ここに復興施設を建てる？':'§6ここに新しい村人を迎える？',building?`${at.x}, ${at.y}, ${at.z} を北西の床として5×5、高さ4の空き空間に順次設置します。地面は残します。周囲に人や生物がいると止まります。寄付の完成特典として建材とグロウストーンを新たに設置し、追加の現物消費はありません。以前の施設に残る住人受入枠は失われます。保護アドオン非対応。途中停止・再開・中止ができますが設置済みブロックは残り、同じ戦争で別の場所には建て直せません。バックアップと村の皆の了承が必要です。`:`${at.x}, ${at.y}, ${at.z} の上に新しい村人を1人出現させます。元の名前・取引・持ち物・個体IDは戻りません。安全検査が必要です。処理失敗時も枠を消費する場合があり、自動再試行しません。`,[['了承する'],['戻る']]);
    if(answer!==0||!p.isValid||p.dimension.id!==dimension||dist(p.location,at)>7||dist(p.location,t.l)>=24)return;
    const result=building?recoveryBuild.register(p,t,at,pick.expected):recoveryBuild.spawn(p,t,at,pick.expected);
    return notice(p,result==='ok'?(building?'§a復興施設の建設を開始しました。空間から離れてください':'§a新しい村人を迎えました'):`§e実行できません（${result}）。場所・危険・記録を確認してください。枠消費が不明な場合は台帳を確認してください`);
@@ -5327,11 +5327,22 @@ async function outpostMenu(p){
  const answer=await form(p,'§4敵拠点に遠征しますか？',`${WAR_FACTIONS[c.faction]}の守備隊が2陣で現れます。同時最大3体。村に備蓄15、同じ軍勢の自律襲撃を2日間遅らせます。実際に敵と戦います。遠征中断時は再挑戦できます。`,[['§c守備隊に挑戦'],['戻る']]);
  if(answer===0&&p.isValid&&p.dimension.id===c.dimension&&dist(p.location,c.at)<=12){try{const current=villageOutpost.load();if(current?.id!==c.id||current.phase!=='ready')return notice(p,'§e拠点の状態が変わりました');notice(p,villageOutpost.start(p)?'§c遠征開始！':'§e遠征を開始できません');}catch(err){report('遠征開始',err);}}
 }
+async function recoveryBuildInspection(p,t,near){
+ const result=recoveryBuild.inspect(t);if(!near())return;
+ if(result.state==='missing')return simple(p,'復興施設の点検','まだ施設は登録されていません。');
+ if(result.state==='error')return simple(p,'復興施設の点検','記録や周囲の状態を読めません。記録を確認してください。');
+ const label={building:'建設中',paused:'停止中',pending:'途中の設置を要確認',complete:'完成',abandoned:'中止'};
+ const names={battle:'戦闘中または前の戦争の処理待ち',bell_unloaded:'鐘が未読込',bell_missing:'登録した鐘がありません',unattended:'鐘の32ブロック以内に人がいません',monster:'鐘か施設の28ブロック以内に敵対生物',entities:'施設の周囲5ブロック以内に人または生物等',unloaded:'この地点が未読込',floor:'この地点の床が対応外・水浸し',modified:'設置済み部分が変更されています',occupied_block:'空けるべき空間が塞がっています'};
+ const issues=result.issues.map(i=>`${names[i.code]??i.code}${i.at?`：${i.at.x}, ${i.at.y}, ${i.at.z}`:''}${i.actual?`（現在 ${i.actual}／必要 ${i.expected}）`:''}`);
+ const next=result.next?`次の建材：${result.next.type}（${result.next.x}, ${result.next.y}, ${result.next.z}）`:'設置する建材はありません。';
+ await form(p,'§b復興施設の点検',`戦争 #${result.battleId}｜${label[result.state]}｜設計${result.version}\n進捗 ${result.index}/${result.total}｜起点 ${result.at.x}, ${result.at.y}, ${result.at.z}\n${next}\n住人受入 ${result.residentUsed}/${result.residentLimit}｜鐘から23ブロック以内の読込中の村人 ${result.nearbyVillagers>=65?'65人以上':result.nearbyVillagers+'人'}\n\n【現在の確認】\n${issues.length?issues.join('\n'):'建設場所の妨げは検出されませんでした。'}\n\nこの画面は表示時点の読込済み範囲だけを点検します。人数は村全体の人口ではなく、受入上限にも影響しません。場所や戦況は変わり、安全や出現を保証しません。途中の設置は「再開・途中を確認」で確認します。完成した菜園の耕地と作物は許容しますが、自動栽培や水の供給はありません。`,[['戻る']]);
+}
 async function recoveryBuildMenu(p,t,near){
  let s,data;try{data=freshWarTown(t);s=recoveryBuild.status(t);}catch(err){report('復興建設状況',err);return notice(p,'§e復興建設の記録を読めません');}
- const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
- const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。最新戦争が異なる場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止']]);
+ const expected=world.getDynamicProperty(ns+t.key),project=data.lifeRecoveryProject,info=s?`戦争 #${s.battleId}｜建設 ${s.index}/${recoveryBlueprint(s.kind,s.v).length}｜${s.abandoned?'中止':s.enabled?'稼働':'停止'}${s.pending!==undefined?'（途中の設置を要確認）':''}｜住人の受入 ${s.residentUsed}/${s.residentLimit}`:'未登録';
+ const choice=await form(p,'§6復興施設・住人',`${info}\n共同事業：${project?.state==='complete'?`#${project.battleId} 完了`:'未完了'}\n\n共同事業完了後、選択した平地に施設を少しずつ造ります。住まいは小屋、畑は空の菜園台、帰り道はガラスの目印です。新設の施設には光源も付きます。畑の耕作・水・種は各自で用意してください。建材は寄付済みの完成特典で、備蓄も追加で使いません。戦争・危険・占有・変更・未読込で停止。施設が完成した後、同じ戦争の敵による村人被害の記録を上限に最大2人、新しい村人を1人ずつ迎えられます。該当記録が直近または戦績10件に残らない・矛盾する場合は0人。施設や枠を次の事業で引き継ぎません。保護アドオン非対応。`,[['施設の場所を選ぶ'],['建設を停止'],['建設を再開・途中を確認'],['新しい村人の場所を選ぶ'],['戻る'],['§c建設・住人の受入を中止'],['§b施設の点検']]);
  if(!near())return;
+ if(choice===6)return recoveryBuildInspection(p,t,near);
  if(world.getDynamicProperty(ns+t.key)!==expected)return notice(p,'§e村の記録が変わりました。開き直してください');
  if(choice===1)return notice(p,recoveryBuild.pause(p,t,expected)?'§e建設を停止しました。設置済みのブロックは残ります':'§e停止できません');
  if(choice===2)return notice(p,recoveryBuild.resume(p,t,expected)==='ok'?'§a建設を再開しました':'§e再開できません。場所・危険・途中の設置を確認してください');

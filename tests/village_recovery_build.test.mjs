@@ -62,3 +62,58 @@ test('stale management screens and persisted interrupted wars cannot alter a bui
 test('monsters close to the site but outside the bell radius block construction',()=>{
  const f=fixture();f.register();f.monsters([{location:{x:34,y:80,z:2},isValid:true}]);assert.equal(f.api.tick(f.t),'blocked');assert.equal(f.api.status(f.t).index,0);
 });
+test('new blueprints have working light sources; previous versions stay byte-for-byte structurally distinct',()=>{
+ assert.equal(recoveryBlueprint('shelter',1).filter(b=>b.type==='minecraft:glowstone').length,0);
+ assert.equal(recoveryBlueprint('shelter',2).filter(b=>b.type==='minecraft:glowstone').length,1);
+ assert.equal(recoveryBlueprint('farm',1).length,34);
+ assert.equal(recoveryBlueprint('farm',2).filter(b=>b.type==='minecraft:glowstone').length,4);
+ assert.equal(recoveryBlueprint('lighting',1).filter(b=>b.type==='minecraft:glowstone').length,0);
+ assert.equal(recoveryBlueprint('lighting',2).filter(b=>b.type==='minecraft:glowstone').length,1);
+ assert.throws(()=>recoveryBlueprint('farm',3));
+});
+test('legacy build in progress resumes with its original blueprint and no new lights',()=>{
+ for(const kind of ['shelter','farm','lighting']){
+  const f=fixture(kind);f.register();const old=recoveryBlueprint(kind,1),count=old.length-1;
+  for(const b of old.slice(0,count))f.blocks.set(f.key({x:at.x+b.x,y:at.y+b.y,z:at.z+b.z}),b.type);
+  f.save({...f.t.data,lifeRecoveryBuild:{...f.t.data.lifeRecoveryBuild,v:1,index:count}});
+  assert.equal(f.api.inspect(f.t).total,old.length);assert.equal(f.api.tick(f.t),'placed');assert.equal(f.api.tick(f.t),'complete');assert.equal(f.api.status(f.t).v,1);
+  assert.equal([...f.blocks.values()].filter(id=>id==='minecraft:glowstone').length,0);
+ }
+});
+test('completed gardens permit ordinary cultivation but reject dangerous or unexpected changes',()=>{
+ for(const version of [1,2]){
+  const f=fixture('farm',1);f.register();if(version===1)f.save({...f.t.data,lifeRecoveryBuild:{...f.t.data.lifeRecoveryBuild,v:1}});finish(f);
+  const soil=f.key({x:9,y:81,z:1}),crop=f.key({x:9,y:82,z:1});f.blocks.set(soil,'minecraft:farmland');f.blocks.set(crop,'minecraft:wheat');
+  assert.equal(f.api.inspect(f.t).issues.length,0);f.p.location={x:16,y:80,z:-4};assert.equal(f.api.spawn(f.p,f.t,spawnAt,f.raw()),'ok');
+  f.blocks.set(crop,'minecraft:chest');assert.equal(f.api.inspect(f.t).issues.find(x=>x.code==='occupied_block')?.at.y,82);
+ }
+ const f=fixture('farm');f.register();f.blocks.set(f.key({x:9,y:81,z:1}),'minecraft:farmland');assert.equal(f.api.tick(f.t),'blocked');
+});
+test('read-only inspection reports precise causes and pending recovery without modifying world or ledger',()=>{
+ const f=fixture();assert.equal(f.api.inspect(f.t).state,'missing');f.register();let r=f.api.inspect(f.t);assert.equal(r.state,'building');assert.deepEqual(r.next,{x:8,y:80,z:0,type:'minecraft:oak_planks'});
+ f.blocks.set(f.key({x:8,y:80,z:0}),'minecraft:chest');f.monsters([{location:bell,isValid:true}]);const before=f.raw(),blocks=JSON.stringify([...f.blocks]);r=f.api.inspect(f.t);
+ assert.ok(r.issues.some(i=>i.code==='monster'));assert.deepEqual(r.issues.find(i=>i.code==='occupied_block'),{code:'occupied_block',at:{x:8,y:80,z:0},expected:'minecraft:air',actual:'minecraft:chest'});assert.equal(f.raw(),before);assert.equal(JSON.stringify([...f.blocks]),blocks);
+ f.blocks.delete(f.key({x:8,y:80,z:0}));f.monsters([]);f.failBlock('after');f.api.tick(f.t);r=f.api.inspect(f.t);assert.equal(r.state,'pending');assert.equal(r.issues.length,0);assert.equal(f.api.resume(f.p,f.t,f.raw()),'ok');
+});
+test('inspection handles unloaded and changed floors, incomplete wars and corrupted versions safely',()=>{
+ const f=fixture();f.register();f.blocks.set(f.key({x:8,y:79,z:0}),'minecraft:water');assert.equal(f.api.inspect(f.t).issues[0].code,'floor');f.blocks.delete(f.key({x:8,y:79,z:0}));f.unloaded(true);assert.ok(f.api.inspect(f.t).issues.some(i=>i.code==='unloaded'));f.unloaded(false);f.save({...f.t.data,warBattle:{id:9}});assert.ok(f.api.inspect(f.t).issues.some(i=>i.code==='battle'));f.t.data.lifeRecoveryBuild.v=999;assert.equal(f.api.inspect(f.t).state,'error');
+});
+test('past shared project can use consistent matching bounded war history for resident allowance',()=>{
+ const f=fixture('farm',0);f.t.data.warLast={id:2,outcome:'victory',losses:9};f.t.data.warHistory=[{id:1,outcome:'victory',losses:2},{id:2,outcome:'victory',losses:9}];assert.equal(f.register(),'ok');assert.equal(f.api.status(f.t).residentLimit,2);
+ for(const history of [[{id:1,outcome:'defeat',losses:2}],[{id:1,outcome:'victory',losses:2},{id:1,outcome:'victory',losses:1}],[{id:1,outcome:'victory',losses:-1}],Array.from({length:11},()=>({id:1,outcome:'victory',losses:2}))]){const g=fixture('farm');g.t.data.warLast={id:2,outcome:'victory',losses:2};g.t.data.warHistory=history;assert.equal(g.register(),'ok');assert.equal(g.api.status(g.t).residentLimit,0);}
+ const no=fixture('farm');no.t.data.warLast={id:2,outcome:'victory',losses:2};assert.equal(no.register(),'ok');assert.equal(no.api.status(no.t).residentLimit,0);
+});
+test('inspection counts only nearby loaded valid vanilla villagers and does not change the allowance',()=>{
+ const f=fixture('farm',2);f.register();f.others([{typeId:'minecraft:villager_v2',isValid:true,location:{x:1,y:80,z:0}},{typeId:'minecraft:villager',isValid:true,location:{x:2,y:80,z:0}},{typeId:'minecraft:villager_v2',isValid:false,location:{x:3,y:80,z:0}},{typeId:'minecraft:villager_v2',isValid:true,location:{x:60,y:80,z:0}},{typeId:'minecraft:cow',isValid:true,location:{x:4,y:80,z:0}}]);
+ const r=f.api.inspect(f.t);assert.equal(r.nearbyVillagers,2);assert.equal(r.residentLimit,2);assert.equal(f.api.status(f.t).residentUsed,0);
+});
+test('legacy pending intent reconciles the original block, not the new light source',()=>{
+ const f=fixture('lighting');f.register();const old=recoveryBlueprint('lighting',1),i=old.length-1;
+ for(const b of old.slice(0,i))f.blocks.set(f.key({x:at.x+b.x,y:at.y+b.y,z:at.z+b.z}),b.type);
+ const target=old[i],targetKey=f.key({x:at.x+target.x,y:at.y+target.y,z:at.z+target.z});f.blocks.set(targetKey,target.type);
+ f.save({...f.t.data,lifeRecoveryBuild:{...f.t.data.lifeRecoveryBuild,v:1,index:i,pending:i,enabled:false}});
+ assert.equal(f.api.inspect(f.t).state,'pending');assert.equal(f.api.resume(f.p,f.t,f.raw()),'ok');assert.equal(f.api.tick(f.t),'complete');assert.equal(f.blocks.get(targetKey),'minecraft:glass');
+});
+test('inspection screen is connected with a non-mutating read and legacy-aware progress',async()=>{
+ const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===6\)return recoveryBuildInspection/);assert.match(main,/recoveryBuild\.inspect\(t\)/);assert.match(main,/recoveryBlueprint\(s.kind,s.v\)/);
+});
