@@ -1,5 +1,7 @@
 import {Difficulty,GameMode} from '@minecraft/server';
 import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
+import {DEPTHS_PERSONAL_KEY,readDepthsPersonal,showDepthsGallery} from './depths_discoveries.js';
+export {DEPTHS_PERSONAL_KEY} from './depths_discoveries.js';
 
 // Player-built, opt-in three-floor expedition. Lodestones identify actual
 // rooms in the existing Overworld; no terrain or dimension is created. The
@@ -7,9 +9,6 @@ import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 // restart interrupts instead of awarding a win for enemies that disappeared.
 export const DEPTHS_KEY='hakkai:kingdom_depths_v1';
 export const DEPTHS_TAG='hakkai_depths_enemy';
-// Personal, world-wide floor history. It is not proof of damage dealt and does
-// not grant inventory rewards. A monotonic bitset makes repeat writes safe.
-export const DEPTHS_PERSONAL_KEY='hakkai:depths_personal_v1';
 const SERIAL='hakkai:kingdom_depths_serial_v1';
 export const DEPTHS_ENEMY_TYPES=Object.freeze(['hakkai:depths_entrance_warden','hakkai:depths_corridor_stalker','hakkai:depths_abyss_guardian']);
 const LEVELS=Object.freeze([
@@ -91,7 +90,7 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    }catch(err){if(e)removeOrphan(e);report('地下遠征の召喚',err);return false;}finally{spawning=false;}
   }return false;
  }
- function personalBits(p){const raw=p.getDynamicProperty(DEPTHS_PERSONAL_KEY),n=raw===undefined?0:raw;if(!Number.isInteger(n)||n<0||n>7)throw Error('invalid personal depths record');return n;}
+ const personalBits=readDepthsPersonal;
  function recordVictors(f){
   // Called only after the shared floor is verifiably committed. Best effort:
   // player properties and the world record cannot be committed atomically.
@@ -162,8 +161,9 @@ export function setupKingdomDepths({world,system,form,safeNear,getTown,readTown,
    if(answer===1&&first.owner===p.id&&!fight&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw){const confirm=await form(p,'登録を解除？','階層登録だけを消します。部屋と磁石は残ります。',[['解除'],['戻る']]);if(confirm===0&&validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&!fight){save(undefined);notice(p,'§a遠征の登録を解除しました');}}return;}
   const floor=first.cleared,where=first.floors[floor],status=first.phase==='complete'?'全3層突破':`${LEVELS[floor].name}：${where.x}, ${where.y}, ${where.z}`;
   const displayedFight=fight;
-  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。階層固有の守り手が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退'],['自分の遠征記録']]);
+  const answer=await form(p,'§c地下遠征',`${status}\nクリア ${floor}/3。各階の磁石まで歩き、順番に挑戦します。階層固有の守り手が最大3体ずつ実際に出現し、周囲の人・建物や村人に被害が起こり得ます。読込済みの村人が近いと開始できません。敵が出現できる床と空間が必要です。戦闘中はこの階の磁石で協力参加・辞退できます。全員の了承とバックアップが必要です。`,[['§cこの階層に挑戦'],['登録を解除'],['新しい遠征を始める'],['§e戦闘を中断'],['戻る'],['階層と戦況を確認'],['協力参加・辞退'],['自分の遠征記録'],['発見資料の図鑑']]);
   if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;
+  if(answer===8)return await showDepthsGallery(p,{form,notice,eligible:()=>validPlayer(p,at)&&world.getDynamicProperty(DEPTHS_KEY)===raw&&charterSame(first)});
   if(answer===7){
    const bits=personalBits(p),rows=LEVELS.map((level,i)=>`${bits&(1<<i)?'§a◆ 記録済み':'§7◇ 未記録'}｜${level.name}`).join('\n');
    if(!validPlayer(p,at)||world.getDynamicProperty(DEPTHS_KEY)!==raw||!charterSame(first))return;

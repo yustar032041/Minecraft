@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
- const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
+ const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
  const world={getAbsoluteTime:()=>time,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(writeError){writeError=false;throw Error('failed')}if(v===undefined)props.delete(k);else props.set(k,v)}};
  const inventory={size:slots.length,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
  const p={id:'traveler'},deps={world,charter:'nation',eligible:()=>valid,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});onForm(forms.length);return answers.shift()},space:()=>inventory,ItemStack:Item,getProgress:()=>({...progress}),notice:(_p,s)=>notes.push(s),report:(...a)=>reports.push(a)};
@@ -95,4 +95,32 @@ test('stock rollback never overwrites a concurrent stock update during a failed 
 });
 test('eligibility or progress changes during stock write restore the record and payment',async()=>{
  for(const why of ['eligible','progress']){const f=fixture(),before=snapshot(f),set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(k===SUPPLY_STOCK_KEY&&!once){once=true;if(why==='eligible')f.valid(false);else f.progress({discoveries:2,species:0})}};await f.run();assert.deepEqual(snapshot(f),before);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);assert.ok(!f.notes.some(n=>n.includes('交換しました')));}
+});
+
+test('three depth research trades require the specific buyer record and preserve old stock bits',async()=>{
+ for(const [index,mask] of [[7,1],[8,2],[9,4]]){
+  const f=fixture(),o=SUPPLY_OFFERS[index],before=snapshot(f);f.props.set(SUPPLY_STOCK_KEY,JSON.stringify({v:1,charter:'nation',day:2,sold:127}));f.progress({discoveries:0,species:0,depths:7^mask});f.answers([index,0]);await f.run();assert.deepEqual(snapshot(f),before);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,127);assert.match(f.notes.at(-1),/地下遠征/);
+  f.progress({discoveries:0,species:0,depths:mask});f.answers([index,0]);await f.run();assert.equal(f.slots[0].amount,32-o.emeralds);assert.equal(f.slots[1].amount,5-o.fragments);assert.deepEqual(f.slots.slice(2,4).map(x=>[x.typeId,x.amount]),o.products);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,127|(1<<index));
+  const after=snapshot(f);f.answers([index,0]);await f.run();assert.deepEqual(snapshot(f),after);f.clock(3*24000);f.answers([index,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<index);
+ }
+});
+test('real personal depths property controls offers and invalid data never gives a trade',async()=>{
+ const {readDepthsPersonal,DEPTHS_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:0,species:0,depths:readDepthsPersonal(p)});f.answers([7,0]);await f.run();assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);personal.set(DEPTHS_PERSONAL_KEY,1);f.answers([7,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:stone_bricks');
+ for(const value of ['1',null,8,-1,NaN]){const g=fixture(),before=snapshot(g);g.progress({discoveries:0,species:0,depths:value});g.answers([7,0]);await g.run();assert.deepEqual(snapshot(g),before);assert.equal(g.props.size,0);}
+});
+test('depth progress and visitor eligibility are rechecked through forms and inventory writes',async()=>{
+ for(const stage of ['form','inventory','stock','visitor']){
+  const f=fixture(),before=snapshot(f);let progress={discoveries:0,species:0,depths:1};f.deps.getProgress=()=>({...progress});f.answers([7,0]);
+  if(stage==='form')f.onForm(n=>{if(n===2)progress.depths=0});
+  if(stage==='visitor')f.onForm(n=>{if(n===2)f.valid(false)});
+  if(stage==='inventory'){const set=f.inventory.setItem.bind(f.inventory);let once=false;f.inventory.setItem=(i,v)=>{set(i,v);if(!once){once=true;progress.depths=0}};}
+  if(stage==='stock'){const set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(!once){once=true;progress.depths=0}};}
+  await f.run();assert.deepEqual(snapshot(f),before,stage);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false,stage);assert.ok(!f.notes.some(n=>n.includes('交換しました')),stage);
+ }
+});
+test('main wires the actual personal property into merchant progress',async()=>{
+ const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/depths:depthsForTrading\(p,report\)/);assert.match(main,/from '\.\/depths_discoveries\.js'/);
+});
+test('corrupt personal depths data blocks only depth-specific offers, not existing trades',async()=>{
+ const {depthsForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();f.p.getDynamicProperty=()=>{throw Error('unavailable')};f.deps.getProgress=p=>({discoveries:9,species:2,depths:depthsForTrading(p,(...a)=>f.reports.push(a))});f.answers([7,0]);await f.run();assert.equal(f.props.size,0);assert.ok(f.reports.length);f.answers([0,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:iron_ingot');
 });

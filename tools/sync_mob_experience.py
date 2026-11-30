@@ -3,10 +3,9 @@
 import argparse
 import json
 from pathlib import Path
-from mob_experience import experience_reward, xp_for
+from mob_experience import NO_XP, experience_reward, xp_for
 
 ENTITIES = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/BehaviorPack/entities'
-EXCLUDED = {'kinetic_visual', 'shore_ferry', 'time_train'}
 
 
 def main():
@@ -18,8 +17,9 @@ def main():
         doc = json.loads(path.read_text(encoding='utf8'))
         entity = doc['minecraft:entity']
         name = entity['description']['identifier'].removeprefix('hakkai:')
-        if name in EXCLUDED:
+        if name in NO_XP:
             assert 'minecraft:experience_reward' not in entity.get('components', {}), name
+            assert all('minecraft:experience_reward' not in group for group in entity.get('component_groups', {}).values()), name
             continue
         if xp_for(name) is None:
             raise ValueError(f'Unclassified entity {name}; update the XP policy explicitly')

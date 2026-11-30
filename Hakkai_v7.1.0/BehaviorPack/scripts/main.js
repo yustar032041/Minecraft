@@ -38,6 +38,7 @@ import { setupWarSentry, SENTRY_CONTROLLER } from './war_sentry.js';
 import { gunsmithMenu } from './war_gunsmith.js';
 import { kingdomMenu } from './kingdom_charter.js';
 import { setupKingdomDepths } from './kingdom_depths.js';
+import {depthsForTrading} from './depths_discoveries.js';
 import { setupKingdomMuseum } from './kingdom_museum.js';
 import { setupMerchantVisit, VISIT_TYPE } from './kingdom_merchant_visit.js';
 import { validPlot, repairPlotStep, validRoute, readCarry, vanillaCarryStep, festivalGameStart, festivalGameAdvance, GAME_CORNERS, GAME_COURSES } from './village_projects.js';
@@ -5425,7 +5426,7 @@ const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:
 const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter)}),notice,report});
+const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report)}),notice,report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
  ['地下牢の風記','スポナーに向かって、ガイド本から調べる。','旅人は石牢に風を通すため、松明を一列に並べた。'],

@@ -9,7 +9,7 @@ function fixture(){
  const key=p=>`${p.x},${p.y},${p.z}`,bell={x:0,y:80,z:0},desk={x:20,y:80,z:0},corner={x:30,y:86,z:10},town={l:bell,key:'town'};
  blocks.set(key(bell),'minecraft:bell');blocks.set(key(desk),'minecraft:lectern');blocks.set(key(corner),'minecraft:stone');
  const d={id:'minecraft:overworld',isChunkLoaded:()=>loaded,getBlock:p=>({typeId:blocks.get(key(p))??'minecraft:air'})};town.d=d;
- const p={id:'founder',typeId:'minecraft:player',isValid:true,dimension:d,location:{...bell},getGameMode:()=>GameMode.Survival};
+ const p={id:'founder',typeId:'minecraft:player',isValid:true,dimension:d,location:{...bell},personal:new Map(),getDynamicProperty(k){return this.personal.get(k)},setDynamicProperty(k,v){this.personal.set(k,v)},getGameMode:()=>GameMode.Survival};
  const entity={id:'opaque:animal',typeId:'hakkai:wild_0_0',isValid:true,dimension:d,location:{x:24,y:81,z:2},tags:new Set(),hasTag(tag){return this.tags.has(tag)}};entities.set(entity.id,entity);
  const world={getEntity:id=>entities.get(id),getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){v===undefined?props.delete(k):props.set(k,v)}};props.set(KINGDOM_KEY,JSON.stringify({v:1,owner:p.id,name:'風の国',dimension:d.id,bell}));
  const state=p=>{if(!states.has(p.id))states.set(p.id,{});return states.get(p.id)},form=async(_p,title,body,rows)=>{forms.push({title,body,rows});onForm(title);return choices.shift()},menu=(_p,cb)=>{tasks.push(Promise.resolve().then(cb))};
@@ -94,4 +94,14 @@ test('nearest exhibit ranks only loaded same-world known locations and does not 
 });
 test('nearest lookup is refreshed after menu and protects current record, desk and dimension',async()=>{
  for(const why of ['missing','desk','charter','record','moved']){const f=fixture();await f.prepare();f.move(f.entity.location);f.setChoices([0]);await f.museum.exhibit(f.p,f.entity);f.move(f.desk);f.setChoices([4,0]);f.onForm(title=>{if(!title.includes('生き物博物館'))return;if(why==='missing')f.entities.delete(f.entity.id);if(why==='desk')f.blocks.delete('20,80,0');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='record')f.props.set(MUSEUM_KEY,'changed');if(why==='moved')f.move({x:100,y:80,z:0});});await f.museum.visit(f.p,f.desk);const page=f.forms.findLast(x=>x.title==='近くの登録個体');if(why==='missing')assert.match(page.body,/位置を確認できる登録個体はありません/);else assert.equal(page,undefined,why);}
+});
+
+test('museum lectern opens personal depth illustrations without registering exhibits or touching inventory',async()=>{
+ const {DEPTHS_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();await f.prepare();f.move(f.desk);f.p.personal.set(DEPTHS_PERSONAL_KEY,4);const raw=f.props.get(MUSEUM_KEY),blocks=[...f.blocks];f.setChoices([5,2,0]);await f.museum.visit(f.p,f.desk);const list=f.forms.find(x=>x.title==='§b地下遠征・発見資料');assert.equal(list.rows[0][1],undefined);assert.equal(list.rows[2][1],'textures/ui/hakkai_depths_abyss_core');const page=f.forms.find(x=>x.title==='深淵の晶核');assert.match(page.body,/現物アイテム・展示登録ではありません/);assert.equal(f.props.get(MUSEUM_KEY),raw);assert.deepEqual([...f.blocks],blocks);assert.deepEqual(f.observed,[]);assert.equal(f.museum.registeredSpecies(f.props.get(KINGDOM_KEY)),0);
+});
+test('museum depth gallery rechecks desk, museum, country and personal progress after the asynchronous selection',async()=>{
+ const {DEPTHS_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');for(const why of ['desk','museum','charter','player','progress']){const f=fixture();await f.prepare();f.move(f.desk);f.p.personal.set(DEPTHS_PERSONAL_KEY,1);f.onForm(title=>{if(title!=='§b地下遠征・発見資料')return;if(why==='desk')f.blocks.delete('20,80,0');if(why==='museum')f.props.set(MUSEUM_KEY,'changed');if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='player')f.move({x:100,y:80,z:0});if(why==='progress')f.p.personal.set(DEPTHS_PERSONAL_KEY,0)});f.setChoices([5,0,0]);await f.museum.visit(f.p,f.desk);assert.ok(!f.forms.some(x=>x.title==='入口の刻板'),why);}
+});
+test('guide explains the depths gallery is virtual and trades need payment',async()=>{
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='地下遠征の発見資料');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/想像上の資料/);assert.match(page[1],/博物館の演台/);assert.match(page[1],/エメラルド/);assert.match(page[1],/実機未検証/);
 });

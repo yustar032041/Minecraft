@@ -6,6 +6,14 @@ assurance of Bedrock/Android event ordering or balance.
 """
 import re
 
+# These are deliberately not ordinary XP sources: machines, ephemeral event
+# participants, and exclusive repeatable dungeon enemies must not become farms.
+NO_XP = frozenset({
+    'kinetic_visual', 'shore_ferry', 'water_skiff', 'time_train', 'war_mech',
+    'war_sentry', 'kingdom_merchant', 'depths_entrance_warden',
+    'depths_corridor_stalker', 'depths_abyss_guardian',
+}) | frozenset(f'king_guardian_{i}' for i in range(8)) | frozenset(f'warden_sword_{i}' for i in range(8))
+
 
 def xp_for(name):
     if re.fullmatch(r'foe_[0-7]_(?:[0-9]|1[01])', name):

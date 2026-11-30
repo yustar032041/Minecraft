@@ -10,9 +10,10 @@ spec = importlib.util.spec_from_file_location('mob_experience', root/'tools/mob_
 policy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(policy)
 counts = collections.Counter()
-# King summons and the temporary, peaceful merchant deliberately yield no XP.
-# A repeatedly invited visitor must not become an XP farm.
-excluded = {'kinetic_visual', 'shore_ferry', 'water_skiff', 'time_train', 'war_mech', 'war_sentry', 'kingdom_merchant'} | {f'king_guardian_{i}' for i in range(8)} | {f'warden_sword_{i}' for i in range(8)}
+# Repeatable dungeon enemies, king summons, machines and the visitor do not
+# grant XP. Use the same explicit classification as the sync tool.
+excluded = policy.NO_XP
+assert {'depths_entrance_warden','depths_corridor_stalker','depths_abyss_guardian'} <= excluded
 for path in (bp/'entities').glob('*.json'):
     data = json.loads(path.read_text(encoding='utf8'))['minecraft:entity']
     name = path.stem

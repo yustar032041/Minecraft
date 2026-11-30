@@ -159,3 +159,10 @@ test('disconnected victor cannot receive a personal write after victory or stop 
  for(let t=10;t<=160;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
  f.tick(170);friend.isValid=false;f.tick(180);assert.equal(f.p.personal.get(key),1);assert.equal(friend.personal.has(key),false);assert.equal(f.dungeon.load().cleared,1);
 });
+test('discovery gallery uses three distinct icons and only opens unlocked fictional research',async()=>{
+ const f=fixture(),key=await recordKey();f.registerAll();f.move(0);f.p.personal.set(key,5);const raw=f.props.get(DEPTHS_KEY);f.answer([8,0,0]);await f.dungeon.open(f.p,f.floors[0]);const list=f.forms.find(x=>x.title==='§b地下遠征・発見資料');assert.equal(list.rows[0][1],'textures/ui/hakkai_depths_entrance_tablet');assert.equal(list.rows[1][1],undefined);assert.equal(list.rows[2][1],'textures/ui/hakkai_depths_abyss_core');assert.match(list.body,/想像上/);assert.ok(f.forms.some(x=>x.title==='入口の刻板'));assert.equal(f.props.get(DEPTHS_KEY),raw);assert.equal(f.p.personal.get(key),5);
+ f.forms.length=0;f.answer([8,1]);await f.dungeon.open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='回廊の鍵印'));assert.match(f.messages.at(-1),/個人記録/);
+});
+test('gallery refuses stale country, position, record and lost personal unlock after menu',async()=>{
+ const key=await recordKey();for(const why of ['charter','distance','world','personal']){const f=fixture();f.registerAll();f.move(0);f.p.personal.set(key,1);let calls=0;const orig=f.args.form;f.args.form=async(...args)=>{const r=await orig(...args);if(++calls===2){if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='distance')f.p.location.x+=40;if(why==='world')f.props.set(DEPTHS_KEY,'changed');if(why==='personal')f.p.personal.set(key,0);}return r};f.answer([8,0,0]);await f.dungeon.open(f.p,f.floors[0]);assert.ok(!f.forms.some(x=>x.title==='入口の刻板'),why);}
+});
