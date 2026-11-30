@@ -31,6 +31,7 @@ import {setupRecoveryBuild,recoveryBlueprint} from './village_recovery_build.js'
 import {openFacilityRepair} from './village_recovery_upkeep.js';
 import {openVillageRelief} from './village_relief.js';
 import {openReliefDrive} from './village_relief_drive.js';
+import {openRecoveryDashboard} from './village_recovery_dashboard.js';
 import { setupVillageRebuild } from './village_rebuild.js';
 import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
@@ -5369,7 +5370,7 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り'],['§6復興施設・住人の受入'],['§b戦後の村人救護'],['§b救護物資の持ち寄り']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り'],['§6復興施設・住人の受入'],['§b戦後の村人救護'],['§b救護物資の持ち寄り'],['§6戦後の復興状況']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5407,6 +5408,13 @@ async function townWarMenu(p,t){
  if(choice===11)return prepareDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,trade:townTrade,notice,report});
  if(choice===12)return showDefenseDamageSurvey(p,t,{world,war:villageWar,form,near,townRecord,notice,report});
  if(choice===13)return restoreDefenseBatch(p,t,{world,war:villageWar,form,near,townRecord,space,notice,report});
+ if(choice===18)return openRecoveryDashboard(p,t,{world,read:freshWarTown,near,inspect:t=>recoveryBuild.inspect(t),damageCount:t=>villageWar.damageCount(t),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),form,notice,report,open:(ix,p,t)=>{
+  if(ix===0)return openRecoveryProject(p,t,{world,war:villageWar,form,near,townRecord:freshWarTown,townSave,space,seasonDay,notice,report});
+  if(ix===1)return recoveryBuildMenu(p,t,near);
+  if(ix===2)return openVillageRelief(p,t,{world,read:freshWarTown,save:townSave,near,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),day:seasonDay,form,notice,report});
+  if(ix===3)return openReliefDrive(p,t,{world,read:freshWarTown,save:townSave,near,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),form,space,day:seasonDay,notice,report});
+  if(ix===4)return showDefenseDamageSurvey(p,t,{world,war:villageWar,form,near,townRecord:freshWarTown,notice,report});
+ }});
  if(choice===17)return openReliefDrive(p,t,{world,read:freshWarTown,save:townSave,near,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),form,space,day:seasonDay,notice,report});
  if(choice===16)return openVillageRelief(p,t,{world,read:freshWarTown,save:townSave,near,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),day:seasonDay,form,notice,report});
  if(choice===15)return recoveryBuildMenu(p,t,near);
