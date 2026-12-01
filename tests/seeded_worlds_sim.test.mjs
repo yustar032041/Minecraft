@@ -486,9 +486,22 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
  const at=(x,y,z)=>f.dimension.getBlock({x,y,z}).typeId;
  assert.equal(at(1600,-48,1600),'minecraft:deepslate');
- assert.notEqual(at(1600,-36,1600),'minecraft:air');
+ assert.equal(at(1600,-36,1600),'minecraft:lodestone');
  for(let y=-35;y<-30;y++)assert.equal(at(1600,y,1600),'minecraft:air');
  assert.equal(at(1600,-30,1600),'minecraft:deepslate_bricks');
  assert.notEqual(at(1607,-33,1607),'minecraft:air');
  assert.equal(f.reports.length,0);
+}
+
+// Exercise the actual generated marker through the real dungeon entry logic,
+// not just an independently mocked marker plan.
+{
+ const {setupDarkDungeon}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
+ const personal=new Map(),p=f.player;p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';
+ p.getDynamicProperty=k=>personal.get(k);p.setDynamicProperty=(k,v)=>v===undefined?personal.delete(k):personal.set(k,v);
+ p.tryTeleport=at=>{p.location={...at};return true;};
+ const notices=[];const safe=(d,at)=>at.y===210||(!d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)-1,z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y),z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)+1,z:Math.floor(at.z)}).isAir);
+ const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:at=>f.generator.isGenerated(5,at),safe,safeNear:(_d,at)=>at,loaded:async(_d,_a,_b,fn)=>fn(),form:async()=>0,claim:()=> 'ok',notice:(_p,s)=>notices.push(s),report:(...a)=>f.reports.push(a)});
+ await dungeon.open(p);assert.equal(p.location.y,-35);assert.equal(p.location.x,1600.5);assert.equal(p.location.z,1600.5);assert.equal(dungeon.read(p).depth,1);assert.equal(f.reports.length,0);
 }

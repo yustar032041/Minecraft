@@ -21,7 +21,8 @@ test('plans are repeatable, seeded, and have lights without passage obstructions
  for(const [x,z] of [[0,0],[-64,64],[16,0],[0,-16]]){
   assert.deepEqual(darkDungeonColumn(x,z,hash),darkDungeonColumn(x,z,hash));
  }
- assert.notEqual(darkDungeonColumn(0,0,()=>0).floor,darkDungeonColumn(0,0,()=>.9).floor);
+ assert.notEqual(darkDungeonColumn(1,1,()=>0).floor,darkDungeonColumn(1,1,()=>.9).floor);
+ assert.equal(darkDungeonColumn(0,0,hash).floor,'minecraft:lodestone');
  assert.equal(darkDungeonColumn(4,4,hash).floor,'hakkai:glow_moss');
  assert.equal(darkDungeonColumn(NaN,0,hash),undefined);
 });

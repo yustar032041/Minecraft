@@ -1,0 +1,68 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GameMode,Difficulty} from '@minecraft/server';
+import {setupDarkDungeon,DARK_SESSION,DARK_ENEMY_TAG,readDarkSession} from '../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js';
+
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+function fixture(){
+ const props=new Map(),players=[],enemies=[],notices=[],reports=[];let answers=[],serial=0,peaceful=false,blocked=false,claimCount=0;
+ const dimension={id:'hakkai:realm_5',isChunkLoaded:()=>!blocked,getBlock:at=>({typeId:at.y===-36&&at.x%64===0&&at.z%64===0?'minecraft:lodestone':'minecraft:air'}),
+  getPlayers(q={}){return players.filter(p=>p.isValid&&(!q.location||distance(p.location,q.location)<=q.maxDistance));},
+  spawnEntity(type,at){const e={id:'enemy'+ ++serial,typeId:type,isValid:true,location:{...at},tags:new Set(),addTag(t){this.tags.add(t)},hasTag(t){return this.tags.has(t)},remove(){this.isValid=false},addEffect(){},getComponent(){return {effectiveMax:20,setCurrentValue(){}}}};enemies.push(e);return e;}};
+ const world={gameRules:{doMobSpawning:true},getDifficulty:()=>peaceful?Difficulty.Peaceful:Difficulty.Normal,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){props.set(k,v)}};
+ const system={currentTick:0};
+ function player(id,loc={x:3.5,y:76,z:3.5}){const data=new Map();const p={id,typeId:'minecraft:player',isValid:true,dimension,location:{...loc},getGameMode:()=>GameMode.Survival,getDynamicProperty:k=>data.get(k),setDynamicProperty(k,v){if(v===undefined)data.delete(k);else data.set(k,v)},tryTeleport(at){this.location={...at};return true},data};players.push(p);return p;}
+ const p=player('p'),args={world,system,generated:()=>true,form:async()=>answers.shift(),safe:()=>true,safeNear:(_d,r)=>({...r}),loaded:async(_d,_a,_b,fn)=>fn(),claim:(p,k,products)=>{claimCount++;p.setDynamicProperty('hakkai:'+k,1);p.products=products;return 'ok';},notice:(_p,s)=>notices.push(s),report:(s,e)=>reports.push([s,e])};
+ const dungeon=setupDarkDungeon(args),tick=t=>{system.currentTick=t;dungeon.tick(t)},answer=(...a)=>{answers=a;};
+ async function enter(q=p){answer(0);await dungeon.open(q);}
+ async function challenge(q=p){answer(0);await dungeon.open(q);}
+ function win(){for(let t=system.currentTick+10;t<system.currentTick+6000&&dungeon.active();t+=10){tick(t);for(const e of enemies.filter(x=>x.isValid)){dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(dungeon.active(),false);}
+ return {props,players,enemies,notices,reports,p,player,args,dimension,world,system,dungeon,tick,answer,enter,challenge,win,setPeaceful:v=>peaceful=v,setBlocked:v=>blocked=v,claimCount:()=>claimCount};
+}
+test('automatically generated entrance, battle, personal rewards, next room and exit',async()=>{
+ const f=fixture();await f.enter();assert.equal(f.p.location.y,-35);assert.equal(f.dungeon.read(f.p).depth,1);
+ await f.challenge();assert.equal(f.dungeon.active(),true);f.win();assert.equal(f.props.get('hakkai:dark_room_0_0_v1'),1);assert.equal(f.enemies.length,3);
+ f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1]]);
+ f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);
+ f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.location.x,64.5);assert.equal(f.dungeon.read(f.p).depth,2);
+ await f.challenge();f.win();assert.equal(f.props.get('hakkai:dark_room_64_0_v1'),1);
+ f.answer(3,0);await f.dungeon.open(f.p);assert.deepEqual(f.p.location,{x:3.5,y:76,z:3.5,id:'hakkai:realm_5'});assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);assert.equal(f.reports.length,0);
+});
+test('friends can enter the same generated room, fight together and claim individually',async()=>{
+ const f=fixture(),q=f.player('friend');await f.enter();await f.enter(q);await f.challenge();f.win();
+ f.answer(1);await f.dungeon.open(f.p);f.answer(1);await f.dungeon.open(q);assert.equal(f.claimCount(),2);
+ f.answer(2,0);await f.dungeon.open(q);assert.equal(f.dungeon.read(q).depth,2);assert.equal(f.dungeon.read(f.p).depth,1);
+});
+test('no clear or rewards for interrupted fights, missing enemies, or unloaded rooms',async()=>{
+ const f=fixture();await f.enter();await f.challenge();f.tick(60);assert.equal(f.enemies.length,1);f.enemies[0].isValid=false;f.tick(70);assert.equal(f.dungeon.active(),false);assert.equal(f.props.size,0);
+ f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),0);
+ f.setPeaceful(true);await f.challenge();assert.equal(f.dungeon.active(),false);f.setPeaceful(false);
+ f.setBlocked(true);f.answer(0);await f.dungeon.open(f.p);assert.equal(f.dungeon.active(),false);
+});
+test('leave during the fight or orphan load cannot create a free victory',async()=>{
+ const f=fixture();await f.enter();await f.challenge();f.tick(60);const e=f.enemies[0];f.p.location.x=500;f.dungeon.onDeath({deadEntity:e});assert.equal(f.dungeon.active(),false);assert.equal(f.props.size,0);
+ const orphan={id:'orphan',isValid:true,hasTag:t=>t===DARK_ENEMY_TAG,remove(){this.isValid=false}};f.dungeon.onLoad(orphan);assert.equal(orphan.isValid,false);
+});
+test('stale confirmation and invalid session never move the player',async()=>{
+ const f=fixture();f.args.form=async()=>{f.p.location.x+=20;return 0};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+ for(const raw of ['{}','null','not json',JSON.stringify({v:1,x:1,z:0,depth:1,return:{id:'hakkai:realm_5',x:0,y:70,z:0}})])assert.throws(()=>readDarkSession(raw));
+});
+test('main entry, enemy tracking and ticking are wired into real game events',()=>{
+ const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const t of ['darkDungeon.open(p)','darkDungeon.tick(t)','darkDungeon.onDeath(e)','darkDungeon.onLoad(entity)','darkDungeon.isSpawning()','darkDungeon.isEnemy(e.entity)'])assert.ok(s.includes(t),t);
+});
+test('return remains available from a corridor away from the current room',async()=>{
+ const f=fixture();await f.enter();f.p.location.x=25;f.answer(0,0);await f.dungeon.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+});
+test('a blocked forward room selects a different unvisited generated room',async()=>{
+ const f=fixture();await f.enter();await f.challenge();f.win();const old=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===64?{typeId:'minecraft:air'}:old(at);
+ f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.location.z,64.5);assert.equal(f.dungeon.read(f.p).depth,2);
+});
+test('cannot start a second simultaneous fight or give a reward before a real clear',async()=>{
+ const f=fixture(),q=f.player('second');await f.enter();await f.enter(q);await f.challenge();
+ f.answer(1);await f.dungeon.open(q);assert.equal(f.claimCount(),0);await f.challenge(q);assert.equal(f.dungeon.active(),true);
+ f.win();assert.equal(f.enemies.length,3);
+});
+test('a marker written during an incomplete terrain job is not an entrance',async()=>{
+ const f=fixture();f.args.generated=()=>false;const d=setupDarkDungeon(f.args);f.answer(0);await d.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+});

@@ -20,5 +20,6 @@ export function darkDungeonColumn(x,z,hash){
  const wall=['minecraft:deepslate_bricks','hakkai:abyssal_stone','minecraft:deepslate_tiles'][variant];
  // Lights sit in the floor, never blocking the 5-wide passages.
  const light=inside&&(room?ax===4&&az===4:(ax<=2&&mod(z,12)===0&&dx===0)||(az<=2&&mod(x,12)===0&&dz===0));
- return {inside,floor:light?'hakkai:glow_moss':floors[variant],wall,ceiling:'minecraft:deepslate_bricks'};
+ const marker=dx===0&&dz===0;
+ return {inside,marker,floor:marker?'minecraft:lodestone':light?'hakkai:glow_moss':floors[variant],wall,ceiling:'minecraft:deepslate_bricks'};
 }

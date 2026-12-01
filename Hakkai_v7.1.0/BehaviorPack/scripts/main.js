@@ -49,6 +49,7 @@ import { setupWarSentry, SENTRY_CONTROLLER } from './war_sentry.js';
 import { gunsmithMenu } from './war_gunsmith.js';
 import { kingdomMenu } from './kingdom_charter.js';
 import { setupKingdomDepths } from './kingdom_depths.js';
+import { setupDarkDungeon } from './dark_dungeon.js';
 import {depthsForTrading} from './depths_discoveries.js';
 import { setupKingdomMuseum } from './kingdom_museum.js';
 import { setupMerchantVisit, VISIT_TYPE } from './kingdom_merchant_visit.js';
@@ -4634,6 +4635,7 @@ async function guide(p){
    ['§a村と四季のガイド\n§7祭り・運搬・自動修理',itemTexture('guide')],
    ['§e追加レシピ一覧\n§7素材・配置・作成場所','textures/blocks/hakkai_assembler_0'],
    ...GUIDE_SECTIONS.map(section=>[`§6${section.title}\n§7${section.hint}`,itemTexture(section.icon)]),
+   ['§5闇世界の地下迷宮\n§7入口・攻略・退出',itemTexture('relic_key')],
    ['§8本を閉じる']
   ];
   const choice=await form(p,'§6§l8界風記 §r§7｜風の旅帳',status,rows);
@@ -4643,6 +4645,7 @@ async function guide(p){
   if(choice===2)return claimIndustryGuide(p,{space,getItem,give,notice,ns});
   if(choice===3)return villageGuide(p);
   if(choice===4)return openRecipeCatalog(p);
+  if(choice===rows.length-2)return darkDungeon.open(p);
   const section=GUIDE_SECTIONS[choice-5];if(!section)return;
   const sectionRows=section.ids.map(id=>[`§r${GUIDE_ENTRIES[id]}`,itemTexture(GUIDE_ICONS[id])]);
   const picked=await guideSelect(p,`§6風の旅帳｜${section.title}`,`§7${section.hint}`,sectionRows);
@@ -5501,6 +5504,7 @@ const warFirearms=setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWor
 const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report});
 const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
+const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,notice,report,claim:(p,key,products)=>progressReward(p,[],products,{[key]:1},{space,ItemStack,ns,report})});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
 const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report)}),notice,report});
 const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
@@ -5703,7 +5707,7 @@ async function brewWork(p,at){
 }
 safeSub('world','before','playerInteractWithBlock',e=>{
  const p=e.player,b=e.block;
- if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&e.itemStack?.typeId===ns+'relic_key'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>kingdomDepths.open(p,at));return;}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&e.itemStack?.typeId===ns+'relic_key'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};if(p.dimension.id===ns+'realm_5'&&b.y===-36&&b.x%64===0&&b.z%64===0)menu(p,p=>darkDungeon.open(p));else menu(p,p=>kingdomDepths.open(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lectern'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.isDesk(p,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>kingdomMuseum.visit(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&state(p).warSelection){state(p).museumSelection=undefined;e.cancel=true;const at={x:b.x,y:b.y,z:b.z},id=b.dimension.id;system.run(()=>warSelectionHit(p,at,id));return;}
  if(e.isFirstEvent&&p.isSneaking&&state(p).museumSelection){if(state(p).warSelection||state(p).villageBarrelPick)state(p).museumSelection=undefined;else{e.cancel=true;const at={x:b.x,y:b.y,z:b.z},id=b.dimension.id;system.run(()=>kingdomMuseum.select(p,at,id));return;}}
@@ -6489,7 +6493,7 @@ safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})
 
 });
 // Suppress newly naturally spawned vanilla hostiles, never loaded entities.
-safeSub('world','after','entitySpawn',e=>{if(!kingdomDepths.isSpawning()&&!kingdomDepths.isEnemy(e.entity)&&!villageWar.isSpawning()&&!villageWar.isEnemy(e.entity)&&!villageOutpost.isSpawning()&&!villageOutpost.isEnemy(e.entity)&&!villageFront.isSpawning()&&!villageFront.isEnemy(e.entity)&&!villageTerritory.isSpawning()&&!villageTerritory.isEnemy(e.entity)&&!nineWorldWar.isSpawning()&&!nineWorldWar.isEnemy(e.entity)&&(typeof warMech==='undefined'||!warMech.isSpawning()&&!warMech.isMech(e.entity))&&(typeof warSentry==='undefined'||!warSentry.isSpawning()&&!warSentry.isSentry(e.entity)))suppressVanillaSpawn(e,hostileSpawnContext());});
+safeSub('world','after','entitySpawn',e=>{if(!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(e.entity)&&!kingdomDepths.isSpawning()&&!kingdomDepths.isEnemy(e.entity)&&!villageWar.isSpawning()&&!villageWar.isEnemy(e.entity)&&!villageOutpost.isSpawning()&&!villageOutpost.isEnemy(e.entity)&&!villageFront.isSpawning()&&!villageFront.isEnemy(e.entity)&&!villageTerritory.isSpawning()&&!villageTerritory.isEnemy(e.entity)&&!nineWorldWar.isSpawning()&&!nineWorldWar.isEnemy(e.entity)&&(typeof warMech==='undefined'||!warMech.isSpawning()&&!warMech.isMech(e.entity))&&(typeof warSentry==='undefined'||!warSentry.isSpawning()&&!warSentry.isSentry(e.entity)))suppressVanillaSpawn(e,hostileSpawnContext());});
 safeSub('world','after','playerBreakBlock',({block,brokenBlockPermutation})=>{if(brokenBlockPermutation.type.id.startsWith(ns+'workstation_'))releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);});
 safeSub('world','after','entityDie',({deadEntity})=>{releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
 safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
@@ -6534,7 +6538,7 @@ safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
       progressReward(killer,[],[[ns+'shard_0',1]],{last_defense_gift:now},{space,ItemStack,ns,report})==='ok')notice(killer,'§a村人がお礼に風の欠片をくれた');
  }
 });
-safeSub('world','after','entityDie',e=>{if(typeof rushArena!=='undefined')rushArena?.onDeath(e);kingdomDepths.onDeath(e);try{villageWar.onDeath(e);villageOutpost.onDeath(e);villageFront.onDeath(e);villageTerritory.onDeath(e);if(typeof waterSkiff!=='undefined')waterSkiff.onDeath(e.deadEntity);if(typeof warMech!=='undefined')warMech.onDeath(e.deadEntity);if(typeof warSentry!=='undefined')warSentry.onDeath(e.deadEntity);nineWorldWar.onDeath(e);}catch(err){report('村の戦争死亡判定',err);}combatParry?.clearAttacker(e.deadEntity.id);try{realmEnders?.onDeath(e);fushiSystem?.onDeath(e);wardenBoss?.onDeath(e);mobSystem?.onDeath(e);}catch(err){report('追加MOBの討伐記録',err);}});
+safeSub('world','after','entityDie',e=>{if(typeof rushArena!=='undefined')rushArena?.onDeath(e);kingdomDepths.onDeath(e);darkDungeon.onDeath(e);try{villageWar.onDeath(e);villageOutpost.onDeath(e);villageFront.onDeath(e);villageTerritory.onDeath(e);if(typeof waterSkiff!=='undefined')waterSkiff.onDeath(e.deadEntity);if(typeof warMech!=='undefined')warMech.onDeath(e.deadEntity);if(typeof warSentry!=='undefined')warSentry.onDeath(e.deadEntity);nineWorldWar.onDeath(e);}catch(err){report('村の戦争死亡判定',err);}combatParry?.clearAttacker(e.deadEntity.id);try{realmEnders?.onDeath(e);fushiSystem?.onDeath(e);wardenBoss?.onDeath(e);mobSystem?.onDeath(e);}catch(err){report('追加MOBの討伐記録',err);}});
 // Optional events clear a stored wind mark promptly; the identity/expiry
 // check in the controller still protects older API versions.
 try{world.afterEvents.playerHotbarSelectedSlotChange?.subscribe(({player})=>{handTiming?.clear(player.id);combatResonance?.clear(player.id);combatGuard?.invalidate(player.id);combatParry?.clear(player.id);combatCharge?.clear(player.id);weaponTrace?.clear(player.id);actionCombat?.invalidate(player.id);});}catch{}
@@ -6680,7 +6684,7 @@ function growAffinity(p,item,milestone,label){
  return Math.min(2,Math.floor((was+1)/milestone));
 }
 const shrineChiefs=setupShrineChiefs({world,report});
-safeSub('world','after','entityLoad',({entity})=>{try{shrineChiefs.onLoad(entity);}finally{if(typeof merchantVisit!=='undefined')merchantVisit.onLoad(entity);kingdomDepths.onLoad(entity);villageWar.onLoad(entity,villageOutpost.isSpawning()||villageOutpost.isEnemy(entity));villageOutpost.onLoad(entity);villageFront.onLoad(entity);villageTerritory.onLoad(entity);nineWorldWar.onLoad(entity);if(typeof waterSkiff!=='undefined')waterSkiff.onLoad(entity);if(typeof warMech!=='undefined')warMech.onLoad(entity);if(typeof warSentry!=='undefined')warSentry.onLoad(entity);}});
+safeSub('world','after','entityLoad',({entity})=>{try{shrineChiefs.onLoad(entity);}finally{if(typeof merchantVisit!=='undefined')merchantVisit.onLoad(entity);kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);villageWar.onLoad(entity,villageOutpost.isSpawning()||villageOutpost.isEnemy(entity));villageOutpost.onLoad(entity);villageFront.onLoad(entity);villageTerritory.onLoad(entity);nineWorldWar.onLoad(entity);if(typeof waterSkiff!=='undefined')waterSkiff.onLoad(entity);if(typeof warMech!=='undefined')warMech.onLoad(entity);if(typeof warSentry!=='undefined')warSentry.onLoad(entity);}});
 safeSub('world','after','entityDie',({deadEntity})=>shrineChiefs.onDeath(deadEntity));
 safeSub('world','after','entityRemove',({removedEntityId})=>shrineChiefs.onRemove(removedEntityId));
 const fushiQuest=setupFushiQuest({claimReward:p=>progressReward(p,[],[[ns+'fushi_totem',1]],{fushi_quest_claimed:1},{space,ItemStack,ns,report}),notice,report});
@@ -7036,6 +7040,7 @@ system.runInterval(()=>{
  try{if(typeof waterSkiff!=='undefined')waterSkiff.tick();}catch(err){report('小舟の進行',err);}
  if(t%10===0)try{if(typeof rushArena!=='undefined')rushArena?.tick(t);}catch(err){report('エンドレス進行',err);}
  if(t%20===0)try{if(typeof merchantVisit!=='undefined')merchantVisit.tick();}catch(err){report('旅商人の期限',err);}
+ if(t%10===0)try{if(typeof darkDungeon!=='undefined')darkDungeon.tick(t);}catch(err){report('闇の地下迷宮進行',err);}
  if(t%10===0)try{if(typeof kingdomDepths!=='undefined')kingdomDepths.tick(t);}catch(err){report('地下遠征進行',err);}
  if(t%80===0)try{if(typeof villagePandemic!=='undefined')villagePandemic.globalTick();}catch(err){report('疫禍の進行',err);}
  if(t%10===0)try{if(typeof villageWar!=='undefined')villageWar.tick(t);if(typeof villageOutpost!=='undefined')villageOutpost.tick(t);if(typeof villageFront!=='undefined')villageFront.tick(t);if(typeof villageTerritory!=='undefined')villageTerritory.tick(t);if(typeof nineWorldWar!=='undefined')nineWorldWar.tick(t);}catch(err){report('村の戦争進行',err);}
