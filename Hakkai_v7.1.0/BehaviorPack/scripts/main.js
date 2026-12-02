@@ -6686,7 +6686,7 @@ function growAffinity(p,item,milestone,label){
  return Math.min(2,Math.floor((was+1)/milestone));
 }
 const shrineChiefs=setupShrineChiefs({world,report});
-safeSub('world','after','entityLoad',({entity})=>{try{shrineChiefs.onLoad(entity);}finally{if(typeof merchantVisit!=='undefined')merchantVisit.onLoad(entity);kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);villageWar.onLoad(entity,villageOutpost.isSpawning()||villageOutpost.isEnemy(entity));villageOutpost.onLoad(entity);villageFront.onLoad(entity);villageTerritory.onLoad(entity);nineWorldWar.onLoad(entity);if(typeof waterSkiff!=='undefined')waterSkiff.onLoad(entity);if(typeof warMech!=='undefined')warMech.onLoad(entity);if(typeof warSentry!=='undefined')warSentry.onLoad(entity);}});
+safeSub('world','after','entityLoad',({entity})=>{try{shrineChiefs.onLoad(entity);}finally{if(typeof merchantVisit!=='undefined')merchantVisit.onLoad(entity);if(!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(entity))kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);villageWar.onLoad(entity,villageOutpost.isSpawning()||villageOutpost.isEnemy(entity));villageOutpost.onLoad(entity);villageFront.onLoad(entity);villageTerritory.onLoad(entity);nineWorldWar.onLoad(entity);if(typeof waterSkiff!=='undefined')waterSkiff.onLoad(entity);if(typeof warMech!=='undefined')warMech.onLoad(entity);if(typeof warSentry!=='undefined')warSentry.onLoad(entity);}});
 safeSub('world','after','entityDie',({deadEntity})=>shrineChiefs.onDeath(deadEntity));
 safeSub('world','after','entityRemove',({removedEntityId})=>shrineChiefs.onRemove(removedEntityId));
 const fushiQuest=setupFushiQuest({claimReward:p=>progressReward(p,[],[[ns+'fushi_totem',1]],{fushi_quest_claimed:1},{space,ItemStack,ns,report}),notice,report});

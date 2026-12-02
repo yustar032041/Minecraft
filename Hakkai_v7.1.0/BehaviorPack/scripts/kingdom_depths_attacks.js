@@ -44,7 +44,7 @@ function ready(f,c,guard){
  catch{return false;}
 }
 function cancel(state,t){state.cast=undefined;state.next=t+100;}
-export function tickDepthsAttack(f,t,party,guard,{notice=()=>{},report=()=>{}}={}){
+export function tickDepthsAttack(f,t,party,guard,{notice=()=>{},report=()=>{},damageCause=EntityDamageCause.entityAttack}={}){
  const state=f.attack;if(!state||state.busy||!Number.isSafeInteger(t))return;state.busy=true;
  try{
   if(!guard()){cancel(state,t);return;}
@@ -61,7 +61,7 @@ export function tickDepthsAttack(f,t,party,guard,{notice=()=>{},report=()=>{}}={
    // Bystanders and walls block; unloaded or ambiguous rays cancel.
    if(c.spec.kind==='line'&&!trace(c.enemy,c.target,c.origin,c.direction,c.length+.5))return;
    if(!trace(c.enemy,c.target,nowHead,aim,range)||!ready(f,c,guard)||dist(c.target.location,targetAt)>.001||dist(c.enemy.location,enemyAt)>.001)return;
-   c.target.applyDamage(c.spec.damage,{cause:EntityDamageCause.entityAttack,damagingEntity:c.enemy});return;
+   c.target.applyDamage(c.spec.damage,{cause:damageCause,damagingEntity:c.enemy});return;
   }
   if(t<state.next||!Array.isArray(party)||!party.length)return;
   const spec=DEPTHS_ATTACKS[f.floor];if(!spec)return;
