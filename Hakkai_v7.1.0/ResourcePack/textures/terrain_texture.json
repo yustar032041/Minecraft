@@ -663,6 +663,42 @@
     },
     "hakkai_warden_arena_light": {
       "textures": "textures/blocks/hakkai_warden_arena_light"
+    },
+    "hakkai_vessel_helm": {
+      "textures": "textures/blocks/hakkai_vessel_helm"
+    },
+    "hakkai_vessel_helm_1": {
+      "textures": "textures/blocks/hakkai_vessel_helm_1"
+    },
+    "hakkai_vessel_helm_2": {
+      "textures": "textures/blocks/hakkai_vessel_helm_2"
+    },
+    "hakkai_vessel_helm_3": {
+      "textures": "textures/blocks/hakkai_vessel_helm_3"
+    },
+    "hakkai_vessel_propeller": {
+      "textures": "textures/blocks/hakkai_vessel_propeller"
+    },
+    "hakkai_vessel_balloon": {
+      "textures": "textures/blocks/hakkai_vessel_balloon"
+    },
+    "hakkai_gantry_joint_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_cluster"
+    },
+    "hakkai_gantry_joint_west_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_west_cluster"
+    },
+    "hakkai_gantry_joint_north_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_north_cluster"
+    },
+    "hakkai_gantry_joint_south_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_south_cluster"
+    },
+    "hakkai_gantry_joint_up_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_up_cluster"
+    },
+    "hakkai_gantry_joint_down_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_down_cluster"
     }
   }
 }

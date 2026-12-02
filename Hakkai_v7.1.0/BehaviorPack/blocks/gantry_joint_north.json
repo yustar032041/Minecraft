@@ -5,6 +5,12 @@
       "identifier": "hakkai:gantry_joint_north",
       "menu_category": {
         "category": "construction"
+      },
+      "states": {
+        "hakkai:cluster": [
+          0,
+          1
+        ]
       }
     },
     "components": {
@@ -26,7 +32,21 @@
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 3
       },
-      "minecraft:loot": "loot_tables/hakkai/blocks/gantry_joint_north.json"
-    }
+      "minecraft:loot": "loot_tables/hakkai/blocks/gantry_joint_north.json",
+      "hakkai:motion_joint": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('hakkai:cluster') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hakkai_gantry_joint_north_cluster",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
   }
 }

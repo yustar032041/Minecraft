@@ -11,13 +11,21 @@ export const PAYLOAD=new Set([...vanilla.map(x=>'minecraft:'+x),...custom.map(x=
 export const at=(p,v,n=1)=>({x:p.x+v[0]*n,y:p.y+v[1]*n,z:p.z+v[2]*n});
 export const key=p=>`${p.x},${p.y},${p.z}`;
 export function loaded(d,p){if(!d.isChunkLoaded(p))throw Error('unloaded');const b=d.getBlock(p);if(!b)throw Error('unavailable');return b;}
+export function toggleJointCluster(block){
+ try{
+  if(!JOINTS[block?.typeId])return undefined;
+  const n=block.permutation.getState('hakkai:cluster');if(n!==0&&n!==1)return undefined;
+  const next=1-n;block.setPermutation(block.permutation.withState('hakkai:cluster',next));
+  return block.permutation.getState('hakkai:cluster')===next?next:undefined;
+ }catch{return undefined;}
+}
 export function collectStructure(d,anchor,maxBlocks=32){
  const root=loaded(d,anchor);if(!FRAME.has(root.typeId))return {reason:'anchor'};
  const queue=[anchor],seen=new Set(),parts=[],joints=[];
  for(let i=0;i<queue.length;i++){
   const p=queue[i],k=key(p);if(seen.has(k))continue;seen.add(k);const b=loaded(d,p);if(!FRAME.has(b.typeId))continue;
   parts.push({p,id:b.typeId,permutation:b.permutation});if(parts.length>maxBlocks)return {reason:'size'};
-  if(JOINTS[b.typeId])joints.push({p,direction:JOINTS[b.typeId]});
+  if(JOINTS[b.typeId]){let cluster;try{cluster=b.permutation.getState('hakkai:cluster')===1;}catch{cluster=false;}joints.push({p,direction:JOINTS[b.typeId],cluster});}
   for(const v of V){const n=at(p,v);if(!seen.has(key(n)))queue.push(n);}
  }
  const selected=new Set(parts.map(x=>key(x.p)));
@@ -25,6 +33,18 @@ export function collectStructure(d,anchor,maxBlocks=32){
   if(b.typeId==='minecraft:air')continue;
   if(!PAYLOAD.has(b.typeId))return {reason:'unsupported'};
   selected.add(k);parts.push({p,id:b.typeId,permutation:b.permutation});if(parts.length>maxBlocks)return {reason:'size'};
+  if(j.cluster){
+   // Opt-in cluster attaches every connected permitted inert block. Never
+   // traverse frame nodes or unsupported blocks such as inventories. If it
+   // touches too much terrain, fail without moving any of it.
+   const queue=[p];
+   for(let i=0;i<queue.length;i++)for(const v of V){
+    const next=at(queue[i],v),nk=key(next);if(selected.has(nk))continue;
+    const candidate=loaded(d,next);if(!PAYLOAD.has(candidate.typeId))continue;
+    selected.add(nk);parts.push({p:next,id:candidate.typeId,permutation:candidate.permutation});if(parts.length>maxBlocks)return {reason:'size'};
+    queue.push(next);
+   }
+  }
  }
  return {parts};
 }

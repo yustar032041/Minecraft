@@ -14,6 +14,7 @@ export function bearingStep(b,step,{kineticNetwork,resolve,report=()=>{},maxBloc
    // Directional joint points must rotate with the assembly, preserving its
    // explicit attachment through every 90-degree step. Joints have no state.
    const id=rotateJoint(part.id,step);let permutation=id?resolve(id):part.permutation;
+   if(id){try{const cluster=part.permutation.getState('hakkai:cluster');if(cluster!==undefined)permutation=permutation.withState('hakkai:cluster',cluster);}catch{}}
    if(part.id==='minecraft:deepslate'||part.id==='minecraft:quartz_block'){
     const axis=permutation.getState('pillar_axis');if(axis==='x'||axis==='z')permutation=permutation.withState('pillar_axis',axis==='x'?'z':'x');
    }

@@ -5,6 +5,14 @@
       "identifier": "hakkai:conveyor",
       "menu_category": {
         "category": "construction"
+      },
+      "states": {
+        "hakkai:direction": [
+          0,
+          1,
+          2,
+          3
+        ]
       }
     },
     "components": {

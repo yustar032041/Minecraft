@@ -64,6 +64,9 @@ import { villageIdentity, villageBuilt } from './resident_spawn.js';
 import { farmStep } from './factory_farm.js';
 import { validVillageHarvest, villageHarvestStep } from './village_harvest.js';
 import { itemDuctStep } from './factory_ducts.js';
+import { conveyorStep, turnConveyor, BELT_LABELS } from './factory_conveyor.js';
+import { createCruiseController, vesselStep } from './vessel.js';
+import { createVesselUi } from './vessel_ui.js';
 import { bearingState, setBearingMode, bearingStep, bearingAutoTick, armBearing } from './factory_bearing.js';
 import { isGantry, gantryState, setGantryMode, gantryStep, gantryAutoTick, armGantry, startGantryTarget, disarmGantry } from './factory_gantry.js';
 import { surveyGantry, surveyText } from './ship_survey.js';
@@ -5959,16 +5962,7 @@ function transfer(b){
  const kind=b.typeId.slice(ns.length),visualMachine=['crusher','washer','press','saw','mixer','assembler','fluid_basin','farm_harvester','farm_fertilizer','farm_planter'].includes(kind);
  let kinetic;
  if(visualMachine){kinetic=kineticNetwork(d,{x,y,z});syncKineticVisual(b,kinetic);}
- if(b.typeId===ns+'conveyor'){
-   try{
-     const thrust=night?.23:thunder?.36:wet?.28:evening?.25:.31;
-     for(const e of d.getEntities({type:'minecraft:item',location:{x:x+.5,y:y+1.04,z:z+.5},maxDistance:.75,closest:5})){
-       const vel=e.getVelocity(),l=e.location;
-       if(l.x>=x&&l.x<x+1&&l.z>=z&&l.z<z+1&&l.y>=y+.9&&vel.x<.60)e.applyImpulse({x:thrust,y:.018,z:0});
-     }
-   }catch{}
-   return;
- }
+ if(b.typeId===ns+'conveyor'){conveyorStep(b,{kineticNetwork,report});return;}
  // Dedicated agricultural machines scan a small same-height field.
  if(kind==='farm_harvester'||kind==='farm_fertilizer'||kind==='farm_planter'){
    const network=kinetic??kineticNetwork(d,{x,y,z});if(network.status!=='running')return;
@@ -6169,18 +6163,30 @@ function jobHomeForBlock(block){
  const site=places.find(s=>s.dim===realm&&(s.id===59||s.kind==='culture')&&villageBuilt(s,world,num)&&inSite(s,at.x,at.z));
  return site?villageIdentity(site):undefined;
 }
+// Created on first helm use so module evaluation stays side-effect free here.
+let vesselSystemsCache;
+function vesselSystems(){
+ if(vesselSystemsCache)return vesselSystemsCache;
+ const deps={kineticNetwork,resolve:id=>BlockPermutation.resolve(id),report};
+ const cruise=createCruiseController({vesselStep,deps,notice,now:()=>system.currentTick});
+ const ui=createVesselUi({form,notice,report,kineticNetwork,resolve:deps.resolve,cruise,tick:()=>system.currentTick,blocked:p=>[GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode())});
+ system.runInterval(()=>{try{cruise.tick();}catch(err){report('自動航行',err);}},2);
+ return vesselSystemsCache={cruise,ui};
+}
 safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegistry})=>{
  safeReg(itemComponentRegistry,ns+'use',{onUse:use,onUseOn:use,onCompleteUse:completeFocus,onConsume:e=>applyFoodRecovery(e,{state,notice,max})});
  safeReg(blockComponentRegistry,ns+'bearing',{
   onTick:({block})=>bearingAutoTick(block,{kineticNetwork,resolve:id=>BlockPermutation.resolve(id),report,cycleAt:factoryCycleAt,tick:system.currentTick}),
   onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>bearingMenu(p,block));}
  });
+ safeReg(blockComponentRegistry,ns+'vessel_helm',{onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>vesselSystems().ui.helmMenu(p,block));}});
+ safeReg(blockComponentRegistry,ns+'motion_joint',{onPlayerInteract:({player,block})=>{try{vesselSystems().ui.jointInteract(player,block);}catch(err){report('接合器',err);}}});
  safeReg(blockComponentRegistry,ns+'gantry',{
   onTick:({block})=>gantryAutoTick(block,{kineticNetwork,ItemStack,factoryTransaction,report,cycleAt:factoryCycleAt,tick:system.currentTick}),
   onPlayerInteract:({player,block})=>{if(player?.isValid&&isGantry(block.typeId)&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>gantryMenu(p,block));}
  });
  safeReg(blockComponentRegistry,ns+'gun_workbench',{onPlayerInteract:({player,block})=>{if(player?.isValid)menu(player,p=>gunsmithMenu(p,block,{space,form,notice,report,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier()}));}});
- safeReg(blockComponentRegistry,ns+'factory',{onTick:({block})=>transfer(block),onPlayerInteract:({player,block})=>{try{if(!player?.isSneaking)return;if(block.typeId===ns+'fluid_tank'){const s=tankState(block);player.sendMessage(!s?'§e液体タンクの状態を確認できません':`§b液体タンク ${['空','水','溶岩'][s.kind]} ${s.n}/8（1目盛り＝バケツ1/4）`);return;}if(block.typeId===ns+'clutch'){const on=toggleClutch(block);if(on!==undefined)notice(player,on?'§a動力クラッチ：接続':'§e動力クラッチ：切断');return;}factoryMeter(player,block);}catch{}}});
+ safeReg(blockComponentRegistry,ns+'factory',{onTick:({block})=>transfer(block),onPlayerInteract:({player,block})=>{try{if(!player?.isSneaking)return;if(block.typeId===ns+'fluid_tank'){const s=tankState(block);player.sendMessage(!s?'§e液体タンクの状態を確認できません':`§b液体タンク ${['空','水','溶岩'][s.kind]} ${s.n}/8（1目盛り＝バケツ1/4）`);return;}if(block.typeId===ns+'conveyor'){if([GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))return;const n=turnConveyor(block);if(n!==undefined)notice(player,`§b動力ベルト：${BELT_LABELS[n]}（逆回転で逆向き）`);return;}if(block.typeId===ns+'clutch'){const on=toggleClutch(block);if(on!==undefined)notice(player,on?'§a動力クラッチ：接続':'§e動力クラッチ：切断');return;}factoryMeter(player,block);}catch{}}});
  safeReg(blockComponentRegistry,ns+'workstation',{
   onTick:({block})=>workstationTick(block,world,jobHomeForBlock),
   onPlayerInteract:({block,player})=>{

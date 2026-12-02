@@ -974,3 +974,6 @@ entity.hakkai:depths_abyss_guardian.name=Abyss Guardian
 entity.hakkai:plague_revenant.name=Plague Revenant
 entity.hakkai:ash_stalker.name=Ash Stalker
 entity.hakkai:blight_captain.name=Blight Captain
+tile.hakkai:vessel_helm.name=船の舵輪
+tile.hakkai:vessel_propeller.name=船の推進器
+tile.hakkai:vessel_balloon.name=飛行船の気嚢
