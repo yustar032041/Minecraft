@@ -9,7 +9,7 @@ function fixture(){
  const props=new Map(),players=[],enemies=[],notices=[],reports=[];let answers=[],serial=0,peaceful=false,blocked=false,claimCount=0;
  const dimension={id:'hakkai:realm_5',isChunkLoaded:()=>!blocked,getBlock:at=>({typeId:at.y===-36&&at.x%64===0&&at.z%64===0?'minecraft:lodestone':'minecraft:air'}),
   getPlayers(q={}){return players.filter(p=>p.isValid&&(!q.location||distance(p.location,q.location)<=q.maxDistance));},
-  spawnEntity(type,at){const e={id:'enemy'+ ++serial,typeId:type,isValid:true,location:{...at},tags:new Set(),addTag(t){this.tags.add(t)},hasTag(t){return this.tags.has(t)},remove(){this.isValid=false},addEffect(){},getComponent(){return {effectiveMax:20,setCurrentValue(){}}}};enemies.push(e);return e;}};
+  spawnEntity(type,at){const e={id:'enemy'+ ++serial,typeId:type,isValid:true,location:{...at},dimension,tags:new Set(),effects:[],addTag(t){this.tags.add(t)},hasTag(t){return this.tags.has(t)},remove(){this.isValid=false},addEffect(id,duration,options){this.effects.push({id,duration,options})},getComponent(){return {effectiveMax:20,setCurrentValue(){}}}};enemies.push(e);return e;}};
  const world={gameRules:{doMobSpawning:true},getDifficulty:()=>peaceful?Difficulty.Peaceful:Difficulty.Normal,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){props.set(k,v)}};
  const system={currentTick:0};
  function player(id,loc={x:3.5,y:76,z:3.5}){const data=new Map();const p={id,typeId:'minecraft:player',isValid:true,dimension,location:{...loc},getGameMode:()=>GameMode.Survival,getDynamicProperty:k=>data.get(k),setDynamicProperty(k,v){if(v===undefined)data.delete(k);else data.set(k,v)},tryTeleport(at){this.location={...at};return true},data};players.push(p);return p;}
@@ -200,4 +200,54 @@ test('native audience lookup failure or changed battle conditions never leave a 
 });
 test('malformed route records during landmark decoding are caught and reported',async()=>{
  const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.props.set('hakkai:dark_route_0_0_v1','invalid');f.p.location={x:82.5,y:-35,z:18.5};f.answer(1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});assert.ok(f.reports.length);assert.equal(f.dungeon.active(),false);
+});
+test('each player chooses challenge for their own next fight without changing equipment or rewards',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');
+ for(const mode of [0,1,2,3]){
+  const f=fixture();await f.enter();const before=f.p.location;f.answer(6,mode);await f.dungeon.open(f.p);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),mode);assert.deepEqual(f.p.location,before);
+  await f.challenge();f.tick(60);const first=f.enemies[0];assert.ok(first);
+  const hp=first.effects.find(x=>x.id==='health_boost'),str=first.effects.find(x=>x.id==='strength');if(mode<2){assert.equal(hp,undefined);assert.equal(str,undefined);}else{assert.equal(hp.options.amplifier,mode===2?19:79);assert.equal(str.options.amplifier,mode===2?1:2);}
+  f.win();assert.equal(f.props.get('hakkai:dark_room_0_0_v1'),1);assert.equal(f.enemies.length,[2,3,4,5][mode]);f.answer(1);await f.dungeon.open(f.p);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1],['minecraft:iron_ingot',2]]);
+ }
+});
+test('the initiating player chooses one challenge for friends, and changes during combat affect only future fights',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');const f=fixture(),q=f.player('friend');await f.enter();await f.enter(q);f.answer(6,3);await f.dungeon.open(f.p);f.answer(6,0);await f.dungeon.open(q);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),3);assert.equal(q.data.get(DARK_CHALLENGE_KEY),0);
+ await f.challenge();f.tick(60);assert.equal(f.enemies[0].effects.find(x=>x.id==='health_boost').options.amplifier,79);f.answer(6,0);await f.dungeon.open(f.p);f.win();assert.equal(f.enemies.length,5);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),0);
+});
+test('difficulty selection aborts on movement, session changes or competing settings',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');
+ for(const why of ['move','session','race','cancel']){const f=fixture();await f.enter();let n=0;f.args.form=async()=>{if(++n===1)return 6;if(why==='move')f.p.location.x+=10;if(why==='session')f.p.data.delete(DARK_SESSION);if(why==='race')f.p.data.set(DARK_CHALLENGE_KEY,2);return why==='cancel'?4:3};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),why==='race'?2:undefined,why);}
+});
+test('difficulty cannot change under the initiator during the start query',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');const f=fixture();await f.enter();const original=f.dimension.getPlayers;let once=false;f.dimension.getPlayers=q=>{if(!once&&q?.maxDistance===24){once=true;f.p.data.set(DARK_CHALLENGE_KEY,3);}return original(q)};await f.challenge();assert.equal(f.dungeon.active(),false);assert.equal(f.enemies.length,0);
+});
+test('hard-mode encounter issues visible, avoidable specials against only the initiator',async()=>{
+ for(const scenario of ['stationary','dodge','no-visual']){
+  const f=fixture(),q=f.player('friend');await f.enter();await f.enter(q);f.answer(6,2);await f.dungeon.open(f.p);await f.challenge();f.tick(60);
+  const particles=[],hits=[];f.dimension.spawnParticle=(id,at)=>{if(scenario==='no-visual')throw Error('visual unavailable');particles.push({id,at})};f.dimension.getBlockFromRay=()=>undefined;
+  f.dimension.getEntitiesFromRay=(o,v,options)=>f.players.filter(p=>p.isValid).map(entity=>{const c={x:entity.location.x,y:entity.location.y+.9,z:entity.location.z},delta={x:c.x-o.x,y:c.y-o.y,z:c.z-o.z},along=delta.x*v.x+delta.y*v.y+delta.z*v.z,away=Math.hypot(delta.x-v.x*along,delta.y-v.y*along,delta.z-v.z*along);return {entity,distance:Math.max(0,along-.25),along,away};}).filter(x=>x.along>=0&&x.along<=options.maxDistance+.1&&x.away<.4);
+  f.p.applyDamage=(amount,options)=>{hits.push({id:'p',amount,options});return true};q.applyDamage=(amount,options)=>{hits.push({id:'friend',amount,options});return true};f.p.location={x:9.5,y:-35,z:.5};q.location={x:0.5,y:-35,z:5.5};
+  for(let t=70;t<=190;t+=10){f.tick(t);if(scenario==='dodge'&&t===150)f.p.location.z+=5;}
+  if(scenario==='stationary'){assert.ok(particles.some(p=>p.id==='hakkai:depths_corridor_warning'));assert.equal(hits.length,1);assert.equal(hits[0].id,'p');assert.equal(hits[0].amount,6);}else assert.equal(hits.length,0,scenario);
+ }
+});
+test('extreme guardian has bounded extra health and resistance, with the same encounter rewards',async()=>{
+ const f=fixture();await f.enter();const s=JSON.parse(f.p.data.get(DARK_SESSION));s.depth=5;f.p.data.set(DARK_SESSION,JSON.stringify(s));f.answer(6,3);await f.dungeon.open(f.p);await f.challenge();f.win();const elite=f.enemies.find(e=>e.typeId==='minecraft:vindicator');assert.ok(elite);assert.equal(elite.effects.find(e=>e.id==='health_boost').options.amplifier,139);assert.equal(elite.effects.find(e=>e.id==='resistance').options.amplifier,1);assert.equal(f.enemies.length,5);
+ f.answer(1);await f.dungeon.open(f.p);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1],['minecraft:iron_ingot',2]]);
+});
+test('challenge setting restores only its own write if the player becomes invalid or the write throws',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');for(const why of ['move','throw','other']){const f=fixture();await f.enter();const set=f.p.setDynamicProperty.bind(f.p);let triggered=false;f.p.setDynamicProperty=(k,v)=>{set(k,v);if(k===DARK_CHALLENGE_KEY&&!triggered){triggered=true;if(why==='move')f.p.location.x+=10;if(why==='throw')throw Error('after write');if(why==='other')f.p.data.set(k,2)}};f.answer(6,3);await f.dungeon.open(f.p);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),why==='other'?2:undefined,why);}
+});
+test('exploration setting remains low pressure at deep danger and is reachable from the route menu',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');const f=fixture();await f.enter();const s=JSON.parse(f.p.data.get(DARK_SESSION));s.depth=100;f.p.data.set(DARK_SESSION,JSON.stringify(s));f.answer(5,3,0);await f.dungeon.open(f.p);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),0);await f.challenge();f.win();assert.equal(f.enemies.length,2);for(const e of f.enemies)assert.equal(e.effects.length,0);
+});
+test('guide can change future difficulty away from a waypoint without changing return location',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');const f=fixture();await f.enter();const before=JSON.parse(f.p.data.get(DARK_SESSION));f.p.location.x+=25;f.answer(4,2);await f.dungeon.open(f.p);assert.equal(f.p.data.get(DARK_CHALLENGE_KEY),2);assert.deepEqual(JSON.parse(f.p.data.get(DARK_SESSION)).return,before.return);
+});
+test('shared branch battles use the same selected challenge and still advance the expedition',async()=>{
+ const {readDarkRoute}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});
+ f.p.location={x:64.5,y:-35,z:.5};f.answer(5,3,3);await f.dungeon.openAt(f.p,{x:64,y:-36,z:0});f.answer(5,0);await f.dungeon.open(f.p);f.tick(60);assert.equal(f.enemies[0].effects.find(x=>x.id==='health_boost').options.amplifier,79);f.win();assert.equal(readDarkRoute(f.world,[0,0]).value.wins,1);assert.equal(f.enemies.length,5);
+});
+test('a difficulty changed while a battle menu is open cannot start a surprise fight',async()=>{
+ const {DARK_CHALLENGE_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js');for(const route of [false,true]){const f=fixture();await f.enter();let n=0;f.args.form=async()=>{if(route&&++n===1)return 5;f.p.data.set(DARK_CHALLENGE_KEY,3);return 0};const dungeon=setupDarkDungeon(f.args);await dungeon.open(f.p);assert.equal(dungeon.active(),false);assert.ok(f.notices.some(s=>s.includes('挑戦度が変わりました')));}
 });

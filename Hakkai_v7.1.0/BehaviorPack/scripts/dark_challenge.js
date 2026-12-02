@@ -1,0 +1,24 @@
+// A voluntary encounter setting, not an inference from gear, damage, health
+// or player count. The person who starts a fight chooses for the whole fight;
+// everyone gets the same progress and rewards regardless of the setting.
+export const DARK_CHALLENGE_KEY='hakkai:dark_challenge_v1';
+export const DARK_CHALLENGES=Object.freeze([
+ Object.freeze({name:'探索',description:'敵の数を抑え、追加の強化・特殊攻撃なし。敵の通常攻撃は危険です。'}),
+ Object.freeze({name:'標準',description:'通常の敵数と遠征の危険度に応じた強化。'}),
+ Object.freeze({name:'強敵',description:'敵が増え、体力と攻撃力が上昇。開始者を狙う予告攻撃があります。'}),
+ Object.freeze({name:'極限',description:'さらに高い体力・耐性を持ち、開始者を狙う予告攻撃があります。長期戦向け。'})
+]);
+export function readDarkChallenge(p){
+ const raw=p.getDynamicProperty(DARK_CHALLENGE_KEY);
+ // A damaged setting must not silently force the highest challenge.
+ return Number.isInteger(raw)&&raw>=0&&raw<DARK_CHALLENGES.length?raw:1;
+}
+export function darkBattleProfile(level,depth,finale){
+ if(!Number.isInteger(level)||level<0||level>=DARK_CHALLENGES.length||!Number.isSafeInteger(depth)||depth<1)throw Error('invalid dark battle profile');
+ const base=3+Math.min(3,Math.floor((depth-1)/5))+(finale?1:0);
+ if(level===0)return {pending:finale?3:2,health:-1,eliteHealth:-1,strength:-1,resistance:-1,attack:-1};
+ const oldHealth=Math.min(4,Math.floor((depth-1)/8));
+ if(level===1)return {pending:base,health:oldHealth?oldHealth-1:-1,eliteHealth:Math.min(4,oldHealth+1)-1,strength:depth>=6?Math.min(2,Math.floor((depth-6)/12)):-1,resistance:-1,attack:-1};
+ if(level===2)return {pending:Math.min(9,base+1),health:19,eliteHealth:39,strength:1,resistance:-1,attack:1};
+ return {pending:Math.min(10,base+2),health:79,eliteHealth:139,strength:2,resistance:1,attack:2};
+}
