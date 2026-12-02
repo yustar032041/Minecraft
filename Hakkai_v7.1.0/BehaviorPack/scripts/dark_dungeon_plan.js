@@ -1,7 +1,5 @@
-// The first generated level of the dark realm dungeon. Coordinates are global,
-// not chunk-local, so neighbouring chunks produce matching openings even when
-// they are generated in a different order. Minecraft's vertical range is finite;
-// unbounded progression and additional levels are separate future work.
+// Global room and corridor plans match across independently generated chunks.
+// Floors beyond the first use other rooms at this height, since Y is bounded.
 export const DARK_DUNGEON_FLOOR=-36;
 export const DARK_DUNGEON_CEILING=-30;
 const GRID=64;
@@ -21,5 +19,9 @@ export function darkDungeonColumn(x,z,hash){
  // Lights sit in the floor, never blocking the 5-wide passages.
  const light=inside&&(room?ax===4&&az===4:(ax<=2&&mod(z,12)===0&&dx===0)||(az<=2&&mod(x,12)===0&&dz===0));
  const marker=dx===0&&dz===0;
- return {inside,marker,floor:marker?'minecraft:lodestone':light?'hakkai:glow_moss':floors[variant],wall,ceiling:'minecraft:deepslate_bricks'};
+ // Three seeded visual styles retain the same open crossings and approach.
+ const accent=room&&inside&&ax===az&&ax>=3&&ax<=5&&!light;
+ const trim=['minecraft:polished_deepslate','hakkai:moonstone','minecraft:chiseled_deepslate'][variant];
+ const ceiling=room&&inside&&(ax===6||az===6)?trim:'minecraft:deepslate_bricks';
+ return {inside,marker,floor:marker?'minecraft:lodestone':light?'hakkai:glow_moss':accent?trim:floors[variant],wall,ceiling};
 }

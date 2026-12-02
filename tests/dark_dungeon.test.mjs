@@ -23,7 +23,7 @@ function fixture(){
 test('automatically generated entrance, battle, personal rewards, next room and exit',async()=>{
  const f=fixture();await f.enter();assert.equal(f.p.location.y,-35);assert.equal(f.dungeon.read(f.p).depth,1);
  await f.challenge();assert.equal(f.dungeon.active(),true);f.win();assert.equal(f.props.get('hakkai:dark_room_0_0_v1'),1);assert.equal(f.enemies.length,3);
- f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1]]);
+ f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1],['minecraft:iron_ingot',2]]);
  f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);
  f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.location.x,64.5);assert.equal(f.dungeon.read(f.p).depth,2);
  await f.challenge();f.win();assert.equal(f.props.get('hakkai:dark_room_64_0_v1'),1);
@@ -65,4 +65,45 @@ test('cannot start a second simultaneous fight or give a reward before a real cl
 });
 test('a marker written during an incomplete terrain job is not an entrance',async()=>{
  const f=fixture();f.args.generated=()=>false;const d=setupDarkDungeon(f.args);f.answer(0);await d.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+});
+test('surface marker is an entry and a neighbouring room can be reached on foot',async()=>{
+ const f=fixture();const original=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===0&&at.y===76&&at.z===0?{typeId:'minecraft:lodestone'}:original(at);
+ f.p.location={x:.5,y:77,z:.5};f.answer(0);await f.dungeon.openAt(f.p,{x:0,y:76,z:0});assert.equal(f.dungeon.read(f.p).depth,1);
+ await f.challenge();f.win();f.p.location={x:64.5,y:-35,z:.5};f.answer(4);await f.dungeon.openAt(f.p,{x:64,y:-36,z:0});assert.equal(f.dungeon.read(f.p).depth,2);
+});
+test('surface entry requires a real generated room and a nearby valid marker',async()=>{
+ const f=fixture();f.args.generated=()=>false;const d=setupDarkDungeon(f.args);f.p.location={x:.5,y:77,z:.5};f.dimension.getBlock=()=>({typeId:'minecraft:lodestone'});f.answer(0);await d.openAt(f.p,{x:0,y:76,z:0});assert.equal(f.p.location.y,77);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+});
+test('missing next room is loaded and prepared on demand before teleport',async()=>{
+ const f=fixture();let ready=false,calls=0,loads=0;const old=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===64&&!ready?{typeId:'minecraft:air'}:old(at);
+ f.args.generated=at=>(at.x===0&&at.z===0)||(at.x===64&&at.z===0&&ready);f.args.prepare=()=>{calls++;return 'waiting'};f.args.wait=async()=>{ready=true};f.args.loaded=async(_d,_a,_b,fn)=>{loads++;await fn()};const d=setupDarkDungeon(f.args);
+ f.answer(0);await d.open(f.p);f.answer(0);await d.open(f.p);for(let t=10;t<1000&&d.active();t+=10){f.system.currentTick=t;d.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){d.onDeath({deadEntity:e});e.isValid=false;}}
+ f.answer(2,0);await d.open(f.p);assert.equal(d.read(f.p).depth,2);assert.ok(calls>=1);assert.ok(loads>=2);assert.equal(f.p.location.x,64.5);
+});
+test('leaving the room while the target generates prevents stale teleport',async()=>{
+ const f=fixture();let calls=0,restrict=false;f.args.generated=at=>!restrict||(at.x===0&&at.z===0);f.args.prepare=()=>{calls++;return 'waiting'};f.args.wait=async()=>{f.p.location.x+=40};const d=setupDarkDungeon(f.args);
+ f.answer(0);await d.open(f.p);f.answer(0);await d.open(f.p);for(let t=10;t<1000&&d.active();t+=10){f.system.currentTick=t;d.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){d.onDeath({deadEntity:e});e.isValid=false;}}
+ // Make all alternatives unavailable, so the first must be prepared.
+ restrict=true;
+ f.answer(2,0);await d.open(f.p);assert.equal(calls,1);assert.equal(d.read(f.p).depth,1);assert.equal(f.p.location.x,40.5);
+});
+test('broken room marker still allows exit through the guide',async()=>{
+ const f=fixture();await f.enter();f.dimension.getBlock=()=>({typeId:'minecraft:air'});f.answer(0);await f.dungeon.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);
+});
+test('fifth floor adds an elite and rewards varied industrial materials',async()=>{
+ const f=fixture();await f.enter();const data=JSON.parse(f.p.getDynamicProperty(DARK_SESSION));data.depth=5;f.p.setDynamicProperty(DARK_SESSION,JSON.stringify(data));
+ await f.challenge();f.win();assert.ok(f.enemies.some(e=>e.typeId==='minecraft:vindicator'&&e.nameTag.includes('番人')));
+ f.answer(1);await f.dungeon.open(f.p);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',1],['hakkai:shard_6',1],['minecraft:iron_ingot',2]]);
+});
+test('reward for a deeper room rises and is not claimable twice',async()=>{
+ const f=fixture();await f.enter();const s=JSON.parse(f.p.getDynamicProperty(DARK_SESSION));s.depth=11;s.x=64;s.path=[[0,0],[64,0]];f.p.setDynamicProperty(DARK_SESSION,JSON.stringify(s));f.p.location={x:64.5,y:-35,z:.5};
+ await f.challenge();f.win();f.answer(1);await f.dungeon.open(f.p);assert.deepEqual(f.p.products,[['hakkai:chronicle_fragment',3],['hakkai:shard_6',3],['minecraft:copper_ingot',6]]);
+ f.answer(1);await f.dungeon.open(f.p);assert.equal(f.claimCount(),1);
+});
+test('failed or throwing teleports restore only the unchanged session write',async()=>{
+ for(const throws of [false,true]){
+  const f=fixture();f.p.tryTeleport=()=>{if(throws)throw Error('unloaded');return false};f.answer(0);await f.dungeon.open(f.p);
+  assert.equal(f.p.getDynamicProperty(DARK_SESSION),undefined);assert.equal(f.p.location.y,76);
+ }
+ const f=fixture();await f.enter();await f.challenge();f.win();const before=f.p.getDynamicProperty(DARK_SESSION);f.p.tryTeleport=()=>{throw Error('unloaded')};f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.getDynamicProperty(DARK_SESSION),before);assert.equal(f.dungeon.read(f.p).depth,1);
 });

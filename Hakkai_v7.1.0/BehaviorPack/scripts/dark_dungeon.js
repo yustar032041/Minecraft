@@ -19,7 +19,7 @@ export function readDarkSession(raw){
  if(!s||s.v!==1||!validCoord(s.x)||!validCoord(s.z)||!Number.isSafeInteger(s.depth)||s.depth<1||!s.return||!['x','y','z'].every(k=>Number.isFinite(s.return[k])&&Math.abs(s.return[k])<29999000)||s.return.id!==DIM||s.path!==undefined&&(!Array.isArray(s.path)||s.path.length>32||s.path.some(v=>!Array.isArray(v)||v.length!==2||!validCoord(v[0])||!validCoord(v[1]))))throw Error('invalid dungeon session');
  return s;
 }
-export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated,claim,notice=()=>{},report=()=>{}}){
+export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated,prepare=()=> 'blocked',wait=async()=>{},claim,notice=()=>{},report=()=>{}}){
  let battle,spawning=false;const stale=new Map();
  const read=p=>readDarkSession(p.getDynamicProperty(DARK_SESSION));
  const alive=p=>{try{const health=p?.getComponent?.('minecraft:health');return p?.isValid&&p.typeId==='minecraft:player'&&(!health||health.currentValue>0)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode());}catch{return false;}};
@@ -27,6 +27,18 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
  const room=(d,x,z)=>{try{const at=centre(x,z);return validCoord(x)&&validCoord(z)&&d.id===DIM&&d.isChunkLoaded(at)&&generated(at)===true&&d.getBlock(at)?.typeId==='minecraft:lodestone'&&safe(d,{x:x+.5,y:at.y+1,z:z+.5});}catch{return false;}};
  const cleared=(x,z)=>world.getDynamicProperty(key(x,z))===1;
  const rewardClaimed=(p,x,z)=>p.getDynamicProperty('hakkai:'+claimKey(x,z))===1;
+ function moveWithSession(p,d,at,raw,value){
+  try{
+   p.setDynamicProperty(DARK_SESSION,value);
+   if(p.getDynamicProperty(DARK_SESSION)!==value)throw Error('session write not confirmed');
+   if(!p.tryTeleport(at,{dimension:d,checkForBlocks:true}))throw Error('teleport failed');
+   return true;
+  }catch(err){
+   // Writes and teleport are not atomic. Restore only our own unchanged write.
+   try{if(p.getDynamicProperty(DARK_SESSION)===value)p.setDynamicProperty(DARK_SESSION,raw);}catch(rollback){report('迷宮の記録復旧',rollback);}
+   report('迷宮の移動',err);return false;
+  }
+ }
  function findRoom(d,l){
   const cx=Math.round(l.x/64)*64,cz=Math.round(l.z/64)*64,found=[];
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
@@ -55,9 +67,11 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
    const at={x:b.x+dx+.5,y:DARK_DUNGEON_FLOOR+1,z:b.z+dz+.5};
    if(!b.d.isChunkLoaded(at)||!safe(b.d,at)||b.d.getPlayers({location:at,maxDistance:2.5}).length)continue;
    let e;try{
-    spawning=true;const types=['minecraft:zombie','minecraft:skeleton','minecraft:husk'];e=b.d.spawnEntity(types[(b.depth+b.pending)%types.length],at);if(!e?.isValid)throw Error('spawn failed');
-    e.addTag(DARK_ENEMY_TAG);e.nameTag=`§c地下${b.depth}階の守り手`;
-    const amp=Math.min(4,Math.floor((b.depth-1)/8));
+    spawning=true;const types=['minecraft:zombie','minecraft:skeleton','minecraft:husk','minecraft:stray','minecraft:cave_spider','minecraft:drowned'];
+    const elite=b.depth%5===0&&b.pending===1;
+    e=b.d.spawnEntity(elite?'minecraft:vindicator':types[(b.depth+b.pending)%types.length],at);if(!e?.isValid)throw Error('spawn failed');
+    e.addTag(DARK_ENEMY_TAG);e.nameTag=elite?`§4地下${b.depth}階の番人`:`§c地下${b.depth}階の守り手`;
+    const amp=Math.min(4,Math.floor((b.depth-1)/8)+(elite?1:0));
     if(amp){e.addEffect('health_boost',12000,{amplifier:amp-1,showParticles:false});const h=e.getComponent('minecraft:health');if(h)h.setCurrentValue(h.effectiveMax);}
     if(b.depth>=6)e.addEffect('strength',12000,{amplifier:Math.min(2,Math.floor((b.depth-6)/12)),showParticles:false});
     b.enemies.set(e.id,e);b.pending--;return true;
@@ -87,15 +101,15 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
    }
   }catch(err){report('闇の迷宮進行',err);}
  }
- async function enter(p){
+ async function enter(p,entrance){
   if(!alive(p)||p.dimension.id!==DIM)return notice(p,'§e闇の地下庭園で使ってください');
   const origin={...p.location,id:DIM};if(!safe(p.dimension,origin))return notice(p,'§e安全な足場から入ってください');
-  const found=findRoom(p.dimension,p.location);if(!found)return notice(p,'§e近くの地下室がまだ生成されていません。闇世界を少し歩いてから再度お試しください');
+  const found=entrance&&room(p.dimension,entrance.x,entrance.z)?{x:entrance.x,z:entrance.z}:findRoom(p.dimension,p.location);if(!found)return notice(p,'§e近くの地下室がまだ生成されていません。闇世界を少し歩いてから再度お試しください');
   const raw=p.getDynamicProperty(DARK_SESSION),s={v:1,x:found.x,z:found.z,depth:1,path:[[found.x,found.z]],return:origin};
   const answer=await form(p,'§5闇の地下迷宮','近くに自動生成された地下室へ移動します。磁石で守り手に挑戦し、勝利後は報酬と次の部屋へ。地下の高さに限界があるため、次の階は同じ高さの別の部屋に移動します。敵や周囲の危険は実際にあります。',[['入る'],['戻る']]);
   if(answer!==0||!alive(p)||p.dimension.id!==DIM||dist(p.location,origin)>2||p.getDynamicProperty(DARK_SESSION)!==raw||!room(p.dimension,s.x,s.z))return;
-  const saved=JSON.stringify(s);p.setDynamicProperty(DARK_SESSION,saved);
-  if(!p.tryTeleport({x:s.x+.5,y:DARK_DUNGEON_FLOOR+1,z:s.z+.5},{dimension:p.dimension,checkForBlocks:true})){p.setDynamicProperty(DARK_SESSION,raw);return notice(p,'§e地下室に移動できませんでした');}
+  const saved=JSON.stringify(s);
+  if(!moveWithSession(p,p.dimension,{x:s.x+.5,y:DARK_DUNGEON_FLOOR+1,z:s.z+.5},raw,saved))return notice(p,'§e地下室に移動できませんでした');
   notice(p,'§5地下1階：床の磁石を羅針盤でしゃがんで使おう',120);
  }
  async function exit(p,s){
@@ -113,15 +127,58 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
   if(!same(p,s)||!cleared(s.x,s.z))return;
   if(!Number.isSafeInteger(s.depth+1))return notice(p,'§e記録できる階数の上限に到達しました');
   const d=p.dimension,path=s.path??[[s.x,s.z]],visited=(x,z)=>path.some(v=>v[0]===x&&v[1]===z);
-  const options=[[s.x+64,s.z],[s.x,s.z+64],[s.x,s.z-64],[s.x-64,s.z]];
-  const target=options.find(([x,z])=>validCoord(x)&&validCoord(z)&&!visited(x,z)&&room(d,x,z));
-  if(!target)return notice(p,'§e次の地下室が未生成・未読込か、施設などで遮られています。周囲の生成を待つか別の入口を探してください');
-  const [x,z]=target;
-  const a=await form(p,`地下 ${s.depth+1}階へ`,'次の階は闇世界の別の地下室へ移動します。手に入れた報酬は持ち越せます。',[['進む'],['戻る']]);
-  if(a!==0||!same(p,s)||!cleared(s.x,s.z)||!room(d,x,z))return;
-  const raw=p.getDynamicProperty(DARK_SESSION),updated=JSON.stringify({...s,x,z,depth:s.depth+1,path:[...path,[x,z]].slice(-32)});p.setDynamicProperty(DARK_SESSION,updated);
-  if(!p.tryTeleport({x:x+.5,y:DARK_DUNGEON_FLOOR+1,z:z+.5},{dimension:d,checkForBlocks:true})){p.setDynamicProperty(DARK_SESSION,raw);return notice(p,'§e次の部屋に移動できませんでした');}
-  notice(p,`§5地下 ${s.depth+1}階に到着`,100);
+  const options=[[s.x+64,s.z],[s.x,s.z+64],[s.x,s.z-64],[s.x-64,s.z]].filter(([x,z])=>validCoord(x)&&validCoord(z)&&!visited(x,z));
+  const a=await form(p,`地下 ${s.depth+1}階へ`,'次の階は闇世界の別の地下室へ移動します。未生成なら周囲を読み込み、準備を待ちます。',[['進む'],['戻る']]);
+  if(a!==0||!same(p,s)||!cleared(s.x,s.z))return;
+  const raw=p.getDynamicProperty(DARK_SESSION);
+  const valid=()=>same(p,s)&&p.getDynamicProperty(DARK_SESSION)===raw&&cleared(s.x,s.z);
+  let target=options.find(([x,z])=>room(d,x,z));
+  if(!target){
+   notice(p,'§b次の地下室を準備しています。磁石の近くでお待ちください',200);
+   for(const [x,z] of options){
+    if(!valid())return;
+    const at=centre(x,z);
+    try{await loaded(d,{x:x-1,y:DARK_DUNGEON_FLOOR,z:z-1},{x:x+1,y:DARK_DUNGEON_FLOOR+3,z:z+1},async()=>{
+     for(let i=0;i<40&&valid();i++){
+      if(room(d,x,z)){target=[x,z];return;}
+      const state=prepare(d,at);if(state==='blocked'||state==='ready')return;
+      await wait(20);
+     }
+    });}catch(err){report('次の地下室の準備',err);}
+    if(target)break;
+   }
+  }
+  if(!valid())return;
+  if(!target)return notice(p,'§e次の部屋を準備できません。生成の完了を待つか別の入口を探してください');
+  const [x,z]=target,updated=JSON.stringify({...s,x,z,depth:s.depth+1,path:[...path,[x,z]].slice(-32)});
+  // Keep the target loaded for the actual teleport, not just the preparation.
+  await loaded(d,{x:x-1,y:DARK_DUNGEON_FLOOR,z:z-1},{x:x+1,y:DARK_DUNGEON_FLOOR+3,z:z+1},async()=>{
+   if(!valid()||!room(d,x,z))return notice(p,'§e次の地下室を確認できません');
+   if(!moveWithSession(p,d,{x:x+.5,y:DARK_DUNGEON_FLOOR+1,z:z+.5},raw,updated))return notice(p,'§e次の部屋に移動できませんでした');
+   notice(p,`§5地下 ${s.depth+1}階に到着`,100);
+  });
+ }
+ // The surface lodestone is an in-world entrance; the underground one
+ // also lets a player walk to the adjacent room instead of teleporting.
+ async function openAt(p,at){
+  try{
+   if(!alive(p)||p.dimension.id!==DIM||!at||!validCoord(at.x)||!validCoord(at.z)||dist(p.location,at)>7||!p.dimension.isChunkLoaded(at)||p.dimension.getBlock(at)?.typeId!=='minecraft:lodestone')return;
+   const s=read(p);
+   if(at.y!==DARK_DUNGEON_FLOOR){
+    if(at.y<0||!generated(at))return;
+    if(s)return open(p);
+    return enter(p,at);
+   }
+   if(!room(p.dimension,at.x,at.z))return notice(p,'§eこの地下室はまだ準備中です');
+   if(!s)return notice(p,'§eガイド本か地表の磁石から迷宮に入ってください');
+   if(s.x===at.x&&s.z===at.z)return open(p);
+   if(Math.abs(s.x-at.x)+Math.abs(s.z-at.z)!==64||!cleared(s.x,s.z)||!Number.isSafeInteger(s.depth+1))return notice(p,'§e前の部屋を攻略してから隣の部屋へ進んでください');
+   const raw=p.getDynamicProperty(DARK_SESSION),path=s.path??[[s.x,s.z]];
+   if(path.some(([x,z])=>x===at.x&&z===at.z))return notice(p,'§eこの道は既に通りました。戻るときはガイド本を使ってください');
+   const updated=JSON.stringify({...s,x:at.x,z:at.z,depth:s.depth+1,path:[...path,[at.x,at.z]].slice(-32)});
+   if(p.getDynamicProperty(DARK_SESSION)!==raw||!room(p.dimension,at.x,at.z))return;
+   p.setDynamicProperty(DARK_SESSION,updated);notice(p,`§5地下 ${s.depth+1}階`,100);return open(p);
+  }catch(err){report('闇の迷宮の入口',err);if(p?.isValid)notice(p,'§e入口を確認できません');}
  }
  async function open(p){
   try{
@@ -133,7 +190,10 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
     if(!alive(p)||p.dimension!==d||dist(p.location,origin)>2||p.getDynamicProperty(DARK_SESSION)!==raw)return;
     if(a===0)return exit(p,s);if(a===1)return enter(p);return;
    }
-   if(!room(p.dimension,s.x,s.z))return notice(p,'§eこの部屋の磁石または足場を確認できません');
+   if(!room(p.dimension,s.x,s.z)){
+    notice(p,'§e部屋の磁石または足場を確認できません。入口へ戻れます');
+    return exit(p,s);
+   }
    const done=cleared(s.x,s.z),fighting=battle?.x===s.x&&battle?.z===s.z;
    const a=await form(p,`§5闇の地下迷宮 ${s.depth}階`,`${done?'守り手を撃退済み':fighting?'戦闘中':'未攻略'}。勝利後は各自が一度報酬を受け取れます。友達も同じ部屋で戦えます。敵は参加者以外も攻撃します。`,[['守り手に挑戦'],['報酬を受け取る'],['次の階へ'],['入口へ戻る'],['閉じる']]);
    if(!same(p,s))return;
@@ -142,10 +202,13 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
     if(!cleared(s.x,s.z))return notice(p,'§e先に守り手を倒してください');
     if(rewardClaimed(p,s.x,s.z))return notice(p,'§eこの部屋の報酬は受取済みです');
     const count=Math.min(4,1+Math.floor((s.depth-1)/5));
-    const result=claim(p,claimKey(s.x,s.z),[['hakkai:chronicle_fragment',count],['hakkai:shard_6',count]]);
-    notice(p,result==='ok'?`§6風記の断片と闇の欠片を各${count}個受け取りました`:'§e報酬を受け取れません。空きを確認してください');
+    const supplies=['minecraft:iron_ingot','minecraft:copper_ingot','minecraft:redstone','minecraft:amethyst_shard'];
+    const index=((Math.floor(s.x/64)*13+Math.floor(s.z/64)*7)%supplies.length+supplies.length)%supplies.length;
+    const products=[['hakkai:chronicle_fragment',count],['hakkai:shard_6',count],[supplies[index],2*count]];
+    const result=claim(p,claimKey(s.x,s.z),products);
+    notice(p,result==='ok'?`§6風記の断片と闇の欠片を各${count}個、工業素材${2*count}個を受け取りました`:'§e報酬を受け取れません。空きを確認してください');
    }else if(a===2)await next(p,s);else if(a===3)await exit(p,s);
   }catch(err){report('闇の地下迷宮',err);if(p?.isValid)notice(p,'§e迷宮を開けません。もう一度お試しください');}
  }
- return {open,tick,onDeath,onLoad,isSpawning:()=>spawning,isEnemy:e=>{try{return Boolean(e?.isValid&&e.hasTag(DARK_ENEMY_TAG));}catch{return false;}},active:()=>Boolean(battle),read,findRoom};
+ return {open,openAt,tick,onDeath,onLoad,isSpawning:()=>spawning,isEnemy:e=>{try{return Boolean(e?.isValid&&e.hasTag(DARK_ENEMY_TAG));}catch{return false;}},active:()=>Boolean(battle),read,findRoom};
 }

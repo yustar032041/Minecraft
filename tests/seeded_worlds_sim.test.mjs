@@ -505,3 +505,24 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:at=>f.generator.isGenerated(5,at),safe,safeNear:(_d,at)=>at,loaded:async(_d,_a,_b,fn)=>fn(),form:async()=>0,claim:()=> 'ok',notice:(_p,s)=>notices.push(s),report:(...a)=>f.reports.push(a)});
  await dungeon.open(p);assert.equal(p.location.y,-35);assert.equal(p.location.x,1600.5);assert.equal(p.location.z,1600.5);assert.equal(dungeon.read(p).depth,1);assert.equal(f.reports.length,0);
 }
+
+// A requested, loaded dark chunk uses the same terrain queue and creates a
+// surface lodestone that can lead to its matching generated underground room.
+{
+ const f=fixture(5,100,100);const at={x:1600,y:-36,z:1600};
+ assert.equal(f.generator.prepareDarkRoom(f.dimension,at),'waiting');assert.ok(f.job());f.run();
+ assert.equal(f.generator.prepareDarkRoom(f.dimension,at),'ready');
+ const markers=f.dimension.writes.filter(w=>w.x===1600&&w.z===1600&&w.type==='minecraft:lodestone'&&w.y>=0);
+ assert.equal(markers.length,1,'surface entrance generated');
+ assert.equal(f.dimension.getBlock(at).typeId,'minecraft:lodestone');assert.equal(f.reports.length,0);
+}
+{
+ const {setupDarkDungeon}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
+ const marker=f.dimension.writes.find(w=>w.x===1600&&w.z===1600&&w.y>=0&&w.type==='minecraft:lodestone');assert.ok(marker);
+ const p=f.player,personal=new Map();p.typeId='minecraft:player';p.isValid=true;p.location={x:1600.5,y:marker.y+1,z:1600.5};p.getGameMode=()=> 'survival';
+ p.getDynamicProperty=k=>personal.get(k);p.setDynamicProperty=(k,v)=>personal.set(k,v);p.tryTeleport=at=>{p.location={...at};return true;};
+ const safe=(d,at)=>!d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)-1,z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y),z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)+1,z:Math.floor(at.z)}).isAir;
+ const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:at=>f.generator.isGenerated(5,at),safe,safeNear:(_d,at)=>at,loaded:async(_d,_a,_b,fn)=>fn(),form:async()=>0,claim:()=> 'ok',report:(...a)=>f.reports.push(a)});
+ await dungeon.openAt(p,{x:marker.x,y:marker.y,z:marker.z});assert.equal(p.location.y,-35);assert.equal(dungeon.read(p).depth,1);assert.equal(f.reports.length,0);
+}

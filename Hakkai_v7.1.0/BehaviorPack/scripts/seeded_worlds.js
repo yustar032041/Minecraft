@@ -498,6 +498,10 @@ export function setupSeededWorlds(ctx){
     // interrupt routes; this is only the first level, not infinite descent.
     if(realm===5&&!sites.length){
      const plan=darkDungeonColumn(x,z,hash);
+     // A visible surface marker leads to the corresponding underground room.
+     // Place only on an intact surface, not in ponds or open cave mouths.
+     if(plan?.marker&&!nearPond&&top+1<=MAX_Y&&d.getBlock({x,y:top,z})?.typeId===mat.top&&d.getBlock({x,y:top+1,z})?.isAir&&!playersNear(d,{x:x+.5,y:top+1,z:z+.5},3))
+      d.setBlockType({x,y:top+1,z},'minecraft:lodestone');
      if(plan){
       d.fillBlocks(new BlockVolume({x,y:sectorMin,z},{x,y:DARK_DUNGEON_FLOOR-1,z}),'minecraft:deepslate');
       d.setBlockType({x,y:DARK_DUNGEON_FLOOR,z},plan.floor);
@@ -638,7 +642,7 @@ export function setupSeededWorlds(ctx){
    for(const q of tasks)enqueue(realm,q.cx,q.cz,d,q.dist);
    if(!num(p,'seedland_notice_v1')){
     property(p,'seedland_notice_v1',1);
-    try{p.sendMessage('§b【8界風記】この界の周囲をワールドシードに合わせて準備しています。歩き進むと先の地形も続けて生成されます。');}catch{}
+    try{p.sendMessage('§b【8界風記】この界の周囲をワールドシードに合わせて準備しています。歩き進むと先の地形も続けて生成されます。');if(realm===5)p.sendMessage('§5闇の地下迷宮：地表の磁石を羅針盤でしゃがんで使うか、ガイド本から入れます。');}catch{}
    }
   }
   pump();
@@ -648,9 +652,19 @@ export function setupSeededWorlds(ctx){
   const cx=Math.floor(l.x/CHUNK),cz=Math.floor(l.z/CHUNK);
   return Boolean(num(world,propKey(realm,cx,cz)));
  }
+ // Request a nearby dark-room chunk after the caller has loaded it. This
+ // shares the regular queue/preflight instead of running a competing writer.
+ function prepareDarkRoom(d,at){
+  if(d?.id!==ns+'realm_5'||!at||![at.x,at.z].every(Number.isSafeInteger))return 'blocked';
+  const cx=Math.floor(at.x/CHUNK),cz=Math.floor(at.z/CHUNK),key=propKey(5,cx,cz);
+  if(num(world,key))return 'ready';
+  if(num(world,skipKey(5,cx,cz))||isReserved(5,cx*16,cz*16,cx*16+15,cz*16+15))return 'blocked';
+  if(!chunkLoaded(d,cx,cz))return 'waiting';
+  enqueue(5,cx,cz,d,-1);pump();return 'waiting';
+ }
  const repeatSiteAt=(r,x,z)=>{const site=repeatAt(r,x,z);return site&&num(world,site.repeatKey)===1&&inSite(site,x,z)?site:undefined;};
  const repeatSiteByKey=key=>{const m=/^seed_repeat_([0-7])_(-?\d+)_(-?\d+)_v1$/.exec(key??'');if(!m)return undefined;
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
- return {tick,biomeAt,isGenerated,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
+ return {tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
 }
