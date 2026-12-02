@@ -11,6 +11,7 @@ export const VISIT_KEY='hakkai:merchant_visit_v1';
 export const VISIT_TAG='hakkai_merchant_visit';
 export const VISIT_TYPE='hakkai:kingdom_merchant';
 export const VISIT_DURATION=6000;
+export const VISIT_AUTO_KEY='hakkai:merchant_auto_visit_v1';
 const modes=[GameMode.Survival,GameMode.Adventure,GameMode.Creative];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999000);
@@ -23,6 +24,11 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   return c;
  }
  function now(){const t=world.getAbsoluteTime();if(!Number.isSafeInteger(t)||t<0)throw Error('invalid time');return t;}
+ function loadAuto(){
+  const raw=world.getDynamicProperty(VISIT_AUTO_KEY);if(raw===undefined)return;
+  if(typeof raw!=='string'||raw.length>1400)throw Error('invalid automatic merchant record');
+  const c=JSON.parse(raw);if(!c||c.v!==1||typeof c.charter!=='string'||!c.charter||c.charter.length>1024||!Number.isSafeInteger(c.day)||c.day<0)throw Error('invalid automatic merchant record');return c;
+ }
  function player(p){try{return p?.isValid&&p.typeId==='minecraft:player'&&modes.includes(p.getGameMode());}catch{return false;}}
  function home(p,t){try{return player(p)&&p.dimension.id===t.d.id&&distance(p.location,t.l)<24&&t.d.isChunkLoaded(t.l)&&['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId);}catch{return false;}}
  function validVisit(c){return !!c&&world.getDynamicProperty(KINGDOM_KEY)===c.charter&&now()<c.expires;}
@@ -46,16 +52,16 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
    return !d.getEntities({location:at,maxDistance:2}).some(e=>!e?.id||e.id!==ignore);
   }catch{return false;}
  }
- function invite(p,t,charter){
-  if(inviting)return 'active';inviting=true;try{return inviteOnce(p,t,charter);}catch(err){report('旅商人の招待',err);return 'error';}finally{inviting=false;}
+ function invite(p,t,charter,guard=()=>true){
+  if(inviting)return 'active';inviting=true;try{return inviteOnce(p,t,charter,guard);}catch(err){report('旅商人の招待',err);return 'error';}finally{inviting=false;}
  }
- function inviteOnce(p,t,charter){
-  if(!home(p,t))return 'invalid';const {raw,value}=readKingdomCharter(world);
+ function inviteOnce(p,t,charter,guard){
+  if(!guard()||!home(p,t))return 'invalid';const {raw,value}=readKingdomCharter(world);
   if(raw!==charter||value?.owner!==p.id||value.dimension!==t.d.id||!coord(t.l)||!['x','y','z'].every(k=>value.bell[k]===t.l[k]))return 'invalid';
   const rawOld=world.getDynamicProperty(VISIT_KEY),old=load();if(old&&validVisit(old))return 'active';
   const started=now();if(started>Number.MAX_SAFE_INTEGER-VISIT_DURATION)return 'error';
   const spot=safeSpot(t.d,t.l);if(!spot)return 'space';const at=spot.at;
-  const unchanged=()=>home(p,t)&&p.id===value.owner&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(VISIT_KEY)===rawOld&&now()<started+VISIT_DURATION;
+  const unchanged=()=>guard()&&home(p,t)&&p.id===value.owner&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(VISIT_KEY)===rawOld&&now()<started+VISIT_DURATION;
   if(!unchanged()||!clearSpot(t.d,spot)||!unchanged())return 'invalid';
   let e,rawNew;try{
    if(old){const previous=find(old);if(previous)retire(previous);}
@@ -64,7 +70,7 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
    if(!e.isValid||e.dimension.id!==t.d.id||distance(e.location,at)>.001||!unchanged()||!clearSpot(t.d,spot,e.id)||!unchanged())throw Error('visitor surroundings changed');
    rawNew=JSON.stringify({v:1,charter,owner:p.id,entity:e.id,dimension:t.d.id,bell:{...t.l},expires:started+VISIT_DURATION});
    world.setDynamicProperty(VISIT_KEY,rawNew);
-   const committed=()=>home(p,t)&&p.id===value.owner&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(VISIT_KEY)===rawNew&&now()<started+VISIT_DURATION&&e.isValid&&e.dimension.id===t.d.id&&distance(e.location,at)<=.001&&e.hasTag(VISIT_TAG);
+   const committed=()=>guard()&&home(p,t)&&p.id===value.owner&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(VISIT_KEY)===rawNew&&now()<started+VISIT_DURATION&&e.isValid&&e.dimension.id===t.d.id&&distance(e.location,at)<=.001&&e.hasTag(VISIT_TAG);
    if(!committed()||!clearSpot(t.d,spot,e.id)||!committed())throw Error('visitor changed while saving');
    return 'ok';
   }catch(err){
@@ -76,13 +82,20 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
  async function openAtBell(p,t){try{
   if(!home(p,t))return;const {raw:charter,value}=readKingdomCharter(world);
   if(!value||value.dimension!==t.d.id||!['x','y','z'].every(k=>value.bell[k]===t.l[k]))return;
-  const raw=world.getDynamicProperty(VISIT_KEY),c=load(),active=validVisit(c),owner=value.owner===p.id;
+  const raw=world.getDynamicProperty(VISIT_KEY),autoRaw=world.getDynamicProperty(VISIT_AUTO_KEY),auto=loadAuto(),autoEnabled=auto?.charter===charter,c=load(),active=validVisit(c),owner=value.owner===p.id;
   const status=active&&matching(t,c)?`訪問記録の残り約${Math.max(0,Math.ceil((c.expires-now())/20))}秒。実際の商人が読込中・生存中とは限りません。近くの商人に時渡りの羅針盤を持ってしゃがんで使います。`:'現在は訪問していません。';
   if(!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
-  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。建物やブロックは変更しません。招待は手動で、敵からの保護や安全の保証はありません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る']]);
-  if(answer!==0||!owner||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
+  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。自動訪問は${autoEnabled?'有効':'無効'}。有効時は登録者が鐘の近くにいる日に最大1回訪問します。建物やブロックは変更しません。敵からの保護や安全の保証はありません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る'],[autoEnabled?'自動訪問を停止':'自動訪問を許可']]);
+  if(!owner||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw||world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw)return;
+  if(answer===2){
+   const yes=await form(p,autoEnabled?'自動訪問を停止？':'自動訪問を許可？',autoEnabled?'今後の自動訪問を停止します。現在の訪問は終了しません。':'登録者が鐘の近くにいる日に最大1回、空き床へ旅商人が現れます。他の人の建物内も候補になります。あらかじめ全員の了承を得てください。',[['実行する'],['戻る']]);
+   if(yes!==0||!home(p,t)||p.id!==value.owner||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw||world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw)return;
+   world.setDynamicProperty(VISIT_AUTO_KEY,autoEnabled?undefined:JSON.stringify({v:1,charter,day:Math.floor(now()/24000)}));
+   return notice(p,autoEnabled?'§a自動訪問を停止しました':'§a自動訪問を許可しました。次の日から訪問を試みます');
+  }
+  if(answer!==0)return;
   const yes=await form(p,active?'旅商人を帰す？':'旅商人を招く？',active?'訪問を終了します。未読込の商人は読み込まれた際に帰ります。共有在庫は消えません。':'鐘の周りの空き床に5分間現れます。ほかの人の建物内を含む場合があるので、事前に全員の了承を得てください。',[['実行する'],['戻る']]);
-  if(yes!==0||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
+  if(yes!==0||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw||world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw)return;
   if(active){
    // Entity lookups and removal may synchronously run callbacks. Never erase a
    // replacement visit or act on a stale charter after either native call.
@@ -104,6 +117,21 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   }catch(err){report('旅商人との取引',err);notice(p,'§e取引を開けません');}
  }
  function onLoad(e){try{if(spawning||!e?.isValid||e.typeId!==VISIT_TYPE||!e.hasTag(VISIT_TAG))return;const c=load();if(!validVisit(c)||!sameTarget(e,c))retire(e);}catch(err){report('旅商人の読込',err);}}
- function tick(){try{const c=load();if(!c||validVisit(c))return;const e=find(c);if(e)retire(e);}catch(err){report('旅商人の期限',err);}}
- return {load,invite,openAtBell,canInteract,trade,onLoad,tick};
+ function tick(){try{
+  const c=load();if(c&&!validVisit(c)){const e=find(c);if(e)retire(e);}
+  const autoRaw=world.getDynamicProperty(VISIT_AUTO_KEY),auto=loadAuto();if(!auto||world.getDynamicProperty(KINGDOM_KEY)!==auto.charter)return;
+  const day=Math.floor(now()/24000);if(day<=auto.day||c&&validVisit(c))return;
+  const {raw,value}=readKingdomCharter(world);if(raw!==auto.charter||!value)return;
+  const p=world.getAllPlayers().find(x=>x.id===value.owner&&player(x)&&x.dimension.id===value.dimension&&distance(x.location,value.bell)<24);if(!p)return;
+  const t={d:p.dimension,l:value.bell};if(!home(p,t))return;
+  const visitRaw=world.getDynamicProperty(VISIT_KEY);
+  if(world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw||world.getDynamicProperty(KINGDOM_KEY)!==raw)return;
+  // Reserve this day before spawning, so re-entrant ticks and failed attempts
+  // cannot create repeated visitors. An ambiguous failure is not retried today.
+  world.setDynamicProperty(VISIT_AUTO_KEY,JSON.stringify({...auto,day}));
+  const reserved=JSON.stringify({...auto,day});
+  if(world.getDynamicProperty(VISIT_AUTO_KEY)!==reserved||world.getDynamicProperty(VISIT_KEY)!==visitRaw||world.getDynamicProperty(KINGDOM_KEY)!==raw)return;
+  const result=invite(p,t,raw,()=>world.getDynamicProperty(VISIT_AUTO_KEY)===reserved&&Math.floor(now()/24000)===day);if(result==='ok')notice(p,'§a旅商人が自動で訪問しました');
+ }catch(err){report('旅商人の期限・自動訪問',err);}}
+ return {load,loadAuto,invite,openAtBell,canInteract,trade,onLoad,tick};
 }

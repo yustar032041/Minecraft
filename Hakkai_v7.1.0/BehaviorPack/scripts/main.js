@@ -50,6 +50,7 @@ import { gunsmithMenu } from './war_gunsmith.js';
 import { kingdomMenu } from './kingdom_charter.js';
 import { setupKingdomDepths } from './kingdom_depths.js';
 import { setupDarkDungeon } from './dark_dungeon.js';
+import { darkBestForTrading, claimDarkReward } from './dark_progress.js';
 import {depthsForTrading} from './depths_discoveries.js';
 import { setupKingdomMuseum } from './kingdom_museum.js';
 import { setupMerchantVisit, VISIT_TYPE } from './kingdom_merchant_visit.js';
@@ -5504,9 +5505,9 @@ const warFirearms=setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWor
 const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report});
 const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products)=>progressReward(p,[],products,{[key]:1},{space,ItemStack,ns,report})});
+const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report})});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report)}),notice,report});
+const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report)}),notice,report});
 const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[

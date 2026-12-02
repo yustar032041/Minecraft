@@ -205,7 +205,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
     const supplies=['minecraft:iron_ingot','minecraft:copper_ingot','minecraft:redstone','minecraft:amethyst_shard'];
     const index=((Math.floor(s.x/64)*13+Math.floor(s.z/64)*7)%supplies.length+supplies.length)%supplies.length;
     const products=[['hakkai:chronicle_fragment',count],['hakkai:shard_6',count],[supplies[index],2*count]];
-    const result=claim(p,claimKey(s.x,s.z),products);
+    const result=claim(p,claimKey(s.x,s.z),products,s.depth);
     notice(p,result==='ok'?`§6風記の断片と闇の欠片を各${count}個、工業素材${2*count}個を受け取りました`:'§e報酬を受け取れません。空きを確認してください');
    }else if(a===2)await next(p,s);else if(a===3)await exit(p,s);
   }catch(err){report('闇の地下迷宮',err);if(p?.isValid)notice(p,'§e迷宮を開けません。もう一度お試しください');}

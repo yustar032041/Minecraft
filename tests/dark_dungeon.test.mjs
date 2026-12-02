@@ -107,3 +107,11 @@ test('failed or throwing teleports restore only the unchanged session write',asy
  }
  const f=fixture();await f.enter();await f.challenge();f.win();const before=f.p.getDynamicProperty(DARK_SESSION);f.p.tryTeleport=()=>{throw Error('unloaded')};f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.getDynamicProperty(DARK_SESSION),before);assert.equal(f.dungeon.read(f.p).depth,1);
 });
+test('actual dungeon rewards update the personal dark record only after successful claim',async()=>{
+ const {claimDarkReward,readDarkBest}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_progress.js');
+ class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
+ const f=fixture(),slots=[undefined,undefined,undefined],inv={size:3,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
+ f.args.claim=(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space:()=>inv,ItemStack:Item,report:()=>{}});const dungeon=setupDarkDungeon(f.args);
+ f.answer(0);await dungeon.open(f.p);f.answer(0);await dungeon.open(f.p);for(let t=10;t<1000&&dungeon.active();t+=10){f.system.currentTick=t;dungeon.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){dungeon.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(readDarkBest(f.p),0);f.answer(1);await dungeon.open(f.p);assert.equal(readDarkBest(f.p),1);assert.equal(f.p.getDynamicProperty('hakkai:dark_reward_0_0_v1'),1);assert.deepEqual(slots.map(x=>x.typeId),['hakkai:chronicle_fragment','hakkai:shard_6','minecraft:iron_ingot']);f.answer(1);await dungeon.open(f.p);assert.equal(slots[0].amount,1);
+});

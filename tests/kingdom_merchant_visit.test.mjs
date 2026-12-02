@@ -1,12 +1,12 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {GameMode} from '@minecraft/server';
 import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
-import {VISIT_KEY,VISIT_TAG,VISIT_TYPE,VISIT_DURATION,setupMerchantVisit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_visit.js';
+import {VISIT_KEY,VISIT_AUTO_KEY,VISIT_TAG,VISIT_TYPE,VISIT_DURATION,setupMerchantVisit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_visit.js';
 function fixture(){
  const props=new Map(),entities=[],msgs=[],errors=[],forms=[],bell={x:0,y:64,z:0};let t=200,seq=0,answers=[],hook=()=>{},ground=true,occupied=false,loaded=true,fail=false;
  const dim={id:'minecraft:overworld',isChunkLoaded:()=>loaded,getBlock:()=>({typeId:'minecraft:bell'}),getPlayers:()=>occupied?[{}]:[],getEntities:()=>occupied?[{}]:[],spawnEntity(type,at){const tags=new Set(),e={id:'merchant-'+ ++seq,typeId:type,isValid:true,location:{...at},dimension:dim,addTag:s=>tags.add(s),hasTag:s=>tags.has(s),remove(){this.isValid=false}};entities.push(e);return e;}};
  const p={id:'owner',typeId:'minecraft:player',isValid:true,dimension:dim,location:{...bell},getGameMode:()=>GameMode.Survival};const town={d:dim,l:bell};
  const charter=JSON.stringify({v:1,owner:p.id,name:'国',dimension:dim.id,bell});props.set(KINGDOM_KEY,charter);
- const world={getAbsoluteTime:()=>t,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(fail){fail=false;throw Error('write')}if(v===undefined)props.delete(k);else props.set(k,v)},getEntity:id=>entities.find(e=>e.id===id&&e.isValid&&loaded)};
+ const world={getAbsoluteTime:()=>t,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(fail){fail=false;throw Error('write')}if(v===undefined)props.delete(k);else props.set(k,v)},getEntity:id=>entities.find(e=>e.id===id&&e.isValid&&loaded),getAllPlayers:()=>[p]};
  const deps={world,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});hook(forms.length);return answers.shift()},space:()=>{},safeNear:(_d,pos)=>ground?{x:pos.x+.5,y:pos.y,z:pos.z+.5}:undefined,notice:(_p,s)=>msgs.push(s),report:(...args)=>errors.push(args)};
  const visit=setupMerchantVisit(deps);return {props,entities,msgs,errors,forms,dim,p,town,charter,world,visit,deps,answers:a=>answers=a,hook:f=>hook=f,clock:n=>t=n,ground:v=>ground=v,occupied:v=>occupied=v,loaded:v=>loaded=v,fail:()=>fail=true};
 }
@@ -109,4 +109,20 @@ test('ending a visitor reports no success if writing the deletion fails',async()
 test('visitor ledger displays approximate remaining time without promising the merchant is loaded',async()=>{
  const f=fixture();invite(f);f.clock(1200);f.answers([1]);await f.visit.openAtBell(f.p,f.town);assert.match(f.forms[0].body,/残り約250秒/);assert.match(f.forms[0].body,/読込中・生存中とは限りません/);assert.equal(f.props.get(VISIT_KEY)!==undefined,true);
  f.clock(200+VISIT_DURATION);f.forms.length=0;f.answers([1]);await f.visit.openAtBell(f.p,f.town);assert.match(f.forms[0].body,/現在は訪問していません/);
+});
+test('founder may opt into one automatic visit on subsequent days, and turn it off',async()=>{
+ const f=fixture();f.answers([2,0]);await f.visit.openAtBell(f.p,f.town);assert.equal(f.visit.loadAuto().day,0);f.visit.tick();assert.equal(f.entities.length,0);f.clock(24000);f.visit.tick();assert.equal(f.entities.length,1);assert.equal(f.visit.loadAuto().day,1);f.visit.tick();assert.equal(f.entities.length,1);f.clock(24000+VISIT_DURATION);f.visit.tick();assert.equal(f.entities[0].isValid,false);f.visit.tick();assert.equal(f.entities.length,1);f.clock(48000);f.visit.tick();assert.equal(f.entities.length,2);
+ f.answers([2,0]);await f.visit.openAtBell(f.p,f.town);assert.equal(f.props.has(VISIT_AUTO_KEY),false);assert.equal(f.entities[1].isValid,true);
+});
+test('automatic visits require owner, loaded bell, consent and a safe floor and never retry a failed day',async()=>{
+ for(const why of ['owner-away','not-loaded','ground','occupied','stale-charter']){const f=fixture();f.answers([2,0]);await f.visit.openAtBell(f.p,f.town);f.clock(24000);if(why==='owner-away')f.p.location.x=100;if(why==='not-loaded')f.loaded(false);if(why==='ground')f.ground(false);if(why==='occupied')f.occupied(true);if(why==='stale-charter')f.props.delete(KINGDOM_KEY);f.visit.tick();assert.equal(f.entities.length,0,why);if(why==='ground'||why==='occupied'){f.ground(true);f.occupied(false);f.visit.tick();assert.equal(f.entities.length,0,why);}}
+});
+test('automatic opt-in requires confirmation and rechecks consent and charter',async()=>{
+ for(const why of ['cancel','charter','moved','race','non-owner']){const f=fixture();if(why==='non-owner')f.p.id='other';f.answers(why==='cancel'?[2,1]:[2,0]);f.hook(n=>{if(n!==2)return;if(why==='charter')f.props.delete(KINGDOM_KEY);if(why==='moved')f.p.location.x=100;if(why==='race')f.props.set(VISIT_AUTO_KEY,'other')});await f.visit.openAtBell(f.p,f.town);if(why==='race')assert.equal(f.props.get(VISIT_AUTO_KEY),'other');else assert.equal(f.props.has(VISIT_AUTO_KEY),false,why);}
+});
+test('automatic visit never overwrites a consent change during player lookup',async()=>{
+ const f=fixture();f.answers([2,0]);await f.visit.openAtBell(f.p,f.town);f.clock(24000);f.world.getAllPlayers=()=>{f.props.delete(VISIT_AUTO_KEY);return [f.p]};f.visit.tick();assert.equal(f.props.has(VISIT_AUTO_KEY),false);assert.equal(f.entities.length,0);
+});
+test('withdrawing consent during automatic spawn removes the new visitor and preserves changed consent',async()=>{
+ const f=fixture();f.answers([2,0]);await f.visit.openAtBell(f.p,f.town);const spawn=f.dim.spawnEntity;f.dim.spawnEntity=(type,at)=>{const e=spawn(type,at);f.props.delete(VISIT_AUTO_KEY);return e};f.clock(24000);f.visit.tick();assert.equal(f.entities.length,1);assert.equal(f.entities[0].isValid,false);assert.equal(f.props.has(VISIT_KEY),false);assert.equal(f.props.has(VISIT_AUTO_KEY),false);
 });
