@@ -487,9 +487,13 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const at=(x,y,z)=>f.dimension.getBlock({x,y,z}).typeId;
  assert.equal(at(1600,-48,1600),'minecraft:deepslate');
  assert.equal(at(1600,-36,1600),'minecraft:lodestone');
- for(let y=-35;y<-30;y++)assert.equal(at(1600,y,1600),'minecraft:air');
- assert.equal(at(1600,-30,1600),'minecraft:deepslate_bricks');
- assert.notEqual(at(1607,-33,1607),'minecraft:air');
+ const {darkDungeonColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const roof=darkDungeonColumn(1600,1600).ceilingY;
+ for(let y=-35;y<roof;y++)assert.equal(at(1600,y,1600),'minecraft:air');
+ assert.equal(at(1600,roof,1600),'minecraft:deepslate');
+ assert.equal(at(1607,-33,1607),'minecraft:air');
+ assert.notEqual(at(1612,-36,1602),'minecraft:air');
+ assert.equal(at(1612,-35,1602),'minecraft:air');
  assert.equal(f.reports.length,0);
 }
 
@@ -525,4 +529,19 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const safe=(d,at)=>!d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)-1,z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y),z:Math.floor(at.z)}).isAir&&d.getBlock({x:Math.floor(at.x),y:Math.floor(at.y)+1,z:Math.floor(at.z)}).isAir;
  const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:at=>f.generator.isGenerated(5,at),safe,safeNear:(_d,at)=>at,loaded:async(_d,_a,_b,fn)=>fn(),form:async()=>0,claim:()=> 'ok',report:(...a)=>f.reports.push(a)});
  await dungeon.openAt(p,{x:marker.x,y:marker.y,z:marker.z});assert.equal(p.location.y,-35);assert.equal(dungeon.read(p).depth,1);assert.equal(f.reports.length,0);
+}
+
+// The real generation path creates a landmark in the open cavern. Its actual
+// floor block can be investigated by the real exploration and reward code.
+{
+ const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {claimDarkDiscovery,readDarkFinds}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_progress.js');
+ const f=fixture(5,101,101),at={x:1618,y:-36,z:1618};f.generator.tick(f.player,20);f.run();const type=DARK_LANDMARK_TYPES.indexOf(f.dimension.getBlock(at).typeId);assert.ok(type>=0);assert.equal(f.dimension.getBlock({x:1618,y:-35,z:1618}).isAir,true);assert.equal(f.dimension.getBlock({x:1622,y:-35,z:1622}).isAir,false);
+ const p=f.player,data=new Map(),slots=Array(4);p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';p.location={x:1618.5,y:-35,z:1618.5};p.getDynamicProperty=k=>data.get(k);p.setDynamicProperty=(k,v)=>v===undefined?data.delete(k):data.set(k,v);
+ data.set(DARK_SESSION,JSON.stringify({v:1,x:1600,z:1600,origin:[1600,1600],depth:1,return:{id:f.dimension.id,x:1600,y:75,z:1600}}));
+ class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
+ const inv={size:4,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
+ const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:pos=>f.generator.isGenerated(5,pos),form:async()=>0,claimDiscovery:(p,x,z,t,products,eligible)=>claimDarkDiscovery(p,x,z,t,products,{space:()=>inv,ItemStack:Item,eligible}),report:(...a)=>f.reports.push(a)});
+ await dungeon.discoverAt(p,at);assert.equal(readDarkFinds(p),1<<type);assert.equal(data.get('hakkai:dark_find_1618_1618_v1'),1);assert.equal(slots[0].typeId,'hakkai:chronicle_fragment');assert.equal(f.dimension.getBlock(at).typeId,DARK_LANDMARK_TYPES[type]);assert.equal(f.reports.length,0);
 }

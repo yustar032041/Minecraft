@@ -115,3 +115,38 @@ test('actual dungeon rewards update the personal dark record only after successf
  f.answer(0);await dungeon.open(f.p);f.answer(0);await dungeon.open(f.p);for(let t=10;t<1000&&dungeon.active();t+=10){f.system.currentTick=t;dungeon.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){dungeon.onDeath({deadEntity:e});e.isValid=false;}}
  assert.equal(readDarkBest(f.p),0);f.answer(1);await dungeon.open(f.p);assert.equal(readDarkBest(f.p),1);assert.equal(f.p.getDynamicProperty('hakkai:dark_reward_0_0_v1'),1);assert.deepEqual(slots.map(x=>x.typeId),['hakkai:chronicle_fragment','hakkai:shard_6','minecraft:iron_ingot']);f.answer(1);await dungeon.open(f.p);assert.equal(slots[0].amount,1);
 });
+test('walking to any generated waypoint is free even before combat, and backtracking cannot raise danger',async()=>{
+ const f=fixture();await f.enter();
+ for(const [x,z,expected] of [[64,0,2],[128,64,4],[0,0,1],[-64,-64,3],[64,0,2]]){
+  f.p.location={x:x+.5,y:-35,z:z+.5};f.answer(4);await f.dungeon.openAt(f.p,{x,y:-36,z});assert.equal(f.dungeon.read(f.p).depth,expected);assert.deepEqual(f.dungeon.read(f.p).origin,[0,0]);assert.equal(f.props.size,0);assert.equal(f.dungeon.active(),false);
+ }
+});
+test('quick travel is optional and works without clearing the current waypoint',async()=>{
+ const f=fixture();await f.enter();f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.dungeon.read(f.p).depth,2);assert.equal(f.p.location.x,64.5);assert.equal(f.props.size,0);
+});
+test('invalid exploration origins are rejected and session origin survives longer routes',async()=>{
+ const f=fixture();await f.enter();const raw=JSON.parse(f.p.data.get(DARK_SESSION));for(const value of [[1,0],[0],['0',0]])assert.throws(()=>readDarkSession(JSON.stringify({...raw,origin:value})));
+ for(let i=1;i<=40;i++){const x=i*64;f.p.location={x:x+.5,y:-35,z:.5};f.answer(4);await f.dungeon.openAt(f.p,{x,y:-36,z:0});}
+ assert.equal(f.dungeon.read(f.p).path.length,32);assert.deepEqual(f.dungeon.read(f.p).origin,[0,0]);assert.equal(f.dungeon.read(f.p).depth,41);
+ f.p.location={x:.5,y:-35,z:.5};f.answer(4);await f.dungeon.openAt(f.p,{x:0,y:-36,z:0});assert.equal(f.dungeon.read(f.p).depth,1);
+});
+test('generated landmarks can be investigated once per player and record actual type',async()=>{
+ const {claimDarkDiscovery,readDarkFinds}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_progress.js');const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
+ const f=fixture(),slots=new Map(),inventory=p=>{if(!slots.has(p.id))slots.set(p.id,Array(4));const a=slots.get(p.id);return {size:a.length,getItem:i=>a[i]?.clone(),setItem(i,v){a[i]=v?.clone()}}};
+ const original=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===18&&at.z===18&&at.y===-36?{typeId:DARK_LANDMARK_TYPES[1]}:original(at);
+ f.args.claimDiscovery=(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space:inventory,ItemStack:Item,eligible});const d=setupDarkDungeon(f.args),q=f.player('friend');
+ f.answer(0);await d.open(f.p);f.answer(0);await d.open(q);for(const player of [f.p,q]){player.location={x:18.5,y:-35,z:18.5};f.answer(0);await d.discoverAt(player,{x:18,y:-36,z:18});assert.equal(readDarkFinds(player),2);assert.equal(player.data.get('hakkai:dark_find_18_18_v1'),1);assert.deepEqual(slots.get(player.id).slice(0,2).map(i=>[i.typeId,i.amount]),[['hakkai:chronicle_fragment',1],['hakkai:shard_6',2]]);f.answer(0);await d.discoverAt(player,{x:18,y:-36,z:18});assert.equal(slots.get(player.id)[0].amount,1);}
+});
+test('landmark investigation rejects ungenerated, changed, distant and stale targets',async()=>{
+ for(const why of ['missing','distance','session','type','changed','cancel']){
+  const f=fixture(),old=f.dimension.getBlock;let block='minecraft:chiseled_deepslate',claims=0;f.dimension.getBlock=at=>at.x===18&&at.z===18&&at.y===-36?{typeId:block}:old(at);f.args.claimDiscovery=()=>{claims++;return 'ok'};
+  const d=setupDarkDungeon(f.args);f.answer(0);await d.open(f.p);f.p.location={x:18.5,y:-35,z:18.5};if(why==='missing')f.args.generated=()=>false;if(why==='type')block='minecraft:stone';if(why==='distance')f.p.location.x=50;
+  f.args.form=async()=>{if(why==='session')f.p.data.delete(DARK_SESSION);if(why==='changed')block='minecraft:amethyst_block';return why==='cancel'?1:0};
+  // Build the controller again after changing injected callbacks.
+  const current=setupDarkDungeon(f.args);await current.discoverAt(f.p,{x:18,y:-36,z:18});assert.equal(claims,0,why);
+ }
+});
+test('actual block event routes generated landmark types to exploration interaction before general handlers',()=>{
+ const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const i=s.indexOf('menu(p,p=>darkDungeon.discoverAt(p,at))');assert.ok(i>0);const text=s.slice(i-600,i);for(const x of ["p.isSneaking","b.y===-36","((b.x%64)+64)%64===18","((b.z%64)+64)%64===18","e.itemStack?.typeId===ns+'relic_key'"])assert.ok(text.includes(x),x);assert.ok(i<s.indexOf('menu(p,p=>darkDungeon.openAt(p,at))'));assert.ok(s.includes('claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery'));
+});

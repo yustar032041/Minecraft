@@ -45,8 +45,8 @@ const items=o=>o.products.map(([id,n])=>`${NAMES[id]??id} ×${n}`).join(' + ');
 export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,space,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
  try{
   if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
-  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇迷宮の報酬 ${progress.dark}階。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
-   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.darkDepth?`闇迷宮の報酬 ${o.darkDepth}階`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
   const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
   if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征・防衛記録・闇迷宮記録または国の展示登録が足りません');
