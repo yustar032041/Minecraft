@@ -8,11 +8,14 @@ pixels. It does not judge art quality, visually similar images, animations,
 Molang, vanilla entities, model textures resolved dynamically, or material
 normal/MER channels. A shared atlas image on different faces of ONE block is
 not cross-asset reuse; different directional block identifiers are reported.
+The moving-ship stand-in entity (STAND_INS) is skipped: it shows the textures of
+the exact block it temporarily replaces.
 """
 import argparse,collections,hashlib,json
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+STAND_INS={'hakkai:vessel_block'}
 
 def strings(v):
  if isinstance(v,str):yield v
@@ -48,6 +51,9 @@ def report(root=ROOT):
    for t in strings(ta[key].get('textures')):add('blocks',name,t)
  for p in sorted((rp/'entity').glob('*.json')):
   data=json.loads(p.read_text(encoding='utf-8-sig'));desc=data.get('minecraft:client_entity',{}).get('description',{});name=desc.get('identifier',p.stem)
+  # The moving-ship stand-in deliberately draws the very block it replaces
+  # (vanilla or Hakkai); it is that block in motion, not a separate asset.
+  if name in STAND_INS:continue
   for t in set(strings(desc.get('textures',{}))):add('entities',name,t)
  for p in sorted((rp/'attachables').glob('*.json')):
   data=json.loads(p.read_text(encoding='utf-8-sig'));desc=data.get('minecraft:attachable',{}).get('description',{});name=desc.get('identifier',p.stem)

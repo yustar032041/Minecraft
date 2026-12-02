@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {vesselStep,collectVessel,analyzeVessel,helmMotion,createCruiseController,HELM,PROPELLER,BALLOON,VESSEL_ERRORS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
+import {vesselStep,collectVessel,analyzeVessel,helmMotion,HELM,PROPELLER,BALLOON,VESSEL_ERRORS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
 import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
 import {collectStructure,toggleJointCluster} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_motion.js';
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
@@ -82,19 +82,13 @@ test('natural terrain is never captured as hull and hull size, helms and cargo a
  const t=ship();for(let x=0;x<100;x++)t.put(P(x,62,-3),'minecraft:oak_planks');for(let z=-3;z<=-2;z++)t.put(P(0,62,z),'minecraft:oak_planks');t.put(P(0,63,-2),'minecraft:oak_planks');assert.equal(collectVessel(t.d,P(2,64,0)).reason,'size');
  const u=ship();for(let i=0;i<9;i++)u.put(P(i%5,64,(i<5?1:-1)),'minecraft:barrel');assert.equal(collectVessel(u.d,P(2,64,0)).reason,'cargo');
 });
-test('cruise steps once per interval and stops when the pilot leaves the vessel',()=>{
- const s=ship();let t=0;const notes=[];const pilot=s.entity('minecraft:player',{x:1.5,y:64,z:.5});
- const c=createCruiseController({deps,notice:(p,m)=>notes.push(m),now:()=>t});assert.ok(c.start(s.get(P(2,64,0)),pilot,'forward',3));
- c.tick();assert.equal(s.get(P(3,64,0)).typeId,HELM);t+=10;c.tick();assert.equal(s.get(P(3,64,0)).typeId,HELM,'waits 20 ticks at 16 RPM');t+=10;c.tick();assert.equal(s.get(P(4,64,0)).typeId,HELM);
- pilot.location={x:-10,y:70,z:-10};t+=20;c.tick();assert.ok(notes.at(-1).includes('離れました'));t+=20;c.tick();assert.equal(s.get(P(4,64,0)).typeId,HELM,'no further moves');
-});
 test('opt-in joint clusters move a connected payload but never terrain beyond the limit',()=>{
  const w=world();w.put(P(0,10,0),'hakkai:gantry_frame');const j=w.put(P(1,10,0),'hakkai:gantry_joint',{'hakkai:cluster':0});for(let x=2;x<5;x++)w.put(P(x,10,0),'minecraft:oak_planks');w.put(P(4,11,0),'minecraft:chest');
  assert.equal(collectStructure(w.d,P(0,10,0)).parts.length,3);assert.equal(toggleJointCluster(j),1);assert.equal(collectStructure(w.d,P(0,10,0)).parts.length,5);
  for(let x=5;x<40;x++)w.put(P(x,10,0),'minecraft:oak_planks');assert.equal(collectStructure(w.d,P(0,10,0)).reason,'size');assert.equal(toggleJointCluster(j),0);assert.equal(collectStructure(w.d,P(0,10,0)).parts.length,3);
 });
 test('assets, wiring and guide are present',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_helm'","ns+'motion_joint'",'cruise.tick()'])assert.ok(main.includes(s),s);
+ const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_helm'","ns+'motion_joint'",'voyage.tick()'])assert.ok(main.includes(s),s);
  for(const n of ['vessel_helm','vessel_propeller','vessel_balloon'])assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${n}.json`));
  const helm=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/blocks/vessel_helm.json','utf8'))['minecraft:block'];assert.deepEqual(helm.description.states['hakkai:facing'],[0,1,2,3]);assert.ok(helm.components['hakkai:vessel_helm']);
  assert.ok(Object.values(VESSEL_ERRORS).every(x=>typeof x==='string'&&x.length));

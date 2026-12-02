@@ -9,7 +9,7 @@ const langs=new Map(fs.readFileSync(path.join(rp,'texts/ja_JP.lang'),'utf8').spl
  const m=/^entity\.(hakkai:[^=]+)\.name=(.*)$/.exec(line);return m?[[m[1],m[2]]]:[];
 }));
 // Eight non-living warden blades are inventoried in their dedicated tests.
-const skip=new Set(['hakkai:time_train','hakkai:shore_ferry','hakkai:water_skiff','hakkai:war_mech','hakkai:war_sentry','hakkai:kinetic_visual',...Array.from({length:8},(_,i)=>`hakkai:warden_sword_${i}`)]);
+const skip=new Set(['hakkai:time_train','hakkai:shore_ferry','hakkai:water_skiff','hakkai:war_mech','hakkai:war_sentry','hakkai:kinetic_visual','hakkai:vessel_block',...Array.from({length:8},(_,i)=>`hakkai:warden_sword_${i}`)]);
 const animationIds=new Set();for(const f of fs.readdirSync(path.join(rp,'animations')).filter(x=>x.endsWith('.json'))){
  const j=JSON.parse(fs.readFileSync(path.join(rp,'animations',f),'utf8'));for(const id of Object.keys(j.animations??{}))animationIds.add(id);
 }

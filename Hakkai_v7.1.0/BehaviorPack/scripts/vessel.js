@@ -57,7 +57,7 @@ export function analyzeVessel(d,parts,{kineticNetwork}){
 const rotate=(v,step)=>step===1?[-v[2],v[1],v[0]]:[v[2],v[1],-v[0]];
 const GEAR_SWAP={'hakkai:gear_up':'hakkai:gear_up_z','hakkai:gear_up_z':'hakkai:gear_up','hakkai:gear_down':'hakkai:gear_down_z','hakkai:gear_down_z':'hakkai:gear_down'};
 const BARREL_TURN={1:{5:3,3:4,4:2,2:5},[-1]:{5:2,2:4,4:3,3:5}};
-function rotatedPermutation(part,step,resolve){
+export function rotatedPermutation(part,step,resolve){
  let permutation=part.permutation;
  const carry=(next,names)=>{for(const name of names){try{const v=permutation.getState(name);if(v!==undefined)next=next.withState(name,v);}catch{}}return next;};
  if(JOINTS[part.id]){const r=rotate(JOINTS[part.id],step),id=Object.keys(JOINTS).find(k=>JOINTS[k].every((x,i)=>x===r[i]));permutation=carry(resolve(id),['hakkai:cluster']);}
@@ -214,38 +214,4 @@ export function vesselReport(info){
   info.mode==='air'?`浮力 ${info.lift}/${info.mass}（${info.airborne?'浮上可':'不足：下降のみ'}）`:`喫水線 Y=${info.waterline??'なし（水に接していません）'}`,
   `推進器 稼働${info.running}/${info.propellers}基｜推進力 ${info.thrust}/${info.mass}｜${info.powered?`${info.rpm} RPM、${info.interval}tickごとに1ブロック`:'航行不可'}`,
   `樽（船荷）${info.barrels}/${BARREL_LIMIT}`].join('\n');
-}
-
-export function isAboard(parts,entity){
- try{const l=entity.location,xs=parts.map(x=>x.p.x),ys=parts.map(x=>x.p.y),zs=parts.map(x=>x.p.z);
-  return l.x>=Math.min(...xs)&&l.x<Math.max(...xs)+1&&l.y>=Math.min(...ys)&&l.y<Math.max(...ys)+3&&l.z>=Math.min(...zs)&&l.z<Math.max(...zs)+1;}catch{return false;}
-}
-// Optional cruise: one vessel step per its interval while the pilot stays aboard.
-export function createCruiseController({vesselStep:step=vesselStep,deps,notice=()=>{},now}){
- const cruises=new Map();
- return {
-  cruises,
-  start(helmBlock,pilot,command,blocks){
-   const facing=helmFacing(helmBlock);if(facing===undefined)return false;const n=Math.max(1,Math.min(CRUISE_LIMIT,blocks|0));
-   for(const [k,c] of cruises)if(c.pilot===pilot)cruises.delete(k);
-   cruises.set(`${helmBlock.dimension.id}:${helmBlock.x},${helmBlock.y},${helmBlock.z}`,{d:helmBlock.dimension,p:{x:helmBlock.x,y:helmBlock.y,z:helmBlock.z},pilot,command,left:n,next:now()});return true;
-  },
-  stop(pilot){let any=false;for(const [k,c] of cruises)if(c.pilot===pilot){cruises.delete(k);any=true;}return any;},
-  tick(){
-   const t=now();
-   for(const [k,c] of [...cruises]){
-    if(t<c.next)continue;cruises.delete(k);
-    if(!c.pilot?.isValid)continue;
-    let helm;try{helm=loaded(c.d,c.p);}catch{notice(c.pilot,'§e自動航行を停止：周囲が未読込');continue;}
-    const facing=helmFacing(helm);if(facing===undefined){notice(c.pilot,'§e自動航行を停止：舵輪がありません');continue;}
-    let aboard=false;try{const sel=collectVessel(c.d,c.p);aboard=!!sel.parts&&isAboard(sel.parts,c.pilot);}catch{}
-    if(!aboard){notice(c.pilot,'§e自動航行を停止：操縦者が船を離れました');continue;}
-    const motion=helmMotion(facing,c.command),result=step(helm,motion,deps);
-    if(!result.ok){notice(c.pilot,`§e自動航行を停止：${VESSEL_ERRORS[result.reason]??'移動できません'}`);continue;}
-    if(!result.riders.some(e=>e===c.pilot||(e.id!==undefined&&e.id===c.pilot.id))){notice(c.pilot,'§e自動航行を停止：操縦者が船を離れました');continue;}
-    const left=c.left-1;if(left<=0){notice(c.pilot,'§a自動航行が目的距離に到着しました');continue;}
-    const p=result.helm;cruises.set(`${c.d.id}:${p.x},${p.y},${p.z}`,{...c,p,left,next:t+result.info.interval});
-   }
-  }
- };
 }

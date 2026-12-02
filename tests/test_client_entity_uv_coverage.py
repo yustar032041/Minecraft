@@ -18,6 +18,10 @@ for file in (rp / 'entity').glob('*.json'):
         # Form/blade arrays and part visibility are checked separately in
         # test_warden_visual_assets.py; there is no single default texture.
         continue
+    if desc['identifier'] == 'hakkai:vessel_block':
+        # Moving-ship stand-in: per-face texture/geometry arrays chosen by
+        # entity properties, checked in tests/vessel_voyage.test.mjs.
+        continue
     model = geometry[desc['geometry']['default']]
     texture = rp / (desc['textures']['default'] + '.png')
     with Image.open(texture) as image:

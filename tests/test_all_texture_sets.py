@@ -47,6 +47,9 @@ def texture_paths(value):
         for v in value: yield from texture_paths(v)
     elif isinstance(value, dict):
         for v in value.values(): yield from texture_paths(v)
+# The moving-ship reservation block must not be seen: the stand-in entities
+# draw the hull while the invisible block holds the cell.
+INTENTIONALLY_INVISIBLE = {'hakkai_vessel_reserve'}
 for name in ('item_texture.json', 'terrain_texture.json'):
     atlas = json.loads((rp / 'textures' / name).read_text(encoding='utf8'))['texture_data']
     for key, value in atlas.items():
@@ -54,5 +57,7 @@ for name in ('item_texture.json', 'terrain_texture.json'):
             image = rp / (texture + '.png')
             assert image.is_file(), (name, key, texture)
             with Image.open(image) as im:
+                if key in INTENTIONALLY_INVISIBLE:
+                    continue
                 assert im.convert('RGBA').getchannel('A').getbbox() is not None, (name, key, texture)
 print('All referenced item and terrain atlas images have visible pixels (static only)')

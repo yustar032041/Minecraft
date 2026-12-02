@@ -699,6 +699,9 @@
     },
     "hakkai_gantry_joint_down_cluster": {
       "textures": "textures/blocks/hakkai_gantry_joint_down_cluster"
+    },
+    "hakkai_vessel_reserve": {
+      "textures": "textures/blocks/hakkai_vessel_reserve"
     }
   }
 }

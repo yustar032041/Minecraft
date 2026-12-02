@@ -65,7 +65,7 @@ import { farmStep } from './factory_farm.js';
 import { validVillageHarvest, villageHarvestStep } from './village_harvest.js';
 import { itemDuctStep } from './factory_ducts.js';
 import { conveyorStep, turnConveyor, BELT_LABELS } from './factory_conveyor.js';
-import { createCruiseController, vesselStep } from './vessel.js';
+import { createVoyageSystem, VESSEL_ENTITY } from './vessel_voyage.js';
 import { createVesselUi } from './vessel_ui.js';
 import { bearingState, setBearingMode, bearingStep, bearingAutoTick, armBearing } from './factory_bearing.js';
 import { isGantry, gantryState, setGantryMode, gantryStep, gantryAutoTick, armGantry, startGantryTarget, disarmGantry } from './factory_gantry.js';
@@ -6163,15 +6163,16 @@ function jobHomeForBlock(block){
  const site=places.find(s=>s.dim===realm&&(s.id===59||s.kind==='culture')&&villageBuilt(s,world,num)&&inSite(s,at.x,at.z));
  return site?villageIdentity(site):undefined;
 }
-// Created on first helm use so module evaluation stays side-effect free here.
+// Ship systems: created once (eagerly after load, or on first use) so voyages
+// interrupted by a restart are recovered even before anyone touches a helm.
 let vesselSystemsCache;
 function vesselSystems(){
  if(vesselSystemsCache)return vesselSystemsCache;
- const deps={kineticNetwork,resolve:id=>BlockPermutation.resolve(id),report};
- const cruise=createCruiseController({vesselStep,deps,notice,now:()=>system.currentTick});
- const ui=createVesselUi({form,notice,report,kineticNetwork,resolve:deps.resolve,cruise,tick:()=>system.currentTick,blocked:p=>[GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode())});
- system.runInterval(()=>{try{cruise.tick();}catch(err){report('自動航行',err);}},2);
- return vesselSystemsCache={cruise,ui};
+ const resolve=(id,states)=>BlockPermutation.resolve(id,states);
+ const voyage=createVoyageSystem({world,resolve,kineticNetwork,ItemStack,report,notice,now:()=>system.currentTick,syncVisual:b=>syncKineticVisual(b,kineticNetwork(b.dimension,{x:b.x,y:b.y,z:b.z}))});
+ const ui=createVesselUi({form,notice,report,kineticNetwork,resolve,voyage,blocked:p=>[GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode())});
+ system.runInterval(()=>{try{voyage.tick();}catch(err){report('航行',err);}},1);
+ return vesselSystemsCache={voyage,ui};
 }
 safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegistry})=>{
  safeReg(itemComponentRegistry,ns+'use',{onUse:use,onUseOn:use,onCompleteUse:completeFocus,onConsume:e=>applyFoodRecovery(e,{state,notice,max})});
@@ -6180,6 +6181,7 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
   onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>bearingMenu(p,block));}
  });
  safeReg(blockComponentRegistry,ns+'vessel_helm',{onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>vesselSystems().ui.helmMenu(p,block));}});
+ safeReg(blockComponentRegistry,ns+'vessel_reserve',{onTick:({block})=>{try{vesselSystems().voyage.reserveTick(block);}catch(err){report('船体予約',err);}}});
  safeReg(blockComponentRegistry,ns+'motion_joint',{onPlayerInteract:({player,block})=>{try{vesselSystems().ui.jointInteract(player,block);}catch(err){report('接合器',err);}}});
  safeReg(blockComponentRegistry,ns+'gantry',{
   onTick:({block})=>gantryAutoTick(block,{kineticNetwork,ItemStack,factoryTransaction,report,cycleAt:factoryCycleAt,tick:system.currentTick}),
@@ -7132,3 +7134,9 @@ wardenArena=setupWardenArena({world,system,num,property,notice,report,loaded,saf
 rushArena=setupRushArena({world,system,safe,form,notice,report,musicMuted:p=>Boolean(num(p,'mute')),damageEventsAvailable:()=>rushHurtAvailable,cleanupBoss:e=>{if(e.typeId==='hakkai:time_warden')wardenBoss?.onDeath({deadEntity:e});},restoreResources:(p,n)=>{const s=state(p);if(Number.isFinite(s.s))s.s=bounds(s.s+n,0,100);if(Number.isFinite(s.m))s.m=bounds(s.m+n,0,100);},beforeMusic:p=>{wardenBoss?.clearMusic(p.id);const s=state(p);if(s.sound){try{s.sound.stop();}catch{}s.sound=undefined;}s.lastMusic=undefined;s.musicAt=0;}});
 wardenBoss=setupWardenBoss({world,system,property,report,musicMuted:p=>Boolean(num(p,'mute')),musicSuppressed:p=>Boolean(rushArena?.active()&&p.dimension.id===ns+'warden_arena'),healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1,isEvading,tryParry:tryScriptParry,spendParry:(p,cost)=>{const s=state(p);if(s.s<cost){notice(p,'§eパリィに必要なスタミナが足りない');return false;}s.s-=cost;return true;}});
 combatResonance=setupCombatResonance({system,notice,attackMotionHandled:()=>weaponTrace?.enabled()??false});
+
+// Moving ships: restore interrupted voyages and route touches on a moving hull
+// to its stop menu (cancelling the touch also prevents seat switching).
+safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===VESSEL_ENTITY)vesselSystems().voyage.onEntityLoad(entity);}catch(err){report('船の復旧',err);}});
+safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(p?.isValid)menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
+system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}},1);

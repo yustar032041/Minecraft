@@ -22,6 +22,8 @@ export function syncKineticVisual(block,network){
 export function cleanKineticVisuals(d){
  let visuals;try{visuals=d.getEntities({type:TYPE});}catch{return;}
  for(const e of visuals)try{
+  // Overlays carried by a moving ship are not stale; the ship restores them.
+  if(e.hasTag?.('hakkai_vessel_cargo'))continue;
   const p={x:Math.floor(e.location.x),y:Math.floor(e.location.y),z:Math.floor(e.location.z)};
   if(!d.isChunkLoaded(p))continue;
   const b=d.getBlock(p);if(b&&KINDS[b.typeId]===undefined)e.remove();
