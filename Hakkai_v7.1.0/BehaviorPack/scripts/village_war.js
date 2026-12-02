@@ -41,7 +41,11 @@ const validId=id=>Number.isSafeInteger(id)&&id>0;
 const tag=id=>`hakkai_war_${id}`;
 const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 
-export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;}}){
+// fleet(): optional war-fleet hooks {deckSpot(battleId,side),enlist(entity,ship)}.
+// fleetTier(faction,town,planTier): industry tier (0..4) of a side for ships.
+// finished(town,end): called after a battle result is saved.
+export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{}}){
+ const fl=()=>{try{return typeof fleet==='function'?fleet():fleet;}catch{return undefined;}};
  let battle,spawning=false;const orphans=new Map();
  function removeOrphan(e){
   try{if(e?.isValid)e.remove();}catch(err){report('疫禍の残敵撤去',err);}
@@ -141,10 +145,11 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
     for(const x of b.damage)merged.set(`${x.x},${x.y},${x.z}`,x);
     const history=Array.isArray(old.warHistory)?old.warHistory.filter(x=>x&&validId(x.id)).slice(-9):[];
     const last={id:b.id,...b.end};history.push(last);
-    save(b.town,{...old,goods,warBattle:undefined,warLast:last,warHistory:history,warDamage:[...merged.values()].slice(-48),warWins:(Number.isSafeInteger(old.warWins)?old.warWins:0)+(win?1:0),warFort:lose?Math.max(0,limit(old.warFort)-1):limit(old.warFort)});
+    save(b.town,{...old,goods,warBattle:undefined,warLast:last,warHistory:history,warDamage:[...merged.values()].slice(-48),warWins:(Number.isSafeInteger(old.warWins)?old.warWins:0)+(win?1:0),warNewcomers:Math.min(6,(Number.isSafeInteger(old.warNewcomers)?Math.max(0,old.warNewcomers):0)+b.losses),warFort:lose?Math.max(0,limit(old.warFort)-1):limit(old.warFort)});
    }
    const committed=record(b.town),last=committed.warLast;if(committed.warBattle!==undefined||last?.id!==b.id||last.outcome!==b.end.outcome||last.faction!==b.plan.faction||last.tier!==b.plan.tier)throw Error('village battle result not confirmed');
    recordVictors(b);tell(b.town,'§6戦争の結果を村の台帳へ保存しました。');battle=undefined;
+   try{finished(b.town,b.end);}catch(err){report('村の戦後処理',err);}
   }catch(e){report('村の戦争終了と保存',e);}finally{b.settling=false;}
  }
  // Recorded positions are exclusively this feature's whitelisted strikes.
@@ -240,11 +245,17 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  }catch(err){report('村の戦争残敵の除去',err);}}
  function spawn(b,t){
   const d=b.town.d,c=b.town.l,offsets=[[16,0],[-16,0],[0,16],[0,-16],[13,13],[-13,13],[13,-13],[-13,-13]];
-  for(let i=0;i<offsets.length;i++){
-   const [x,z]=offsets[(i+b.wave+b.pending.length)%offsets.length],candidate={x:c.x+x,y:c.y,z:c.z+z};
-   if(!d.isChunkLoaded(candidate))continue;
-   const at=safeNear(d,candidate,2);if(!at||distance(at,c)<12||distance(at,c)>24||!d.isChunkLoaded(at))continue;
-   if(d.getPlayers({location:at,maxDistance:5}).length||d.getEntities({families:['villager'],location:at,maxDistance:4}).length)continue;
+  // Soldiers other than the captain may board their side's warship deck.
+  let deck;if(!(b.wave===3&&b.pending.length===1))try{deck=fl()?.deckSpot?.(`vw${b.id}`,'a');}catch{deck=undefined;}
+  for(let i=deck?-1:0;i<offsets.length;i++){
+   let at;
+   if(i<0){at=deck.location;if(!d.isChunkLoaded(at)||d.getPlayers({location:at,maxDistance:3}).length)continue;}
+   else{
+    const [x,z]=offsets[(i+b.wave+b.pending.length)%offsets.length],candidate={x:c.x+x,y:c.y,z:c.z+z};
+    if(!d.isChunkLoaded(candidate))continue;
+    at=safeNear(d,candidate,2);if(!at||distance(at,c)<12||distance(at,c)>24||!d.isChunkLoaded(at))continue;
+    if(d.getPlayers({location:at,maxDistance:5}).length||d.getEntities({families:['villager'],location:at,maxDistance:4}).length)continue;
+   }
    const type=b.pending[0];let e;
    try{
     spawning=true;e=d.spawnEntity(type,at);if(!e?.isValid)throw Error('spawned attacker unavailable');
@@ -268,6 +279,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
      try{e.nameTag=`§c${b.plan.name}の隊長`;if(b.plan.tier>1)e.addEffect('strength',12000,{amplifier:b.plan.tier-2,showParticles:false});}catch{}
      tell(b.town,`§4${b.plan.name}の隊長が出現！`);
     }
+    if(i<0)try{fl()?.enlist?.(e,deck.ship);}catch{}
     b.enemies.set(e.id,e);b.pending.shift();b.next=t+30;return true;
    }catch(err){if(PANDEMIC_ENEMY_TYPES.includes(type))removeOrphan(e);else try{if(e?.isValid)e.remove();}catch{}report('敵軍の出現',err);return false;}finally{spawning=false;}
   }
@@ -329,5 +341,15 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }catch(e){report('村の戦争進行',e);end('interrupted');}
  }
  function status(t){const b=battle;if(b?.town.key!==t.key)return undefined;return b.end?'結果の保存中':b.phase==='warning'?`敵軍接近・${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}陣 残${b.pending.length+b.enemies.size}体 / 破壊${b.destroyed} / 村人被害${b.losses}`;}
- return {start,tick,onDeath,onHurt,onLoad,leave,partyView,battleBrief,changeParty,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
+ // Read-only view of the running raid for the war fleet (see war_fleet.js).
+ // Attackers gather east of the bell; the village builds beside its bell.
+ function battleInfo(){
+  const b=battle;if(!b||b.end)return undefined;const t=b.town,l=b.townLocation,f=b.plan.faction;
+  const tierOf=(faction,planTier)=>{try{const n=fleetTier(faction,t,planTier);return Number.isInteger(n)?n:0;}catch{return 0;}};
+  return {id:`vw${b.id}`,d:t.d,at:{...l},
+   sides:[{side:'a',faction:f,tier:tierOf(f,b.plan.tier),anchor:{x:l.x+26,y:l.y,z:l.z},facing:2},{side:'b',faction:'alliance',tier:tierOf('alliance',0),anchor:{...l},facing:0}],
+   units:()=>[...[...b.enemies.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'a',faction:f})),...citizens(t).map(entity=>({entity,side:'b',faction:'alliance'}))],
+   hostilePlayers:team=>team===f?players(t):[]};
+ }
+ return {start,tick,battleInfo,activeTown:()=>battle&&!battle.end?battle.town:undefined,onDeath,onHurt,onLoad,leave,partyView,battleBrief,changeParty,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
 }

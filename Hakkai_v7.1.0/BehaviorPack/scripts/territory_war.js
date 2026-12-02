@@ -5,6 +5,8 @@ import {WAR_FACTIONS} from './village_war.js';
 // protection claim or a terrain edit. Battles only happen near a real player.
 const KEY='hakkai:territory_war_v1',SERIAL='hakkai:territory_war_serial_v1',TAG='hakkai_territory_enemy';
 export const TERRITORY_SIDE=5,TERRITORY_SIZE=96,TERRITORY_COUNT=25;
+// Armies holding many sectors industrialize and build war ships (war_fleet.js).
+export const territoryIndustry=sectors=>sectors>=12?3:sectors>=8?2:0;
 export const TERRITORY_STATS=Object.freeze({soldier:Object.freeze({health:380,attack:16}),captain:Object.freeze({health:650,attack:22})});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999750);
@@ -36,8 +38,10 @@ export function territorySummary(m){
  for(let z=0;z<5;z++)rows.push(m.owners.slice(z*5,z*5+5).map((n,x)=>z===2&&x===2?`[${n+1}]`:` ${n+1} `).join(''));
  return `${counts.join('\n')}\n\n北 ↑\n${rows.join('\n')}\n[ ] は村の鐘のある区画。1区画は96×96ブロック。`;
 }
-export function setupTerritoryWar({world,system,safeNear,otherActive=()=>false,notice=()=>{},report=()=>{},random=Math.random}){
+// fleet(): optional war-fleet hooks {deckSpot(battleId,side),enlist(entity,ship)}.
+export function setupTerritoryWar({world,system,safeNear,otherActive=()=>false,notice=()=>{},report=()=>{},random=Math.random,fleet}){
  let battle,spawning=false,warning;
+ const fl=()=>{try{return typeof fleet==='function'?fleet():fleet;}catch{return undefined;}};
  const tag=id=>`hakkai_territory_${id}`;
  function load(){
   const raw=world.getDynamicProperty(KEY);if(raw===undefined)return;const m=JSON.parse(String(raw));
@@ -64,9 +68,11 @@ export function setupTerritoryWar({world,system,safeNear,otherActive=()=>false,n
  function onDeath({deadEntity}){if(battle?.enemies.has(deadEntity?.id))battle.enemies.delete(deadEntity.id);}
  function spawn(f,t){
   const [type,side,captain]=f.pending[0],offsets=side==='a'?[[-10,0],[-9,-5],[-9,5]]:[[10,0],[9,-5],[9,5]];
-  for(const [x,z] of offsets){const q={x:f.at.x+x,y:f.at.y,z:f.at.z+z};if(!f.d.isChunkLoaded(q))continue;const at=safeNear(f.d,q,3);
-   if(!at||!f.d.isChunkLoaded(at)||dist(at,f.at)>20||f.d.getPlayers({location:at,maxDistance:5}).length||f.d.getEntities({families:['villager'],location:at,maxDistance:8}).length)continue;
-   let e;try{spawning=true;e=f.d.spawnEntity(type,at);if(!e?.isValid)throw Error('invalid territory soldier');e.addTag(TAG);e.addTag(tag(f.id));e.triggerEvent('hakkai:frontline');e.triggerEvent(captain?'hakkai:territory_captain':'hakkai:territory_soldier');if(captain)e.nameTag=`§4${WAR_FACTIONS[side==='a'?f.attacker:f.defender]}・隊長`;f.enemies.set(e.id,{entity:e,side});f.pending.shift();f.next=t+30;return true;}catch(err){try{if(e?.isValid)e.remove();}catch{}report('領土戦の兵士',err);return false;}finally{spawning=false;}
+  // Soldiers (not captains) may board their army's warship deck.
+  let deck;if(!captain)try{deck=fl()?.deckSpot?.(`tw${f.id}`,side);}catch{deck=undefined;}
+  for(const [x,z,ship] of [...(deck?[[deck.location.x-f.at.x,deck.location.z-f.at.z,deck]]:[]),...offsets]){const q={x:f.at.x+x,y:f.at.y,z:f.at.z+z};if(!f.d.isChunkLoaded(q))continue;const at=ship?ship.location:safeNear(f.d,q,3);
+   if(!at||!f.d.isChunkLoaded(at)||!ship&&dist(at,f.at)>20||f.d.getPlayers({location:at,maxDistance:5}).length||f.d.getEntities({families:['villager'],location:at,maxDistance:8}).length)continue;
+   let e;try{spawning=true;e=f.d.spawnEntity(type,at);if(!e?.isValid)throw Error('invalid territory soldier');e.addTag(TAG);e.addTag(tag(f.id));e.triggerEvent('hakkai:frontline');e.triggerEvent(captain?'hakkai:territory_captain':'hakkai:territory_soldier');if(captain)e.nameTag=`§4${WAR_FACTIONS[side==='a'?f.attacker:f.defender]}・隊長`;if(ship)try{fl()?.enlist?.(e,ship.ship);}catch{}f.enemies.set(e.id,{entity:e,side});f.pending.shift();f.next=t+30;return true;}catch(err){try{if(e?.isValid)e.remove();}catch{}report('領土戦の兵士',err);return false;}finally{spawning=false;}
   }return false;
  }
  function start(m,d,index,neighbour,at,t){
@@ -117,5 +123,12 @@ export function setupTerritoryWar({world,system,safeNear,otherActive=()=>false,n
    const w=warning;warning=undefined;if(world.getAllPlayers().some(q=>q.isValid&&q.dimension.id===m.dimension&&!cleared(q)&&dist(q.location,w.at)<80)||!d.isChunkLoaded(w.at)||d.getEntities({families:['villager'],location:w.at,maxDistance:24,closest:1}).length||!bordering(m,w.index).includes(w.neighbour))return;start(m,d,w.index,w.neighbour,w.at,t);
   }catch(err){warning=undefined;report('領土戦進行',err);if(battle)end('interrupted');}
  }
- return {load,create,enable,clear,tick,onDeath,onLoad,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
+ // Read-only view of the running battle for the war fleet.
+ function battleInfo(){
+  const f=battle;if(!f||f.outcome)return undefined;const owners=f.map.owners,held=faction=>owners.filter(o=>f.map.factions[o]===faction).length;
+  return {id:`tw${f.id}`,d:f.d,at:{...f.at},
+   sides:[{side:'a',faction:f.attacker,tier:territoryIndustry(held(f.attacker)),anchor:{x:f.at.x-18,y:f.at.y,z:f.at.z},facing:0},{side:'b',faction:f.defender,tier:territoryIndustry(held(f.defender)),anchor:{x:f.at.x+18,y:f.at.y,z:f.at.z},facing:2}],
+   units:()=>[...f.enemies.values()].filter(u=>u.entity?.isValid).map(u=>({entity:u.entity,side:u.side,faction:u.side==='a'?f.attacker:f.defender})),hostilePlayers:()=>[]};
+ }
+ return {load,create,enable,clear,tick,battleInfo,onDeath,onLoad,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
 }

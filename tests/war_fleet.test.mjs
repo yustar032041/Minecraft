@@ -3,7 +3,7 @@ import {createVoyageSystem,VESSEL_ENTITY} from '../Hakkai_v7.1.0/BehaviorPack/sc
 import {HELM,CANNON,PROPELLER,BALLOON,collectVessel,analyzeVessel} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
 import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
 import {createCannons} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_cannon.js';
-import {createWarFleet,shipBlueprint,placeBlueprint,deckCells,decideCommand,FLEET_KEY,SHIP_HP,ENGAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_fleet.js';
+import {createWarFleet,shipBlueprint,placeBlueprint,deckCells,decideCommand,FLEET_KEY,SHIP_HP,ENGAGE,SHIP_STYLES,CAPTURE_TICKS,shipName} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_fleet.js';
 
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
@@ -56,17 +56,21 @@ function battleWorld({tiers={alliance:3,raiders:3},ocean=true}={}){
  const units=[];let info;
  const voyage=createVoyageSystem({world:w.world,resolve,kineticNetwork,ItemStack:Item,now:()=>t,report:(a,e)=>reports.push([a,String(e?.message??e)]),onSettled:e=>fleet.onSettled(e)});
  const cannons=createCannons({now:()=>t,targets:(team,d,o)=>fleet.targetsFor(team,d,o),shipAt:(d,p)=>fleet.shipAt(d,p),shipOfEntity:e=>fleet.shipOfEntity(e),damageShip:(s,n,team)=>fleet.damageShip(s,n,team),sideOf:s=>s?.faction});
- const fleet=createWarFleet({world:w.world,resolve,voyage,cannons,battleInfo:()=>info,tierOf:f=>tiers[f]??0,announce:(d,at,m)=>notes.push(m),report:(a,e)=>reports.push([a,String(e?.message??e)]),now:()=>t});
- const start=(id=7)=>{info={id,d:w.d,at:{x:0,y:63,z:0},attacker:'alliance',defender:'raiders',units};};
+ const fleet=createWarFleet({world:w.world,resolve,voyage,cannons,battles:()=>info?(Array.isArray(info)?info:[info]):[],announce:(d,at,m)=>notes.push(m),report:(a,e)=>reports.push([a,String(e?.message??e)]),now:()=>t});
+ const players=[];
+ const make=(id,attacker,defender)=>({id,d:w.d,at:{x:0,y:63,z:0},
+  sides:[{side:'a',faction:attacker,tier:tiers[attacker]??0,anchor:{x:-18,y:63,z:0},facing:0},{side:'b',faction:defender,tier:tiers[defender]??0,anchor:{x:18,y:63,z:0},facing:2}],
+  units:()=>units,hostilePlayers:team=>team==='raiders'?players:[]});
+ const start=(id=7)=>{info=make(id,'alliance','raiders');};
  // Placed cannon blocks tick like the real block component (every 20 ticks).
  const tick=(n=1)=>{for(let i=0;i<n;i++){t++;voyage.tick();fleet.tick();if(t%20===0)for(const [k,v] of [...w.cells])if(v.typeId===CANNON){const [x,y,z]=k.split(',').map(Number);cannons.blockStep(w.get(P(x,y,z)));}}};
  return {...w,voyage,cannons,fleet,notes,reports,units,start,stop:()=>{info=undefined;},tick,time:()=>t,
-  setInfo:v=>{info=v;}};
+  players,setInfo:v=>{info=v;},make};
 }
 const shipBlocks=w=>[...w.cells.entries()].filter(([,v])=>!['minecraft:air','minecraft:water','minecraft:stone'].includes(v.typeId));
 
 test('ship blueprints are valid, powered vessels in every facing',()=>{
- for(const kind of ['boat','airship'])for(const faction of ['alliance','raiders'])for(let f=0;f<4;f++){
+ for(const kind of ['boat','airship'])for(const faction of Object.keys(SHIP_STYLES))for(let f=0;f<4;f++){
   const w=makeWorld();const bp=shipBlueprint(kind,faction);
   const origin=P(0,kind==='boat'?62:80,0);
   if(kind==='boat')for(let x=-9;x<=9;x++)for(let z=-9;z<=9;z++)for(let y=56;y<=62;y++)w.put(P(x,y,z),'minecraft:water',{liquid_depth:0});
@@ -162,7 +166,7 @@ test('a site with players, terrain or creatures in the way is never used; change
 
 test('war ship blocks cannot be mined; hitting an enemy hull damages it',()=>{
  const w=battleWorld({tiers:{alliance:0,raiders:2}});
- w.setInfo({id:3,d:w.d,at:{x:0,y:63,z:0},attacker:'raiders',defender:'alliance',units:w.units});
+ w.setInfo(w.make(3,'raiders','alliance'));
  w.tick(62);const s=[...w.fleet.ships.values()][0];w.tick(s.cells.length+2);
  const hull=s.cells.find(c=>c.id==='minecraft:dark_oak_planks').p;
  assert.equal(w.fleet.breakCheck(w.d,hull),s);
@@ -198,4 +202,53 @@ test('soldiers board the deck, up to the crew limit, and hold position',()=>{
  assert.equal(spots.length,3);
  assert.ok(spots.every(e=>w.fleet.holdPosition(e)));
  assert.equal(w.fleet.deckSpot(7,'b'),undefined);
+});
+
+test('boarding: with the crew down, holding the helm for 3 seconds captures the ship for the alliance',()=>{
+ const w=battleWorld({tiers:{alliance:0,raiders:2}});
+ w.setInfo(w.make(3,'raiders','alliance'));
+ w.tick(62);const s=[...w.fleet.ships.values()][0];w.tick(s.cells.length+2);assert.equal(s.phase,'ready');
+ assert.equal(w.fleet.label(s),'侵略者の軍船');
+ const spot=w.fleet.deckSpot(3,'a');const guard=w.mob('minecraft:vindicator',spot.location);w.fleet.enlist(guard,spot.ship);
+ const helm={x:s.helm.x+.5,y:s.helm.y,z:s.helm.z+.5};
+ const player={id:'p1',typeId:'minecraft:player',isValid:true,dimension:w.d,location:{...helm,x:helm.x+1}};
+ assert.deepEqual(w.fleet.helmTouch(player,s),{result:'crew',left:1});
+ // A crew member who fell overboard no longer defends the deck.
+ guard.location={x:guard.location.x,y:guard.location.y-6,z:guard.location.z};
+ assert.equal(w.fleet.crewAboard(s),0);
+ assert.equal(w.fleet.helmTouch(player,s).result,'started');
+ const x0=s.helm.x;
+ // Walking away interrupts.
+ w.tick(10);player.location={x:helm.x+8,y:helm.y,z:helm.z};w.tick(2);
+ assert.equal(s.faction,'raiders');assert.ok(w.notes.some(m=>m.includes('中断')));
+ player.location={...helm,x:helm.x+1};w.fleet.helmTouch(player,s);
+ w.tick(CAPTURE_TICKS+2);
+ assert.equal(s.faction,'alliance');assert.equal(s.captured,true);assert.equal(s.helm.x,x0,'held still while capturing');
+ assert.equal(w.fleet.label(s),'奪取した侵略者の軍船');assert.ok(w.notes.some(m=>m.includes('奪取！')));
+ assert.equal(w.fleet.helmTouch(player,s).result,'friendly');
+ assert.equal(w.fleet.strike(s),false,'own ship');
+ assert.equal(w.fleet.deckSpot(3,'a'),undefined,'raiders no longer board it');
+ // It now turns its cannons on its builders.
+ const raider=w.mob('minecraft:pillager',{x:s.helm.x-30,y:63,z:s.helm.z});w.units.push({entity:raider,side:'a',faction:'raiders'});
+ assert.ok(w.fleet.targetsFor('alliance',w.d,helm).some(t=>t.entity===raider));
+ assert.ok(w.fleet.targetsFor('raiders',w.d,helm).some(t=>t.ship===s),'raider cannons now aim at it');
+ w.stop();w.tick(300);assert.equal(w.fleet.ships.size,0);
+});
+
+test('several battles at once keep their own ships; ending one dismantles only its ships',()=>{
+ const w=battleWorld({tiers:{alliance:2,raiders:2,realm_4:3}});
+ const near=w.make('vw1','raiders','alliance');
+ const far={...w.make('tw2','realm_4','realm_6'),at:{x:0,y:63,z:12}};far.sides=far.sides.map(s=>({...s,anchor:{...s.anchor,z:12}}));
+ w.setInfo([near,far]);const fleet=w.fleet;
+ w.tick(200);
+ const byBattle=b=>[...fleet.ships.values()].filter(s=>s.battle===b);
+ assert.equal(byBattle('vw1').length,2);assert.equal(byBattle('tw2').length,1,'only the industrial army builds');
+ assert.equal(byBattle('tw2')[0].style,'realm_4');
+ assert.ok(placeBlueprint(shipBlueprint('boat','realm_4'),{x:0,y:0,z:0},0).some(c=>c.id==='minecraft:bamboo_planks'));
+ const realmShip=byBattle('tw2')[0],at={x:realmShip.helm.x,y:63,z:realmShip.helm.z};
+ assert.ok(!fleet.targetsFor('alliance',w.d,at).some(t=>t.ship===realmShip),'not the alliance\'s fight');
+ assert.ok(fleet.targetsFor('realm_6',w.d,at).some(t=>t.ship===realmShip));
+ w.setInfo([far]);w.tick(300);
+ assert.equal(byBattle('vw1').length,0);assert.equal(byBattle('tw2').length,1);
+ assert.equal(shipName('realm_6','airship'),'空の軍勢の軍用飛行船');
 });

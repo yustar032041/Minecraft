@@ -39,7 +39,8 @@ import { setupVillageOutpost } from './village_outpost.js';
 import { setupVillageCampaign } from './village_campaign.js';
 import { setupVillagePandemic } from './village_pandemic.js';
 import { setupFrontline } from './village_frontline.js';
-import { setupTerritoryWar, territorySummary, territoryCenter, bordering } from './territory_war.js';
+import { setupTerritoryWar, territorySummary, territoryCenter, bordering, territoryIndustry } from './territory_war.js';
+import { createVillageResettle } from './village_resettle.js';
 import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, bossCleared, industryTier } from './nine_world_war.js';
 import { setupWarFirearms, WAR_GUNS } from './war_firearms.js';
 import { warReportMenu } from './war_report.js';
@@ -5498,10 +5499,10 @@ function freshWarTown(t){
  if(!t)throw Error('village unavailable');const raw=world.getDynamicProperty(ns+t.key);if(raw===undefined)return townRecord(t);
  const data=JSON.parse(String(raw));if(!data||!Number.isFinite(data.goods))throw Error('invalid village ledger');t.data=data;const current=townCache.get(t.key);if(current)current.data=data;return data;
 }
-const villageWar=setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;}});
+const villageWar=setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}});
 const villageOutpost=setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const villageFront=setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const villageTerritory=setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report});
+const villageTerritory=setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet});
 const warMech=setupWarMech({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report});
 const waterSkiff=setupWaterSkiff({system,state,notice,report});
 const nineWorldWar=setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report});
@@ -6181,11 +6182,48 @@ function vesselSystems(){
   targets:(team,d,origin)=>[...(fleet?.targetsFor(team,d,origin)??[]),...(team==='alliance'?allianceWarEnemies(d,origin):[])],
   shipAt:(d,p)=>fleet?.shipAt(d,p),shipOfEntity:e=>fleet?.shipOfEntity(e),damageShip:(ship,n,team)=>fleet?.damageShip(ship,n,team),sideOf:ship=>ship?.faction});
  const announce=(d,at,msg)=>{try{for(const p of d.getPlayers({location:at,maxDistance:72}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}};
- fleet=createWarFleet({world,resolve,voyage,cannons,battleInfo:()=>nineWorldWar.battleInfo(),tierOf:f=>nineWorldWar.factionTier(f),
-  hostilePlayer:p=>nineWorldWar.hostilePlayer(p),announce,syncVisual,report,now:()=>system.currentTick});
+ const battles=()=>[nineWorldWar.battleInfo(),villageWar.battleInfo(),villageTerritory.battleInfo()].filter(Boolean);
+ fleet=createWarFleet({world,resolve,voyage,cannons,battles,announce,syncVisual,report,now:()=>system.currentTick});
  const ui=createVesselUi({form,notice,report,kineticNetwork,resolve,voyage,blocked:p=>[GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode())});
  system.runInterval(()=>{try{voyage.tick();}catch(err){report('航行',err);}try{fleet.tick();}catch(err){report('軍船',err);}},1);
  return vesselSystemsCache={voyage,ui,cannons,fleet};
+}
+// Industry tier (0..4) of a side for war ships in a village raid.
+// Villages: an industrial village 3, a finished workshop plot 2; or the
+// Nine-World-War alliance ledger. Raiders: the raid tier or their ledger.
+// Realm armies: their territory-war holdings.
+function warFleetTier(faction,t,planTier=0){
+ const ledger=f=>{try{return nineWorldWar.load()?nineWorldWar.factionTier(f):0;}catch{return 0;}};
+ if(faction==='alliance'){const data=t?townRecord(t):undefined,workshop=BLUEPRINTS.findIndex(b=>b.id==='factory');return Math.max(ledger('alliance'),t?.factoryVillage?3:workshop>=0&&(Number(data?.builderCredits)&(1<<workshop))?2:0);}
+ if(faction==='raiders'||faction==='mixed')return Math.max(planTier|0,ledger('raiders'));
+ if(/^realm_[0-7]$/.test(faction))try{const m=villageTerritory.load();if(m?.factions.includes(faction))return territoryIndustry(m.owners.filter(o=>m.factions[o]===faction).length);}catch{}
+ return 0;
+}
+// Touching a war ship: enemy helms can be captured once the crew is gone.
+function warShipTouch(player,ship,helm){
+ const fleet=vesselSystemsCache?.fleet;if(!fleet||!ship)return false;const name=fleet.label(ship);
+ if(ship.faction==='alliance'){notice(player,`§b${name}：自動で航行して戦っています`);return true;}
+ if(!helm){notice(player,`§c${name}：乗員を倒して舵輪を奪うか、大砲で撃沈しよう（耐久${ship.hp}/${ship.maxHp}）`);return true;}
+ const r=fleet.helmTouch(player,ship);
+ notice(player,r.result==='crew'?`§c甲板に敵の乗員が${r.left}人います。全員倒すと舵輪を奪えます`:r.result==='started'?'§e舵輪を奪取中… 3秒そばを離れないで':r.result==='capturing'?`§e奪取中… ${Math.round(r.progress*100)}%`:`§7${name}`);
+ return true;
+}
+let villageResettleCache;
+function villageResettleSystem(){
+ if(villageResettleCache)return villageResettleCache;
+ const spawnNewcomer=t=>{
+  for(const [dx,dz] of [[22,0],[0,22],[-22,0],[0,-22],[16,16],[-16,-16]]){
+   const q={x:t.l.x+dx,y:t.l.y,z:t.l.z+dz};if(!t.d.isChunkLoaded(q))continue;const at=safeNear(t.d,q,3);if(!at||!t.d.isChunkLoaded(at)||t.d.getPlayers({location:at,maxDistance:4}).length)continue;
+   const e=t.d.spawnEntity('minecraft:villager_v2',at);try{e.setDynamicProperty('hakkai:newcomer',1);}catch{}return e;
+  }
+ };
+ const citizens=t=>t.d.getEntities({families:['villager'],location:t.l,maxDistance:32,closest:32}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));
+ const tell=(t,msg)=>{try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}};
+ const rebuild=createVillageResettle({now:()=>system.currentTick,record:t=>{refreshTown(t);return townRecord(t);},save:townSave,resolve:id=>BlockPermutation.resolve(id),citizens,walk:(e,dx,dz)=>along(e,dx,dz,.13),
+  busy:t=>villageWar.activeTown()?.key===t.key,tell,spawnNewcomer,daytime:()=>{const n=world.getTimeOfDay();return n<12000;},report});
+ system.runInterval(()=>{try{rebuild.tick();}catch(err){report('村の再建',err);}
+  if(system.currentTick%200===0)try{for(const p of world.getAllPlayers()){if(!p.isValid)continue;const t=townNear(p.dimension,p.location);if(!t)continue;const d=townRecord(t);if((Array.isArray(d.warDamage)&&d.warDamage.length)||d.warNewcomers>0)rebuild.track(t);}}catch(err){report('村の再建',err);}},1);
+ return villageResettleCache=rebuild;
 }
 // Ship cannon block: faces where the placer looks; sneak-touch turns it,
 // touch shows its ammunition. It fires on its own (see vessel_cannon.js).
@@ -6199,7 +6237,7 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
   onTick:({block})=>bearingAutoTick(block,{kineticNetwork,resolve:id=>BlockPermutation.resolve(id),report,cycleAt:factoryCycleAt,tick:system.currentTick}),
   onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>bearingMenu(p,block));}
  });
- safeReg(blockComponentRegistry,ns+'vessel_helm',{onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>vesselSystems().ui.helmMenu(p,block));}});
+ safeReg(blockComponentRegistry,ns+'vessel_helm',{onPlayerInteract:({player,block})=>{if(!player?.isValid||[GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))return;const ship=vesselSystems().fleet.shipAt(block.dimension,block);if(ship){warShipTouch(player,ship,true);return;}menu(player,p=>vesselSystems().ui.helmMenu(p,block));}});
  safeReg(blockComponentRegistry,ns+'vessel_cannon',{
   beforeOnPlayerPlace:e=>{try{const yaw=e.player?.getRotation?.().y;if(!Number.isFinite(yaw))return;e.permutationToPlace=e.permutationToPlace.withState('hakkai:facing',((Math.round(yaw/90)%4)+5)%4);}catch{}},
   onTick:({block})=>{try{vesselSystems().cannons.blockStep(block);}catch(err){report('船の大砲',err);}},
@@ -7164,6 +7202,8 @@ combatResonance=setupCombatResonance({system,notice,attackMotionHandled:()=>weap
 // Moving ships: restore interrupted voyages and route touches on a moving hull
 // to its stop menu (cancelling the touch also prevents seat switching).
 safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===VESSEL_ENTITY)vesselSystems().voyage.onEntityLoad(entity);}catch(err){report('船の復旧',err);}});
-safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(p?.isValid)menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
-system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}},1);
+safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(!p?.isValid)return;const v=vesselSystems().voyage.voyageOf(t),ship=vesselSystems().fleet.shipOfEntity(t);
+ if(ship){if(![GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode()))warShipTouch(p,ship,v?.parts.some(x=>x.id===ns+'vessel_helm'&&x.entityId===t.id));return;}
+ menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
+system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}try{villageResettleSystem();}catch(err){report('村の再建',err);}},1);
 safeSub('world','before','playerBreakBlock',e=>{try{const fleet=vesselSystemsCache?.fleet,ship=fleet?.breakCheck(e.block.dimension,e.block);if(!ship)return;e.cancel=true;const p=e.player;system.run(()=>{try{if(fleet.strike(ship,p))notice(p,`§6${fleet.label(ship)}に打撃！`);else notice(p,'§e味方の軍船は壊せません');}catch{}});}catch{}});

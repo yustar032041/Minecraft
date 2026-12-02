@@ -1,33 +1,54 @@
-// War fleets: in a real Nine-World-War battle, the villager/player alliance
-// and the raiders build a warship (boat) or a war airship from their own
-// industry, crew it with soldiers and sail it at the enemy, firing ship
-// cannons. Ships are real hull blocks moved by the smooth voyage system and
-// powered by real mechanics (a water wheel on the waterline or a wind rotor).
+// War fleets: in real battles, every side that can use industry builds a
+// warship (boat) or a war airship from real blocks, crews it with soldiers and
+// sails it at the enemy, firing ship cannons. Ships are moved by the smooth
+// voyage system and powered by real mechanics (a water wheel on the waterline
+// or a wind rotor).
+//
+// Battle sources (normalized by the caller, see `battles`):
+// - Nine-World War: the alliance and raiders by their ledger industry.
+// - Village war: raiders / mixed attackers by the raid tier and raider
+//   industry; the defending village (alliance) by its own industry (a
+//   finished workshop plot: tier 2, an industrial village: tier 3) or the
+//   alliance ledger; realm attackers by their territory-war holdings.
+// - Territory war: realm armies by holdings (8+ sectors: tier 2, 12+: 3).
 //
 // Rules
-// - Industry tier 2+: a boat when there is open water near the side's lines.
-//   Tier 3+: otherwise a war airship. One ship per participating side.
+// - Tier 2+: a boat on open water near the side's anchor. Tier 3+: when there
+//   is no water, a war airship. One ship per side and battle.
 // - Building places one block per tick only into air/water cells, never
 //   replacing terrain; any change in the site aborts and undoes it.
 // - Ships have hit points (cannon hits; players striking an enemy hull).
 //   At zero the ship sinks: it is taken apart block by block.
+// - Boarding: when no enemy crew is left on a ship's deck, a player who holds
+//   its helm for 3 seconds captures it; it then fights for the alliance.
 // - Ships are temporary battle constructs like the squads: when the battle
 //   ends (or after a restart) they are dismantled, and only cells still
 //   holding the block the fleet placed are cleared. Players cannot mine war
-//   ship blocks (no free materials); hitting an enemy ship damages it.
+//   ship blocks (no free materials).
 // All writes are best effort and not transactional.
 import {HELM,CANNON,PROPELLER,BALLOON,collectVessel,helmFacing} from './vessel.js';
 import {muzzle,cannonFacing,barrelAmmo,FREE_AMMO} from './vessel_cannon.js';
 
 export const FLEET_KEY='hakkai:war_fleet_v1';
-export const FLEET_FACTIONS=Object.freeze(['alliance','raiders']);
 export const SHIP_TIER=Object.freeze({boat:2,airship:3});
 export const SHIP_HP=Object.freeze({boat:160,airship:120});
-export const ENGAGE=16,TOO_CLOSE=7,CREW_LIMIT=3,BREAK_DAMAGE=8,AIR_CLEARANCE=6,MIN_AIR_Y=63;
-const STYLE=Object.freeze({
- alliance:{hull:'minecraft:spruce_planks',sail:'minecraft:white_wool',flag:'minecraft:blue_wool',boat:'同盟の軍船',airship:'同盟の軍用飛行船'},
- raiders:{hull:'minecraft:dark_oak_planks',sail:'minecraft:gray_wool',flag:'minecraft:black_wool',boat:'侵略者の軍船',airship:'侵略者の軍用飛行船'}
+export const ENGAGE=16,TOO_CLOSE=7,CREW_LIMIT=3,BREAK_DAMAGE=8,AIR_CLEARANCE=6,MIN_AIR_Y=63,CAPTURE_TICKS=60,CAPTURE_REACH=3;
+// Block palette per builder; a captured ship keeps its builder's look.
+export const SHIP_STYLES=Object.freeze({
+ alliance:{hull:'minecraft:spruce_planks',sail:'minecraft:white_wool',flag:'minecraft:blue_wool',name:'同盟'},
+ raiders:{hull:'minecraft:dark_oak_planks',sail:'minecraft:gray_wool',flag:'minecraft:black_wool',name:'侵略者'},
+ mixed:{hull:'minecraft:dark_oak_planks',sail:'minecraft:brown_wool',flag:'minecraft:red_wool',name:'混成軍'},
+ realm_0:{hull:'minecraft:oak_planks',sail:'minecraft:lime_wool',flag:'minecraft:green_wool',name:'草原の軍勢'},
+ realm_1:{hull:'minecraft:mangrove_planks',sail:'minecraft:cyan_wool',flag:'minecraft:brown_wool',name:'霧の森の軍勢'},
+ realm_2:{hull:'minecraft:acacia_planks',sail:'minecraft:yellow_wool',flag:'minecraft:orange_wool',name:'砂の軍勢'},
+ realm_3:{hull:'minecraft:birch_planks',sail:'minecraft:white_wool',flag:'minecraft:light_blue_wool',name:'氷の軍勢'},
+ realm_4:{hull:'minecraft:bamboo_planks',sail:'minecraft:yellow_wool',flag:'minecraft:purple_wool',name:'雷の軍勢'},
+ realm_5:{hull:'minecraft:jungle_planks',sail:'minecraft:brown_wool',flag:'minecraft:red_wool',name:'地下の軍勢'},
+ realm_6:{hull:'minecraft:cherry_planks',sail:'minecraft:light_blue_wool',flag:'minecraft:pink_wool',name:'空の軍勢'},
+ realm_7:{hull:'minecraft:birch_planks',sail:'minecraft:purple_wool',flag:'minecraft:magenta_wool',name:'時の軍勢'}
 });
+export const shipName=(style,kind,captured=false)=>`${captured?'奪取した':''}${SHIP_STYLES[style]?.name??'謎'}の${kind==='airship'?'軍用飛行船':'軍船'}`;
+const color=team=>team==='alliance'?'b':'c';
 const AIR='minecraft:air',WATER='minecraft:water',KINETIC_VISUAL='hakkai:kinetic_visual';
 const key=p=>`${p.x},${p.y},${p.z}`;
 const parseKey=k=>{const [x,y,z]=k.split(',').map(Number);return {x,y,z};};
@@ -35,7 +56,7 @@ const H4=[[1,0],[-1,0],[0,1],[0,-1]];
 
 // Blueprints face east (+x). Cells: [x,y,z,id,states]; deck: standing cells.
 export function shipBlueprint(kind,faction){
- const s=STYLE[faction];if(!s||!SHIP_HP[kind])throw Error('invalid ship blueprint');
+ const s=SHIP_STYLES[faction];if(!s||!SHIP_HP[kind])throw Error('invalid ship blueprint');
  const cells=[],put=(x,y,z,id,states)=>cells.push([x,y,z,id,states]);
  if(kind==='boat'){
   // Floor on the water surface; a water wheel at the stern drives the propeller.
@@ -87,24 +108,30 @@ export function decideCommand({kind,facing,helm,goal,groundY,failures=0}){
  return {command:'forward',count:Math.max(1,Math.min(8,Math.floor(dist-ENGAGE+1)))};
 }
 
-export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostilePlayer=()=>false,tierOf=()=>0,announce=()=>{},syncVisual=()=>{},report=()=>{},now}){
- const ships=new Map(),index=new Map(),crew=new Map();let battle,pending=[],recordsLoaded=false,serial=0;
+// battles(): [{id, d, at, sides:[{side, faction, tier, anchor, facing}],
+//   units():[{entity, side, faction}], hostilePlayers(faction):[player]}]
+// for every running real battle. Ids must be unique across sources.
+export function createWarFleet({world,resolve,voyage,cannons,battles=()=>[],announce=()=>{},syncVisual=()=>{},report=()=>{},now}){
+ const ships=new Map(),index=new Map(),crew=new Map(),captures=new Map();let current=new Map(),known=new Set(),pending=[],recordsLoaded=false,serial=0;
  const loadedBlock=(d,p)=>{if(!d.isChunkLoaded(p))throw Error('unloaded');const b=d.getBlock(p);if(!b)throw Error('unavailable');return b;};
  const permutationOf=(id,states)=>{let p=resolve(id);for(const [k,v] of Object.entries(states??{}))try{p=p.withState(k,v);}catch{}return p;};
  const dimOf=id=>{try{return world.getDimension(id);}catch{return undefined;}};
+ const label=s=>shipName(s.style,s.kind,s.captured);
+ const unitsOf=info=>{if(!info)return [];if(!info._units)try{info._units=(info.units?.()??[]).filter(u=>u?.entity?.isValid);}catch(err){report('軍船の戦況',err);info._units=[];}return info._units;};
+ const playersOf=(info,team)=>{try{return (info?.hostilePlayers?.(team)??[]).filter(p=>p?.isValid);}catch{return [];}};
 
  // ---------- persistence ----------
  function persist(){
-  try{const list=[...ships.values()].filter(s=>s.phase!=='done').map(s=>({id:s.id,battle:s.battle,side:s.side,faction:s.faction,kind:s.kind,dim:s.dim,wl:s.wl??null,helm:s.helm,cells:s.cells.filter(c=>c.placed!==false).map(c=>[c.p.x,c.p.y,c.p.z,c.id])}));
+  try{const list=[...ships.values()].filter(s=>s.phase!=='done').map(s=>({id:s.id,battle:s.battle,side:s.side,faction:s.faction,style:s.style,kind:s.kind,dim:s.dim,wl:s.wl??null,helm:s.helm,cells:s.cells.filter(c=>c.placed!==false).map(c=>[c.p.x,c.p.y,c.p.z,c.id])}));
    world.setDynamicProperty(FLEET_KEY,list.length?JSON.stringify(list):undefined);}catch(err){report('軍船の記録',err);}
  }
  function loadRecords(){
   recordsLoaded=true;let list=[];try{const raw=world.getDynamicProperty(FLEET_KEY);if(raw)list=JSON.parse(String(raw));}catch(err){report('軍船記録の読込',err);list=[];}
   for(const r of Array.isArray(list)?list:[]){try{
-   if(ships.has(r.id)||!STYLE[r.faction]||!SHIP_HP[r.kind]||!Array.isArray(r.cells))continue;
+   const style=r.style??r.faction;if(ships.has(r.id)||!SHIP_STYLES[style]||!SHIP_HP[r.kind]||!Array.isArray(r.cells))continue;
    // Ships from an earlier session never belong to a running battle.
-   const ship={id:r.id,battle:r.battle,side:r.side,faction:r.faction,kind:r.kind,dim:r.dim,d:dimOf(r.dim),wl:Number.isFinite(r.wl)?r.wl:undefined,helm:r.helm,
-    cells:r.cells.map(([x,y,z,id])=>({p:{x,y,z},id,placed:true})),hp:0,maxHp:SHIP_HP[r.kind],phase:'dismantle',bp:shipBlueprint(r.kind,r.faction)};
+   const ship={id:r.id,battle:r.battle,side:r.side,faction:r.faction,style,kind:r.kind,dim:r.dim,d:dimOf(r.dim),wl:Number.isFinite(r.wl)?r.wl:undefined,helm:r.helm,
+    cells:r.cells.map(([x,y,z,id])=>({p:{x,y,z},id,placed:true})),hp:0,maxHp:SHIP_HP[r.kind],phase:'dismantle',bp:shipBlueprint(r.kind,style),stale:true};
    ships.set(ship.id,ship);reindex(ship);
   }catch(err){report('軍船記録の読込',err);}}
  }
@@ -118,6 +145,20 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
  function shipOfEntity(e){try{if(e?.typeId!=='hakkai:vessel_block')return undefined;const v=voyage.voyageOf(e);return v?.meta?.ship?ships.get(v.meta.ship):undefined;}catch{return undefined;}}
  const moving=ship=>!!ship.voyage&&voyage.voyages.has(ship.voyage.id);
  const recoveringShip=ship=>[...voyage.recovering.values()].some(r=>r.meta?.ship===ship.id);
+ // Cells currently covered by the ship (moving stand-ins or placed blocks).
+ function bounds(ship){
+  const v=moving(ship)?voyage.voyages.get(ship.voyage.id):undefined;
+  const cells=v?v.parts.map(p=>p.entity?.isValid?{x:Math.floor(p.entity.location.x),y:Math.floor(p.entity.location.y),z:Math.floor(p.entity.location.z)}:p.cell):ship.cells.filter(c=>c.placed!==false).map(c=>c.p);
+  if(!cells.length)return undefined;
+  const xs=cells.map(c=>c.x),ys=cells.map(c=>c.y),zs=cells.map(c=>c.z);
+  return {x0:Math.min(...xs),x1:Math.max(...xs)+1,y0:Math.min(...ys),y1:Math.max(...ys)+1,z0:Math.min(...zs),z1:Math.max(...zs)+1};
+ }
+ const within=(b,l,pad=.3)=>!!b&&l.x>=b.x0-pad&&l.x<=b.x1+pad&&l.z>=b.z0-pad&&l.z<=b.z1+pad&&l.y>=b.y0&&l.y<=b.y1+2;
+ function crewAboard(ship){
+  const b=bounds(ship);let n=0;
+  for(const [id,s] of crew){if(s!==ship.id)continue;let e;try{e=world.getEntity?.(id);}catch{e=undefined;}if(!e?.isValid){crew.delete(id);continue;}try{if(within(b,e.location))n++;}catch{}}
+  return n;
+ }
 
  // ---------- sites ----------
  function surface(d,x,z,top,bottom){for(let y=top;y>=bottom;y--){const b=loadedBlock(d,{x,y,z});if(b.typeId!==AIR)return {y,id:b.typeId};}return undefined;}
@@ -128,6 +169,7 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
    if(floor){if(b.typeId!==WATER)return false;const below={x:c.p.x,y:c.p.y-1,z:c.p.z};if(!own.has(key(below))&&loadedBlock(d,below).typeId!==WATER)return false;}
    else if(b.typeId!==AIR)return false;
   }
+  if(index.size&&cells.some(c=>{for(const [dx,dz] of [[0,0],...H4])if(shipAt(d,{x:c.p.x+dx,y:c.p.y,z:c.p.z+dz}))return true;return false;}))return false;
   const xs=cells.map(c=>c.p.x),ys=cells.map(c=>c.p.y),zs=cells.map(c=>c.p.z);
   const c={x:(Math.min(...xs)+Math.max(...xs)+1)/2,y:(Math.min(...ys)+Math.max(...ys)+1)/2,z:(Math.min(...zs)+Math.max(...zs)+1)/2};
   for(const e of d.getEntities({location:c,maxDistance:9})){try{const l=e.location;
@@ -136,10 +178,10 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
    if(own.has(base)||own.has(head))return false;}catch{return false;}}
   return true;
  }
- // Search rings around the side's rear for a boat (water) or airship (air) site.
- function findSite(d,center,facing,faction,kinds){
+ // Search rings around the side's anchor for a boat (water) or airship (air) site.
+ function findSite(d,center,facing,style,kinds){
   for(const kind of kinds){
-   const bp=shipBlueprint(kind,faction);
+   const bp=shipBlueprint(kind,style);
    for(let r=0;r<=12;r+=2)for(let dx=-r;dx<=r;dx+=2)for(let dz=-r;dz<=r;dz+=2){
     if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;
     const x=Math.floor(center.x)+dx,z=Math.floor(center.z)+dz;
@@ -158,16 +200,15 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
 
  // ---------- building and dismantling ----------
  function beginBuild(info,plan){
-  const facing=plan.side==='a'?0:2,sign=plan.side==='a'?-1:1;
-  const center={x:info.at.x+sign*18,y:info.at.y,z:info.at.z};
-  const tier=tierOf(plan.faction),kinds=tier>=SHIP_TIER.airship?['boat','airship']:tier>=SHIP_TIER.boat?['boat']:[];
+  const kinds=plan.tier>=SHIP_TIER.airship?['boat','airship']:plan.tier>=SHIP_TIER.boat?['boat']:[];
   if(!kinds.length)return true;
-  const site=findSite(info.d,center,facing,plan.faction,kinds);if(!site)return false;
-  const id=`${info.id}${plan.side}${(serial++).toString(36)}`;
-  const ship={id,battle:info.id,side:plan.side,faction:plan.faction,kind:site.kind,dim:info.d.id,d:info.d,facing,wl:site.wl,bp:site.bp,
-   helm:site.cells.find(c=>c.id===HELM).p,cells:site.cells.map(c=>({...c,placed:false})),built:0,hp:SHIP_HP[site.kind]+(tier>=4?40:0),maxHp:SHIP_HP[site.kind]+(tier>=4?40:0),phase:'building',next:0,failures:0};
+  const style=SHIP_STYLES[plan.faction]?plan.faction:'raiders';
+  const site=findSite(info.d,plan.anchor,plan.facing,style,kinds);if(!site)return false;
+  const id=`${info.id}${plan.side}${(serial++).toString(36)}`,hp=SHIP_HP[site.kind]+(plan.tier>=4?40:0);
+  const ship={id,battle:info.id,side:plan.side,faction:plan.faction,style,kind:site.kind,dim:info.d.id,d:info.d,facing:plan.facing,wl:site.wl,bp:site.bp,
+   helm:site.cells.find(c=>c.id===HELM).p,cells:site.cells.map(c=>({...c,placed:false})),built:0,hp,maxHp:hp,phase:'building',next:0,failures:0};
   ships.set(id,ship);persist();
-  announce(info.d,ship.helm,`§${plan.faction==='alliance'?'b':'c'}${STYLE[plan.faction][site.kind]}を建造中！`);
+  announce(info.d,ship.helm,`§${color(ship.faction)}${label(ship)}を建造中！`);
   return true;
  }
  function buildStep(ship){
@@ -183,7 +224,7 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
    ship.phase='ready';ship.next=now()+20;persist();
    for(const k of ship.cells)if(/water_wheel|wind_rotor|propeller/.test(k.id))try{syncVisual(loadedBlock(ship.d,k.p));}catch{}
    try{ship.d.playSound('random.anvil_use',ship.helm,{volume:.8});}catch{}
-   announce(ship.d,ship.helm,`§${ship.faction==='alliance'?'b':'c'}${STYLE[ship.faction][ship.kind]}が出撃！`);
+   announce(ship.d,ship.helm,`§${color(ship.faction)}${label(ship)}が出撃！`);
   }else if(ship.built%8===0)persist();
  }
  function dismantleStep(ship){
@@ -202,7 +243,7 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
    }catch(err){if(String(err?.message)==='unloaded')return;report('軍船の解体',err);c.placed=false;}
   }
   reindex(ship);
-  if(!ship.cells.some(c=>c.placed!==false)){ship.phase='done';ships.delete(ship.id);reindex(ship);for(const [id,s] of crew)if(s===ship.id)crew.delete(id);}
+  if(!ship.cells.some(c=>c.placed!==false)){ship.phase='done';ships.delete(ship.id);reindex(ship);for(const [id,s] of crew)if(s===ship.id)crew.delete(id);for(const [id,c] of captures)if(c.ship===ship.id)captures.delete(id);}
   persist();
  }
  function retire(ship,why){
@@ -213,36 +254,74 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
  }
 
  // ---------- combat ----------
- // Teams are factions: player ships fight for the alliance.
+ // Teams are factions: player ships and captured ships fight for the alliance.
  function damageShip(ship,amount,byTeam){
   if(!ship||ship.phase!=='ready'&&ship.phase!=='building'||byTeam===ship.faction)return;
   ship.hp=Math.max(0,ship.hp-amount);
   try{ship.d.spawnParticle('minecraft:critical_hit_emitter',{x:ship.helm.x+.5,y:ship.helm.y+1,z:ship.helm.z+.5});}catch{}
-  if(ship.hp<=0){announce(ship.d,ship.helm,`§6${STYLE[ship.faction][ship.kind]}を撃沈！`);retire(ship,'sunk');}
+  if(ship.hp<=0){announce(ship.d,ship.helm,`§6${label(ship)}を撃沈！`);retire(ship,'sunk');}
  }
  function opponents(ship,info){
-  const out=[];if(!info||info.id!==ship.battle)return out;
-  for(const u of info.units)if(u.faction!==ship.faction&&u.entity?.isValid)out.push(u.entity);
-  if(ship.faction==='raiders')try{for(const p of info.d.getPlayers({location:info.at,maxDistance:64}))if(hostilePlayer(p))out.push(p);}catch{}
+  if(!info||info.id!==ship.battle)return [];
+  const out=unitsOf(info).filter(u=>u.faction!==ship.faction).map(u=>u.entity);
+  for(const p of playersOf(info,ship.faction))out.push(p);
   return out;
  }
  const shipPoint=s=>({x:s.helm.x+.5,y:s.helm.y-.5,z:s.helm.z+.5});
  // Cannon targets hostile to `team` (a faction; player ships are 'alliance').
  function targetsFor(team,d,origin){
-  const info=battleInfo(),out=[];
-  if(info&&info.d.id===d.id){
-   for(const u of info.units)if(u.faction!==team&&u.entity?.isValid)out.push({entity:u.entity});
-   if(team==='raiders')try{for(const p of info.d.getPlayers({location:info.at,maxDistance:64}))if(hostilePlayer(p))out.push({entity:p});}catch{}
-   for(const s of ships.values())if(s.battle===info.id&&s.phase==='ready'&&s.d?.id===d.id&&s.faction!==team)out.push({ship:s,point:shipPoint(s)});
+  const out=[];
+  // Only battles `team` takes part in: a realm-versus-realm territory war is
+  // not the alliance's fight, so player cannons leave both armies alone.
+  const joins=info=>(info.sides??[]).some(x=>x.faction===team);
+  for(const info of current.values()){
+   if(info.d?.id!==d.id||!joins(info))continue;
+   for(const u of unitsOf(info))if(u.faction!==team)out.push({entity:u.entity});
+   for(const p of playersOf(info,team))out.push({entity:p});
   }
+  for(const s of ships.values())if(s.phase==='ready'&&current.has(s.battle)&&joins(current.get(s.battle))&&s.d?.id===d.id&&s.faction!==team)out.push({ship:s,point:shipPoint(s)});
   return out;
+ }
+
+ // ---------- boarding ----------
+ // A player at an enemy ship's helm: after its crew is gone, hold for
+ // CAPTURE_TICKS within CAPTURE_REACH to take it over for the alliance.
+ function helmTouch(player,ship){
+  if(!player?.isValid||!ship||ship.phase!=='ready')return {result:'unavailable'};
+  if(ship.faction==='alliance')return {result:'friendly'};
+  const left=crewAboard(ship);if(left)return {result:'crew',left};
+  const c=captures.get(player.id);
+  if(c?.ship===ship.id)return {result:'capturing',progress:Math.min(1,(now()-c.start)/CAPTURE_TICKS)};
+  captures.set(player.id,{ship:ship.id,player,start:now()});
+  announce(ship.d,ship.helm,`§e${label(ship)}の舵輪を奪取中！ 3秒そばを離れないで`);
+  return {result:'started'};
+ }
+ function captureTick(t){
+  for(const [id,c] of captures){
+   const ship=ships.get(c.ship),p=c.player;
+   if(!ship||ship.phase!=='ready'||ship.faction==='alliance'||!p?.isValid){captures.delete(id);continue;}
+   let helm;try{helm=moving(ship)?voyage.voyages.get(ship.voyage.id)?.parts.find(x=>x.id===HELM)?.entity?.location:{x:ship.helm.x+.5,y:ship.helm.y,z:ship.helm.z+.5};}catch{helm=undefined;}
+   let near=false;try{near=!!helm&&p.dimension.id===ship.dim&&Math.hypot(p.location.x-helm.x,p.location.y-helm.y,p.location.z-helm.z)<=CAPTURE_REACH;}catch{}
+   if(!near||crewAboard(ship)){captures.delete(id);try{announce(ship.d,ship.helm,'§7舵輪の奪取が中断されました');}catch{}continue;}
+   if(t-c.start<CAPTURE_TICKS){if((t-c.start)%20===0)try{ship.d.spawnParticle('minecraft:villager_happy',{x:helm.x,y:helm.y+1.2,z:helm.z});}catch{}continue;}
+   captures.delete(id);capture(ship);
+  }
+ }
+ function capture(ship){
+  const before=label(ship),info=current.get(ship.battle);
+  ship.faction='alliance';ship.captured=true;ship.side=info?.sides?.find(s=>s.faction==='alliance')?.side??'alliance';
+  ship.hp=Math.max(ship.hp,Math.ceil(ship.maxHp/2));ship.failures=0;ship.next=now()+20;
+  for(const [id,s] of crew)if(s===ship.id)crew.delete(id);
+  persist();
+  try{ship.d.playSound('random.levelup',ship.helm,{volume:.8});}catch{}
+  announce(ship.d,ship.helm,`§b${before}を奪取！ 同盟の船として戦います`);
  }
 
  // ---------- AI ----------
  function goalFor(ship,info){
   const h={x:ship.helm.x+.5,y:ship.helm.y,z:ship.helm.z+.5};let best,bestD=Infinity;
   for(const e of opponents(ship,info)){try{const l=e.location,n=Math.hypot(l.x-h.x,l.z-h.z);if(n<bestD){bestD=n;best=l;}}catch{}}
-  for(const s of ships.values())if(s.battle===ship.battle&&s.side!==ship.side&&s.phase==='ready'){const n=Math.hypot(s.helm.x-h.x,s.helm.z-h.z);if(n<bestD){bestD=n;best=shipPoint(s);}}
+  for(const s of ships.values())if(s.battle===ship.battle&&s.faction!==ship.faction&&s.phase==='ready'){const n=Math.hypot(s.helm.x-h.x,s.helm.z-h.z);if(n<bestD){bestD=n;best=shipPoint(s);}}
   return best??info.at;
  }
  function groundBelow(ship){try{const s=surface(ship.d,ship.helm.x,ship.helm.z,ship.helm.y-2,ship.helm.y-48);return s?.y;}catch{return undefined;}}
@@ -251,6 +330,8 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
   let helmBlock;try{helmBlock=loadedBlock(ship.d,ship.helm);}catch{ship.next=t+40;return;}
   if(helmBlock.typeId!==HELM){retire(ship,'lost');return;}
   ship.facing=helmFacing(helmBlock)??ship.facing;
+  // A player taking the helm holds the ship still.
+  if([...captures.values()].some(c=>c.ship===ship.id)){ship.next=t+10;return;}
   const cmd=decideCommand({kind:ship.kind,facing:ship.facing,helm:ship.helm,goal:goalFor(ship,info),groundY:ship.kind==='airship'?groundBelow(ship):undefined,failures:ship.failures});
   if(!cmd){ship.failures=0;ship.next=t+20;return;}
   const res=voyage.start(helmBlock,undefined,cmd.command,cmd.count,{autopilot:true,meta:{ship:ship.id}});
@@ -276,25 +357,30 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
 
  function tick(){
   const t=now();if(!recordsLoaded)loadRecords();
-  let info;try{info=battleInfo();}catch(err){report('軍船の戦況',err);}
-  if(info&&info.id!==battle){
-   battle=info.id;pending=[];
-   for(const [side,faction] of [['a',info.attacker],['b',info.defender]])if(FLEET_FACTIONS.includes(faction)&&tierOf(faction)>=SHIP_TIER.boat)pending.push({side,faction,tries:0,next:t+60});
+  let list=[];try{list=(battles()??[]).filter(b=>b&&b.id!==undefined&&b.d);}catch(err){report('軍船の戦況',err);}
+  for(const b of list)b._units=undefined;// unit lists are cached per tick
+  current=new Map(list.map(b=>[b.id,b]));
+  for(const info of list)if(!known.has(info.id)){
+   known.add(info.id);
+   for(const side of info.sides??[])if(side.tier>=SHIP_TIER.boat&&side.anchor)pending.push({battle:info.id,...side,tries:0,next:t+60});
   }
-  if(!info){battle=undefined;pending=[];}
-  for(const plan of [...pending]){if(t<plan.next)continue;let done=false;try{done=beginBuild(info,plan);}catch(err){report('軍船の建造計画',err);}
+  for(const id of [...known])if(!current.has(id))known.delete(id);
+  pending=pending.filter(p=>current.has(p.battle));
+  for(const plan of [...pending]){if(t<plan.next)continue;let done=false;try{done=beginBuild(current.get(plan.battle),plan);}catch(err){report('軍船の建造計画',err);}
    if(done||++plan.tries>=6)pending.splice(pending.indexOf(plan),1);else plan.next=t+40;}
   let changed=false;
   for(const ship of [...ships.values()]){
    try{
-    if(ship.battle!==info?.id&&ship.phase!=='dismantle'&&ship.phase!=='done'){retire(ship,'ended');changed=true;}
+    const info=current.get(ship.battle);
+    if(!info&&ship.phase!=='dismantle'&&ship.phase!=='done'){retire(ship,'ended');changed=true;}
     if(ship.phase==='building'){buildStep(ship);continue;}
     if(ship.phase==='ready'){if(t%10===0)steer(ship,info,t);continue;}
-    if(ship.phase==='sinking'){if(!moving(ship)){ship.phase='dismantle';if(ship.why==='ended')announce(ship.d,ship.helm,`§7${STYLE[ship.faction][ship.kind]}は戦いの後に解体されました`);}continue;}
+    if(ship.phase==='sinking'){if(!moving(ship)){ship.phase='dismantle';if(ship.why==='ended')announce(ship.d,ship.helm,`§7${label(ship)}は戦いの後に解体されました`);}continue;}
     if(ship.phase==='dismantle'&&!moving(ship)&&!recoveringShip(ship))dismantleStep(ship);
    }catch(err){report('軍船',err);}
   }
   if(changed)persist();
+  if(captures.size)try{captureTick(t);}catch(err){report('軍船の奪取',err);}
   if(t%5===0)try{movingCannons();}catch(err){report('航行中の大砲',err);}
   if(t%200===0)cannons.prune?.();
  }
@@ -313,8 +399,8 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
  }
  // A soldier for `side` may spawn on its ship's deck.
  function deckSpot(battleId,side){
-  const ship=[...ships.values()].find(s=>s.battle===battleId&&s.side===side&&s.phase==='ready');if(!ship||moving(ship))return undefined;
-  const aboard=[...crew].filter(([id,s])=>s===ship.id&&world.getEntity?.(id)?.isValid).length;if(aboard>=CREW_LIMIT)return undefined;
+  const ship=[...ships.values()].find(s=>s.battle===battleId&&s.side===side&&s.phase==='ready'&&!s.captured);if(!ship||moving(ship))return undefined;
+  if(crewAboard(ship)>=CREW_LIMIT)return undefined;
   for(const c of deckCells(ship.bp,ship.helm,ship.facing)){
    try{if(loadedBlock(ship.d,c).typeId!==AIR||loadedBlock(ship.d,{x:c.x,y:c.y+1,z:c.z}).typeId!==AIR)continue;
     const at={x:c.x+.5,y:c.y,z:c.z+.5};if(ship.d.getEntities({location:at,maxDistance:.8}).length)continue;return {location:at,ship:ship.id};}catch{}
@@ -326,6 +412,6 @@ export function createWarFleet({world,resolve,voyage,cannons,battleInfo,hostileP
  // Before a player breaks a block: war ship blocks cannot be mined. Returns
  // the ship (caller cancels, then applies `strike` outside the before event).
  function breakCheck(d,p){return shipAt(d,p);}
- function strike(ship,player){if(!ship||ship.faction==='alliance')return false;damageShip(ship,BREAK_DAMAGE,'alliance');return true;}
- return {tick,onSettled,deckSpot,enlist,holdPosition,breakCheck,strike,damageShip,targetsFor,shipAt,shipOfEntity,sideOf:s=>s?.faction,ships,label:s=>STYLE[s.faction]?.[s.kind]};
+ function strike(ship){if(!ship||ship.faction==='alliance')return false;damageShip(ship,BREAK_DAMAGE,'alliance');return true;}
+ return {tick,onSettled,deckSpot,enlist,holdPosition,crewAboard,helmTouch,breakCheck,strike,damageShip,targetsFor,shipAt,shipOfEntity,sideOf:s=>s?.faction,ships,label};
 }

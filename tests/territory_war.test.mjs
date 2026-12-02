@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {initialTerritories,territoryAt,territoryCenter,bordering,setupTerritoryWar,TERRITORY_STATS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/territory_war.js';
+import {initialTerritories,territoryAt,territoryCenter,bordering,setupTerritoryWar,TERRITORY_STATS,territoryIndustry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/territory_war.js';
 import {setupVillageCampaign} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_campaign.js';
 function fixture(){
  const props=new Map(),entities=[],players=[],errors=[],messages=[];let absolute=0,other=false,loaded=true,fail=false,seq=0;
@@ -68,4 +68,20 @@ test('ambiguous battle reservation is recovered without spawning or awarding a v
 });
 test('legacy high difficulty requires a personal final boss record and stops when an uncleared player approaches',()=>{
  const f=fixture();f.p.getDynamicProperty=()=>undefined;assert.equal(f.war.create(f.p,f.town),false);f.p.getDynamicProperty=()=>1;start(f);f.tick(1210);const q={...f.p,id:'uncleared',getDynamicProperty:()=>undefined};f.players.push(q);f.tick(1220);f.tick(1230);assert.equal(f.war.active(),false);assert.equal(f.war.load().history.length,0);
+});
+test('armies with many sectors industrialize: battle view, tiers and deck boarding for the war fleet',()=>{
+ assert.deepEqual([0,7,8,11,12,25].map(territoryIndustry),[0,0,2,2,3,3]);
+ const f=fixture();const enlisted=[];
+ f.args.fleet=()=>({deckSpot:(id,side)=>side==='a'?{location:{x:f.p.location.x-20,y:81,z:f.p.location.z},ship:'s-a'}:undefined,enlist:(e,ship)=>enlisted.push([e.id,ship])});
+ f.war=setupTerritoryWar(f.args);f.tick=t=>{f.system.currentTick=t;f.war.tick(t);};
+ assert.equal(f.war.battleInfo(),undefined);
+ start(f);
+ const info=f.war.battleInfo(),map=f.war.load();
+ assert.ok(info.id.startsWith('tw'));
+ for(const s of info.sides)assert.equal(s.tier,territoryIndustry(map.owners.filter(o=>map.factions[o]===s.faction).length));
+ assert.deepEqual(info.sides.map(s=>s.facing),[0,2]);assert.deepEqual(info.hostilePlayers('realm_0'),[]);
+ f.tick(1210);f.tick(1250);
+ const boarded=f.entities.filter(e=>Math.abs(e.location.x-(f.p.location.x-20))<.01&&e.location.y===81);
+ assert.ok(boarded.length>=1,'a soldier boarded the deck');assert.equal(enlisted[0][1],'s-a');
+ const units=info.units();assert.ok(units.length>=1&&units.every(u=>[info.sides[0].faction,info.sides[1].faction].includes(u.faction)));
 });

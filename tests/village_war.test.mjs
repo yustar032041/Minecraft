@@ -302,3 +302,32 @@ test('a failed block rollback does not prevent independent best-effort ledger re
 test('starting and finishing a later village war preserves a shared unfinished recovery project',()=>{
  const f=fixture(),project={v:1,battleId:1,outcome:'victory',kind:'shelter',state:'active',counts:[4,0,0]};f.town.data.lifeRecoveryProject=structuredClone(project);assert.equal(f.war.start(f.town,f.p),true);assert.deepEqual(f.read().lifeRecoveryProject,project);battleToEnd(f);assert.equal(f.read().warLast.outcome,'victory');assert.deepEqual(f.read().lifeRecoveryProject,project);
 });
+test('war fleet hooks: battle view with industry tiers, deck boarding and newcomer debt from losses',()=>{
+ const f=fixture();const decks=[],enlisted=[],finished=[];
+ f.args.fleet=()=>({deckSpot:(id,side)=>{decks.push([id,side]);return {location:{x:30,y:81,z:0},ship:'ship-1'};},enlist:(e,ship)=>enlisted.push([e.id,ship])});
+ f.args.fleetTier=(faction,town,planTier)=>faction==='alliance'?(town===f.town?2:0):planTier+1;
+ f.args.finished=(t,end)=>finished.push([t.key,end.outcome]);
+ const war=setupVillageWar(f.args);
+ assert.equal(war.battleInfo(),undefined);
+ assert.equal(war.start(f.town,f.p,{faction:'raiders',tier:1}),true);
+ const info=war.battleInfo();
+ assert.equal(info.id.startsWith('vw'),true);
+ assert.deepEqual(info.sides.map(s=>[s.side,s.faction,s.tier]),[['a','raiders',2],['b','alliance',2]]);
+ assert.deepEqual(info.sides[0].anchor,{x:26,y:80,z:0});assert.equal(info.sides[0].facing,2);
+ assert.deepEqual(info.hostilePlayers('raiders').map(p=>p.id),['player']);assert.deepEqual(info.hostilePlayers('alliance'),[]);
+ assert.equal(war.activeTown(),f.town);
+ {
+  f.system.currentTick=600;war.tick(600);
+  const first=f.enemies[0];assert.ok(first,'first soldier spawned');
+  assert.deepEqual(first.location,{x:30,y:81,z:0},'boarded the deck');
+  assert.deepEqual(enlisted[0],[first.id,'ship-1']);assert.equal(decks[0][0],info.id);
+  const units=war.battleInfo().units();
+  assert.ok(units.some(u=>u.entity===first&&u.faction==='raiders'));assert.ok(units.some(u=>u.entity===f.v&&u.faction==='alliance'));
+ }
+ // A villager killed by the raiders becomes a newcomer slot after the battle.
+ war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies[0]}});f.v.isValid=false;
+ for(let t=610;t<700&&war.active();t+=10){f.system.currentTick=t;war.tick(t);}
+ assert.equal(war.active(),false);assert.equal(f.read().warNewcomers,1);
+ assert.deepEqual(finished,[[f.town.key,'defeat']]);
+ assert.equal(war.battleInfo(),undefined);assert.equal(war.activeTown(),undefined);
+});
