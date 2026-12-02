@@ -66,6 +66,8 @@ import { validVillageHarvest, villageHarvestStep } from './village_harvest.js';
 import { itemDuctStep } from './factory_ducts.js';
 import { conveyorStep, turnConveyor, BELT_LABELS } from './factory_conveyor.js';
 import { createVoyageSystem, VESSEL_ENTITY } from './vessel_voyage.js';
+import { createCannons, cannonFacing, adjacentBarrels, CANNON_AMMO } from './vessel_cannon.js';
+import { createWarFleet } from './war_fleet.js';
 import { createVesselUi } from './vessel_ui.js';
 import { bearingState, setBearingMode, bearingStep, bearingAutoTick, armBearing } from './factory_bearing.js';
 import { isGantry, gantryState, setGantryMode, gantryStep, gantryAutoTick, armGantry, startGantryTarget, disarmGantry } from './factory_gantry.js';
@@ -5502,7 +5504,7 @@ const villageFront=setupFrontline({world,system,safeNear,otherActive:()=>kingdom
 const villageTerritory=setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report});
 const warMech=setupWarMech({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report});
 const waterSkiff=setupWaterSkiff({system,state,notice,report});
-const nineWorldWar=setupNineWorldWar({world,safeNear,mech:warMech,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report});
+const nineWorldWar=setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report});
 const warSentry=setupWarSentry({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report});
 const warFirearms=setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report});
 const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report});
@@ -6166,13 +6168,30 @@ function jobHomeForBlock(block){
 // Ship systems: created once (eagerly after load, or on first use) so voyages
 // interrupted by a restart are recovered even before anyone touches a helm.
 let vesselSystemsCache;
+// Enemies of the villager/player alliance outside the Nine-World-War ledger.
+const ALLIANCE_ENEMY_TAGS=['hakkai_village_war_enemy','hakkai_war_outpost_enemy','hakkai_frontline_enemy','hakkai_territory_enemy','hakkai_mech_hostile'];
+function allianceWarEnemies(d,origin){const out=[],seen=new Set();for(const tag of ALLIANCE_ENEMY_TAGS){try{for(const e of d.getEntities({location:origin,maxDistance:30,tags:[tag]}))if(e?.isValid&&!seen.has(e.id)){seen.add(e.id);out.push({entity:e});}}catch{}}return out;}
 function vesselSystems(){
  if(vesselSystemsCache)return vesselSystemsCache;
  const resolve=(id,states)=>BlockPermutation.resolve(id,states);
- const voyage=createVoyageSystem({world,resolve,kineticNetwork,ItemStack,report,notice,now:()=>system.currentTick,syncVisual:b=>syncKineticVisual(b,kineticNetwork(b.dimension,{x:b.x,y:b.y,z:b.z}))});
+ const syncVisual=b=>syncKineticVisual(b,kineticNetwork(b.dimension,{x:b.x,y:b.y,z:b.z}));
+ let fleet;
+ const voyage=createVoyageSystem({world,resolve,kineticNetwork,ItemStack,report,notice,now:()=>system.currentTick,syncVisual,onSettled:e=>fleet?.onSettled(e)});
+ const cannons=createCannons({now:()=>system.currentTick,report,
+  targets:(team,d,origin)=>[...(fleet?.targetsFor(team,d,origin)??[]),...(team==='alliance'?allianceWarEnemies(d,origin):[])],
+  shipAt:(d,p)=>fleet?.shipAt(d,p),shipOfEntity:e=>fleet?.shipOfEntity(e),damageShip:(ship,n,team)=>fleet?.damageShip(ship,n,team),sideOf:ship=>ship?.faction});
+ const announce=(d,at,msg)=>{try{for(const p of d.getPlayers({location:at,maxDistance:72}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}};
+ fleet=createWarFleet({world,resolve,voyage,cannons,battleInfo:()=>nineWorldWar.battleInfo(),tierOf:f=>nineWorldWar.factionTier(f),
+  hostilePlayer:p=>nineWorldWar.hostilePlayer(p),announce,syncVisual,report,now:()=>system.currentTick});
  const ui=createVesselUi({form,notice,report,kineticNetwork,resolve,voyage,blocked:p=>[GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode())});
- system.runInterval(()=>{try{voyage.tick();}catch(err){report('航行',err);}},1);
- return vesselSystemsCache={voyage,ui};
+ system.runInterval(()=>{try{voyage.tick();}catch(err){report('航行',err);}try{fleet.tick();}catch(err){report('軍船',err);}},1);
+ return vesselSystemsCache={voyage,ui,cannons,fleet};
+}
+// Ship cannon block: faces where the placer looks; sneak-touch turns it,
+// touch shows its ammunition. It fires on its own (see vessel_cannon.js).
+function cannonStatus(block){
+ let shots=0;for(const c of adjacentBarrels(block))for(let i=0;i<c.size;i++){const it=c.getItem(i);const rule=CANNON_AMMO.find(([id])=>id===it?.typeId);if(rule)shots+=Math.floor((it.amount|0)/rule[1]);}
+ return shots;
 }
 safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegistry})=>{
  safeReg(itemComponentRegistry,ns+'use',{onUse:use,onUseOn:use,onCompleteUse:completeFocus,onConsume:e=>applyFoodRecovery(e,{state,notice,max})});
@@ -6181,6 +6200,13 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
   onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>bearingMenu(p,block));}
  });
  safeReg(blockComponentRegistry,ns+'vessel_helm',{onPlayerInteract:({player,block})=>{if(player?.isValid&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>vesselSystems().ui.helmMenu(p,block));}});
+ safeReg(blockComponentRegistry,ns+'vessel_cannon',{
+  beforeOnPlayerPlace:e=>{try{const yaw=e.player?.getRotation?.().y;if(!Number.isFinite(yaw))return;e.permutationToPlace=e.permutationToPlace.withState('hakkai:facing',((Math.round(yaw/90)%4)+5)%4);}catch{}},
+  onTick:({block})=>{try{vesselSystems().cannons.blockStep(block);}catch(err){report('船の大砲',err);}},
+  onPlayerInteract:({player,block})=>{try{if(!player?.isValid||[GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))return;const ship=vesselSystems().fleet.shipAt(block.dimension,block);if(ship)return notice(player,`§e${vesselSystems().fleet.label(ship)}の大砲です`);
+   if(player.isSneaking){const n=(cannonFacing(block.permutation)+1)%4;block.setPermutation(block.permutation.withState('hakkai:facing',n));return notice(player,`§b砲口：${['東','南','西','北'][n]}`);}
+   const shots=cannonStatus(block);notice(player,shots?`§a大砲：隣の樽の弾で${shots}発。戦争の敵が正面120度・28ブロック以内に来ると自動で砲撃`:'§e大砲：隣に戦役砲弾（1発）か戦役弾薬（4個で1発）を入れた樽を置いてね。しゃがんで触ると向きを変更');}catch(err){report('船の大砲',err);}}
+ });
  safeReg(blockComponentRegistry,ns+'vessel_reserve',{onTick:({block})=>{try{vesselSystems().voyage.reserveTick(block);}catch(err){report('船体予約',err);}}});
  safeReg(blockComponentRegistry,ns+'motion_joint',{onPlayerInteract:({player,block})=>{try{vesselSystems().ui.jointInteract(player,block);}catch(err){report('接合器',err);}}});
  safeReg(blockComponentRegistry,ns+'gantry',{
@@ -7140,3 +7166,4 @@ combatResonance=setupCombatResonance({system,notice,attackMotionHandled:()=>weap
 safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===VESSEL_ENTITY)vesselSystems().voyage.onEntityLoad(entity);}catch(err){report('船の復旧',err);}});
 safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(p?.isValid)menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
 system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}},1);
+safeSub('world','before','playerBreakBlock',e=>{try{const fleet=vesselSystemsCache?.fleet,ship=fleet?.breakCheck(e.block.dimension,e.block);if(!ship)return;e.cancel=true;const p=e.player;system.run(()=>{try{if(fleet.strike(ship,p))notice(p,`§6${fleet.label(ship)}に打撃！`);else notice(p,'§e味方の軍船は壊せません');}catch{}});}catch{}});

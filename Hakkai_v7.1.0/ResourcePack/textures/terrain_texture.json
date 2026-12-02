@@ -702,6 +702,24 @@
     },
     "hakkai_vessel_reserve": {
       "textures": "textures/blocks/hakkai_vessel_reserve"
+    },
+    "hakkai_vessel_cannon_front": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_front"
+    },
+    "hakkai_vessel_cannon_back": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_back"
+    },
+    "hakkai_vessel_cannon_side": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_side"
+    },
+    "hakkai_vessel_cannon_top_x": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_top_x"
+    },
+    "hakkai_vessel_cannon_top_z": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_top_z"
+    },
+    "hakkai_vessel_cannon_bottom": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_bottom"
     }
   }
 }

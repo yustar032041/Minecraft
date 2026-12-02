@@ -1,0 +1,147 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "hakkai:vessel_cannon",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "hakkai:facing": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.hakkai:vessel_cannon.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "hakkai_vessel_cannon_side",
+          "render_method": "opaque"
+        },
+        "up": {
+          "texture": "hakkai_vessel_cannon_top_x",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "hakkai_vessel_cannon_bottom",
+          "render_method": "opaque"
+        },
+        "east": {
+          "texture": "hakkai_vessel_cannon_front",
+          "render_method": "opaque"
+        },
+        "west": {
+          "texture": "hakkai_vessel_cannon_back",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#8a6a45",
+      "minecraft:sound": {
+        "sound": "metal"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:loot": "loot_tables/hakkai/blocks/vessel_cannon.json",
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "hakkai:vessel_cannon": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('hakkai:facing') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hakkai_vessel_cannon_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "hakkai_vessel_cannon_top_z",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "hakkai_vessel_cannon_bottom",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "hakkai_vessel_cannon_front",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "hakkai_vessel_cannon_back",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('hakkai:facing') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hakkai_vessel_cannon_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "hakkai_vessel_cannon_top_x",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "hakkai_vessel_cannon_bottom",
+              "render_method": "opaque"
+            },
+            "west": {
+              "texture": "hakkai_vessel_cannon_front",
+              "render_method": "opaque"
+            },
+            "east": {
+              "texture": "hakkai_vessel_cannon_back",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('hakkai:facing') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "hakkai_vessel_cannon_side",
+              "render_method": "opaque"
+            },
+            "up": {
+              "texture": "hakkai_vessel_cannon_top_z",
+              "render_method": "opaque"
+            },
+            "down": {
+              "texture": "hakkai_vessel_cannon_bottom",
+              "render_method": "opaque"
+            },
+            "north": {
+              "texture": "hakkai_vessel_cannon_front",
+              "render_method": "opaque"
+            },
+            "south": {
+              "texture": "hakkai_vessel_cannon_back",
+              "render_method": "opaque"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

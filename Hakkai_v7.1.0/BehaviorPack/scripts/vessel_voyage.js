@@ -88,15 +88,20 @@ export function computePockets(d,cells,waterline){
 
 function heightOk(d,y){try{const r=d.heightRange;return !r||(y>=r.min&&y<r.max);}catch{return true;}}
 
-export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,report=()=>{},notice=()=>{},now,syncVisual=()=>{}}){
+// onSettled({meta,helm,dim,recovered,voyage}) runs whenever a voyage ends with
+// its blocks placed (normally, aborted before moving, or restored after a
+// restart); `meta` is the caller's small JSON tag given to start().
+export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,report=()=>{},notice=()=>{},now,syncVisual=()=>{},onSettled=()=>{}}){
  const voyages=new Map(),activeHelms=new Set(),recovering=new Map();let serial=0,recordsLoaded=false;
  const claimed=new Map();// dim -> Set of reserved cell keys (active + recovering)
  function claim(dim,k,on){let s=claimed.get(dim);if(!s)claimed.set(dim,s=new Set());if(on)s.add(k);else s.delete(k);}
  const reservePermutation=(light,solid)=>{let p=resolve(RESERVE);if(light)p=p.withState('hakkai:light',light);if(solid)p=p.withState('hakkai:solid',true);return p;};
  const waterPermutation=()=>resolve(WATER);
 
+ // `cells` (recovery only): [{p,id}] blocks put back from the saved stand-ins.
+ function settled(meta,helm,dim,recovered,voyage,cells){try{onSettled({meta,helm,dim,recovered,voyage,cells});}catch(err){report('航行の終了処理',err);}}
  function persist(v){
-  const record={v:1,dim:v.d.id,wl:v.info.mode==='water'?v.waterline:null,ents:v.parts.map(p=>p.entityId).filter(Boolean),res:[...v.reserves].map(([k,r])=>[...k.split(',').map(Number),r.light|0,r.water?1:0])};
+  const record={v:1,dim:v.d.id,helm:v.pendingHelm??v.helm,meta:v.meta??null,wl:v.info.mode==='water'?v.waterline:null,ents:v.parts.map(p=>p.entityId).filter(Boolean),res:[...v.reserves].map(([k,r])=>[...k.split(',').map(Number),r.light|0,r.water?1:0])};
   const text=JSON.stringify(record);if(text.length>RECORD_LIMIT)throw Error('voyage record too large');
   world.setDynamicProperty(RECORD_PREFIX+v.id,text);
  }
@@ -155,7 +160,8 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  }
 
  // ---------- start ----------
- function start(helmBlock,pilot,command,count=1){
+ // opts.autopilot: keep cruising without a seated pilot (crewed NPC ships).
+ function start(helmBlock,pilot,command,count=1,opts={}){
   const d=helmBlock.dimension,helm={x:helmBlock.x,y:helmBlock.y,z:helmBlock.z},hk=`${d.id}:${key(helm)}`;
   if(activeHelms.has(hk))return {ok:false,reason:'busy'};
   const facing=helmFacing(helmBlock);if(facing===undefined)return {ok:false,reason:'anchor'};
@@ -170,7 +176,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
   if(parts.some(p=>!p.visual))return {ok:false,reason:'visual'};
   cullHiddenFaces(parts);
   const v={id:`${now().toString(36)}${(serial++).toString(36)}`,d,hk,helm,facing,pilot,command,remaining:Math.max(1,Math.min(CRUISE_LIMIT,count|0)),parts,pockets,info,waterline:info.waterline,
-   own:new Set([...parts.map(p=>p.cell),...pockets].map(key)),reserves:new Map(),solid:new Set(parts.map(p=>key(p.cell))),carriedIds:new Set(),carried:[],yaw:MODEL_YAW,phase:'spawning',stop:false,cruise:(count|0)>1};
+   own:new Set([...parts.map(p=>p.cell),...pockets].map(key)),reserves:new Map(),solid:new Set(parts.map(p=>key(p.cell))),carriedIds:new Set(),carried:[],yaw:MODEL_YAW,phase:'spawning',stop:false,cruise:(count|0)>1,autopilot:!!opts.autopilot,meta:opts.meta};
   for(const e of shipEntities(v))v.carriedIds.add(e.id);
   const motion=helmMotion(facing,command);if(!motion)return {ok:false,reason:'invalid'};
   const first=plan(v,motion);if(!first.ok)return first;
@@ -199,7 +205,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
    for(const m of moved)try{restoreCargo(m.part,loaded(d,m.part.cell));}catch(e){report('船荷の復旧',e);}
    for(const p of v.parts)try{p.entity?.remove();}catch{}
    for(const k of v.reserves.keys())claim(d.id,k,false);v.reserves.clear();
-   voyages.delete(v.id);activeHelms.delete(v.hk);if(err)report('航行開始',err);
+   voyages.delete(v.id);activeHelms.delete(v.hk);if(err)report('航行開始',err);dropRecord(v.id);settled(v.meta,v.helm,d.id,false,v);
    if(v.pilot?.isValid)notice(v.pilot,`§e出航できません：${reason}`);
   };
   try{
@@ -264,6 +270,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  }
  function beginSegment(v,p,profile){
   const d=v.d,lightAt=new Map();
+  v.pendingHelm=p.motion.kind==='shift'?add(v.helm,p.motion.v):{...v.helm};
   v.parts.forEach((part,i)=>{const k=key(p.dest[i]);lightAt.set(k,Math.max(lightAt.get(k)??0,part.visual.light|0));});
   const newPockets=new Set(p.destPockets.map(key));
   v.solid=new Set([...v.parts.map(x=>key(x.cell)),...p.dest.map(key)]);
@@ -318,6 +325,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
   releaseWake(v,p);v.pockets=p.destPockets;v.own=p.newOwn;v.solid=new Set(p.dest.map(key));
   if(m.kind==='turn'){v.yaw=s.yaw0+90*m.step;v.helm={...v.helm};v.facing=(v.facing+m.step+4)%4;for(const c of v.carried)c.yaw0=undefined;}
   else v.helm=add(v.helm,m.v);
+  v.pendingHelm=undefined;
   // The ship now fully covers its new cells: make every one of them ours.
   for(const k of v.own)if(!v.reserves.has(k))try{setReserve(v,k,0,loaded(v.d,parseKey(k)).typeId===WATER);}catch(err){report('航行区間の確定',err);}
   const light=new Map();v.parts.forEach(part=>light.set(key(part.cell),Math.max(light.get(key(part.cell))??0,part.visual.light|0)));
@@ -329,7 +337,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  function nextSegment(v,prevProfile){
   const continuing=prevProfile==='accel'||prevProfile==='linear';
   if(!continuing||v.remaining<=0)return startFinish(v);
-  if(v.command==='forward'&&v.remaining>0&&v.cruise&&!pilotAboard(v)){v.stop=true;if(v.pilot?.isValid)notice(v.pilot,'§e操縦者が船を離れたので減速して停止します');}
+  if(v.command==='forward'&&v.remaining>0&&v.cruise&&!v.autopilot&&!pilotAboard(v)){v.stop=true;if(v.pilot?.isValid)notice(v.pilot,'§e操縦者が船を離れたので減速して停止します');}
   const motion=helmMotion(v.facing,v.command),p=plan(v,motion);
   if(!p.ok){if(v.pilot?.isValid)notice(v.pilot,`§e航行停止：${p.reason==='blocked'||p.reason==='sweep'?`進路がふさがっています${p.block?`（${p.block}）`:''}`:p.reason}`);return startFinish(v);}
   const last=v.stop||v.remaining<=1;beginSegment(v,p,last?'decel':'linear');
@@ -343,16 +351,17 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
     b.setPermutation(part.permutation);part.placed=true;
     if(part.id==='minecraft:barrel')restoreCargo(part,loaded(d,part.cell));
     try{syncVisual(loaded(d,part.cell));}catch{}
-   }catch(err){report('船体の設置',err);dropPart(part);}
+   }catch(err){report('船体の設置',err);part.placed=false;dropPart(part,!v.meta?.ship);}
    v.reserves.delete(k);claim(d.id,k,false);
   }
   for(const [k,r] of [...v.reserves]){try{const b=loaded(d,parseKey(k));if(b.typeId===RESERVE){if(r.water&&v.info.mode!=='water')b.setPermutation(waterPermutation());else b.setType(AIR);}}catch(err){report('船内空間の解放',err);}v.reserves.delete(k);claim(d.id,k,false);}
   for(const c of v.carried)try{if(c.entity?.isValid){c.entity.removeTag?.(CARGO_TAG);if(c.entity.typeId==='hakkai:kinetic_visual')c.entity.teleport(c.entity.location,{rotation:{x:0,y:0}});}}catch{}
   v.removeAt=now()+1;
  }
- function dropPart(part){
+ // War-fleet ships (meta.ship) are battle constructs: they never drop materials.
+ function dropPart(part,drop=true){
   try{const e=part.entity;if(!e?.isValid)return;const l=e.location;restoreCargo(part,undefined);
-   if(ItemStack&&part.id)e.dimension.spawnItem(new ItemStack(part.id,1),{x:l.x,y:l.y+.5,z:l.z});}catch(err){report('船体ブロックの回収',err);}
+   if(drop&&ItemStack&&part.id)e.dimension.spawnItem(new ItemStack(part.id,1),{x:l.x,y:l.y+.5,z:l.z});}catch(err){report('船体ブロックの回収',err);}
  }
  function finish(v){
   for(const part of v.parts){
@@ -366,6 +375,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
   }
   dropRecord(v.id);voyages.delete(v.id);activeHelms.delete(v.hk);
   if(v.pilot?.isValid)notice(v.pilot,'§a船が停止しました');
+  settled(v.meta,v.helm,v.d.id,false,v);
  }
 
  function tick(){
@@ -392,7 +402,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
   for(const k of ids){const id=k.slice(RECORD_PREFIX.length);if(voyages.has(id))continue;
    try{const r=JSON.parse(world.getDynamicProperty(k));recovering.set(id,{...r,ents:new Set(r.ents)});for(const c of r.res)claim(r.dim,`${c[0]},${c[1]},${c[2]}`,true);}catch(err){report('航行記録の読込',err);dropRecord(id);}}
  }
- function restoreEntity(e){
+ function restoreEntity(e,drop=true,record){
   const d=e.dimension;let block,cell;
   try{block=JSON.parse(e.getDynamicProperty('hakkai:block'));cell=parseKey(e.getDynamicProperty('hakkai:cell'));}catch{block=undefined;}
   const part={id:block?.id,entity:e};
@@ -400,8 +410,9 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
    try{const b=loaded(d,cell);if(b.typeId!==RESERVE&&!passableId(b.typeId))throw Error('occupied');
     let perm=resolve(block.id);for(const [k,val] of Object.entries(block.states??{}))try{perm=perm.withState(k,val);}catch{}
     b.setPermutation(perm);if(block.id==='minecraft:barrel')restoreCargo(part,loaded(d,cell));
+    if(record)(record.cells??=[]).push({p:{...cell},id:block.id});
     const r=claimed.get(d.id);r?.delete(key(cell));
-   }catch(err){if(String(err?.message)==='unloaded')return false;report('中断した船の復旧',err);dropPart(part);}
+   }catch(err){if(String(err?.message)==='unloaded')return false;report('中断した船の復旧',err);dropPart(part,drop);}
   }
   try{const ride=e.getComponent('minecraft:rideable');for(const r of ride?.getRiders?.()??[])ride.ejectRider(r);}catch{}
   try{e.remove();}catch{}
@@ -409,7 +420,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  }
  function recoverTick(){
   for(const [id,r] of [...recovering]){
-   for(const eid of [...r.ents]){let e;try{e=world.getEntity(eid);}catch{e=undefined;}if(e?.isValid&&restoreEntity(e))r.ents.delete(eid);}
+   for(const eid of [...r.ents]){let e;try{e=world.getEntity(eid);}catch{e=undefined;}if(e?.isValid&&restoreEntity(e,!r.meta?.ship,r))r.ents.delete(eid);}
    if(r.ents.size)continue;
    let d;try{d=world.getDimension(r.dim);}catch{continue;}
    let pending=false;
@@ -419,14 +430,14 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
       const wet=c[4]||(Number.isFinite(r.wl)&&cell.y<=r.wl&&V6.some(n=>{if(n[1]===1)return false;try{return loaded(d,add(cell,n)).typeId===WATER;}catch{return false;}}));
       wet?b.setPermutation(waterPermutation()):b.setType(AIR);}claim(r.dim,key(cell),false);}catch{pending=true;}}
    if(pending)continue;
-   recovering.delete(id);dropRecord(id);
+   recovering.delete(id);dropRecord(id);settled(r.meta,r.helm,r.dim,true,undefined,r.cells??[]);
   }
  }
  // Stand-ins that belong to no running voyage (after a restart) are restored
  // as soon as their chunk is loaded.
  function onEntityLoad(e){
   try{if(e?.typeId!==VESSEL_ENTITY||!e.isValid)return;const id=e.getDynamicProperty('hakkai:voyage');if(voyages.has(id))return;
-   if(!recordsLoaded)loadRecords();restoreEntity(e);recovering.get(id)?.ents.delete(e.id);}catch(err){report('船の復旧',err);}
+   if(!recordsLoaded)loadRecords();restoreEntity(e,!recovering.get(id)?.meta?.ship,recovering.get(id));recovering.get(id)?.ents.delete(e.id);}catch(err){report('船の復旧',err);}
  }
  // A reserve that no voyage or saved record claims is a leftover: remove it.
  function reserveTick(block){

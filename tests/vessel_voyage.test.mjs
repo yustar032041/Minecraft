@@ -53,7 +53,7 @@ function boat(extra=()=>{}){
  w.put(P(2,64,0),HELM,{'hakkai:facing':0});w.put(P(0,64,0),PROPELLER);w.put(P(0,64,1),'hakkai:shaft');w.put(P(0,65,1),'hakkai:wind_rotor');
  extra(w);
  let t=1000;const notes=[];
- const sys=createVoyageSystem({world:w.world,resolve,kineticNetwork,ItemStack:Item,notice:(p,m)=>notes.push(m),now:()=>t,report:(w,e)=>{if(process.env.DBG)console.log("REPORT",w,e?.stack??e);}});
+ const sys=createVoyageSystem({world:w.world,resolve,kineticNetwork,ItemStack:Item,notice:(p,m)=>notes.push(m),now:()=>t,report:()=>{}});
  const run=(n=400)=>{for(let i=0;i<n;i++){t++;sys.tick();if(!sys.voyages.size)return i;}return n;};
  return {...w,sys,notes,run,tick:()=>{t++;sys.tick();},time:()=>t,setTime:v=>{t=v;}};
 }

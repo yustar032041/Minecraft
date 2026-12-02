@@ -4,7 +4,7 @@
 // synchronous best effort and cannot be atomic across crashes or engine faults.
 import {JOINTS,PAYLOAD,key,loaded} from './factory_motion.js';
 
-export const HELM='hakkai:vessel_helm',PROPELLER='hakkai:vessel_propeller',BALLOON='hakkai:vessel_balloon';
+export const HELM='hakkai:vessel_helm',PROPELLER='hakkai:vessel_propeller',BALLOON='hakkai:vessel_balloon',CANNON='hakkai:vessel_cannon';
 export const VESSEL_LIMIT=96,BARREL_LIMIT=8,LIFT_PER_BALLOON=8,THRUST_PER_PROPELLER=48,CRUISE_LIMIT=32;
 export const FACING_LABELS=Object.freeze(['東','南','西','北']);
 const FACING=[[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]];
@@ -14,7 +14,7 @@ const at=(p,v,n=1)=>({x:p.x+v[0]*n,y:p.y+v[1]*n,z:p.z+v[2]*n});
 // hull material, so a ship touching a shore does not pick up the landscape.
 const NATURAL=new Set(['stone','cobblestone','sandstone','red_sandstone','deepslate','cobbled_deepslate','calcite','tuff','prismarine'].map(x=>'minecraft:'+x));
 const KINETIC=['shaft','clutch','gear_up','gear_down','gear_up_z','gear_down_z','gear_up_y','gear_down_y','wind_rotor','water_wheel','conveyor','gantry_frame','gantry_panel'];
-export const HULL=new Set([...[...PAYLOAD].filter(id=>!NATURAL.has(id)&&!/hakkai:(ruin_|abyssal|aether|cloudstone|clockstone|copper_slate|frost_|mirror_ice|moonstone|red_dune)/.test(id)),...Object.keys(JOINTS),...KINETIC.map(x=>'hakkai:'+x),HELM,PROPELLER,BALLOON,'minecraft:barrel']);
+export const HULL=new Set([...[...PAYLOAD].filter(id=>!NATURAL.has(id)&&!/hakkai:(ruin_|abyssal|aether|cloudstone|clockstone|copper_slate|frost_|mirror_ice|moonstone|red_dune)/.test(id)),...Object.keys(JOINTS),...KINETIC.map(x=>'hakkai:'+x),HELM,PROPELLER,BALLOON,CANNON,'minecraft:barrel']);
 const AIR='minecraft:air',WATER='minecraft:water';
 const passable=id=>id===AIR||id===WATER;
 
@@ -64,7 +64,7 @@ export function rotatedPermutation(part,step,resolve){
  else if(GEAR_SWAP[part.id])permutation=carry(resolve(GEAR_SWAP[part.id]),['hakkai:spin']);
  const turn=(name,n)=>{try{const v=permutation.getState(name);if(Number.isInteger(v))permutation=permutation.withState(name,(v+n+4)%4);}catch{}};
  if(part.id==='hakkai:conveyor')turn('hakkai:direction',step);
- if(part.id===HELM)turn('hakkai:facing',step);
+ if(part.id===HELM||part.id===CANNON)turn('hakkai:facing',step);
  if(part.id==='minecraft:barrel'){try{const v=permutation.getState('facing_direction');const n=BARREL_TURN[step][v];if(n!==undefined)permutation=permutation.withState('facing_direction',n);}catch{}}
  try{const axis=permutation.getState('pillar_axis');if(axis==='x'||axis==='z')permutation=permutation.withState('pillar_axis',axis==='x'?'z':'x');}catch{}
  return permutation;

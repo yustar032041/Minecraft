@@ -112,6 +112,71 @@ def balloon(im, d):
 texture('hakkai_vessel_balloon', balloon)
 block('vessel_balloon', '飛行船の気嚢', ['minecraft:white_wool', 'minecraft:white_wool', 'minecraft:phantom_membrane', 'minecraft:string'], {}, sound='cloth')
 
+# Ship cannon: a directional hull block. Faces follow hakkai:facing (0 east,
+# 1 south, 2 west, 3 north) like the helm.
+def cannon_front(im, d):
+    d.rectangle((0, 0, 31, 31), fill='#4a3524')
+    d.rectangle((1, 1, 30, 30), outline='#8c6a43', width=2)
+    d.ellipse((5, 5, 26, 26), fill='#2f3437', outline='#9aa4a8', width=2)
+    d.ellipse((10, 10, 21, 21), fill='#0d0f10')
+    d.arc((7, 7, 24, 24), 200, 290, fill='#cfd6d8', width=1)
+
+
+def cannon_back(im, d):
+    d.rectangle((0, 0, 31, 31), fill='#4a3524')
+    d.rectangle((1, 1, 30, 30), outline='#8c6a43', width=2)
+    d.ellipse((8, 8, 23, 23), fill='#3d4448', outline='#9aa4a8', width=2)
+    d.ellipse((13, 13, 18, 18), fill='#b08a3c')
+    for x in (4, 27):
+        d.rectangle((x - 1, 4, x + 1, 27), fill='#6e5236')
+
+
+def cannon_side(im, d):
+    d.rectangle((0, 0, 31, 31), fill='#5b4129')
+    for y in (8, 16, 24):
+        d.line((0, y, 31, y), fill='#47321f', width=1)
+    d.rectangle((3, 9, 28, 19), fill='#3a4145', outline='#a3adb1')
+    for x in (8, 16, 24):
+        d.line((x, 9, x, 19), fill='#7d878b', width=2)
+    d.ellipse((10, 19, 21, 30), fill='#6b4d2f', outline='#2a1d12', width=2)
+    d.ellipse((14, 23, 17, 26), fill='#c49a52')
+
+
+def cannon_top(axis):
+    def draw(im, d):
+        d.rectangle((0, 0, 31, 31), fill='#5b4129')
+        d.rectangle((1, 1, 30, 30), outline='#8c6a43', width=2)
+        box = (3, 10, 28, 21) if axis == 'x' else (10, 3, 21, 28)
+        d.rectangle(box, fill='#3a4145', outline='#a3adb1')
+        for n in (8, 16, 24):
+            d.line((n, box[1], n, box[3]) if axis == 'x' else (box[0], n, box[2], n), fill='#7d878b', width=2)
+    return draw
+
+
+def cannon_bottom(im, d):
+    d.rectangle((0, 0, 31, 31), fill='#3f2d1c')
+    for x in range(0, 32, 8):
+        d.line((x, 0, x, 31), fill='#5b4129', width=2)
+    d.rectangle((0, 0, 31, 31), outline='#2a1d12', width=2)
+
+
+for name, art in [('front', cannon_front), ('back', cannon_back), ('side', cannon_side), ('top_x', cannon_top('x')),
+                  ('top_z', cannon_top('z')), ('bottom', cannon_bottom)]:
+    texture(f'hakkai_vessel_cannon_{name}', art)
+CANNON_FACES = {0: ('east', 'west'), 1: ('south', 'north'), 2: ('west', 'east'), 3: ('north', 'south')}
+
+
+def cannon_material(f):
+    front, back = CANNON_FACES[f]
+    tex = lambda n: {'texture': f'hakkai_vessel_cannon_{n}', 'render_method': 'opaque'}
+    return {'*': tex('side'), 'up': tex('top_x' if f % 2 == 0 else 'top_z'), 'down': tex('bottom'), front: tex('front'), back: tex('back')}
+
+
+block('vessel_cannon', '船の大砲', ['minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:iron_ingot', 'minecraft:gunpowder', 'hakkai:shaft'],
+      {'minecraft:material_instances': cannon_material(0), 'minecraft:tick': {'interval_range': [20, 20], 'looping': True},
+       'hakkai:vessel_cannon': {}}, states={'hakkai:facing': [0, 1, 2, 3]}, sound='metal',
+      permutations=[{'condition': f"q.block_state('hakkai:facing') == {f}", 'components': {'minecraft:material_instances': cannon_material(f)}} for f in (1, 2, 3)])
+
 # Joints: add an opt-in cluster state with its own visible texture per joint.
 for suffix in ['', '_west', '_north', '_south', '_up', '_down']:
     name = 'gantry_joint' + suffix
