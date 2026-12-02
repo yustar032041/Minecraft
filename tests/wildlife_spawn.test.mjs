@@ -271,3 +271,9 @@ for(const id of ['hakkai:realm_0','hakkai:realm_7','hakkai:realm_8','hakkai:real
  ctx.wildlifeTick(f.p,profile,undefined);
  assert.ok(args,`search invoked for ${id}`);assert.equal(args.wideRealmSearch,id.startsWith('hakkai:'),id);
 }
+// Exploration mode suppresses only this player's own hostile scan inside a
+// dark expedition; it never deletes existing mobs or changes other players.
+for(const [level,y,session,want] of [[0,-35,true,0],[1,-35,true,1],[0,75,true,1],[0,-35,false,1]]){
+ const f=spawnFixture();f.d.id='hakkai:realm_5';f.p.location={x:500,y,z:500};f.p.getDynamicProperty=k=>k==='hakkai:dark_dungeon_session_v1'?(session?'active':undefined):k==='hakkai:dark_challenge_v1'?level:undefined;
+ const {ctx}=makeCtx(f);ctx.pickTimedRealmWildlife=(entries,realm)=>entries.find(m=>m.dim===realm&&m.temper==='hostile');ctx.wildlifeTick(f.p,undefined,undefined);assert.equal(f.spawned.length,want,`${level}/${y}/${session}`);
+}

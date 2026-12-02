@@ -1,5 +1,5 @@
 import { BlockVolume, BlockPermutation, ItemStack, LiquidType } from '@minecraft/server';
-import { darkDungeonColumn, DARK_DUNGEON_FLOOR } from './dark_dungeon_plan.js';
+import { darkDungeonColumn, darkEntranceColumn, DARK_DUNGEON_FLOOR } from './dark_dungeon_plan.js';
 import { repeatSitePlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
 import { placeMoonShrine } from './moon_shrine.js';
@@ -413,7 +413,11 @@ export function setupSeededWorlds(ctx){
    property(world,skipKey(realm,cx,cz),1);return;
   }
   // Decorations are disabled in boundary chunks to avoid touching a site.
-  const pond=sites.length?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
+  // Keep water and surface decorations away from an entrance switchback.
+  // Every independently generated chunk makes the same decision.
+  const entranceHeights=new Map(),entranceTop=(x,z)=>{const k=`${x},${z}`;if(!entranceHeights.has(k))entranceHeights.set(k,heightFor(5,x,z));return entranceHeights.get(k);};
+  const entranceChunk=realm===5&&!sites.length&&Array.from({length:256},(_,i)=>darkEntranceColumn(x0+Math.floor(i/16),z0+i%16,entranceTop)).some(Boolean);
+  const pond=sites.length||entranceChunk?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
   const pondCells=new Set(pond?.cells.map(({x,z})=>`${x},${z}`)??[]);
   const pondRim=new Set(pond?.rim.map(({x,z})=>`${x},${z}`)??[]);
   let wroteTerrain=false,hasSkyRoad=false;
@@ -508,6 +512,13 @@ export function setupSeededWorlds(ctx){
       d.setBlockType({x,y:plan.ceilingY,z},plan.ceiling);
       if(plan.formationHeight>0)d.fillBlocks(new BlockVolume({x,y:DARK_DUNGEON_FLOOR+1,z},{x,y:DARK_DUNGEON_FLOOR+plan.formationHeight,z}),plan.formation);
      }
+     // Carve only inside this already-preflighted terrain column. Never touch
+     // player blocks, site chunks or unloaded neighbouring chunks.
+     const stairs=darkEntranceColumn(x,z,entranceTop);
+     if(stairs&&stairs.y+3<=MAX_Y){
+      d.setBlockType({x,y:stairs.y,z},stairs.index%12===0?'hakkai:glow_moss':'minecraft:deepslate_tiles');
+      d.fillBlocks(new BlockVolume({x,y:stairs.y+1,z},{x,y:stairs.y+3,z}),'minecraft:air');
+     }
     }
     yield;
    }
@@ -520,21 +531,21 @@ export function setupSeededWorlds(ctx){
   const groveArea=realm===7&&moonGroveAt(cx*16+8,cz*16+8,noise);
   // Reserve some naturally selected small ruins before large tiles so
   // supply caches and small buildings do not disappear at high density.
-  const scenicFirst=hash(cx,cz,realm,2209)<.65&&scenicPlan(realm,cx,cz,0,hash).length>0;
-  const grandPlan=!scenicFirst&&!shrine&&!hasSkyRoad&&!groveArea?grandStructureTile(realm,cx,cz,hash):[];
+  const scenicFirst=!entranceChunk&&hash(cx,cz,realm,2209)<.65&&scenicPlan(realm,cx,cz,0,hash).length>0;
+  const grandPlan=!entranceChunk&&!scenicFirst&&!shrine&&!hasSkyRoad&&!groveArea?grandStructureTile(realm,cx,cz,hash):[];
   const grand=grandPlan.length?(yield* placeSpectacle(d,realm,cx,cz,grandPlan)):false;
   if(grand==='deferred'){property(world,decorKey(realm,cx,cz),'grand');property(world,key,1);return;}
   if(grand===true)property(world,`seed_grand_${realm}_${cx}_${cz}_v1`,1);
   // Leave some non-grand chunks for the existing small supply structures.
-  const spectacle=!scenicFirst&&!grand&&!shrine&&!hasSkyRoad&&!groveArea?(yield* placeSpectacle(d,realm,cx,cz)):grand;
+  const spectacle=!entranceChunk&&!scenicFirst&&!grand&&!shrine&&!hasSkyRoad&&!groveArea?(yield* placeSpectacle(d,realm,cx,cz)):grand;
   if(spectacle==='deferred'){property(world,decorKey(realm,cx,cz),'spectacle');property(world,key,1);return;}
   if(spectacle===true&&!grand)property(world,`seed_spectacle_${realm}_${cx}_${cz}_v1`,1);
-  if(!shrine&&!hasSkyRoad&&!spectacle)placeScenery(d,realm,cx,cz);
+  if(!entranceChunk&&!shrine&&!hasSkyRoad&&!spectacle)placeScenery(d,realm,cx,cz);
   const planted=realm===7&&placeMoonBamboo(d,cx,cz,shrine);
   const moonGrove=realm===7&&Boolean(shrine||planted);
-  if(!hasSkyRoad&&!spectacle)placeTree(d,realm,cx,cz);
-  if(realm===5)yield* placeCavernHanging(d,cx,cz);
-  if(!shrine&&!hasSkyRoad){placeBiomeFeature(d,realm,cx,cz);placeExtraBiomeFeatures(d,realm,cx,cz);}
+  if(!entranceChunk&&!hasSkyRoad&&!spectacle)placeTree(d,realm,cx,cz);
+  if(realm===5&&!entranceChunk)yield* placeCavernHanging(d,cx,cz);
+  if(!entranceChunk&&!shrine&&!hasSkyRoad){placeBiomeFeature(d,realm,cx,cz);placeExtraBiomeFeatures(d,realm,cx,cz);}
   for(let i=0;i<3;i++){
    for(const coords of [DEEP_SITES[realm][i],(realm===6?SKY_FRONTIER_SITES:FRONTIER_SITES)[i]]){
     const [sx,sz]=coords;

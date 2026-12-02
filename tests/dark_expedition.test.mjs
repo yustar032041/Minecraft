@@ -18,6 +18,18 @@ test('updates check snapshots, guards, concurrent replacement and ambiguous nati
  }
 });
 test('riddles vary by landmark and expedition cycle and remain valid bounded choices',async()=>{
- const {routePuzzle}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');for(let type=0;type<3;type++){const variants=new Set();for(let stage=0;stage<6;stage++){const p=routePuzzle(type,stage);assert.equal(p.answers.length,3);assert.ok(p.correct>=0&&p.correct<3);variants.add(p.clue);}assert.equal(variants.size,3);}
+ const {routePuzzle}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');for(let type=0;type<3;type++){const variants=new Set();for(let stage=0;stage<18;stage++){const p=routePuzzle(type,stage);assert.equal(p.answers.length,3);assert.ok(p.correct>=0&&p.correct<3);variants.add(p.clue);}assert.equal(variants.size,9);}
  assert.throws(()=>routePuzzle(3,0));assert.throws(()=>routePuzzle(0,-1));
+});
+test('each stage has deterministic alternate objectives without colliding with the other roles',()=>{
+ for(const origin of [[0,0],[-640,128]])for(const stage of [0,1,100]){
+  const targets=routeTargets(origin,stage);for(let role=0;role<3;role++)for(const p of targets.alternatives[role]){
+   assert.equal(routeBattleRole(origin,stage,p.x,p.z),role);
+   if(role<2)assert.equal(routeScanIndex(origin,stage,p.x+18,p.z+18),role);
+   else assert.equal(completedRouteStage(origin,p.x,p.z),stage);
+  }
+ }
+});
+test('alternate targets outside the safe world limit are excluded',()=>{
+ const max=29997952,targets=routeTargets([max-64,max-64],0);assert.ok(targets);assert.ok(targets.alternatives.flat().every(p=>Math.abs(p.x)<=29998000&&Math.abs(p.z)<=29998000));
 });

@@ -4,7 +4,7 @@ const vanilla=new Set(`stone granite polished_granite diorite polished_diorite a
 for(const color of 'white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black'.split(' '))for(const kind of ['concrete','terracotta','glazed_terracotta','wool','stained_glass'])vanilla.add(`${color}_${kind}`);
 for(const wood of 'oak spruce birch jungle acacia dark_oak mangrove cherry pale_oak bamboo crimson warped'.split(' '))for(const kind of ['planks','log','wood','stem','hyphae'])vanilla.add(`${wood}_${kind}`);
 for(const ore of 'coal iron copper gold redstone lapis diamond emerald'.split(' '))for(const prefix of ['','deepslate_'])vanilla.add(`${prefix}${ore}_ore`);
-const custom=new Set('wind_soil mist_loam sun_silt rime_soil storm_grit deep_loam cloud_loam epoch_soil red_dune_stone windworn_sandstone frost_stone aether_stone mirror_ice thunderstone copper_slate glow_moss moonstone cloudstone clockstone brasswork abyssal_stone warden_arena_stone warden_arena_light'.split(' '));
+const custom=new Set('wind_soil mist_loam sun_silt rime_soil storm_grit deep_loam cloud_loam epoch_soil red_dune_stone windworn_sandstone frost_stone aether_stone mirror_ice thunderstone copper_slate glow_moss moonstone cloudstone clockstone brasswork abyssal_stone ruin_moonstone warden_arena_stone warden_arena_light'.split(' '));
 export function knownFullCube(block){
  if(!block||block.isAir!==false||block.isLiquid!==false||block.isWaterlogged!==false||typeof block.typeId!=='string')return false;
  const id=block.typeId;

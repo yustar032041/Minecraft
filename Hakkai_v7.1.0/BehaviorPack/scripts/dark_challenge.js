@@ -3,8 +3,8 @@
 // everyone gets the same progress and rewards regardless of the setting.
 export const DARK_CHALLENGE_KEY='hakkai:dark_challenge_v1';
 export const DARK_CHALLENGES=Object.freeze([
- Object.freeze({name:'探索',description:'敵の数を抑え、追加の強化・特殊攻撃なし。敵の通常攻撃は危険です。'}),
- Object.freeze({name:'標準',description:'敵の体力が危険度に応じて少し上昇。'}),
+ Object.freeze({name:'探索',description:'敵の数を抑え、追加強化・特殊攻撃なし。地下で自分が起こす自然の敵湧きを抑制。他の人や既存の敵は別。'}),
+ Object.freeze({name:'標準',description:'敵の体力が危険度に応じて少し上昇。光を見て避ける危険な刻印あり。'}),
  Object.freeze({name:'強敵',description:'敵が増え体力と攻撃力が上昇。開始者を狙う予告付き魔法攻撃あり。'}),
  Object.freeze({name:'極限',description:'さらに高い体力・耐性。開始者を狙う予告付き魔法攻撃あり。長期戦向け。'})
 ]);

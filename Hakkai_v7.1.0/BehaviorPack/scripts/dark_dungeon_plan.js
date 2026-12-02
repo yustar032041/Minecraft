@@ -41,6 +41,41 @@ export function darkDungeonColumn(x,z,hash){
  const column=ring&&Math.abs(lx)===4&&Math.abs(lz)===4;
  const landmarkHeight=column?(variant===0?3:variant===1?5:4):0;
  const landmarkStone=['minecraft:deepslate_bricks','hakkai:moonstone','minecraft:amethyst_block'][variant];
- const floor=marker?'minecraft:lodestone':landmark?DARK_LANDMARK_TYPES[variant]:ring?(variant===2?'minecraft:calcite':trim):light?'hakkai:glow_moss':accent?trim:floors[variant];
- return {inside:true,marker,landmark,floor,wall,ceiling:core&&(ax===6||az===6)?trim:'minecraft:deepslate',ceilingY,formationHeight:landmarkArea?landmarkHeight:height,formation:landmarkArea?landmarkStone:wall};
+ // Optional marked environmental danger, away from waypoint, safe axes,
+ // landmark and entrance. It never changes blocks when activated.
+ const hazardArea=Math.abs(dx+12)<=1&&Math.abs(dz-12)<=1&&random(hash,gx,gz,2841)>.55;
+ const hazard=hazardArea&&dx===-12&&dz===12;
+ const floor=marker?'minecraft:lodestone':landmark?DARK_LANDMARK_TYPES[variant]:ring?(variant===2?'minecraft:calcite':trim):hazard?'minecraft:crying_obsidian':hazardArea?'minecraft:chiseled_deepslate':light?'hakkai:glow_moss':accent?trim:floors[variant];
+ return {inside:true,marker,landmark,hazard,floor,wall,ceiling:core&&(ax===6||az===6)?trim:'minecraft:deepslate',ceilingY,formationHeight:hazardArea?0:landmarkArea?landmarkHeight:height,formation:landmarkArea?landmarkStone:wall};
+}
+
+// A switchback entrance occupies the north-east quarter of each 64-block
+// sector. This is a path, not an enclosed sequence of rooms. It is planned in
+// absolute coordinates so chunk boundaries do not change its height. A
+// one-block grade allows ordinary jumping in either direction.
+const entrancePath=[];
+for(let row=0;row<7;row++){
+ const z=-29+row*4;
+ for(let n=0;n<28;n++)entrancePath.push({x:row%2?29-n:2+n,z});
+ if(row<6){const x=row%2?2:29;for(let dz=1;dz<=3;dz++)entrancePath.push({x,z:z+dz});}
+}
+for(let z=-4;z<=0;z++)entrancePath.push({x:29,z});
+export const DARK_ENTRANCE_PATH=Object.freeze(entrancePath.map(p=>Object.freeze(p)));
+// A widened three-block path, with closest-centre selection at bends. The
+// outer wall between neighbouring runs is left intact.
+const entranceFootprint=new Map();
+for(let i=0;i<DARK_ENTRANCE_PATH.length;i++){
+ const p=DARK_ENTRANCE_PATH[i];
+ for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+  const k=`${p.x+dx},${p.z+dz}`,distance=dx*dx+dz*dz,old=entranceFootprint.get(k);
+  if(!old||distance<old.distance)entranceFootprint.set(k,{index:i,distance});
+ }
+}
+export function darkEntranceColumn(x,z,heightAt){
+ if(!Number.isSafeInteger(x)||!Number.isSafeInteger(z)||typeof heightAt!=='function')return undefined;
+ const dx=centred(x),dz=centred(z),entry=entranceFootprint.get(`${dx},${dz}`);if(!entry)return undefined;
+ const originX=x-dx,originZ=z-dz,top=heightAt(originX+2,originZ-29);
+ if(!Number.isSafeInteger(top)||top<DARK_DUNGEON_FLOOR||top-DARK_DUNGEON_FLOOR>DARK_ENTRANCE_PATH.length-1)return undefined;
+ const y=top-Math.floor((top-DARK_DUNGEON_FLOOR)*entry.index/(DARK_ENTRANCE_PATH.length-1));
+ return {y,index:entry.index,originX,originZ,mouth:entry.index===0};
 }

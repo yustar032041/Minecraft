@@ -4,6 +4,7 @@ import {DARK_FIND_TYPES} from './dark_progress.js';
 import {readDarkRoute,routeTargets,routeScanIndex,routeBattleRole,canRouteBattle,completedRouteStage,updateDarkRoute,routePuzzle} from './dark_expedition.js';
 import {DARK_CHALLENGES,DARK_CHALLENGE_KEY,readDarkChallenge,darkBattleProfile} from './dark_challenge.js';
 import {tickDepthsAttack} from './kingdom_depths_attacks.js';
+import {setupDarkHazards} from './dark_hazards.js';
 
 // The broad cavern remains walkable, but each entrance also has a cooperative
 // expedition: investigate and decode two branches in either order, defeat
@@ -27,6 +28,7 @@ export function readDarkSession(raw){
 export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated,prepare=()=> 'blocked',wait=async()=>{},claim,claimDiscovery=()=> 'error',claimRoute=()=> 'error',notice=()=>{},report=()=>{}}){
  let battle,spawning=false;const stale=new Map();
  const read=p=>readDarkSession(p.getDynamicProperty(DARK_SESSION));
+ const hazards=setupDarkHazards({world,generated,session:p=>!!read(p),notice,report});
  const alive=p=>{try{const health=p?.getComponent?.('minecraft:health');return p?.isValid&&p.typeId==='minecraft:player'&&(!health||health.currentValue>0)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode());}catch{return false;}};
  const same=(p,s)=>{try{const now=read(p);return alive(p)&&p.dimension.id===DIM&&now!==undefined&&JSON.stringify(now)===JSON.stringify(s)&&dist(p.location,centre(s.x,s.z))<=12;}catch{return false;}};
  const room=(d,x,z)=>{try{const at=centre(x,z);return validCoord(x)&&validCoord(z)&&d.id===DIM&&d.isChunkLoaded(at)&&generated(at)===true&&d.getBlock(at)?.typeId==='minecraft:lodestone'&&safe(d,{x:x+.5,y:at.y+1,z:z+.5});}catch{return false;}};
@@ -107,7 +109,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
  function onLoad(e){try{if(e?.isValid&&!spawning&&!battle?.enemies.has(e.id)&&e.hasTag(DARK_ENEMY_TAG))remove(e);}catch(err){report('闇の迷宮の残敵',err);}}
  function tick(t){
   try{
-   cleanup();const b=battle;if(!b)return;
+   cleanup();hazards.tick(t);const b=battle;if(!b)return;
    if(!room(b.d,b.x,b.z)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=b.deadline){stop('§e迷宮の戦闘を中断しました');return;}
    if(b.quest){try{const q=b.quest,r=readDarkRoute(world,q.origin);if(r.value.stage!==q.stage||!canRouteBattle(r.value,q.role)){stop('§e遠征の状態が変わったため戦闘を中断しました');return;}}catch(err){report('闇の遠征記録',err);stop('§e遠征の記録を確認できず戦闘を中断しました');return;}}
    const present=b.d.getPlayers({location:centre(b.x,b.z),maxDistance:32}).filter(alive);
@@ -136,17 +138,25 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
    }
   }catch(err){report('闇の迷宮進行',err);}
  }
- async function enter(p,entrance){
+ async function enter(p,entrance,guard=()=>true){
   if(!alive(p)||p.dimension.id!==DIM)return notice(p,'§e闇の地下庭園で使ってください');
   const origin={...p.location,id:DIM};if(!safe(p.dimension,origin))return notice(p,'§e安全な足場から入ってください');
   const found=entrance&&room(p.dimension,entrance.x,entrance.z)?{x:entrance.x,z:entrance.z}:findRoom(p.dimension,p.location);if(!found)return notice(p,'§e近くの地下の目印がまだ生成されていません。闇世界を少し歩いてから再度お試しください');
   // Starting another entrance while already underground must not replace the
   // original surface return with the current cavern position.
   const raw=p.getDynamicProperty(DARK_SESSION),previous=readDarkSession(raw),s={v:1,x:found.x,z:found.z,depth:1,origin:[found.x,found.z],path:[[found.x,found.z]],return:previous?.return??origin};
-  const answer=await form(p,'§5闇の地下迷宮','広い地下を探索し、二つの分岐で遺構の謎を解き、守り手を倒して合流地点を目指す遠征です。入口の磁石やガイドの「遠征任務」で目的地を確認。敵は周囲の人も攻撃します。高さは同じで物理的な壁はなく、任務の進行で次の目的地が現れます。',[['入る'],['戻る']]);
-  if(answer!==0||!alive(p)||p.dimension.id!==DIM||dist(p.location,origin)>2||p.getDynamicProperty(DARK_SESSION)!==raw||!room(p.dimension,s.x,s.z))return;
+  const answer=await form(p,'§5闇の地下迷宮',`広い地下を探索し、二つの分岐で遺構の謎を解き、守り手を倒して合流地点を目指す遠征です。自然の敵も現れ、周囲の人を攻撃します。黒紫の刻印は、探索以外で踏むと予告後に魔法攻撃を行います。任務は地上から歩いて入るか、磁石へ直接移動できます。歩く入口は磁石から X +2 Z -29 付近。予約・生成途中で通路が途切れることがあります。`,[['地下磁石に移動'],['戻る'],['歩いて入る（地表から）']]);
+  if(![0,2].includes(answer)||!guard()||!alive(p)||p.dimension.id!==DIM||dist(p.location,origin)>2||p.getDynamicProperty(DARK_SESSION)!==raw||!room(p.dimension,s.x,s.z))return;
   const saved=JSON.stringify(s);
-  if(!moveWithSession(p,p.dimension,{x:s.x+.5,y:DARK_DUNGEON_FLOOR+1,z:s.z+.5},raw,saved))return notice(p,'§e地下の目印に移動できませんでした');
+  if(answer===2){
+   if(p.location.y<0)return notice(p,'§e徒歩入口の登録は地表から行ってください');
+   try{
+    p.setDynamicProperty(DARK_SESSION,saved);
+    if(!guard()||!alive(p)||p.dimension.id!==DIM||dist(p.location,origin)>2||p.getDynamicProperty(DARK_SESSION)!==saved||!room(p.dimension,s.x,s.z))throw Error('walking entrance changed');
+   }catch(err){try{if(p.getDynamicProperty(DARK_SESSION)===saved)p.setDynamicProperty(DARK_SESSION,raw);}catch(restore){report('徒歩入口の記録復旧',restore);}report('徒歩入口の登録',err);return notice(p,'§e徒歩入口を登録できません');}
+   return notice(p,`§5徒歩入口：磁石 X ${s.x} Z ${s.z} から X ${s.x+2} Z ${s.z-29} 付近へ。地下の磁石で遠征任務を確認`,200);
+  }
+  if(!moveWithSession(p,p.dimension,{x:s.x+.5,y:DARK_DUNGEON_FLOOR+1,z:s.z+.5},raw,saved,guard))return notice(p,'§e地下の目印に移動できませんでした');
   notice(p,'§5地下の遠征開始：この磁石を羅針盤でしゃがんで使い「遠征任務」を確認しよう',160);
  }
  async function exit(p,s){
@@ -217,9 +227,18 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
   if(!targets)return;
   const valid=()=>{try{return alive(p)&&p.dimension===d&&p.getDynamicProperty(DARK_SESSION)===raw&&dist(p.location,at)<=2&&readDarkRoute(world,origin).raw===route.raw;}catch{return false;}};
   const points=[...targets.branches,targets.final];
-  const a=await form(p,'§5遠征の目印へ移動','任意の移動補助です。歩いて探索しても進めます。未生成の目印・分岐遺構と間の区画を安全確認して準備します。移動しても調査・戦闘は飛ばせません。近くの敵や戦闘から離れることがあります。',[['東の分岐'],['南の分岐'],['合流地点'],['戻る']]);
-  if(!valid()||!Number.isInteger(a)||a<0||a>=points.length)return;
-  const dest=points[a],confirm=await form(p,'§5目印への移動確認',`X ${dest.x} Z ${dest.z} の地下磁石へ移動します。生成できない場所・危険な足場なら移動しません。`,[['準備して移動'],['戻る']]);
+  const choice=await form(p,'§5遠征の目印へ移動','任意の移動補助です。歩いて探索しても進めます。未生成の目印・分岐遺構と間の区画を安全確認して準備します。塞がれた目標は代替地点でも攻略できます。調査・戦闘は飛ばせません。',[['東の分岐'],['南の分岐'],['合流地点'],['戻る'],['代替地点を選ぶ']]);
+  if(!valid()||!Number.isInteger(choice))return;
+  let a=choice,dest=points[choice];
+  if(choice===4){
+   const alternatives=targets.alternatives.flatMap((group,role)=>group.map(point=>({role,point})));
+   const names=['東の分岐','南の分岐','合流地点'];
+   const pick=await form(p,'§5代替地点',`本来の地点が塞がれた場合も、同じ遠征の進行を続けられます。分岐は選んだ地点の遺構を解読し、対応する磁石で戦います。地点や生成状態は保証されません。`,[...alternatives.map(({role,point})=>[`${names[role]} X ${point.x} Z ${point.z}`]),['戻る']]);
+   if(!valid()||!Number.isInteger(pick)||pick<0||pick>=alternatives.length)return;
+   a=alternatives[pick].role;dest=alternatives[pick].point;
+  }
+  if(!dest||a<0||a>=points.length)return;
+  const confirm=await form(p,'§5目印への移動確認',`X ${dest.x} Z ${dest.z} の地下磁石へ移動します。生成できない場所・危険な足場なら移動しません。`,[['準備して移動'],['戻る']]);
   if(confirm!==0||!valid())return;
   notice(p,'§b目印を確認・準備しています。現在地でお待ちください',200);
   let ok=false;
@@ -238,10 +257,11 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
      }
      if(!valid()||generated(target)!==true)return;
     }
-    if(!valid()||!room(d,dest.x,dest.z))return;
+    const pathReady=()=>required.every(target=>d.isChunkLoaded(target)&&generated(target)===true&&safe(d,{x:target.x+.5,y:DARK_DUNGEON_FLOOR+1,z:target.z+.5}));
+    if(!valid()||!pathReady()||!room(d,dest.x,dest.z))return;
     if(a<2&&(!d.isChunkLoaded(landmark)||!DARK_LANDMARK_TYPES.includes(d.getBlock(landmark)?.typeId)))return;
     const moved=moveRecord(s,dest.x,dest.z);
-    const eligible=()=>{try{return alive(p)&&p.dimension===d&&dist(p.location,at)<=2&&readDarkRoute(world,origin).raw===route.raw&&required.every(target=>generated(target)===true)&&room(d,dest.x,dest.z)&&(a===2||d.isChunkLoaded(landmark)&&DARK_LANDMARK_TYPES.includes(d.getBlock(landmark)?.typeId));}catch{return false;}};
+    const eligible=()=>{try{return alive(p)&&p.dimension===d&&dist(p.location,at)<=2&&readDarkRoute(world,origin).raw===route.raw&&pathReady()&&room(d,dest.x,dest.z)&&(a===2||d.isChunkLoaded(landmark)&&DARK_LANDMARK_TYPES.includes(d.getBlock(landmark)?.typeId));}catch{return false;}};
     if(!moveWithSession(p,d,{x:dest.x+.5,y:DARK_DUNGEON_FLOOR+1,z:dest.z+.5},raw,JSON.stringify(moved),eligible))return;
     ok=true;
    });
@@ -249,13 +269,26 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
   if(ok)notice(p,'§a遠征の目印に到着。分岐は遺構の解読と戦闘が必要です',120);
   else if(valid())notice(p,'§e目印または遺構を準備できません。保護・既存地形・生成中断を確認してください');
  }
+ async function restartHere(p,s){
+  if(!same(p,s)||!room(p.dimension,s.x,s.z))return;
+  const raw=p.getDynamicProperty(DARK_SESSION),origin=originOf(s),record=readDarkRoute(world,origin).raw;
+  const a=await form(p,'§eこの目印から始め直す？','今の遠征の記録は消えませんが、この目印を新しい入口とする別の共有遠征に切り替わります。進行は自動で引き継がれません。帰還位置は維持されます。',[['新しい入口にする'],['戻る']]);
+  if(a!==0||!same(p,s)||p.getDynamicProperty(DARK_SESSION)!==raw||readDarkRoute(world,origin).raw!==record||!room(p.dimension,s.x,s.z))return;
+  await enter(p,undefined,()=>readDarkRoute(world,origin).raw===record);
+ }
+ async function interruptMenu(p,s){
+  const b=battle,raw=p.getDynamicProperty(DARK_SESSION);if(!b||b.x!==s.x||b.z!==s.z||!same(p,s))return notice(p,'§eこの目印で進行中の戦闘はありません');
+  const a=await form(p,'§e地下戦闘を中断？','周囲の人も参加している戦闘を中断します。進行・報酬は得られず、この戦闘の残敵を撤去します。',[['中断する'],['戻る']]);
+  if(a!==0||battle!==b||p.getDynamicProperty(DARK_SESSION)!==raw||!same(p,s)||!room(p.dimension,s.x,s.z))return;
+  stop('§e参加者が地下戦闘を中断しました。進行と報酬はありません');
+ }
  async function routeMenu(p,s){
   if(!alive(p)||p.dimension.id!==DIM)return;const raw=p.getDynamicProperty(DARK_SESSION),origin=originOf(s),r=readDarkRoute(world,origin),targets=routeTargets(origin,r.value.stage),d=p.dimension,where={...p.location},shownLevel=readDarkChallenge(p);
   if(!targets)return notice(p,'§eこの入口の遠征は座標の上限に達しました');
   const names=['東の分岐','南の分岐'];
   const lines=targets.branches.map((v,i)=>`${names[i]}：調査 X ${v.x+18} Z ${v.z+18}、戦闘磁石 X ${v.x} Z ${v.z}｜${r.value.wins&(1<<i)?'撃退済み':r.value.scans&(1<<i)?'解読済み・戦闘へ':'遺構を探して解読'}`).join('\n');
-  const body=`入口 X ${origin[0]} Z ${origin[1]}｜遠征 ${r.value.stage+1}区画｜自分が開始する戦闘：${DARK_CHALLENGES[shownLevel].name}\n${lines}\n合流地点の磁石 X ${targets.final.x} Z ${targets.final.z}｜${r.value.wins===3?'番人に挑戦可能':'両分岐の解読と戦闘が必要'}\n遺構と磁石はY -36。2つの分岐は順不同、周囲を探索できます。進行は同じ入口の人で共有。物理的な壁はなく、歩いて先へ行っても任務は飛ばせません。生成・予約のため到達できない場合があります。`;
-  const a=await form(p,'§5闇の地下・遠征任務',body,[['この目印で任務の戦闘'],['この合流地点の報酬'],['戻る'],['挑戦度を変更'],['遠征の目印へ移動（任意）']]);
+  const body=`入口 X ${origin[0]} Z ${origin[1]}｜遠征 ${r.value.stage+1}区画｜自分が開始する戦闘：${DARK_CHALLENGES[shownLevel].name}\n${lines}\n合流地点の磁石 X ${targets.final.x} Z ${targets.final.z}｜${r.value.wins===3?'番人に挑戦可能':'両分岐の解読と戦闘が必要'}\n遺構と磁石はY -36。2つの分岐は順不同、周囲を探索できます。進行は同じ入口の人で共有。物理的な壁はなく、歩いて先へ行っても任務は飛ばせません。塞がれた場合は任意移動メニューに各2つの代替地点がありますが、すべて使える保証はありません。`;
+  const a=await form(p,'§5闇の地下・遠征任務',body,[['この目印で任務の戦闘'],['この合流地点の報酬'],['戻る'],['挑戦度を変更'],['遠征の目印へ移動（任意）'],['この目印の戦闘を中断']]);
   if(!alive(p)||p.dimension!==d||dist(p.location,where)>2||p.getDynamicProperty(DARK_SESSION)!==raw)return;
   const live=readDarkRoute(world,origin);if(live.raw!==r.raw)return notice(p,'§e遠征の記録が変わりました。開き直してください');
   if(a===0){
@@ -270,7 +303,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
    const eligible=()=>{try{return same(p,s)&&room(d,s.x,s.z)&&p.getDynamicProperty(DARK_SESSION)===raw&&readDarkRoute(world,origin).value.stage>finished;}catch{return false;}};
    const result=claimRoute(p,origin,finished,[['hakkai:chronicle_fragment',2],['hakkai:shard_6',2],['minecraft:iron_ingot',4]],eligible);
    notice(p,result==='ok'?'§6遠征の合流地点の報酬を受け取りました':'§e受取済み、持ち物が満杯、または記録を確認できません');
-  }else if(a===3)await challengeMenu(p,s);else if(a===4)await routeTravel(p,s,r);
+  }else if(a===3)await challengeMenu(p,s);else if(a===4)await routeTravel(p,s,r);else if(a===5)await interruptMenu(p,s);
  }
  async function decodeAt(p,at,type,session,eligible){
   const origin=originOf(session),r=readDarkRoute(world,origin),index=routeScanIndex(origin,r.value.stage,at.x,at.z);
@@ -338,7 +371,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
     return exit(p,s);
    }
    const done=cleared(s.x,s.z),fighting=battle?.x===s.x&&battle?.z===s.z,shownLevel=readDarkChallenge(p);
-   const a=await form(p,`§5闇の地下探索 危険度 ${s.depth}`,`${done?'守り手を撃退済み':fighting?'戦闘中':'未攻略'}｜自分が開始する戦闘：${DARK_CHALLENGES[shownLevel].name}。通常の守り手戦のほか、広い分岐を巡り解読・戦闘を重ねる遠征任務があります。敵は参加者以外も攻撃します。`,[['守り手に挑戦'],['報酬を受け取る'],['別の目印へ移動（任意）'],['入口へ戻る'],['閉じる'],['遠征任務を確認'],['挑戦度を変更']]);
+   const a=await form(p,`§5闇の地下探索 危険度 ${s.depth}`,`${done?'守り手を撃退済み':fighting?'戦闘中':'未攻略'}｜自分が開始する戦闘：${DARK_CHALLENGES[shownLevel].name}。通常の守り手戦のほか、広い分岐を巡り解読・戦闘を重ねる遠征任務があります。敵は参加者以外も攻撃します。`,[['守り手に挑戦'],['報酬を受け取る'],['別の目印へ移動（任意）'],['入口へ戻る'],['閉じる'],['遠征任務を確認'],['挑戦度を変更'],['この目印の戦闘を中断'],['この目印から始め直す']]);
    if(!same(p,s))return;
    if(a===0){if(readDarkChallenge(p)!==shownLevel)return notice(p,'§e挑戦度が変わりました。開き直してください');if(!start(p,s))notice(p,'§e開始できません。攻略済み、別の戦闘中、ピースフル、出現設定などを確認してください');}
    else if(a===1){
@@ -350,7 +383,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
     const products=[['hakkai:chronicle_fragment',count],['hakkai:shard_6',count],[supplies[index],2*count]];
     const result=claim(p,claimKey(s.x,s.z),products,s.depth);
     notice(p,result==='ok'?`§6風記の断片と闇の欠片を各${count}個、工業素材${2*count}個を受け取りました`:'§e報酬を受け取れません。空きを確認してください');
-   }else if(a===2)await next(p,s);else if(a===3)await exit(p,s);else if(a===5)await routeMenu(p,s);else if(a===6)await challengeMenu(p,s);
+   }else if(a===2)await next(p,s);else if(a===3)await exit(p,s);else if(a===5)await routeMenu(p,s);else if(a===6)await challengeMenu(p,s);else if(a===7)await interruptMenu(p,s);else if(a===8)await restartHere(p,s);
   }catch(err){report('闇の地下迷宮',err);if(p?.isValid)notice(p,'§e迷宮を開けません。もう一度お試しください');}
  }
  return {open,openAt,discoverAt,tick,onDeath,onLoad,isSpawning:()=>spawning,isEnemy:e=>{try{return Boolean(e?.isValid&&e.hasTag(DARK_ENEMY_TAG));}catch{return false;}},active:()=>Boolean(battle),read,findRoom};

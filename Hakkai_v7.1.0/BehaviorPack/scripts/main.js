@@ -6410,7 +6410,10 @@ function wildlifeTick(p,b,site){
  if(realmId>=0&&realmId<8&&Math.random()<(night?.045:.0225)&&spawnRealmEnder(p,realmId,t))return;
  if(around.length>=(addonWorld?28:14))return;
  let m;
- const peaceful=world.getDifficulty()===Difficulty.Peaceful;
+ // Exploration mode suppresses hostile natural spawns caused by this
+ // player's underground scan only. It does not remove existing mobs or
+ // prevent other players' scans and does not grant damage immunity.
+ const peaceful=world.getDifficulty()===Difficulty.Peaceful||(realmId===5&&p.location.y<=-22&&p.getDynamicProperty?.('hakkai:dark_dungeon_session_v1')!==undefined&&p.getDynamicProperty?.('hakkai:dark_challenge_v1')===0);
  const observed=entry=>marked(p,'sight',wildlifeIndex.get(entry.id))||marked(p,'wild_spawn_seen',wildlifeIndex.get(entry.id));
  const available=wildlife.filter(entry=>!around.some(e=>e.typeId===ns+entry.id&&dist(e.location,p.location)<10));
  if(addonWorld){

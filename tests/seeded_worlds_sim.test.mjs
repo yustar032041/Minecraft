@@ -366,11 +366,13 @@ console.log('New seeded building placement and late player block protection (moc
 // eight realms, not just the pure plans. Try representative seeded candidates.
 {
  const {spectaclePlan}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');
+ const {darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
  const {hash,height,noise}=seedFunctions('731');let meadowExample,skyExample;
  for(let realm=0;realm<8;realm++){
   let success,attempts=0;
   for(let cx=100;cx<180&&!success;cx++)for(let cz=100;cz<180&&!success;cz++){
    const plan=spectaclePlan(realm,cx,cz,hash);if(!plan.length)continue;
+   if(realm===5&&Array.from({length:256},(_,i)=>darkEntranceColumn(cx*16+Math.floor(i/16),cz*16+i%16,()=>76)).some(Boolean))continue;
    if(realm!==6){const base=height(realm,cx*16+8,cz*16+8);if(base+24>152||plan.some(p=>Math.abs(height(realm,p.x,p.z)-base)>5))continue;}
    if(++attempts>80)break;
    const f=fixture(realm,cx,cz);f.generator.tick(f.player,20);f.run();
@@ -557,4 +559,31 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  data.set(DARK_SESSION,JSON.stringify({v:1,x:1600,z:1600,origin:[1600,1600],depth:1,return:{id:f.dimension.id,x:1600,y:75,z:1600}}));f.world.setDynamicProperty=(k,v)=>v===undefined?f.props.delete(k.replace(/^hakkai:/,'')):f.props.set(k.replace(/^hakkai:/,''),v);
  const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:pos=>f.generator.isGenerated(5,pos),form:async()=>answers.shift(),report:(...a)=>f.reports.push(a)});
  await dungeon.discoverAt(p,at);assert.equal(readDarkRoute(f.world,[1600,1600]).value.scans,1);assert.equal(f.dimension.getBlock(at).typeId,DARK_LANDMARK_TYPES[type]);assert.equal(f.reports.length,0);
+}
+
+// Generate every chunk touched by a surface switchback with the real terrain
+// generator, and check the full centreline's floor, headroom and grade.
+{
+ const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');const ox=1600,oz=1600,dimensions=new Map();
+ for(const cx of [100,101])for(const cz of [98,99,100]){const f=fixture(5,cx,cz);f.generator.tick(f.player,20);f.run();assert.equal(f.props.get(`seed_land_5_${cx}_${cz}_v1`),1);assert.equal(f.reports.length,0);dimensions.set(`${cx},${cz}`,f.dimension);}
+ const dim=(x,z)=>dimensions.get(`${Math.floor(x/16)},${Math.floor(z/16)}`),start=dim(ox+2,oz-29);const mouth=start.writes.filter(w=>w.x===ox+2&&w.z===oz-29&&w.type==='hakkai:glow_moss'&&w.y>=48).at(-1);assert.ok(mouth,'surface mouth');const top=mouth.y;let last;
+ for(const [i,cell] of DARK_ENTRANCE_PATH.entries()){
+  const x=ox+cell.x,z=oz+cell.z,p=darkEntranceColumn(x,z,()=>top),d=dim(x,z);assert.ok(d,`missing chunk ${x} ${z}`);assert.equal(p.index,i);
+  assert.ok(['hakkai:glow_moss','minecraft:deepslate_tiles'].includes(d.getBlock({x,y:p.y,z}).typeId),`floor ${i} ${x} ${p.y} ${z}`);
+  for(let h=1;h<=2;h++)assert.equal(d.getBlock({x,y:p.y+h,z}).typeId,'minecraft:air',`headroom ${i}`);
+  if(last!==undefined)assert.ok(last-p.y>=0&&last-p.y<=1);last=p.y;
+ }
+ assert.equal(last,-36);
+ // Register at the real surface marker, walk the actual generated centreline,
+ // reach the underground marker without teleporting, then use normal return.
+ const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const d={id:'hakkai:realm_5',isChunkLoaded:p=>Boolean(dim(p.x,p.z)),getBlock:p=>dim(p.x,p.z)?.getBlock(p),getPlayers:()=>[]};
+ const markerDim=dim(ox,oz),marker=markerDim.writes.find(w=>w.x===ox&&w.z===oz&&w.type==='minecraft:lodestone'&&w.y>=0);assert.ok(marker);
+ const data=new Map(),answers=[2,4,3,0],p={id:'walker',isValid:true,typeId:'minecraft:player',dimension:d,location:{x:ox+.5,y:marker.y+1,z:oz+.5},getGameMode:()=> 'survival',getDynamicProperty:k=>data.get(k),setDynamicProperty(k,v){if(v===undefined)data.delete(k);else data.set(k,v)},tryTeleport(at){this.location={...at};this.teleports=(this.teleports??0)+1;return true}};
+ const world={gameRules:{doMobSpawning:true},getDifficulty:()=> 'normal',getDynamicProperty:()=>undefined},safe=(d,l)=>{const x=Math.floor(l.x),y=Math.floor(l.y),z=Math.floor(l.z);return !!d.getBlock({x,y:y-1,z})&&!d.getBlock({x,y:y-1,z}).isAir&&d.getBlock({x,y,z})?.isAir&&d.getBlock({x,y:y+1,z})?.isAir;};
+ const dungeon=setupDarkDungeon({world,system:{currentTick:0},form:async()=>answers.shift(),safe,safeNear:(_d,l)=>l,loaded:async(_d,_a,_b,fn)=>fn(),generated:at=>!!dim(at.x,at.z),claim:()=> 'ok'});
+ await dungeon.openAt(p,{x:ox,y:marker.y,z:oz});assert.ok(data.get(DARK_SESSION));assert.equal(p.teleports,undefined);
+ for(const cell of DARK_ENTRANCE_PATH){const pos=darkEntranceColumn(ox+cell.x,oz+cell.z,()=>top);p.location={x:ox+cell.x+.5,y:pos.y+1,z:oz+cell.z+.5};assert.ok(safe(d,p.location));}
+ for(let x=ox+29;x>=ox;x--){p.location={x:x+.5,y:-35,z:oz+.5};assert.ok(safe(d,p.location),`cavern approach ${x}`);}
+ await dungeon.openAt(p,{x:ox,y:-36,z:oz});assert.equal(p.teleports,undefined);await dungeon.open(p);assert.equal(p.teleports,1);assert.equal(p.location.y,marker.y+1);assert.equal(data.get(DARK_SESSION),undefined);
 }

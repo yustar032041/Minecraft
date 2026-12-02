@@ -36,3 +36,24 @@ test('three distinct seeded landmarks keep their central marker and walkable app
   assert.equal(darkDungeonColumn(-46,-46,h).floor,DARK_LANDMARK_TYPES[v]);
  }
 });
+test('surface switchbacks cross chunk seams and descend one block at a time into the cavern',async()=>{
+ const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');assert.ok(DARK_ENTRANCE_PATH.length>200);
+ for(const [ox,oz] of [[0,0],[-64,128],[1600,1600]])for(const top of [48,76,145]){
+  let previous;
+  for(const [i,cell] of DARK_ENTRANCE_PATH.entries()){
+   const x=ox+cell.x,z=oz+cell.z,p=darkEntranceColumn(x,z,()=>top);assert.equal(p.index,i);assert.ok(p.y>=-36&&p.y<=top);
+   if(previous){assert.equal(Math.abs(x-previous.x)+Math.abs(z-previous.z),1);assert.ok(previous.y-p.y>=0&&previous.y-p.y<=1);}previous={x,z,y:p.y};
+  }
+  assert.equal(previous.y,-36);assert.equal(DARK_ENTRANCE_PATH.at(-1).z,0);
+  assert.equal(darkEntranceColumn(ox+18,oz+18,()=>top),undefined);
+  assert.equal(darkEntranceColumn(ox,oz,()=>top),undefined);
+ }
+ assert.equal(darkEntranceColumn(2,-29,()=>200),undefined);assert.equal(darkEntranceColumn(NaN,0,()=>76),undefined);
+});
+test('marked hazards are deterministic, off the paths and leave a clear warning area',()=>{
+ for(const [ox,oz] of [[0,0],[-64,128],[1600,-1600]]){
+  const h=()=>.9,center=darkDungeonColumn(ox-12,oz+12,h);assert.equal(center.hazard,true);assert.equal(center.floor,'minecraft:crying_obsidian');
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const q=darkDungeonColumn(ox-12+dx,oz+12+dz,h);assert.equal(q.formationHeight,0);assert.notEqual(q.floor,'minecraft:lodestone');}
+  assert.equal(darkDungeonColumn(ox-12,oz+12,()=>.1).hazard,false);assert.notEqual(darkDungeonColumn(ox-12,oz+12,()=>.1).floor,'minecraft:crying_obsidian');
+ }
+});

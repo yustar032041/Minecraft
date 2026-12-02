@@ -285,3 +285,47 @@ test('restarting at a new underground origin preserves the original surface retu
 test('a protected intermediate chunk prevents travel instead of leaving a diagonal gap',async()=>{
  const f=fixture();await f.enter();const original=f.p.data.get(DARK_SESSION),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);const ready=new Set(['0,0']);f.args.generated=at=>ready.has(`${at.x},${at.z}`);const calls=[];f.args.prepare=(_d,at)=>{calls.push([at.x,at.z]);if(at.x===64&&at.z===18)return 'blocked';ready.add(`${at.x},${at.z}`);return 'waiting'};const d=setupDarkDungeon(f.args);f.answer(5,4,0,0);await d.open(f.p);assert.deepEqual(calls,[[64,0],[82,0],[64,18]]);assert.equal(f.p.data.get(DARK_SESSION),original);assert.equal(f.p.location.x,.5);assert.equal(d.active(),false);
 });
+test('a surface visitor can register the same shared route and return position without teleporting',async()=>{
+ const f=fixture(),surface={...f.p.location};f.answer(2);await f.dungeon.open(f.p);const s=f.dungeon.read(f.p);assert.ok(s);assert.deepEqual(f.p.location,surface);assert.deepEqual(s.origin,[0,0]);assert.equal(s.return.y,76);assert.ok(f.notices.some(x=>x.includes('X 2 Z -29')));
+ f.p.location={x:.5,y:-35,z:.5};f.answer(4);await f.dungeon.openAt(f.p,{x:0,y:-36,z:0});assert.deepEqual(f.dungeon.read(f.p).origin,[0,0]);f.answer(3,0);await f.dungeon.open(f.p);assert.equal(f.p.location.y,76);assert.equal(f.p.data.get(DARK_SESSION),undefined);
+});
+test('walking entry rejects a moved or stale player and cannot overwrite concurrent changes',async()=>{
+ for(const why of ['moved','record','writeRace']){const f=fixture();if(why==='writeRace'){const set=f.p.setDynamicProperty.bind(f.p);f.p.setDynamicProperty=(k,v)=>{set(k,v);if(k===DARK_SESSION&&v){f.p.location.x+=20}};f.answer(2);}else f.args.form=async()=>{if(why==='moved')f.p.location.x+=20;else f.p.data.set(DARK_SESSION,'other');return 2};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(f.p.data.get(DARK_SESSION),why==='record'?'other':undefined);assert.equal(f.p.location.y,76);}
+});
+test('any nearby participant can explicitly stop the shared fight, without progress or rewards',async()=>{
+ const f=fixture(),friend=f.player('friend');await f.enter();await f.enter(friend);await f.challenge();f.tick(60);assert.equal(f.enemies.length,1);f.answer(7,0);await f.dungeon.open(friend);assert.equal(f.dungeon.active(),false);assert.equal(f.enemies[0].isValid,false);assert.equal(f.props.size,0);assert.equal(f.claimCount(),0);
+});
+test('stale or cancelled stop confirmation leaves the original fight active',async()=>{
+ for(const why of ['move','cancel','session']){const f=fixture();await f.enter();let handler=async()=>0;f.args.form=(...args)=>handler(...args);const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(d.active(),true);f.system.currentTick=60;d.tick(60);let calls=0;handler=async()=>{if(++calls===1)return 7;if(why==='move')f.p.location.x+=30;if(why==='session')f.p.data.delete(DARK_SESSION);return why==='cancel'?1:0};await d.open(f.p);assert.equal(d.active(),true,why);assert.ok(f.enemies[0].isValid);}
+});
+test('actual dungeon tick wires generated marks into a voluntary warning hazard while exploring',async()=>{
+ const f=fixture();await f.enter();const old=f.dimension.getBlock,particles=[],hits=[];f.world.getAllPlayers=()=>f.players;f.dimension.getBlock=at=>at.x===-12&&at.y===-36&&at.z===12?{typeId:'minecraft:crying_obsidian'}:old(at);f.dimension.spawnParticle=(id,at)=>particles.push({id,at});f.p.location={x:-11.5,y:-35,z:12.5};f.p.applyDamage=(damage,options)=>hits.push({damage,options});for(let t=0;t<=40;t+=10)f.tick(t);assert.ok(particles.length>=16);assert.equal(hits.length,1);assert.equal(hits[0].damage,2);assert.equal(hits[0].options.cause,EntityDamageCause.magic);assert.equal(f.props.size,0);
+});
+test('travel refuses an intermediate generated chunk without a safe crossing floor',async()=>{
+ const f=fixture();await f.enter();const before=f.p.data.get(DARK_SESSION),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);f.args.safe=(_d,at)=>!(Math.floor(at.x)===82&&Math.floor(at.z)===0&&at.y===-35);const d=setupDarkDungeon(f.args);f.answer(5,4,0,0);await d.open(f.p);assert.equal(f.p.data.get(DARK_SESSION),before);assert.equal(f.p.location.x,.5);
+});
+test('blocked routes can start a new entrance at a reached waypoint while preserving the original return and shared record',async()=>{
+ const f=fixture();await f.enter();const prev=f.dungeon.read(f.p).return,old='hakkai:dark_route_0_0_v1',value=JSON.stringify({v:1,stage:0,scans:1,wins:0});f.props.set(old,value);f.answer(2,0);await f.dungeon.open(f.p);assert.equal(f.p.location.x,64.5);f.answer(8,0,0);await f.dungeon.open(f.p);assert.deepEqual(f.dungeon.read(f.p).origin,[64,0]);assert.deepEqual(f.dungeon.read(f.p).return,prev);assert.equal(f.props.get(old),value);f.answer(3,0);await f.dungeon.open(f.p);assert.equal(f.p.location.y,76);
+});
+test('stale restart confirmation does not change the entrance or shared progress',async()=>{
+ const f=fixture();await f.enter();const before=f.p.data.get(DARK_SESSION);let i=0;f.args.form=async()=>{if(i++===0)return 8;f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:0,scans:1,wins:0}));return 0};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(f.p.data.get(DARK_SESSION),before);
+});
+test('restart rechecks old route after its final entrance confirmation',async()=>{
+ const f=fixture();await f.enter();const before=f.p.data.get(DARK_SESSION);let i=0;f.args.form=async()=>{i++;if(i===1)return 8;if(i===2)return 0;f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:0,scans:1,wins:0}));return 0};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(i,3);assert.equal(f.p.data.get(DARK_SESSION),before);
+});
+test('same shared expedition continues through three alternative objectives and grants convergence reward',async()=>{
+ const {readDarkRoute}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');const f=fixture(),get=f.dimension.getBlock,claims=[];f.dimension.getBlock=at=>at.y===-36&&((at.x%64)+64)%64===18&&((at.z%64)+64)%64===18?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.args.claimRoute=(p,origin,stage,products,eligible)=>{assert.ok(eligible());claims.push({id:p.id,origin,stage,products});return 'ok'};const d=setupDarkDungeon(f.args);
+ const win=()=>{for(let t=f.system.currentTick+10;t<f.system.currentTick+2000&&d.active();t+=10){f.system.currentTick=t;d.tick(t);for(const e of f.enemies.filter(x=>x.isValid)){d.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(d.active(),false)};
+ for(const [pick,x,z] of [[0,128,0],[2,0,128]]){
+  f.answer(5,4,4,pick,0);await d.open(f.p);assert.equal(f.p.location.x,x+.5);assert.equal(f.p.location.z,z+.5);
+  f.p.location={x:x+18.5,y:-35,z:z+18.5};f.answer(1,1);await d.discoverAt(f.p,{x:x+18,y:-36,z:z+18});f.p.location={x:x+.5,y:-35,z:z+.5};f.answer(5,0);await d.open(f.p);assert.equal(d.active(),true);win();
+ }
+ assert.equal(readDarkRoute(f.world,[0,0]).value.wins,3);
+ f.answer(5,4,4,4,0);await d.open(f.p);assert.equal(f.p.location.x,128.5);assert.equal(f.p.location.z,64.5);f.answer(5,0);await d.open(f.p);assert.equal(d.active(),true);win();assert.equal(readDarkRoute(f.world,[0,0]).value.stage,1);
+ f.answer(5,1);await d.open(f.p);assert.equal(claims.length,1);assert.deepEqual(claims[0].origin,[0,0]);assert.equal(claims[0].stage,0);
+});
+test('a blocked primary branch leaves progress intact and a usable alternate remains reachable',async()=>{
+ const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.y===-36&&at.x===146&&at.z===18?{typeId:'hakkai:moonstone'}:get(at);f.args.generated=at=>!(at.x===64&&at.z===0);f.args.prepare=()=> 'blocked';const d=setupDarkDungeon(f.args);f.answer(0);await d.open(f.p);const before=f.p.getDynamicProperty(DARK_SESSION);
+ f.answer(5,4,0,0);await d.open(f.p);assert.equal(f.p.getDynamicProperty(DARK_SESSION),before);assert.equal(f.props.size,0);
+ f.answer(5,4,4,0,0);await d.open(f.p);assert.equal(f.p.location.x,128.5);assert.equal(f.p.location.z,.5);assert.deepEqual(d.read(f.p).origin,[0,0]);assert.equal(f.props.size,0);
+});
