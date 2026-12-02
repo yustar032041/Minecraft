@@ -545,3 +545,16 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:pos=>f.generator.isGenerated(5,pos),form:async()=>0,claimDiscovery:(p,x,z,t,products,eligible)=>claimDarkDiscovery(p,x,z,t,products,{space:()=>inv,ItemStack:Item,eligible}),report:(...a)=>f.reports.push(a)});
  await dungeon.discoverAt(p,at);assert.equal(readDarkFinds(p),1<<type);assert.equal(data.get('hakkai:dark_find_1618_1618_v1'),1);assert.equal(slots[0].typeId,'hakkai:chronicle_fragment');assert.equal(f.dimension.getBlock(at).typeId,DARK_LANDMARK_TYPES[type]);assert.equal(f.reports.length,0);
 }
+
+// The route objective is generated in the intended neighbouring sector and
+// the actual marker can advance the shared route through its real puzzle.
+{
+ const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {readDarkRoute,routePuzzle}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');
+ const f=fixture(5,105,101),at={x:1682,y:-36,z:1618};f.generator.tick(f.player,20);f.run();const type=DARK_LANDMARK_TYPES.indexOf(f.dimension.getBlock(at).typeId);assert.ok(type>=0);
+ const p=f.player,data=new Map(),answers=[1,routePuzzle(type,0).correct];p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';p.location={x:1682.5,y:-35,z:1618.5};p.getDynamicProperty=k=>data.get(k);p.setDynamicProperty=(k,v)=>v===undefined?data.delete(k):data.set(k,v);
+ data.set(DARK_SESSION,JSON.stringify({v:1,x:1600,z:1600,origin:[1600,1600],depth:1,return:{id:f.dimension.id,x:1600,y:75,z:1600}}));f.world.setDynamicProperty=(k,v)=>v===undefined?f.props.delete(k.replace(/^hakkai:/,'')):f.props.set(k.replace(/^hakkai:/,''),v);
+ const dungeon=setupDarkDungeon({world:f.world,system:f.system,generated:pos=>f.generator.isGenerated(5,pos),form:async()=>answers.shift(),report:(...a)=>f.reports.push(a)});
+ await dungeon.discoverAt(p,at);assert.equal(readDarkRoute(f.world,[1600,1600]).value.scans,1);assert.equal(f.dimension.getBlock(at).typeId,DARK_LANDMARK_TYPES[type]);assert.equal(f.reports.length,0);
+}

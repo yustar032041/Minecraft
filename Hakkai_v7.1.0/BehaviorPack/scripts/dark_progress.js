@@ -1,4 +1,5 @@
 import {inventoryTransaction} from './inventory_exchange.js';
+import {routeTargets} from './dark_expedition.js';
 
 // Personal best records successful dark-room reward claims, not a full party
 // history or proof that the claimant dealt the final blow. Separate from the
@@ -53,6 +54,14 @@ export function claimDarkDiscovery(p,x,z,type,products,deps){
   const raw=p.getDynamicProperty(DARK_FINDS_KEY),finds=readDarkFinds(p);
   return claimUpdates(p,{[key]:1,dark_landmark_types_v1:finds|(1<<type)},products,deps,{['hakkai:'+key]:undefined,[DARK_FINDS_KEY]:raw});
  }catch(err){deps.report?.('闇の遺構の発見',err);return 'error';}
+}
+export function claimDarkRouteReward(p,origin,stage,products,deps){
+ try{
+  if(!routeTargets(origin,stage))throw Error('invalid expedition reward');
+  const key=`dark_route_reward_${origin[0]}_${origin[1]}_${stage}_v1`,full='hakkai:'+key;
+  if(p.getDynamicProperty(full)!==undefined||!deps.eligible?.())throw Error('reward unavailable');
+  return claimUpdates(p,{[key]:1},products,deps,{[full]:undefined});
+ }catch(err){deps.report?.('闇の遠征報酬',err);return 'error';}
 }
 export async function showDarkMuseumRecord(p,{form,eligible,notice=()=>{}}){
  if(!eligible())return;const best=readDarkBest(p),finds=readDarkFinds(p),types=DARK_FIND_TYPES.filter((_,i)=>finds&(1<<i));

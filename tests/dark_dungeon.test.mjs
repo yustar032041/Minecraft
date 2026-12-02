@@ -150,3 +150,54 @@ test('landmark investigation rejects ungenerated, changed, distant and stale tar
 test('actual block event routes generated landmark types to exploration interaction before general handlers',()=>{
  const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const i=s.indexOf('menu(p,p=>darkDungeon.discoverAt(p,at))');assert.ok(i>0);const text=s.slice(i-600,i);for(const x of ["p.isSneaking","b.y===-36","((b.x%64)+64)%64===18","((b.z%64)+64)%64===18","e.itemStack?.typeId===ns+'relic_key'"])assert.ok(text.includes(x),x);assert.ok(i<s.indexOf('menu(p,p=>darkDungeon.openAt(p,at))'));assert.ok(s.includes('claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery'));
 });
+test('friends investigate both branches in either order, defeat guards and unlock the next expedition and personal rewards',async()=>{
+ const {readDarkRoute}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');const {claimDarkRouteReward}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_progress.js');
+ class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
+ const f=fixture(),q=f.player('friend'),items=new Map(),space=p=>{if(!items.has(p.id))items.set(p.id,Array(4));const a=items.get(p.id);return {size:4,getItem:i=>a[i]?.clone(),setItem(i,v){a[i]=v?.clone()}}};
+ const get=f.dimension.getBlock;f.dimension.getBlock=at=>at.y===-36&&((at.x%64)+64)%64===18&&((at.z%64)+64)%64===18?{typeId:'hakkai:moonstone'}:get(at);
+ f.args.claimRoute=(p,o,stage,products,eligible)=>claimDarkRouteReward(p,o,stage,products,{space,ItemStack:Item,eligible});const dungeon=setupDarkDungeon(f.args);
+ const enter=async p=>{f.answer(0);await dungeon.open(p)},marker=async(p,x,z,...answers)=>{p.location={x:x+.5,y:-35,z:z+.5};f.answer(...answers);await dungeon.openAt(p,{x,y:-36,z})},scan=async(p,x,z,...answers)=>{p.location={x:x+.5,y:-35,z:z+.5};f.answer(...answers);await dungeon.discoverAt(p,{x,y:-36,z})};
+ const win=()=>{const end=f.system.currentTick+1000;for(let t=f.system.currentTick+10;t<end&&dungeon.active();t+=10){f.system.currentTick=t;dungeon.tick(t);for(const e of f.enemies.filter(x=>x.isValid)){dungeon.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(dungeon.active(),false);};
+ await enter(f.p);await enter(q);
+ // No branch can fight before investigation, and the convergence is locked.
+ await marker(f.p,64,64,5,0);assert.equal(dungeon.active(),false);await marker(f.p,64,0,5,0);assert.equal(dungeon.active(),false);
+ await scan(q,18,82,1,0);assert.equal(readDarkRoute(f.world,[0,0]).value.scans,0); // wrong answer
+ await scan(q,18,82,1,1);assert.equal(readDarkRoute(f.world,[0,0]).value.scans,2);
+ await marker(f.p,0,64,5,0);assert.equal(dungeon.active(),true);win();assert.equal(readDarkRoute(f.world,[0,0]).value.wins,2);
+ await scan(f.p,82,18,1,1);await marker(q,64,0,5,0);assert.equal(dungeon.active(),true);win();assert.equal(readDarkRoute(f.world,[0,0]).value.wins,3);
+ await marker(f.p,64,64,5,0);assert.equal(dungeon.active(),true);win();assert.equal(readDarkRoute(f.world,[0,0]).value.stage,1);assert.ok(f.enemies.some(e=>e.typeId==='minecraft:vindicator'));
+ await marker(f.p,64,64,5,1);await marker(q,64,64,5,1);assert.equal(items.get(f.p.id)[0].amount,2);assert.equal(items.get(q.id)[0].amount,2);await marker(q,64,64,5,1);assert.equal(items.get(q.id)[0].amount,2);
+ // Next cycle uses a new large two-branch route rather than ending at a room.
+ await scan(f.p,146,82,1,1);await marker(f.p,128,64,5,0);win();await scan(q,82,146,1,1);await marker(q,64,128,5,0);win();await marker(f.p,128,128,5,0);win();assert.equal(readDarkRoute(f.world,[0,0]).value.stage,2);
+ await marker(f.p,128,128,5,1);assert.equal(items.get(f.p.id)[0].amount,4);await marker(q,64,64,5,1);assert.equal(items.get(q.id)[0].amount,2);
+});
+test('route decoding cancels when session, marker or shared progress changes during the question',async()=>{
+ const {readDarkRoute}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');
+ for(const why of ['moved','block','record','session']){
+  const f=fixture();const get=f.dimension.getBlock;let marker='minecraft:chiseled_deepslate',n=0;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:marker}:get(at);const dungeon=setupDarkDungeon(f.args);f.answer(0);await dungeon.open(f.p);f.p.location={x:82.5,y:-35,z:18.5};
+  f.args.form=async()=>{n++;if(n===1)return 1;if(why==='moved')f.p.location.x=200;if(why==='block')marker='minecraft:stone';if(why==='session')f.p.data.delete(DARK_SESSION);if(why==='record')f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:0,scans:2,wins:0}));return 0};
+  // The controller captured the old form at setup, so rebuild with the hook.
+  const hooked=setupDarkDungeon(f.args);await hooked.discoverAt(f.p,{x:82,y:-36,z:18});assert.equal(readDarkRoute(f.world,[0,0]).value.scans,why==='record'?2:0,why);
+ }
+});
+test('interrupted or stale expedition fights cannot complete a branch and leave no tracked enemy',async()=>{
+ for(const why of ['missing-enemy','record-changed','corrupt']){
+  const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});
+  f.p.location={x:64.5,y:-35,z:.5};f.answer(5,0);await f.dungeon.openAt(f.p,{x:64,y:-36,z:0});assert.equal(f.dungeon.active(),true);f.tick(60);assert.equal(f.enemies.length,1);
+  if(why==='missing-enemy')f.enemies[0].isValid=false;if(why==='record-changed')f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:1,scans:0,wins:0}));if(why==='corrupt')f.props.set('hakkai:dark_route_0_0_v1','bad');f.tick(70);assert.equal(f.dungeon.active(),false,why);assert.equal(f.enemies[0].isValid,false);if(why==='missing-enemy')assert.equal(JSON.parse(f.props.get('hakkai:dark_route_0_0_v1')).wins,0);
+ }
+});
+test('quest victory does not persist if the only participant leaves while progress is written',async()=>{
+ const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});
+ f.p.location={x:64.5,y:-35,z:.5};f.answer(5,0);await f.dungeon.openAt(f.p,{x:64,y:-36,z:0});const original=f.world.setDynamicProperty.bind(f.world);f.world.setDynamicProperty=(k,v)=>{original(k,v);if(k==='hakkai:dark_route_0_0_v1'&&v&&JSON.parse(v).wins===1)f.p.isValid=false};
+ f.win();assert.equal(JSON.parse(f.props.get('hakkai:dark_route_0_0_v1')).wins,0);assert.equal(f.enemies.filter(e=>e.isValid).length,0);
+});
+test('waypoint menu rejects a changed entry origin even when position and danger remain the same',async()=>{
+ const f=fixture();await f.enter();f.args.form=async()=>{const changed=JSON.parse(f.p.data.get(DARK_SESSION));changed.origin=[64,0];f.p.data.set(DARK_SESSION,JSON.stringify(changed));return 0};const d=setupDarkDungeon(f.args);await d.open(f.p);assert.equal(d.active(),false);assert.equal(f.enemies.length,0);
+});
+test('native audience lookup failure or changed battle conditions never leave a phantom battle',async()=>{
+ for(const why of ['throw','difficulty','session']){const f=fixture();await f.enter();const original=f.dimension.getPlayers;let triggered=false;f.dimension.getPlayers=q=>{if(!triggered&&q?.maxDistance===24){triggered=true;if(why==='throw')throw Error('query');if(why==='difficulty')f.setPeaceful(true);if(why==='session')f.p.data.delete(DARK_SESSION);}return original(q)};await f.challenge();assert.equal(triggered,true);assert.equal(f.dungeon.active(),false,why);assert.equal(f.enemies.length,0);}
+});
+test('malformed route records during landmark decoding are caught and reported',async()=>{
+ const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.props.set('hakkai:dark_route_0_0_v1','invalid');f.p.location={x:82.5,y:-35,z:18.5};f.answer(1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});assert.ok(f.reports.length);assert.equal(f.dungeon.active(),false);
+});
