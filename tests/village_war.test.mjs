@@ -354,3 +354,10 @@ test('village war ship crew: two archers aboard, replaced when lost, at most six
  war.onLoad(stray);assert.equal(stray.isValid,false);
  assert.ok(CREW_INTERVAL>=20);
 });
+test('the kingdom defence policy adds one fort level during the battle without being saved as village forts',()=>{
+ const f=fixture();f.war=setupVillageWar({...f.args,fortBonus:t=>t===f.town||t.key===f.town.key?1:0});f.tick=t=>{f.system.currentTick=t;f.war.tick(t)};
+ f.town.data.warFort=2;f.war.start(f.town,f.p);f.tick(600);const e=f.enemies[0];e.location={x:0,y:80,z:1};let t=610;
+ for(let i=0;i<7;i++){const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t);f.tick(t+40);assert.equal(b.typeId,i<6?'minecraft:air':'minecraft:oak_planks',`breach ${i}`);t+=160;}
+ f.v.isValid=false;f.tick(t);f.tick(t+10);assert.equal(f.read().warLast.broken,6,'same as fort 3');assert.equal(f.read().warFort,1);assert.equal(f.read().goods,39);
+ const g=fixture();g.war=setupVillageWar({...g.args,fortBonus:()=>{throw Error('broken')}});assert.equal(g.war.start(g.town,g.p),true,'a failing bonus never blocks the war');
+});

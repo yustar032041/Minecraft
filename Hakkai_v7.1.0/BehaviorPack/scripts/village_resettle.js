@@ -15,8 +15,10 @@
 // is given a free bed (needs more beds than villagers, like births) and a
 // job: a free vanilla workstation of the village (its profession is set and
 // it walks to the workstation, then to its bed) or, with none free, a village
-// role (守り手/手当て係/物資係). Newcomers are new individuals: names, trades
-// and items of the fallen are not restored.
+// role (守り手/手当て係/物資係, or the kingdom policy's preference).
+// Kingdom migrants (`kingdomMigrants`, kingdom_state.js) arrive the same way
+// after war newcomers. Newcomers are new individuals: names, trades and items
+// of the fallen are not restored.
 //
 // The ledger is written before the world (a crash can lose a block or a
 // newcomer, never duplicate one). Not transactional.
@@ -44,14 +46,15 @@ export function readRebuild(data){
  const damage=Array.isArray(data?.warDamage)?data.warDamage.filter(x=>x&&typeof x.type==='string'&&['x','y','z'].every(k=>Number.isSafeInteger(x[k]))):[];
  const newcomers=Number.isSafeInteger(data?.warNewcomers)?Math.max(0,Math.min(NEWCOMER_MAX,data.warNewcomers)):0;
  const goods=Number.isFinite(data?.goods)?Math.max(0,Math.floor(data.goods)):0;
- return {damage,newcomers,goods,rebuilt:Number.isSafeInteger(data?.warRebuilt)?data.warRebuilt:0,arrived:Number.isSafeInteger(data?.warArrived)?data.warArrived:0};
+ const migrants=Number.isSafeInteger(data?.kingdomMigrants)?Math.max(0,Math.min(2,data.kingdomMigrants)):0;
+ return {damage,newcomers,migrants,goods,rebuilt:Number.isSafeInteger(data?.warRebuilt)?data.warRebuilt:0,arrived:Number.isSafeInteger(data?.warArrived)?data.warArrived:0};
 }
 
 // Choose a newcomer's bed and job from the village's scanned sites.
 // beds: bed block cells (two per bed); works: [{x,y,z,id}] workstations;
 // villagers: loaded citizens; reserved: bed keys already promised;
 // pendingJobs: variants promised to walking newcomers.
-export function planNewcomer({beds=[],works=[],villagers=[],reserved=new Set(),pendingJobs=[],bell,professionOf=variantOf,roleOf=()=>undefined}){
+export function planNewcomer({beds=[],works=[],villagers=[],reserved=new Set(),pendingJobs=[],bell,professionOf=variantOf,roleOf=()=>undefined,prefer}){
  const capacity=Math.ceil(beds.length/2);
  if(villagers.length>=capacity)return {reason:'beds'};
  const taken=[...reserved].map(k=>k.split(',').map(Number));
@@ -69,7 +72,7 @@ export function planNewcomer({beds=[],works=[],villagers=[],reserved=new Set(),p
  }
  if(!job){
   const roles=new Map();for(const v of villagers){const r=roleOf(v);if(r)roles.set(r,(roles.get(r)??0)+1);}
-  const role=(roles.get('guard')??0)<2?'guard':(roles.get('healer')??0)<1?'healer':'artisan';
+  const role=JOBS[prefer]&&prefer!=='builder'?prefer:(roles.get('guard')??0)<2?'guard':(roles.get('healer')??0)<1?'healer':'artisan';
   job={role,name:JOBS[role]};
  }
  return {bed:{x:bed.x,y:bed.y,z:bed.z},job};
@@ -81,7 +84,7 @@ export function planNewcomer({beds=[],works=[],villagers=[],reserved=new Set(),p
 // homes(t): {beds,works} scanned sites, or undefined while unknown.
 // settle(e,role): give a village role. roleOf(e): its village role.
 export function createVillageResettle({now,record,save,resolve,citizens,walk,busy=()=>false,tell=()=>{},spawnNewcomer=()=>undefined,daytime=()=>true,report=()=>{},
- homes=()=>undefined,settle=()=>false,roleOf=()=>undefined,professionOf=variantOf,typeAt}){
+ homes=()=>undefined,settle=()=>false,roleOf=()=>undefined,professionOf=variantOf,typeAt,preferRole=()=>undefined,claimed=()=>new Set()}){
  const towns=new Map();
  const blockType=typeAt??((d,x,y,z)=>{const p={x,y,z};if(!d.isChunkLoaded(p))return undefined;return d.getBlock(p)?.typeId;});
  function track(t){if(!t?.key||!t.d||!t.l)return;const s=towns.get(t.key);if(s){s.t=t;s.seen=now();return;}if(towns.size>=8)return;towns.set(t.key,{t,seen:now(),skip:new Map(),rebuilt:0,walkers:new Map(),lastNewcomer:-Infinity});}
@@ -98,7 +101,7 @@ export function createVillageResettle({now,record,save,resolve,citizens,walk,bus
  function push(e,route){const dir=routeStep(route,e.location);if(!dir)return false;try{walk(e,dir.dx,dir.dz,dir.up);}catch{}return true;}
 
  function candidates(s,target){
-  const busyIds=new Set(s.walkers.keys());
+  const busyIds=new Set([...s.walkers.keys(),...claimed()]);
   return (citizens(s.t)??[]).filter(e=>e?.isValid&&adult(e)&&!busyIds.has(e.id)).sort((a,b)=>flat(a.location,target)-flat(b.location,target)).slice(0,WORKER_TRIES);
  }
  function place(s,target){
@@ -173,16 +176,19 @@ export function createVillageResettle({now,record,save,resolve,citizens,walk,bus
  }
  function newcomerStep(s,t){
   const tt=s.t,data=record(tt),r=readRebuild(data);
-  if(!r.newcomers||t-s.lastNewcomer<NEWCOMER_INTERVAL||!daytime())return;
+  const total=r.newcomers+r.migrants;
+  if(!total||t-s.lastNewcomer<NEWCOMER_INTERVAL||!daytime())return;
   const people=citizens(tt)??[];
   if(people.length>=VILLAGE_CAP)return;
   const site=homes(tt);if(!site)return;
-  const plan=planNewcomer({beds:site.beds??[],works:site.works??[],villagers:people,reserved:reservedBeds(s,people),pendingJobs:[...s.walkers.values()].map(n=>n.job?.variant).filter(Number.isInteger),bell:tt.l,professionOf,roleOf});
+  const plan=planNewcomer({beds:site.beds??[],works:site.works??[],villagers:people,reserved:reservedBeds(s,people),pendingJobs:[...s.walkers.values()].map(n=>n.job?.variant).filter(Number.isInteger),bell:tt.l,professionOf,roleOf,prefer:preferRole(tt)});
   if(!plan.bed){if(!s.noBed){s.noBed=true;tell(tt,'§e空いているベッドが無いため、新しい住民は村の外で待っています（ベッドを置くと来ます）');}return;}
   s.noBed=false;
   if(r.goods<NEWCOMER_COST){if(!s.poorNew){s.poorNew=true;tell(tt,`§e村の備蓄が足りず、新しい住民を迎えられません（1人に備蓄${NEWCOMER_COST}）`);}return;}
   s.poorNew=false;s.lastNewcomer=t;
-  const next={...data,goods:r.goods-NEWCOMER_COST,warNewcomers:r.newcomers-1,warArrived:r.arrived+1};
+  // War newcomers first, then kingdom migrants.
+  const war=r.newcomers>0;
+  const next={...data,goods:r.goods-NEWCOMER_COST,...(war?{warNewcomers:r.newcomers-1,warArrived:r.arrived+1}:{kingdomMigrants:r.migrants-1,kingdomArrived:(Number.isSafeInteger(data.kingdomArrived)?data.kingdomArrived:0)+1})};
   save(tt,next);
   let e;try{e=spawnNewcomer(tt);}catch(err){report('新しい住民',err);e=undefined;}
   if(!e?.isValid){try{if(JSON.stringify(record(tt))===JSON.stringify(next))save(tt,data);}catch{}s.lastNewcomer=t-NEWCOMER_INTERVAL+200;return;}
@@ -192,7 +198,7 @@ export function createVillageResettle({now,record,save,resolve,citizens,walk,bus
   const legs=[...(job.at?[{at:job.at,r:2}]:[]),{at:plan.bed,r:1.8}];
   s.walkers.set(e.id,{entity:e,bed:plan.bed,job,legs,until:t+WALK_TICKS,tries:0});
   const place=job.at?`ベッドと作業場`:`ベッド`;
-  tell(tt,`§a新しい住民（${job.name}）が村にやって来ました。${place}を用意しました（${r.newcomers-1?`あと${r.newcomers-1}人・`:''}備蓄-${NEWCOMER_COST}）`);
+  tell(tt,`§a新しい住民（${job.name}）が${war?'村にやって来ました':'国の呼びかけで移住して来ました'}。${place}を用意しました（${total-1?`あと${total-1}人・`:''}備蓄-${NEWCOMER_COST}）`);
  }
  // Every 10 ticks: set the promised profession and plan the next leg.
  function walkerStep(s,n,t){
@@ -232,10 +238,11 @@ export function createVillageResettle({now,record,save,resolve,citizens,walk,bus
     s.worker=undefined;
     if(s.started){s.started=false;if(s.rebuilt)tell(tt,`§a村人が再建を終えました（${s.rebuilt}箇所・備蓄-${s.rebuilt*REBUILD_COST}）`);s.rebuilt=0;}
     newcomerStep(s,t);
-    if(!r.damage.length&&!r.newcomers&&!s.walkers.size&&t-s.lastNewcomer>NEWCOMER_INTERVAL)towns.delete(k);
+    if(!r.damage.length&&!r.newcomers&&!r.migrants&&!s.walkers.size&&t-s.lastNewcomer>NEWCOMER_INTERVAL)towns.delete(k);
    }catch(err){report('村の再建',err);}
   }
  }
  function status(t){const s=towns.get(t?.key);if(!s)return undefined;return {working:!!s.worker,rebuilt:s.rebuilt,poor:!!s.poor,walkers:s.walkers.size,route:s.worker?.route?.path.length};}
- return {track,tick,status,towns};
+ const claimedIds=()=>{const out=new Set();for(const s of towns.values()){if(s.worker?.entity)out.add(s.worker.entity.id);for(const id of s.walkers.keys())out.add(id);}return out;};
+ return {track,tick,status,towns,claimed:claimedIds};
 }

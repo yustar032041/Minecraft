@@ -41,6 +41,10 @@ import { setupVillagePandemic } from './village_pandemic.js';
 import { setupFrontline } from './village_frontline.js';
 import { setupTerritoryWar, territorySummary, territoryCenter, bordering, territoryIndustry } from './territory_war.js';
 import { createVillageResettle } from './village_resettle.js';
+import { readKingdomCharter } from './kingdom_charter.js';
+import { readKingdomState, writeKingdomState, recordCensus, makeCensus, settleDays, memberOf, kingdomIndustryTier, preferredRole } from './kingdom_state.js';
+import { createKingdomWorks } from './kingdom_works.js';
+import { kingdomManage } from './kingdom_manage.js';
 import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, bossCleared, industryTier } from './nine_world_war.js';
 import { setupWarFirearms, WAR_GUNS } from './war_firearms.js';
 import { warReportMenu } from './war_report.js';
@@ -5453,9 +5457,9 @@ async function townWarMenu(p,t){
  const confirm=await form(p,'§4本当に戦争を始めますか？',`§c${WAR_FACTIONS[faction]}（難度${options.tier}）が30秒後に3陣で襲来し、10分以内に撃退できなければ敗北です。村人は実際に死亡・変化します。mobGriefing有効なら敵は木材・石材・柵・壁を最大${maxBreak}ブロック直接破壊します（防衛準備で減少）。プレイヤーの建築も壊れます。チェストや機械は直接対象外ですが、周辺被害は防げません。修復は限定的で、失った村人や品は戻りません。バックアップと全員の了承が必要です。`,[['§4了承して開始'],['§8戻る']]);
  if(confirm===0&&near()){if(world.getDynamicProperty(ns+t.key)!==confirmedRecord)return notice(p,'§e村の状況が変わりました。台帳を開き直してください');villageWar.start(t,p,options);}
 }
-async function kingdomNameInput(p){
+async function kingdomNameInput(p,title='国名を入力',label='国名（1〜16文字）',example='例：風見の国'){
  try{
-  const f=new ModalFormData().title('国名を入力').textField('国名（1〜16文字）','例：風見の国');
+  const f=new ModalFormData().title(title).textField(label,example);
   for(let i=0;i<3&&p.isValid;i++){
    const r=await f.show(p);if(!r.canceled)return typeof r.formValues?.[0]==='string'?r.formValues[0]:undefined;
    if(r.cancelationReason!==FormCancelationReason.UserBusy)return;await timed(()=>{},10);
@@ -5480,7 +5484,7 @@ ${info.work+2400>world.getAbsoluteTime()?'工場出荷あり':'工場出荷が�
  if(ix===4)return townOrder(p,t);
  if(ix===5)return townDevelopment(p,t);
  if(ix===6+(t.factoryVillage?1:0)+(/^hakkai:realm_[0-7]$/.test(t.d.id)?1:0))return townWarMenu(p,t);
- if(ix===7+(t.factoryVillage?1:0)+(/^hakkai:realm_[0-7]$/.test(t.d.id)?1:0))return kingdomMenu(p,t,{world,form,nameInput:kingdomNameInput,near,townRecord,townScore,war:nineWorldWar,openDevelopment:townDevelopment,openRebuild:rebuildMenu,openWar:nineWorldWarMenu,openLife:villageLifeMenu,openPandemic:(p,t)=>villagePandemic.open(p,t),openMuseum:(p,t)=>kingdomMuseum.openAtBell(p,t),openMerchant:(p,t)=>merchantVisit.openAtBell(p,t),trade:townTrade,notice,report});
+ if(ix===7+(t.factoryVillage?1:0)+(/^hakkai:realm_[0-7]$/.test(t.d.id)?1:0))return kingdomMenu(p,t,{world,form,nameInput:kingdomNameInput,near,townRecord,townScore,war:nineWorldWar,openDevelopment:townDevelopment,openRebuild:rebuildMenu,openWar:nineWorldWarMenu,openLife:villageLifeMenu,openPandemic:(p,t)=>villagePandemic.open(p,t),openMuseum:(p,t)=>kingdomMuseum.openAtBell(p,t),openMerchant:(p,t)=>merchantVisit.openAtBell(p,t),openManage:kingdomManageOpen,isMember:kingdomIsMember,trade:townTrade,notice,report});
  if(ix===(t.factoryVillage?7:6)&&/^hakkai:realm_[0-7]$/.test(t.d.id))return villageLifeMenu(p,t);
  if(ix===6&&t.factoryVillage)return simple(p,'風車村の暮らしと約束','風は皆で分けるもの。粉砕係と製材係は朝から工房へ向かい、畑守は作物へ、灯守は鐘の周りへ向かいます。\n\n朝〜昼の作業時間に、担当の大人が対応する機械から6ブロック以内にいて、実際の加工が成功すると、通常の生産分に加えて備蓄が1増えます。機械の材料は村人が運ぶわけではありません。備蓄は日々の暮らしや発展・祭りを支えます。');
  const data=townRecord(t),today=seasonDay(),seasonIndex=seasons.indexOf(era());
@@ -5499,7 +5503,7 @@ function freshWarTown(t){
  if(!t)throw Error('village unavailable');const raw=world.getDynamicProperty(ns+t.key);if(raw===undefined)return townRecord(t);
  const data=JSON.parse(String(raw));if(!data||!Number.isFinite(data.goods))throw Error('invalid village ledger');t.data=data;const current=townCache.get(t.key);if(current)current.data=data;return data;
 }
-const villageWar=setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}});
+const villageWar=setupVillageWar({world,system,townRecord,townSave,safeNear,fortBonus:t=>{const s=kingdomStateNow();return s&&s.policy==='defense'&&memberOf(s,t.key)?1:0;},notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}});
 const villageOutpost=setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const villageFront=setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const villageTerritory=setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet});
@@ -6194,7 +6198,7 @@ function vesselSystems(){
 // Realm armies: their territory-war holdings.
 function warFleetTier(faction,t,planTier=0){
  const ledger=f=>{try{return nineWorldWar.load()?nineWorldWar.factionTier(f):0;}catch{return 0;}};
- if(faction==='alliance'){const data=t?townRecord(t):undefined,workshop=BLUEPRINTS.findIndex(b=>b.id==='factory');return Math.max(ledger('alliance'),t?.factoryVillage?3:workshop>=0&&(Number(data?.builderCredits)&(1<<workshop))?2:0);}
+ if(faction==='alliance'){const data=t?townRecord(t):undefined,workshop=BLUEPRINTS.findIndex(b=>b.id==='factory');let realm=0;try{const s=kingdomStateNow();if(s&&t&&memberOf(s,t.key))realm=kingdomIndustryTier(s,seasonDay());}catch{}return Math.max(ledger('alliance'),realm,t?.factoryVillage?3:workshop>=0&&(Number(data?.builderCredits)&(1<<workshop))?2:0);}
  if(faction==='raiders'||faction==='mixed')return Math.max(planTier|0,ledger('raiders'));
  if(/^realm_[0-7]$/.test(faction))try{const m=villageTerritory.load();if(m?.factions.includes(faction))return territoryIndustry(m.owners.filter(o=>m.factions[o]===faction).length);}catch{}
  return 0;
@@ -6228,10 +6232,79 @@ function villageResettleSystem(){
  const tell=(t,msg)=>{try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}};
  const rebuild=createVillageResettle({now:()=>system.currentTick,record:t=>{refreshTown(t);return townRecord(t);},save:townSave,resolve:id=>BlockPermutation.resolve(id),citizens,walk:routeWalk,homes:t=>t.scanned?{beds:t.sites.shelter??[],works:t.sites.work??[]}:undefined,
   settle:(e,role)=>assignSettlementRole(e,role,undefined),roleOf:e=>villagerJob(e,world),
+  preferRole:t=>{const s=kingdomStateNow();return s&&memberOf(s,t.key)?preferredRole(s):undefined;},claimed:()=>kingdomWorksCache?.claimed()??new Set(),
   busy:t=>villageWar.activeTown()?.key===t.key,tell,spawnNewcomer,daytime:()=>{const n=world.getTimeOfDay();return n<12000;},report});
  system.runInterval(()=>{try{rebuild.tick();}catch(err){report('村の再建',err);}
-  if(system.currentTick%200===0)try{for(const p of world.getAllPlayers()){if(!p.isValid)continue;const t=townNear(p.dimension,p.location);if(!t)continue;const d=townRecord(t);if((Array.isArray(d.warDamage)&&d.warDamage.length)||d.warNewcomers>0)rebuild.track(t);}}catch(err){report('村の再建',err);}},1);
+  if(system.currentTick%200===0)try{for(const p of world.getAllPlayers()){if(!p.isValid)continue;const t=townNear(p.dimension,p.location);if(!t)continue;const d=townRecord(t);if((Array.isArray(d.warDamage)&&d.warDamage.length)||d.warNewcomers>0||d.kingdomMigrants>0)rebuild.track(t);}}catch(err){report('村の再建',err);}},1);
  return villageResettleCache=rebuild;
+}
+// ---------- Kingdom management (kingdom_state/works/manage.js) ----------
+function kingdomCharterNow(){try{return readKingdomCharter(world).value;}catch{return undefined;}}
+function kingdomStateNow(){const c=kingdomCharterNow();return c?readKingdomState(world,c):undefined;}
+function kingdomSave(s){writeKingdomState(world,s);}
+function kingdomIsMember(t){try{const s=kingdomStateNow();return Boolean(s&&memberOf(s,t.key));}catch{return false;}}
+// Member village ledgers are read/written directly, loaded or not.
+function memberLedger(m){
+ const raw=world.getDynamicProperty(ns+m.key);if(raw===undefined)return {goods:0,work:-50000,birth:-20,upkeep:seasonDay(),level:0};
+ const data=JSON.parse(String(raw));if(!data||!Number.isFinite(data.goods))throw Error('invalid village ledger');return data;
+}
+function memberLedgerWrite(m,data){property(world,m.key,JSON.stringify(data));const c=townCache.get(m.key);if(c)c.data=data;}
+function memberTown(m){try{const d=world.getDimension(m.dim),l={x:m.x,y:m.y,z:m.z};if(!d.isChunkLoaded(l))return;return townGet(d,l);}catch{return undefined;}}
+function villageCitizens(t){return t.d.getEntities({families:['villager'],location:t.l,maxDistance:t.factoryVillage?60:24,closest:64}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));}
+function villageTell(t,msg){try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}}
+// Census of loaded member villages with a player nearby (live observation).
+function kingdomCensus(s){
+ const day=seasonDay();let changed=false;
+ for(const m of s.members){
+  const t=memberTown(m);if(!t)continue;
+  try{
+   if(!t.d.getPlayers({location:t.l,maxDistance:96}).length)continue;
+   if(!['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId))continue;
+   const prev=s.census[m.key],sites=t.scanned?t.sites:undefined,data=townRecord(t);
+   const villagers=villageCitizens(t).map(e=>{let variant=0,baby=false;try{variant=e.getComponent('minecraft:variant')?.value??0;baby=Boolean(e.getComponent('minecraft:is_baby'));}catch{}return {variant,role:villagerJob(e,world),baby};});
+   recordCensus(s,m.key,makeCensus({villagers,beds:sites?Math.ceil((sites.shelter?.length??0)/2):prev?.beds??0,works:sites?(sites.work?.length??0):prev?.works??0,machines:sites?(sites.machine?.length??0):prev?.machines??0,crops:sites?(sites.crop?.length??0):prev?.crops??0,level:data.level,goods:data.goods,day,tick:system.currentTick}));
+   changed=true;
+  }catch(err){report('国勢調査',err);}
+ }
+ return changed;
+}
+function kingdomTerritoryText(){
+ let map;try{map=villageTerritory.load();}catch{return '領土戦：記録を読めません';}
+ if(!map)return '領土戦：未設定（村の戦争と復興の画面から始められます）';
+ return `領土戦（${map.enabled?'稼働':'停止'}・${map.phase==='battle'?'交戦中':'待機中'}）\n${territorySummary(map)}`;
+}
+function kingdomWarText(){
+ try{const a=nineWorldWar.load();if(!a)return '九世界戦争：未開始';
+  return `九世界戦争（${a.enabled?'稼働':'停止'}）\n`+a.worlds.map((w,n)=>`${WORLD_WAR_NAMES[n]??`第${n+1}戦域`}：同盟${w.owners.filter(o=>w.factions[o]==='alliance').length}/${w.owners.length}区画`).join('\n');
+ }catch{return '九世界戦争：記録を読めません';}
+}
+let kingdomWorksCache,kingdomSystemStarted=false;
+function kingdomWorksSystem(){
+ return kingdomWorksCache??=createKingdomWorks({now:()=>system.currentTick,getState:kingdomStateNow,saveState:kingdomSave,townOf:memberTown,citizens:villageCitizens,walk:routeWalk,
+  resolve:(id,states)=>BlockPermutation.resolve(id,states),tell:villageTell,report,claimed:()=>villageResettleCache?.claimed()??new Set()});
+}
+function kingdomSystem(){
+ if(kingdomSystemStarted)return;kingdomSystemStarted=true;const works=kingdomWorksSystem();
+ system.runInterval(()=>{
+  try{works.tick();}catch(err){report('国の建設',err);}
+  if(system.currentTick%200!==7)return;
+  try{
+   const s=kingdomStateNow();if(!s)return;
+   const census=kingdomCensus(s),before=s.day,r=settleDays(s,seasonDay(),{readLedger:memberLedger,writeLedger:memberLedgerWrite,report});
+   if(census||r.days)kingdomSave(s);
+   if(r.days&&before>=0&&r.report.length){
+    const made=r.report.reduce((a,x)=>a+x.total,0),tax=r.report.reduce((a,x)=>a+x.tax,0),mig=r.report.reduce((a,x)=>a+x.migrant,0),c=kingdomCharterNow();
+    const msg=`§6${c?.name??'国'}の${r.days>1?`${r.days}日分の`:''}生産：+${made}（国庫へ${tax}）${mig?`・移住希望${mig}人`:''}`;
+    for(const m of s.members){const t=memberTown(m);if(t)villageTell(t,msg);}
+   }
+  }catch(err){report('国の経営',err);}
+ },1);
+}
+function kingdomManageOpen(p,t,charter){
+ const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<(t.factoryVillage?60:24)&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
+ return kingdomManage(p,t,{world,form,nameInput:q=>kingdomNameInput(q,'村の名前を入力','村の名前（1〜16文字）','例：東の港村'),charter,
+  getState:()=>{const s=kingdomStateNow();if(!s)throw Error('kingdom unavailable');return s;},saveState:kingdomSave,near,readLedger:memberLedger,writeLedger:memberLedgerWrite,
+  today:seasonDay,works:kingdomWorksSystem(),territoryText:kingdomTerritoryText,warText:kingdomWarText,notice,report});
 }
 // Ship cannon block: faces where the placer looks; sneak-touch turns it,
 // touch shows its ammunition. It fires on its own (see vessel_cannon.js).
@@ -7213,5 +7286,5 @@ safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===VESSEL
 safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(!p?.isValid)return;const v=vesselSystems().voyage.voyageOf(t),ship=vesselSystems().fleet.shipOfEntity(t);
  if(ship){if(![GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode()))warShipTouch(p,ship,v?.parts.some(x=>x.id===ns+'vessel_helm'&&x.entityId===t.id));return;}
  menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
-system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}try{villageResettleSystem();}catch(err){report('村の再建',err);}},1);
+system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}try{villageResettleSystem();}catch(err){report('村の再建',err);}try{kingdomSystem();}catch(err){report('国の経営',err);}},1);
 safeSub('world','before','playerBreakBlock',e=>{try{const fleet=vesselSystemsCache?.fleet,ship=fleet?.breakCheck(e.block.dimension,e.block);if(!ship)return;e.cancel=true;const p=e.player;system.run(()=>{try{if(fleet.strike(ship,p))notice(p,`§6${fleet.label(ship)}に打撃！`);else notice(p,'§e味方の軍船は壊せません');}catch{}});}catch{}});

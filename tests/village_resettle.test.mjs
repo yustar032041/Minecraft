@@ -148,3 +148,26 @@ test('newcomers need a free bed and village stock; unknown sites wait; a failed 
  sys.track(g.town);for(let i=0;i<40;i++)sys.tick();
  assert.equal(ledger.goods,10);assert.equal(ledger.warNewcomers,1);
 });
+
+test('kingdom migrants arrive after war newcomers, as new villagers, and follow the kingdom policy role',()=>{
+ const homes={beds:[{x:3,y:64,z:3},{x:4,y:64,z:3},{x:6,y:64,z:3},{x:7,y:64,z:3}],works:[]};
+ const f=fixture({goods:30,homes});f.villager(0,0);
+ const raw=f.ledger();raw.kingdomMigrants=1;
+ f.sys.track(f.town);f.run(30);
+ assert.equal(f.spawned.length,1);assert.equal(f.ledger().kingdomMigrants,0);assert.equal(f.ledger().kingdomArrived,1);assert.equal(f.ledger().goods,30-NEWCOMER_COST);
+ assert.ok(f.messages.some(m=>m.includes('国の呼びかけで移住して来ました')));
+ assert.equal(readRebuild({kingdomMigrants:9}).migrants,2);assert.equal(readRebuild({kingdomMigrants:'x'}).migrants,0);
+ // Policy preference overrides the default guard-first order; builder is never forced.
+ const beds=[{x:1,y:64,z:1},{x:2,y:64,z:1}];
+ assert.equal(planNewcomer({beds,works:[],villagers:[],bell:{x:0,y:64,z:0},prefer:'artisan'}).job.role,'artisan');
+ assert.equal(planNewcomer({beds,works:[],villagers:[],bell:{x:0,y:64,z:0},prefer:'builder'}).job.role,'guard');
+ assert.equal(planNewcomer({beds,works:[{x:5,y:64,z:5,id:'minecraft:lectern'}],villagers:[],bell:{x:0,y:64,z:0},prefer:'guard'}).job.variant,5,'a free workstation still comes first');
+});
+
+test('villagers working on kingdom construction are not taken for rebuilding, and rebuild workers are reported as claimed',()=>{
+ const f=fixture({goods:20,damage:[{x:2,y:64,z:0,type:'minecraft:oak_planks'}]});
+ const a=f.villager(1,0),b=f.villager(1,1);
+ const sys=createVillageResettle({now:(()=>{let t=0;return ()=>++t;})(),record:()=>JSON.parse(JSON.stringify(f.ledger())),save:()=>{},resolve:id=>({id}),citizens:()=>[a,b],walk:()=>true,claimed:()=>new Set([a.id])});
+ sys.track(f.town);for(let i=0;i<30;i++)sys.tick();
+ const claimed=sys.claimed();assert.ok(!claimed.has(a.id));assert.ok(claimed.has(b.id));
+});

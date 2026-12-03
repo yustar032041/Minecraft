@@ -47,7 +47,8 @@ const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 // fleet(): optional war-fleet hooks {deckSpot(battleId,side),enlist(entity,ship)}.
 // fleetTier(faction,town,planTier): industry tier (0..4) of a side for ships.
 // finished(town,end): called after a battle result is saved.
-export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{}}){
+// fortBonus(town): extra defences (0..) from the kingdom policy.
+export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{},fortBonus=()=>0}){
  const fl=()=>{try{return typeof fleet==='function'?fleet():fleet;}catch{return undefined;}};
  let battle,spawning=false;const orphans=new Map();
  function removeOrphan(e){
@@ -91,7 +92,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    const baseDamage=readDamage(old,t).length;
    const id=serial+1;world.setDynamicProperty(SERIAL,id);
    save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier}});
-   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit(old.warFort),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
+   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit((Number.isSafeInteger(old.warFort)?old.warFort:0)+(()=>{try{const n=fortBonus(t);return Number.isSafeInteger(n)?n:0;}catch{return 0;}})()),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
    tell(t,`§c${plan.name}（難度${plan.tier}）接近！ 30秒後に襲撃。村人や建物が実際に危険です。防衛の任意参加は鐘の村戦争画面から。`);return true;
   }catch(e){report('村の戦争開始',e);notice(p,'§e戦争を開始できません。村の記録を確認してください');return false;}
  }
