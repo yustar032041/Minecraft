@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,PANDEMIC_ENEMY_TYPES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
+import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,PANDEMIC_ENEMY_TYPES,CREW_TAG,CREW_ABOARD,CREW_TOTAL,CREW_INTERVAL} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 
 function fixture(id='minecraft:overworld'){
@@ -318,16 +318,39 @@ test('war fleet hooks: battle view with industry tiers, deck boarding and newcom
  assert.equal(war.activeTown(),f.town);
  {
   f.system.currentTick=600;war.tick(600);
-  const first=f.enemies[0];assert.ok(first,'first soldier spawned');
+  const first=f.enemies.find(e=>e.hasTag(WAR_TAG));assert.ok(first,'first soldier spawned');
   assert.deepEqual(first.location,{x:30,y:81,z:0},'boarded the deck');
-  assert.deepEqual(enlisted[0],[first.id,'ship-1']);assert.equal(decks[0][0],info.id);
+  assert.ok(enlisted.some(x=>x[0]===first.id&&x[1]==='ship-1'));assert.equal(decks[0][0],info.id);
+  // The village's own ship is manned by village archers.
+  const crew=f.enemies.filter(e=>e.hasTag(CREW_TAG));assert.equal(crew.length,1);assert.equal(crew[0].typeId,'hakkai:village_archer');
+  assert.ok(decks.some(x=>x[1]==='b'));assert.ok(enlisted.some(x=>x[0]===crew[0].id));
   const units=war.battleInfo().units();
-  assert.ok(units.some(u=>u.entity===first&&u.faction==='raiders'));assert.ok(units.some(u=>u.entity===f.v&&u.faction==='alliance'));
+  assert.ok(units.some(u=>u.entity===first&&u.faction==='raiders'));assert.ok(units.some(u=>u.entity.hasTag?.(CREW_TAG)&&u.faction==='alliance'&&u.side==='b'));assert.ok(units.some(u=>u.entity===f.v&&u.faction==='alliance'));
  }
  // A villager killed by the raiders becomes a newcomer slot after the battle.
- war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies[0]}});f.v.isValid=false;
+ war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies.find(e=>e.hasTag(WAR_TAG))}});f.v.isValid=false;
  for(let t=610;t<700&&war.active();t+=10){f.system.currentTick=t;war.tick(t);}
  assert.equal(war.active(),false);assert.equal(f.read().warNewcomers,1);
  assert.deepEqual(finished,[[f.town.key,'defeat']]);
  assert.equal(war.battleInfo(),undefined);assert.equal(war.activeTown(),undefined);
+ assert.ok(f.enemies.filter(e=>e.hasTag(CREW_TAG)).every(e=>!e.isValid),'crew dismissed with the battle');
+});
+
+test('village war ship crew: two archers aboard, replaced when lost, at most six, orphans removed on load',()=>{
+ const f=fixture();
+ f.args.fleet=()=>({deckSpot:(id,side)=>side==='b'?{location:{x:-4,y:81,z:0},ship:'own'}:undefined,enlist(){}});
+ const war=setupVillageWar(f.args);assert.equal(war.start(f.town,f.p,{faction:'raiders',tier:1}),true);
+ const crew=()=>f.enemies.filter(e=>e.hasTag(CREW_TAG));
+ for(let t=10;t<=590;t+=10){f.system.currentTick=t;war.tick(t);}
+ assert.equal(crew().filter(e=>e.isValid).length,CREW_ABOARD,'boards during the warning');
+ for(let t=600;t<=1200;t+=10){f.system.currentTick=t;war.tick(t);for(const e of f.enemies.filter(e=>e.isValid&&e.hasTag(WAR_TAG)))e.location={x:0,y:80,z:9};}
+ assert.equal(crew().length,CREW_ABOARD,'no more while two are aboard');
+ for(let round=0;round<5&&war.active();round++){
+  for(const e of crew().filter(e=>e.isValid)){war.onDeath({deadEntity:e});e.isValid=false;}
+  for(let t=1210+round*300;t<1210+round*300+300;t+=10){f.system.currentTick=t;war.tick(t);}
+ }
+ assert.equal(crew().length,CREW_TOTAL);
+ const stray={id:'old-crew',isValid:true,typeId:'hakkai:village_archer',tags:new Set([CREW_TAG]),hasTag(t){return this.tags.has(t);},remove(){this.isValid=false;}};
+ war.onLoad(stray);assert.equal(stray.isValid,false);
+ assert.ok(CREW_INTERVAL>=20);
 });

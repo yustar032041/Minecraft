@@ -14,7 +14,7 @@ import { guardianChallengeHint } from './guardian_challenge.js';
 import { createGuardianMultiplayer } from './guardian_multiplayer.js';
 import { COOP_BOSS_REWARDS, awardCoopBoss } from './boss_rewards.js';
 import { RECIPE_INDEX, RECIPE_USES } from './recipe_index.js';
-import { JOBS, villagerJob, workstationTick, releaseWorkstation, releaseDeadWorker } from './villager_jobs.js';
+import { JOBS, villagerJob, assignSettlementRole, workstationTick, releaseWorkstation, releaseDeadWorker } from './villager_jobs.js';
 import { inFactoryVillage, suppressVanillaSpawn, VANILLA_HOSTILES } from './hostile_spawn_rules.js';
 import { configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,playerAttacker } from './friendly_fire.js';
 import { placeRepeatSite } from './seeded_repeat_sites.js';
@@ -4844,7 +4844,7 @@ function gatherTown(t){
  const side=t.factoryVillage?97:23, span=side*side;
  for(let j=0;j<(t.factoryVillage?700:155);j++){
    const i=t.i++, x=i%side-Math.floor(side/2),z=Math.floor(i/side)%side-Math.floor(side/2),y=Math.floor(i/span)-1;
-   if(y>5){t.sites=t.list;t.list={};t.i=0;break;}
+   if(y>5){t.sites=t.list;t.list={};t.i=0;t.scanned=true;break;}
    const at={x:c.x+x,y:c.y+y,z:c.z+z};
    if(!d.isChunkLoaded(at))continue;
    let b;try{b=d.getBlock(at);if(!b||b.isAir)continue;}catch{continue;}
@@ -6209,6 +6209,13 @@ function warShipTouch(player,ship,helm){
  return true;
 }
 let villageResettleCache;
+// One push along a planned villager route (village_path.js); `up` hops onto
+// the next block. Unlike along(), the route already checked doors and drops.
+function routeWalk(e,dx,dz,up){
+ const r=Math.hypot(dx,dz);if(r<.001||!e?.isValid||!e.isOnGround)return false;
+ const v=e.getVelocity();if(v.y>.12||Math.hypot(v.x,v.z)>.22)return false;
+ e.applyImpulse(up?{x:dx/r*.1,y:.42,z:dz/r*.1}:{x:dx/r*.13,y:.02,z:dz/r*.13});return true;
+}
 function villageResettleSystem(){
  if(villageResettleCache)return villageResettleCache;
  const spawnNewcomer=t=>{
@@ -6217,9 +6224,10 @@ function villageResettleSystem(){
    const e=t.d.spawnEntity('minecraft:villager_v2',at);try{e.setDynamicProperty('hakkai:newcomer',1);}catch{}return e;
   }
  };
- const citizens=t=>t.d.getEntities({families:['villager'],location:t.l,maxDistance:32,closest:32}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));
+ const citizens=t=>t.d.getEntities({families:['villager'],location:t.l,maxDistance:t.factoryVillage?60:24,closest:40}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));
  const tell=(t,msg)=>{try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))if(p.isValid){p.sendMessage(msg);notice(p,msg,80);}}catch{}};
- const rebuild=createVillageResettle({now:()=>system.currentTick,record:t=>{refreshTown(t);return townRecord(t);},save:townSave,resolve:id=>BlockPermutation.resolve(id),citizens,walk:(e,dx,dz)=>along(e,dx,dz,.13),
+ const rebuild=createVillageResettle({now:()=>system.currentTick,record:t=>{refreshTown(t);return townRecord(t);},save:townSave,resolve:id=>BlockPermutation.resolve(id),citizens,walk:routeWalk,homes:t=>t.scanned?{beds:t.sites.shelter??[],works:t.sites.work??[]}:undefined,
+  settle:(e,role)=>assignSettlementRole(e,role,undefined),roleOf:e=>villagerJob(e,world),
   busy:t=>villageWar.activeTown()?.key===t.key,tell,spawnNewcomer,daytime:()=>{const n=world.getTimeOfDay();return n<12000;},report});
  system.runInterval(()=>{try{rebuild.tick();}catch(err){report('村の再建',err);}
   if(system.currentTick%200===0)try{for(const p of world.getAllPlayers()){if(!p.isValid)continue;const t=townNear(p.dimension,p.location);if(!t)continue;const d=townRecord(t);if((Array.isArray(d.warDamage)&&d.warDamage.length)||d.warNewcomers>0)rebuild.track(t);}}catch(err){report('村の再建',err);}},1);

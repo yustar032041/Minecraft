@@ -39,6 +39,9 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const supported=id=>id==='minecraft:overworld'||/^hakkai:realm_[0-7]$/.test(id);
 const validId=id=>Number.isSafeInteger(id)&&id>0;
 const tag=id=>`hakkai_war_${id}`;
+// The village's own war ship is manned by village archers (風記の弓兵), who
+// hold the deck (rooted by slowness) and shoot monsters from it.
+export const CREW_TAG='hakkai_village_war_crew',CREW_TYPES=['hakkai:village_archer'],CREW_ABOARD=2,CREW_TOTAL=6,CREW_INTERVAL=100;
 const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 
 // fleet(): optional war-fleet hooks {deckSpot(battleId,side),enlist(entity,ship)}.
@@ -64,6 +67,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  function cleanup(t,id){
   // This only reaches loaded entities. entityLoad cleans tagged survivors later.
   for(const e of t.d.getEntities({tags:[WAR_TAG,tag(id)]}))if(e.isValid)e.remove();
+  for(const e of t.d.getEntities({tags:[CREW_TAG,tag(id)]}))if(e.isValid)e.remove();
  }
  function recover(t){
   if(battle?.town.key===t.key)return false;
@@ -87,7 +91,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    const baseDamage=readDamage(old,t).length;
    const id=serial+1;world.setDynamicProperty(SERIAL,id);
    save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier}});
-   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit(old.warFort),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
+   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit(old.warFort),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
    tell(t,`§c${plan.name}（難度${plan.tier}）接近！ 30秒後に襲撃。村人や建物が実際に危険です。防衛の任意参加は鐘の村戦争画面から。`);return true;
   }catch(e){report('村の戦争開始',e);notice(p,'§e戦争を開始できません。村の記録を確認してください');return false;}
  }
@@ -218,6 +222,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   if(deadEntity?.typeId==='minecraft:player')leave(deadEntity.id);
   const b=battle;if(!b||b.end||!deadEntity)return;
   if(b.enemies.has(deadEntity.id)){b.enemies.delete(deadEntity.id);b.breaches.delete(deadEntity.id);return;}
+  if(b.crew?.has(deadEntity.id)){b.crew.delete(deadEntity.id);return;}
   if((deadEntity.typeId==='minecraft:villager'||deadEntity.typeId==='minecraft:villager_v2')&&deadEntity.dimension?.id===b.town.d.id&&distance(deadEntity.location,b.town.l)<=32){
    let source=damageSource?.damagingEntity?.id;
    if(!b.enemies.has(source))try{source=damageSource?.damagingProjectile?.getComponent('minecraft:projectile')?.owner?.id;}catch{}
@@ -242,6 +247,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   if(!e?.isValid||spawning||battle?.enemies.has(e.id)||ownedByOutpost)return;
   if(PANDEMIC_ENEMY_TYPES.includes(e.typeId))removeOrphan(e);
   else if(e.hasTag(WAR_TAG))e.remove(); // old and other tagged war mobs
+  else if(e.hasTag(CREW_TAG)&&!battle?.crew?.has(e.id))e.remove(); // crew of an ended battle
  }catch(err){report('村の戦争残敵の除去',err);}}
  function spawn(b,t){
   const d=b.town.d,c=b.town.l,offsets=[[16,0],[-16,0],[0,16],[0,-16],[13,13],[-13,13],[13,-13],[-13,-13]];
@@ -284,6 +290,23 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    }catch(err){if(PANDEMIC_ENEMY_TYPES.includes(type))removeOrphan(e);else try{if(e?.isValid)e.remove();}catch{}report('敵軍の出現',err);return false;}finally{spawning=false;}
   }
   return false;
+ }
+ // Village patrols man the village's war ship (2 aboard, 6 per battle).
+ // Patrols retire on their own timer; fresh ones replace them.
+ function crewStep(b,t){
+  for(const [id,e] of b.crew)if(!e?.isValid)b.crew.delete(id);
+  if(t<b.crewNext||b.crew.size>=CREW_ABOARD||b.crewSpawned>=CREW_TOTAL)return;
+  let deck;try{deck=fl()?.deckSpot?.(`vw${b.id}`,'b');}catch{deck=undefined;}if(!deck)return;
+  const d=b.town.d;b.crewNext=t+CREW_INTERVAL;
+  if(!d.isChunkLoaded(deck.location))return;
+  let e;
+  try{
+   spawning=true;e=d.spawnEntity(CREW_TYPES[b.crewSpawned%CREW_TYPES.length],deck.location);if(!e?.isValid)throw Error('crew unavailable');
+   e.addTag(CREW_TAG);e.addTag(tag(b.id));b.crew.set(e.id,e);b.crewSpawned++;
+   try{e.addEffect('slowness',12000,{amplifier:6,showParticles:false});}catch{}
+   try{fl()?.enlist?.(e,deck.ship);}catch{}
+   if(b.crewSpawned===1)tell(b.town,'§b村の見回りが村の軍船に乗り込みました！');
+  }catch(err){try{if(e?.isValid)e.remove();}catch{}b.crew.delete(e?.id);report('村の軍船の乗員',err);}finally{spawning=false;}
  }
  function strikeStructures(b,t){
   const d=b.town.d;if(world.gameRules.mobGriefing!==true||b.destroyed>=Math.max(3,b.plan.breakBudget-b.fort*2)||b.baseDamage+b.damage.length>=48)return;
@@ -329,6 +352,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    if(!players(b.town).length){b.emptySince??=t;if(t-b.emptySince>=600){end('defeat');return;}}else b.emptySince=undefined;
    for(const e of b.enemies.values())if(!e.isValid){end('interrupted');return;}
    if(b.phase==='warning'&&t>=b.next){b.phase='wave';b.wave=1;b.pending=b.plan.forces[0].slice();b.next=t;useSupplies(b);tell(b.town,'§c敵軍の第一陣が襲来！');}
+   crewStep(b,t);
    if(b.phase!=='wave')return;
    if(b.pending.length&&b.enemies.size<5&&t>=b.next){
     if(!spawn(b,t)){b.failures=(b.failures??0)+1;b.next=t+40;if(b.failures>=15){end('interrupted');return;}}else b.failures=0;
@@ -348,7 +372,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   const tierOf=(faction,planTier)=>{try{const n=fleetTier(faction,t,planTier);return Number.isInteger(n)?n:0;}catch{return 0;}};
   return {id:`vw${b.id}`,d:t.d,at:{...l},
    sides:[{side:'a',faction:f,tier:tierOf(f,b.plan.tier),anchor:{x:l.x+26,y:l.y,z:l.z},facing:2},{side:'b',faction:'alliance',tier:tierOf('alliance',0),anchor:{...l},facing:0}],
-   units:()=>[...[...b.enemies.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'a',faction:f})),...citizens(t).map(entity=>({entity,side:'b',faction:'alliance'}))],
+   units:()=>[...[...b.enemies.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'a',faction:f})),...citizens(t).map(entity=>({entity,side:'b',faction:'alliance'})),...[...b.crew.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'b',faction:'alliance'}))],
    hostilePlayers:team=>team===f?players(t):[]};
  }
  return {start,tick,battleInfo,activeTown:()=>battle&&!battle.end?battle.town:undefined,onDeath,onHurt,onLoad,leave,partyView,battleBrief,changeParty,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
