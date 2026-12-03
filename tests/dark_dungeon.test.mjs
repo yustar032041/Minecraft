@@ -262,7 +262,7 @@ test('optional route travel asks generation for both destination chunks and fail
  }
 });
 test('existing shared enemy models are protected from other expedition cleanup while active',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.ok(s.includes('if(!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(entity))kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);'));
+ const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.ok(s.includes('if(!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(entity)&&!surfaceFrontierCache?.isEnemy(entity))kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);'));
 });
 test('route travel revalidates target and shared progress after writing its session',async()=>{
  for(const why of ['route','landmark','movement']){const f=fixture();await f.enter();const original=f.p.data.get(DARK_SESSION),get=f.dimension.getBlock;let block='hakkai:moonstone';f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:block}:get(at);const set=f.p.setDynamicProperty.bind(f.p);let once=false;f.p.setDynamicProperty=(k,v)=>{set(k,v);if(k===DARK_SESSION&&!once){once=true;if(why==='route')f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:0,scans:1,wins:0}));if(why==='landmark')block='minecraft:air';if(why==='movement')f.p.location.x+=10;}};f.answer(5,4,0,0);await f.dungeon.open(f.p);assert.equal(f.p.data.get(DARK_SESSION),original,why);assert.notEqual(f.p.location.x,64.5,why);}
