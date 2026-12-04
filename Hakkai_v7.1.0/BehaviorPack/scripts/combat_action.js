@@ -21,7 +21,7 @@ const PROFILE=Object.freeze({
 });
 export const isActionWeapon=g=>!!g&&Object.hasOwn(PROFILE,g.kind)&&typeof g.id==='string';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,notice=()=>{},report=()=>{}}){
+export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,notice=()=>{},report=()=>{},beforeHit=()=>{},assist=()=>undefined}){
  const actions=new Map(),airborne=new Map(),followups=new Map();
  // Start conservatively if first seen in midair; landing re-arms one strike.
  function tick(p){try{if(p?.isValid&&p.isOnGround)airborne.set(p.id,false);else if(p?.id&&!airborne.has(p.id))airborne.set(p.id,true);}catch{}}
@@ -75,7 +75,10 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    if(mana&&(!Number.isFinite(s.m)||s.m<mana)){try{notice(p,`§eこの武器の連撃にはマナ${mana}が必要`);}catch{}return false;}
    const view=p.getViewDirection(),n=Math.hypot(view.x,view.z);
    if(!Number.isFinite(n)||n<.01)return false;
-   const facing={x:view.x/n,z:view.z/n},direction=weaponDirection(p),dim=p.dimension.id,slot=p.selectedSlotIndex,origin={...p.location};
+   const facing={x:view.x/n,z:view.z/n};
+   // ロックオン補正：狙っている敵がほぼ正面（約60°以内）で届くなら、振りをそちらへ向ける。
+   try{const lock=assist(p);if(lock?.isValid&&lock.dimension.id===p.dimension.id){const dx=lock.location.x-p.location.x,dz=lock.location.z-p.location.z,r=Math.hypot(dx,dz);if(r>.3&&r<=PROFILE[g.kind].range+2&&(dx*facing.x+dz*facing.z)/r>=.5){facing.x=dx/r;facing.z=dz/r;}}}catch{}
+   const direction=weaponDirection(p),dim=p.dimension.id,slot=p.selectedSlotIndex,origin={...p.location};
    const action={identity,stage,aerial,started:t,ready:t+recovery,direction,mashed:aerial,allowAirChain:!!(hoppingChain&&!p.isOnGround)};
    actions.set(p.id,action);s.s-=cost;if(mana)s.m-=mana;if(aerial)airborne.set(p.id,true);
    // Directional attacks attempt a short physical step, with a small hop on
@@ -148,6 +151,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
       const hitTick=system.currentTick;let counter=false;try{counter=hasCounter(p,hitTick)===true;}catch{}
       const comboBonus=stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0;
       const damage=base+comboBonus+(pulse>0?(move?.secondPulseBonus??0):0)+(sweet?Math.ceil(base*.25):0)+(behind?move.backBonus:0)+(counter?6+rank*2:0)+actionEnchantmentBonus(selected(p),target);
+      try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:'hit'});}catch{}
       try{if(target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p})){
        if(counter)try{consumeCounter(p,hitTick);}catch{}
        try{onHit(p,target,g,damage);}catch(err){report('アクション命中',err);}

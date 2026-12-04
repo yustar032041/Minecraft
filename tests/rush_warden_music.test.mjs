@@ -11,7 +11,7 @@ test('rush suppresses all warden phases without stopping its AI and scales heali
  const ctrl=setupWardenBoss({world,system,property(){},report(){},musicSuppressed:()=>suppressed,healthMultiplier:()=>40});
  ctrl.tick(p,0);assert.equal(sound.length,1);assert.match(sound[0].name,/warden_phase/);
  suppressed=true;system.currentTick=20;ctrl.tick(p,20);assert.ok(sound[0].stopped);assert.equal(ctrl.musicActive(p.id),false);
- assert.equal(health.currentValue,4500.2,'healing follows effective rather than multiplied health');
+ assert.equal(health.currentValue,4500+5/40,'healing follows effective rather than multiplied health');
  health.currentValue=900;for(let t=21;t<45;t++){system.currentTick=t;ctrl.tick(p,t);}assert.equal(sound.length,1,'no phase music even after transformation');
  assert.equal(props.get('hakkai:warden_phase'),4,'boss AI still changes phase');
  suppressed=false;system.currentTick=45;ctrl.tick(p,45);assert.equal(sound.at(-1).name,'hakkai.warden_phase_5');

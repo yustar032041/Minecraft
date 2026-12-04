@@ -3,6 +3,7 @@ import { creatureWindup, creatureStrike } from './mob_attack_visuals.js';
 import { GUARDIAN_REALM_ATTACKS, KING_GUARDIAN_REALM_ATTACKS, guardianDirection, guardianShapeContains, guardianClearDistance } from './guardian_attacks.js';
 import {Difficulty,EntityDamageCause,GameMode} from '@minecraft/server';
 import {scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from './realm_balance.js';
+import {launchPlayer} from './boss_impact.js';
 
 // The base techniques are shared; normal guardians scale by realm.
 export const GUARDIAN_TECHNIQUES=[
@@ -10,6 +11,11 @@ export const GUARDIAN_TECHNIQUES=[
  {name:'守護の追撃',radius:4.5,damage:14,effect:'weakness',visual:'lunge'},
  {name:'守護の波動',radius:6,damage:9,effect:'slowness',visual:'cast'}
 ];
+// 体力半分以下で怒り状態：間隔が短くなり、4回に1回は長い構えの奥義を使う。
+// 奥義は全周の大波で、当たると15ブロック吹き飛ぶ（ガードで7割減）。
+export const GUARDIAN_FINISHER=Object.freeze({name:'守護の奥義',radius:8,damage:16,effect:'slowness',visual:'cast',finisher:true});
+export const GUARDIAN_ENRAGE=.5,GUARDIAN_FINISHER_WINDUP=60;
+export function guardianLaunchTier(attack){return attack?.finisher?'finisher':attack?.damage>=14?'heavy':undefined;}
 const PALETTE=['wind','spore','sand','frost','spark','shadow','wind','time'];
 // Different travel speeds make realm patterns react and read differently.
 // King shadows keep their existing speed; damage and warned windup stay intact.
@@ -21,7 +27,7 @@ export function guardianVisualAnimation(entity,attack,phase){
  const match=/^hakkai:(?:king_)?guardian_([0-7])$/.exec(entity?.typeId??'');
  return match?`animation.hakkai.guardian_${match[1]}_${attack.visual}_${phase}`:`animation.hakkai.creature_${phase}`;
 }
-export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=>false,report=()=>{}}){
+export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=>false,isGuarding=()=>false,report=()=>{}}){
  const states=new Map(),valid=p=>p?.isValid&&p.typeId==='minecraft:player'&&p.getGameMode()!==GameMode.Creative&&p.getGameMode()!==GameMode.Spectator;
  function launch(e,s,p,realm,t){
   const origin={...e.location};if(!finite(origin))return;
@@ -77,6 +83,7 @@ export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=
      if(accepted){
       try{d.spawnParticle(`hakkai:mob_${PALETTE[realm]}`,{x:point.x,y:point.y+.8,z:point.z});}catch{}
       try{target.addEffect(wave.design.effect,50,{amplifier:0,showParticles:false});}catch{}
+      const tier=guardianLaunchTier(wave.attack);if(tier)launchPlayer(target,origin,tier,{guarding:isGuarding(target)});
      }
     }catch{}
     wave.last=r;wave.at=now+1;
@@ -91,7 +98,7 @@ export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=
   let s=states.get(e.id);if(!s){s={lastTick:-1,nextAt:t+30,index:0};states.set(e.id,s);}
   if(s.lastTick===t)return;s.lastTick=t;
   if(s.pending&&t>=s.pending.at){
-   const p=s.pending;s.pending=undefined;s.nextAt=t+40;
+   const p=s.pending;s.pending=undefined;s.nextAt=t+(s.enraged?25:40);
    if(t!==p.at||!p.dimensionId||e.dimension.id!==p.dimensionId)return;
    creatureStrike(e,guardianVisualAnimation(e,p.attack,'strike'));
    if(!e.isValid||e.dimension.id!==p.dimensionId||world.getDifficulty()===Difficulty.Peaceful)return;
@@ -107,12 +114,18 @@ export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=
   }catch{}
   targets.sort((a,b)=>Math.hypot(a.location.x-origin.x,a.location.z-origin.z)-Math.hypot(b.location.x-origin.x,b.location.z-origin.z));
   if(!targets.length){s.nextAt=t+40;return;}
-  const index=s.index++%GUARDIAN_TECHNIQUES.length,attack=GUARDIAN_TECHNIQUES[index],realm=Number(e.typeId.slice(-1));
-  const design=(e.typeId.startsWith('hakkai:king_guardian_')?KING_GUARDIAN_REALM_ATTACKS:GUARDIAN_REALM_ATTACKS)[realm][index];
+  let ratio=1;try{const h=e.getComponent('minecraft:health');if(h&&h.effectiveMax>0&&Number.isFinite(h.currentValue))ratio=h.currentValue/h.effectiveMax;}catch{}
+  if(ratio<=GUARDIAN_ENRAGE&&!s.enraged){s.enraged=true;
+   for(const p of e.dimension.getPlayers({location:origin,maxDistance:32}))try{p.onScreenDisplay.setTitle(' ',{fadeInDuration:0,stayDuration:30,fadeOutDuration:8,subtitle:`§c${e.nameTag||'守護獣'}が怒った！ 奥義に注意`});}catch{}}
+  const n=s.index++,finisher=s.enraged&&n%4===3,index=n%GUARDIAN_TECHNIQUES.length,realm=Number(e.typeId.slice(-1));
+  const base=(e.typeId.startsWith('hakkai:king_guardian_')?KING_GUARDIAN_REALM_ATTACKS:GUARDIAN_REALM_ATTACKS)[realm][index];
+  const attack=finisher?GUARDIAN_FINISHER:GUARDIAN_TECHNIQUES[index];
+  const design=finisher?{name:`${base.name}・奥義`,shape:'circle',effect:base.effect}:base;
   const direction=guardianDirection(targets[0].location.x-origin.x,targets[0].location.z-origin.z);
   creatureWindup(e,guardianVisualAnimation(e,attack,'windup'));
   talentTell(e,{talent:'burst',realm},targets[0].location,design.shape==='circle'?'radial':'forward');
-  s.pending={at:t+40,attack,design,direction,dimensionId:e.dimension.id};
+  if(finisher)for(const p of e.dimension.getPlayers({location:origin,maxDistance:24}))try{p.sendMessage(`§c§l${design.name}§r §7— 3秒後に全周の大波。離れるか、波に合わせてパリィ・回避`);}catch{}
+  s.pending={at:t+(finisher?GUARDIAN_FINISHER_WINDUP:40),attack,design,direction,dimensionId:e.dimension.id};
  }
  function tick(player,t){
   if(!player?.isValid)return;

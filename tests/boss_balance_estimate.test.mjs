@@ -35,7 +35,7 @@ test('warden patterns, combos, modes and blades have deliberate separate budgets
    assert.equal(wardenAttackDamage(attack,true,phase),perHit/2);
   }
  }
- assert.equal(WARDEN_HEAL_PER_SECOND,8);
+ assert.equal(WARDEN_HEAL_PER_SECOND,5);
  assert.ok(Object.values(WARDEN_MODE_DAMAGE).every(n=>n>0&&n<=33));
  assert.ok(WARDEN_BLADE_DAMAGE.every(n=>n>0&&n<=18));
  assert.ok(Object.values(WARDEN_BLADE_PULSE_DAMAGE).every(n=>n>0&&n<=15));

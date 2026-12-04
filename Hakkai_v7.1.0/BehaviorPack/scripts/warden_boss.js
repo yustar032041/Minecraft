@@ -10,6 +10,8 @@ import {createWardenBrain,observeWarden,wardenSituation,recordWardenHurt,recordW
 import { WARDEN_EXTRA_PATTERNS } from './warden_extra_patterns.js';
 import { WARDEN_ADVANCED } from './warden_advanced_attacks.js';
 import { WARDEN_MOVING,startMoving,advanceMoving } from './warden_moving_attacks.js';
+import { setupWardenFinale,PARRY_STOP,FINALE_GAP } from './warden_finale.js';
+import { wardenLaunchTier,launchPlayer } from './boss_impact.js';
 import { wardenTransition,wardenCharge,wardenImpact,wardenParried,wardenStrikePose,wardenFlightAura } from './warden_visuals.js';
 
 export const WARDEN_PHASES=[
@@ -79,7 +81,8 @@ export function wardenPhase(hp,max=5000){
  if(ratio<=.8)return 1;
  return 0;
 }
-export const WARDEN_HEAL_PER_SECOND=8;
+// 設計書 §8-1: 秒間5。パリィ成功時は10秒停止。
+export const WARDEN_HEAL_PER_SECOND=5;
 // Endgame design values: weaker gear can be lethal. Separate attacks and
 // strikes may overlap; Bedrock mitigation and real TTK remain unmeasured.
 export const WARDEN_DAMAGE_MULTIPLIER=3;
@@ -111,7 +114,7 @@ export function wardenPatterns(phase){
  return all;
 }
 const MUSIC_TICKS=[937,1372,613,1325,747];
-export function setupWardenBoss({world,system,property,report,isEvading=()=>false,tryParry=()=>false,spendParry=()=>false,musicMuted=()=>false,musicSuppressed=()=>false,healthMultiplier=()=>1,decision}){
+export function setupWardenBoss({world,system,property,report,isEvading=()=>false,tryParry=()=>false,spendParry=()=>false,musicMuted=()=>false,musicSuppressed=()=>false,healthMultiplier=()=>1,decision,isGuarding=()=>false,allowSummon=()=>true}){
  const states=new Map(),music=new Map(),damageGate=createWardenDamageGate();
  function clearMusic(id){const m=music.get(id);if(!m)return;try{m.sound?.stop();}catch{}music.delete(id);}
  function musicActive(id){return music.has(id);}
@@ -133,6 +136,10 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
  const valid=p=>p?.isValid&&p.typeId==='minecraft:player'&&p.getGameMode()!==GameMode.Creative&&p.getGameMode()!==GameMode.Spectator;
  const swords=setupWardenSwords({world,validPlayer:valid,isEvading,damageCause:EntityDamageCause.entityAttack,damageGate});
  const modes=setupWardenModes({validPlayer:valid,isEvading,damageCause:EntityDamageCause.entityAttack,swords,decision,damageGate});
+ // 大技：停止・反転・炎の雨・光線・分身・雷・隆起・パリィ必須・連携・召喚。
+ const finale=setupWardenFinale({world,system,dimensionId:WARDEN_DIMENSION,valid,isEvading,tryParry,isGuarding,gate:damageGate,allowSummon,report,
+  onParried:(e,t)=>{const s=states.get(e.id);if(!s)return;clearAttacks(s);s.hadAttack=false;s.nextAt=t+PARRY_STOP;s.stopHealUntil=t+PARRY_STOP;s.lastHeal=t;s.nextFinaleAt=t+PARRY_STOP+FINALE_GAP;s.frozenUntil=t+PARRY_STOP;modes.reset(e,t);cancelWardenFlight(e,s,t);
+   try{e.addEffect('slowness',PARRY_STOP,{amplifier:10,showParticles:true});}catch{}wardenParried(e,s.phase);}});
  function telegraph(d,aim,attack){
   let ok=true;const dot=(x,z)=>{try{d.spawnParticle('hakkai:warning_marker',{x:aim.x+x,y:aim.y+.15,z:aim.z+z});}catch{ok=false;}};
   const circle=radius=>{for(let i=0;i<20;i++){const a=i*Math.PI/10;dot(Math.cos(a)*radius,Math.sin(a)*radius);}};
@@ -189,16 +196,16 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
   if(isOutsideWardenArena(e)){
    // Never resolve or begin a damaging attack while the boss is out of bounds,
    // even when safe relocation fails. No catch-up healing on eventual return.
-   clearAttacks(s);s.nextAt=t+100;s.lastHeal=t;
+   clearAttacks(s);finale.cancel(e);s.nextAt=t+100;s.lastHeal=t;
    modes.reset(e,t);swords.tick(e,s.phase,t,{paused:true});
    cancelWardenFlight(e,s,t);rescueWarden(e);return;
   }
-  if(world.getDifficulty()===Difficulty.Peaceful){clearAttacks(s);s.lastHeal=t;modes.reset(e,t);swords.tick(e,s.phase,t,{peaceful:true});cancelWardenFlight(e,s,t);updateWardenAppearance(e,s,Math.max(0,s.phase),t,{peaceful:true});return;}
+  if(world.getDifficulty()===Difficulty.Peaceful){clearAttacks(s);finale.cancel(e);s.lastHeal=t;modes.reset(e,t);swords.tick(e,s.phase,t,{peaceful:true});cancelWardenFlight(e,s,t);updateWardenAppearance(e,s,Math.max(0,s.phase),t,{peaceful:true});return;}
   const h=e.getComponent('minecraft:health');if(!h)return;
   const phase=Math.max(s.phase,wardenPhase(h.currentValue,h.effectiveMax));
   if(phase!==s.phase){
    const previous=s.phase;s.phase=phase;s.index=0;s.phaseDirty=true;
-   if(previous>=0){clearAttacks(s);s.nextAt=t+40;}
+   if(previous>=0){clearAttacks(s);finale.cancel(e);s.nextAt=t+40;if(phase>=2)s.nextFinaleAt=Math.min(s.nextFinaleAt??Infinity,t+160);}
    if(previous>=0)wardenTransition(e,phase);
    for(const p of e.dimension.getPlayers({location:e.location,maxDistance:45}))try{p.sendMessage(`§d時空の管理者：${WARDEN_PHASES[phase].name}`);}catch{}
   }
@@ -263,6 +270,7 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
        const warded=attack.totemWard&&hasFushiTotem(p);
        let hit=false;try{hit=Boolean(p.applyDamage(wardenAttackDamage(attack,warded,pending.phase),{cause:EntityDamageCause.entityAttack,damagingEntity:e}));}catch{}
        if(hit)damageGate.record(e,p,pending.phase,t);
+       if(hit){const tier=wardenLaunchTier(attack);if(tier)launchPlayer(p,e.location,tier,{guarding:isGuarding(p)});}
        if(hit&&warded)try{p.sendMessage('§dFUSHIのトーテムが月光の審判を和らげた！');}catch{}
        if(hit)try{p.addEffect(attack.effect,60,{amplifier:0,showParticles:false});}catch{}
       }
@@ -275,7 +283,8 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
    if((s.attackSerial??0)!==attackSerial)break;
   }
   if(!busy(s)&&s.hadAttack){s.hadAttack=false;s.extra=undefined;s.nextAt=t+WARDEN_RECOVERY_TICKS;}
-  if(!busy(s)&&!flightBusy&&!mode.active&&t>=s.nextAt){
+  const finaleBusy=decision?.finale!==false&&finale.tick(e,s,phase,t,participants,{idle:!busy(s)&&!flightBusy&&!mode.active&&t>=(s.frozenUntil??0)});
+  if(!busy(s)&&!finaleBusy&&!flightBusy&&!mode.active&&t>=s.nextAt){
    const targets=e.dimension.getPlayers({location:e.location,maxDistance:45}).filter(valid);
    targets.sort((a,b)=>Math.hypot(a.location.x-e.location.x,a.location.z-e.location.z)-Math.hypot(b.location.x-e.location.x,b.location.z-e.location.z));
    if(!targets.length){s.nextAt=t+40;return;}
@@ -320,7 +329,7 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
    const near=e&&e.isValid&&Math.hypot(e.location.x-p.location.x,e.location.y-p.location.y,e.location.z-p.location.z)<=45?e:undefined;
    updateMusic(p,near,t);
   }catch(err){clearMusic(p.id);if(t%200===0)report('時空の管理者',err);}
-  for(const [id,s] of states)if(t-s.lastTick>2400){states.delete(id);swords.forget(id);modes.forget(id);damageGate.clear(id);}
+  for(const [id,s] of states)if(t-s.lastTick>2400){states.delete(id);swords.forget(id);modes.forget(id);finale.forget(id);damageGate.clear(id);}
  }
  // A close-range counter, not a generic damage cancel: only the warned,
  // endangered player can parry the scripted attack during its last 8 ticks.
@@ -333,14 +342,14 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
   if(!pending)return false;
   try{if(!spendParry(p,15))return false;}catch{return false;}
   recordWardenParry(s.brain,p,t);
-  clearAttacks(s);s.hadAttack=false;s.nextAt=t+40;s.stopHealUntil=t+200;s.lastHeal=t;modes.reset(e,t);cancelWardenFlight(e,s,t);
+  clearAttacks(s);finale.cancel(e);s.hadAttack=false;s.nextAt=t+40;s.stopHealUntil=t+200;s.lastHeal=t;modes.reset(e,t);cancelWardenFlight(e,s,t);
   for(const player of e.dimension.getPlayers({location:e.location,maxDistance:45}))try{player.sendMessage('§bパリィ成功！ 攻撃を中断し、回復を10秒止めた。');}catch{}
   wardenParried(e,s.phase);
   return true;
  }
  function stagger(e,t){
   const s=states.get(e?.id);if(!s||e.typeId!=='hakkai:time_warden')return;
-  clearAttacks(s);s.hadAttack=false;s.nextAt=Math.max(s.nextAt,t+40);s.stopHealUntil=Math.max(s.stopHealUntil,t+200);s.lastHeal=t;modes.reset(e,t);cancelWardenFlight(e,s,t);
+  clearAttacks(s);finale.cancel(e);s.hadAttack=false;s.nextAt=Math.max(s.nextAt,t+40);s.stopHealUntil=Math.max(s.stopHealUntil,t+200);s.lastHeal=t;modes.reset(e,t);cancelWardenFlight(e,s,t);
  }
  function onHurt({hurtEntity:e,damageSource,damage}){
   if(e?.typeId!=='hakkai:time_warden'||!e.isValid)return;
@@ -351,8 +360,9 @@ export function setupWardenBoss({world,system,property,report,isEvading=()=>fals
  }
  function onDeath({deadEntity,damageSource}){
   if(deadEntity?.typeId!=='hakkai:time_warden')return;
-  modes.onDeath(deadEntity);swords.onDeath(deadEntity);
+  modes.onDeath(deadEntity);swords.onDeath(deadEntity);finale.onDeath(deadEntity);
   states.delete(deadEntity.id);damageGate.clear(deadEntity.id);for(const [id,m] of music)if(m.boss===deadEntity.id)clearMusic(id);
  }
- return {tick,onDeath,onHurt,onMeleeParry,stagger,clearMusic,musicActive};
+ function finaleName(e){return finale.active(e);}
+ return {tick,onDeath,onHurt,onMeleeParry,stagger,clearMusic,musicActive,finaleName};
 }

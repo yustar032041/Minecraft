@@ -24,7 +24,7 @@ test('visited-realm-only baseline enumerates craftable melee and full normal arm
 test('chief, king and warden budgets include recovery and independent attack paths',()=>{
  const {chief,king,warden}=audit.bosses;
  assert.equal(chief.hp,1000);assert.equal(chief.hits,33);assert.equal(king.hp,1800);assert.equal(king.rewindHeals,145);
- assert.equal(warden.hp,5000);assert.equal(warden.healingPerSecond,8);
+ assert.equal(warden.hp,5000);assert.equal(warden.healingPerSecond,5);
  const maxima=warden.patternTotals.map(p=>p.max);
  for(const [i,want] of [36,45,54,54.6,56].entries())assert.ok(Math.abs(maxima[i]-want)<1e-6);
  assert.equal(warden.bladeDamage.length,8);assert.ok(warden.overlapEnvelope>2*warden.patternTotals[4].max);

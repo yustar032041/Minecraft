@@ -112,6 +112,7 @@ import {setupHandcraftedTiming} from './combat_handcrafted_timing.js';
 import { setupRushArena } from './rush_arena.js';
 import { protectWardenBreak, protectWardenExplosion } from './warden_arena_protection.js';
 import { setupWardenBoss } from './warden_boss.js';
+import { setupCombatPoise } from './combat_poise.js';
 import {COMBAT_GUIDE_SECTIONS,COMBAT_GUIDE_FOOTER} from './combat_guide.js';
 import {SURPLUS_GUIDE} from './surplus_guide.js';
 import { setupCombatResonance, combatEnemies, applyCombatHit, combatEffectAllowed } from './combat_resonance.js';
@@ -152,7 +153,7 @@ configureFriendlyFire(world);
 const ns='hakkai:', dimID=(id)=>ns+'realm_'+id;
 const guardianMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,resolveAttacker:playerAttacker});
 const bossMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,tracked:e=>Boolean(COOP_BOSS_REWARDS[e?.typeId])});
-let frontierWorlds, expeditionRecords, seededWorlds, mobSystem, realmEnders, fushiSystem, wardenArena, wardenBoss, combatResonance, combatGuard, combatRoll, combatParry, airDash, airStrike, fushiTotem, combatUltimate, combatCharge, weaponTrace, bowTrail, actionCombat, rushArena, handTiming;
+let frontierWorlds, expeditionRecords, seededWorlds, mobSystem, realmEnders, fushiSystem, wardenArena, wardenBoss, combatResonance, combatGuard, combatRoll, combatParry, airDash, airStrike, fushiTotem, combatUltimate, combatCharge, weaponTrace, bowTrail, actionCombat, rushArena, handTiming, combatPoise;
 let actionHurtAvailable=false;
 const shieldWear=setupShieldWear({system});
 const customShield=setupCustomShield({catalog,prepare:shieldWear.prepare,suppressed:isHoldingWarGun,onRaise:(p,item)=>{
@@ -6706,6 +6707,7 @@ safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})
  try{guardianMultiplayer.record(e,source,damage,system.currentTick);bossMultiplayer.record(e,source,damage,system.currentTick);}catch(err){report('ボスの参加記録',err);}
  try{if(typeof villageWar!=='undefined')villageWar.onHurt?.({hurtEntity:e,damageSource:source});}catch(err){report('疫禍の攻撃判定',err);}
  try{wardenBoss?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('管理者の戦況判断',err);}
+ try{if(typeof combatPoise!=='undefined')combatPoise?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('体幹',err);}
  if(source.cause===EntityDamageCause.entityAttack&&source.damagingEntity?.typeId==='minecraft:player')try{
    const p=source.damagingEntity;
    if(p.getGameMode()!==GameMode.Spectator){
@@ -6728,7 +6730,7 @@ safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})
 // Suppress newly naturally spawned vanilla hostiles, never loaded entities.
 safeSub('world','after','entitySpawn',e=>{if(!surfaceFrontierCache?.isEnemy(e.entity)&&!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(e.entity)&&!kingdomDepths.isSpawning()&&!kingdomDepths.isEnemy(e.entity)&&!villageWar.isSpawning()&&!villageWar.isEnemy(e.entity)&&!villageOutpost.isSpawning()&&!villageOutpost.isEnemy(e.entity)&&!villageFront.isSpawning()&&!villageFront.isEnemy(e.entity)&&!villageTerritory.isSpawning()&&!villageTerritory.isEnemy(e.entity)&&!nineWorldWar.isSpawning()&&!nineWorldWar.isEnemy(e.entity)&&(typeof warMech==='undefined'||!warMech.isSpawning()&&!warMech.isMech(e.entity))&&(typeof warSentry==='undefined'||!warSentry.isSpawning()&&!warSentry.isSentry(e.entity))&&!realmRelicsCache?.isSpawning()&&!realmRelicsCache?.isEnemy(e.entity))suppressVanillaSpawn(e,hostileSpawnContext());});
 safeSub('world','after','playerBreakBlock',({block,brokenBlockPermutation})=>{if(brokenBlockPermutation.type.id.startsWith(ns+'workstation_'))releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);});
-safeSub('world','after','entityDie',({deadEntity})=>{releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
+safeSub('world','after','entityDie',({deadEntity})=>{try{if(typeof combatPoise!=='undefined')combatPoise?.forget(deadEntity?.id);}catch{}releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
 safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  if(typeof rushArena!=='undefined'&&rushArena?.isEnemy(deadEntity.id))return;
  const t=deadEntity.typeId;
@@ -7062,7 +7064,7 @@ function hudLine(p,s,t){
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
  const hidden=Boolean(num(p,'hide_hud'));
  const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
- const extraRaw=[rushHud,routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
+ const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden)return extra||undefined;
  if(mode===2){
@@ -7291,6 +7293,7 @@ system.runInterval(()=>{
   // payload every two ticks rather than waiting for the heavy 10-tick loop.
   try{if(t%2===0&&t%10!==0&&p.isValid&&p.getGameMode()!==GameMode.Spectator){if(actionCombat?.needsHudUpdate(p,t)){const hud=hudLine(p,s,t);if(hud!==undefined)p.onScreenDisplay.setActionBar(hud);}}}catch{}
   try{combatParry?.tick(p,gear.get(selected(p)?.typeId),s,t);}catch{}
+  try{if(p===players[0]&&typeof combatPoise!=='undefined')combatPoise?.tick(t);}catch{}
   try{mobSystem?.tickMarks(p,t);}catch{}
  }catch{}
  // Update every player's input before resolving the shared boss attack. This
@@ -7340,7 +7343,7 @@ let weaponSwingAvailable=false;
 try{const signal=world.afterEvents.playerSwingStart;if(signal){signal.subscribe(e=>{if(staminaGate.blocked(e.player))return;if(e.swingSource==='Attack')handTiming?.clear(e.player.id);if(actionCombat?.controls(e.player))actionCombat.swing(e);else{weaponTrace?.swing(e);vanillaSwingMotion(e,selected,state);}});weaponSwingAvailable=true;}}catch(err){report('武器の振りイベント',err);}
 weaponTrace=setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,enabled:weaponSwingAvailable,report});
 try{const signal=world.beforeEvents.entityHurt;if(signal){signal.subscribe(e=>actionCombat?.cancelNative(e));actionHurtAvailable=true;}}catch(err){report('試作戦闘のダメージイベント',err);}
-actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report});
+actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p)});
 bowTrail=setupBowTrail({system,gear,selected,state,airAttack:(p,s,g,t,options)=>airStrike?.beginSwing(p,s,g,t,options)??false});
 safeSub('world','after','entitySpawn',({entity})=>bowTrail?.spawned(entity));
 combatGuard=setupCombatGuard({notice,allowMotion:p=>!handTiming?.pending(p.id)});
@@ -7354,18 +7357,30 @@ combatParry=setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})
  if(near){
   // Suppress scripted boss actions without moving knockback-immune bosses.
   try{wardenBoss?.stagger(attacker,at);mobSystem?.stagger(attacker,at);realmEnders?.stagger(attacker,at);fushiSystem?.stagger(attacker,at);}catch{}
+  try{if(typeof combatPoise!=='undefined')combatPoise?.onParry(p,attacker);}catch{}
   // Ordinary engine AI is slowed; the hurt hook suppresses its melee hits.
   try{attacker.addEffect('slowness',40,{amplifier:4,showParticles:false});}catch{}
  }
 }});
 const tryScriptParry=(p,attacker)=>{try{return combatParry?.tryHit(p,gear.get(selected(p)?.typeId),sessions.get(p.id),{cause:EntityDamageCause.entityAttack,damagingEntity:attacker},system.currentTick)??false;}catch{return false;}};
 const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUltimate?.active(p,system.currentTick));
-mobSystem=setupMobSystem({ns,world,system,num,property,report,isEvading,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1});
+const isGuarding=p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
+mobSystem=setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1});
 realmEnders=setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry});
 fushiSystem=setupFushiSystem({world,system,report,isEvading,tryParry:tryScriptParry});
 wardenArena=setupWardenArena({world,system,num,property,notice,report,loaded,safe,safeNear,point,parsePoint,returnNatural,form,total,space,rush:()=>rushArena});
 rushArena=setupRushArena({world,system,safe,form,notice,report,musicMuted:p=>Boolean(num(p,'mute')),damageEventsAvailable:()=>rushHurtAvailable,cleanupBoss:e=>{if(e.typeId==='hakkai:time_warden')wardenBoss?.onDeath({deadEntity:e});},restoreResources:(p,n)=>{const s=state(p);if(Number.isFinite(s.s))s.s=bounds(s.s+n,0,100);if(Number.isFinite(s.m))s.m=bounds(s.m+n,0,100);},beforeMusic:p=>{wardenBoss?.clearMusic(p.id);const s=state(p);if(s.sound){try{s.sound.stop();}catch{}s.sound=undefined;}s.lastMusic=undefined;s.musicAt=0;}});
-wardenBoss=setupWardenBoss({world,system,property,report,musicMuted:p=>Boolean(num(p,'mute')),musicSuppressed:p=>Boolean(rushArena?.active()&&p.dimension.id===ns+'warden_arena'),healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1,isEvading,tryParry:tryScriptParry,spendParry:(p,cost)=>{const s=state(p);if(s.s<cost){notice(p,'§eパリィに必要なスタミナが足りない');return false;}s.s-=cost;return true;}});
+wardenBoss=setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),musicMuted:p=>Boolean(num(p,'mute')),musicSuppressed:p=>Boolean(rushArena?.active()&&p.dimension.id===ns+'warden_arena'),healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1,isEvading,tryParry:tryScriptParry,spendParry:(p,cost)=>{const s=state(p);if(s.s<cost){notice(p,'§eパリィに必要なスタミナが足りない');return false;}s.s-=cost;return true;}});
+// 体幹：攻撃で削れ、崩れると全系統の共通ひるみ（ボスも2秒）。次の一撃が致命の一撃。
+combatPoise=setupCombatPoise({system,report,stagger:(enemy,duration)=>{
+ const t=system.currentTick;
+ try{combatParry?.staggerTarget(enemy,t,duration);}catch{}
+ try{wardenBoss?.stagger(enemy,t);}catch{}
+ try{mobSystem?.stagger(enemy,t);}catch{}
+ try{realmEnders?.stagger(enemy,t);}catch{}
+ try{fushiSystem?.stagger(enemy,t);}catch{}
+ try{enemy.addEffect('slowness',duration,{amplifier:6,showParticles:false});}catch{}
+}});
 combatResonance=setupCombatResonance({system,notice,attackMotionHandled:()=>weaponTrace?.enabled()??false});
 
 // Moving ships: restore interrupted voyages and route touches on a moving hull

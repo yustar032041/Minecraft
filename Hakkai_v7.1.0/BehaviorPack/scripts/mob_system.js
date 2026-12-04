@@ -21,6 +21,8 @@ import { clearColossusSpawnGround } from './colossus_spawn_ground.js';
 import { home, attrs } from './data.js';
 import { recycledAttribute } from './drop_recycling.js';
 import {scaledMobDamage} from './realm_balance.js';
+import { launchPlayer } from './boss_impact.js';
+import { secondMove, secondDamage, insideSecond, secondOutline, SECOND_WINDUP, SECOND_COOLDOWN } from './mob_second_move.js';
 
 const BOSS='hakkai:eclipse_colossus';
 const PHASES=['§b第一相・星喰い','§d第二相・時蝕','§c第三相・終焉'];
@@ -37,11 +39,11 @@ export function bossVisualAnimation(kind,phase){
 }
 
 export function setupMobSystem(ctx){
- const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
+ const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,isGuarding=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
  const mobStates=new Map(), bossStates=new Map(), lastBossTick=new Map();
  const targetMarks=createMobTargetMarks();
  let summonedBoss;
- const guardians=setupGuardianBoss({world,system,isEvading,tryParry,report});
+ const guardians=setupGuardianBoss({world,system,isEvading,tryParry,isGuarding,report});
  const validPlayer=p=>p?.isValid&&p.getGameMode()!==GameMode.Creative&&p.getGameMode()!==GameMode.Spectator;
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  function particle(d,id,loc){try{d.spawnParticle(id,loc);}catch{}}
@@ -327,7 +329,7 @@ export function setupMobSystem(ctx){
   if(s.pending){
    if(t<s.pending.at)return;
    const warning=s.pending,victim=findCombatPlayer(world,s.pending.playerId);
-   s.pending=undefined;s.nextAt=t+115+profile.variant*27+(profile.realm%3)*9;
+   s.pending=undefined;s.resolvedAt=t;s.nextAt=t+115+profile.variant*27+(profile.realm%3)*9;
    if(t!==warning.at||!warning.dimensionId||entity.dimension.id!==warning.dimensionId)return;
    creatureStrike(entity);
    if(isMovingProjectileTalent(profile.talent)){
@@ -364,6 +366,43 @@ export function setupMobSystem(ctx){
   }
   creatureWindup(entity);talentTell(entity,profile,aim);
   s.pending={at:t+40,playerId:target.id,aim,radius,dimensionId:entity.dimension.id};
+ }
+ // 二の手：近距離に入った相手へ、見える構え（0.7秒）の後の近接技。
+ function scheduleSecondMove(entity,target,profile,t){
+  const move=secondMove(profile),s=mobStates.get(entity.id);
+  if(!move||!s||typeof system.runTimeout!=='function'||s.flight||s.pending||s.second||!validPlayer(target))return false;
+  // First sighting and the main technique's own recovery come first.
+  if(s.secondAt===undefined){s.secondAt=t+60;return false;}
+  if(t<s.secondAt||t-(s.resolvedAt??-999)<20)return false;
+  const origin={...entity.location},reach=(move.reach??3.2)+.4;
+  if(dist(origin,target.location)>reach||Math.abs(target.location.y-origin.y)>2.2||!clearRushLine(entity,target))return false;
+  const dx=target.location.x-origin.x,dz=target.location.z-origin.z,n=Math.hypot(dx,dz)||1,facing={x:dx/n,z:dz/n};
+  const token={origin,facing,targetId:target.id,dimensionId:entity.dimension.id,at:t+SECOND_WINDUP};
+  s.second=token;s.secondAt=t+SECOND_COOLDOWN+profile.variant*10;s.nextAt=Math.max(s.nextAt,t+SECOND_WINDUP+20);
+  creatureWindup(entity);
+  for(const point of secondOutline(move,origin,facing))particle(entity.dimension,'hakkai:warning_marker',point);
+  try{entity.dimension.playSound?.('mob.wolf.growl',origin,{volume:.5,pitch:1.4});}catch{}
+  const resolve=()=>{
+   try{
+    if(mobStates.get(entity.id)!==s||s.second!==token)return;
+    s.second=undefined;
+    if(!entity.isValid||entity.dimension.id!==token.dimensionId||world.getDifficulty()===Difficulty.Peaceful)return;
+    if(Math.hypot(entity.location.x-origin.x,entity.location.z-origin.z)>1.5)return;
+    creatureStrike(entity);
+    for(const point of secondOutline(move,origin,facing))particle(entity.dimension,`hakkai:climate_${profile.realm%8}`,point);
+    for(const p of entity.dimension.getPlayers({location:origin,maxDistance:(move.reach??3.2)+2})){
+     if(!validPlayer(p)||!insideSecond(move,origin,facing,p.location)||!clearRushLine(entity,p)||isEvading(p)||tryParry(p,entity))continue;
+     if(!hit(entity,p,secondDamage(profile)))continue;
+     particle(entity.dimension,'hakkai:mob_impact',{x:p.location.x,y:p.location.y+.8,z:p.location.z});
+     if(move.effect)addEffect(p,move.effect,50,0);
+     if(move.push)push(entity,p,move.push,.18);
+     if(move.heal)heal(entity,move.heal);
+     if(move.self)addEffect(entity,move.self,60,0);
+    }
+   }catch{s.second=undefined;}
+  };
+  try{system.runTimeout(resolve,SECOND_WINDUP);}catch{s.second=undefined;return false;}
+  return true;
  }
  function bossPhase(entity){
   const h=entity.getComponent('minecraft:health');
@@ -485,7 +524,8 @@ export function setupMobSystem(ctx){
   if(attack.kind==='star_collapse'){
    ring(d,attack.aim,7,7);
    for(const p of warnedTargets(attack.aim,7))try{
-    if(bossHit(entity,p,10+phase*3)){push(entity,p,1.1,.45);addEffect(p,'slowness',65,1);}
+    // 必殺：15ブロック吹き飛び＋鈍足3秒（ガードで7割減）。
+    if(bossHit(entity,p,10+phase*3)){if(!launchPlayer(p,attack.aim,'finisher',{guarding:isGuarding(p),evading:isEvading(p)}))push(entity,p,1.1,.45);addEffect(p,'slowness',65,1);}
    }catch{}
    return;
   }
@@ -521,7 +561,8 @@ export function setupMobSystem(ctx){
   }
   if(attack.kind==='cleave'){
    const aim=attack.aim;
-   for(const p of warnedTargets(aim,3.5))try{if(bossHit(entity,p,13+phase*3)){push(entity,p,1.75,.34);addEffect(p,'slowness',42,1);}}catch{}
+   // 強攻撃：8ブロック吹き飛び（ガードで7割減）。
+   for(const p of warnedTargets(aim,3.5))try{if(bossHit(entity,p,13+phase*3)){if(!launchPlayer(p,entity.location,'heavy',{guarding:isGuarding(p),evading:isEvading(p)}))push(entity,p,1.75,.34);addEffect(p,'slowness',42,1);}}catch{}
    return;
   }
   if(validPlayer(target)&&attack.warnedPlayers.includes(target.id)&&target.dimension.id===d.id&&dist(target.location,entity.location)<8&&!isEvading(target)&&!tryParry(target,entity)){if(bossHit(entity,target,8+phase*2))push(entity,target,1.35,.32);}
@@ -587,7 +628,7 @@ export function setupMobSystem(ctx){
   guardians.stagger(entity,t);
   for(const map of [bossStates,mobStates]){
    const s=map.get(entity.id);if(!s)continue;
-   s.pending=undefined;s.flight=undefined;s.nextAt=Math.max(s.nextAt,t+40);
+   s.pending=undefined;s.flight=undefined;s.second=undefined;s.nextAt=Math.max(s.nextAt,t+40);s.secondAt=Math.max(s.secondAt??0,t+40);
   }
  }
  function onDeath({deadEntity,damageSource}){
@@ -614,7 +655,7 @@ export function setupMobSystem(ctx){
     try{
      const profile=mobContent.get(entity.typeId);if(!profile)continue;
      const range=dist(entity.location,player.location);if(range>20)continue;
-     if(profile.temper==='hostile'){if(peaceful)mobStates.delete(entity.id);else scheduleCreatureMove(entity,player,profile,t);}
+     if(profile.temper==='hostile'){if(peaceful)mobStates.delete(entity.id);else{scheduleCreatureMove(entity,player,profile,t);scheduleSecondMove(entity,player,profile,t);}}
      else if(range<8)passiveMove(entity,player,profile);
     }catch(err){if(t%200===0)report('追加MOBの固有行動',err);}
    }
