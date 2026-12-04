@@ -5,7 +5,7 @@ No behavior, damage, timings, geometry, existing locomotion or textures change.
 """
 import argparse,copy,json
 from pathlib import Path
-RP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+RP=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 
 def encoded(x):return (json.dumps(x,ensure_ascii=False,indent=2)+'\n').encode()
 

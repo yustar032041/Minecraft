@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 ROOT=Path(__file__).resolve().parents[1]
 SRC=ROOT/'art_sources/guide_book_hd.png'
-OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/items/hakkai_guide.png'
+OUT=ROOT/'addons/hakkai/ResourcePack/textures/items/hakkai_guide.png'
 im=Image.open(SRC).convert('RGB')
 r,g,b=im.split()
 # Distance from pure magenta. A small feather preserves antialiased edges.

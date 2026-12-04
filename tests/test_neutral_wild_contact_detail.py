@@ -5,7 +5,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root/'tools'))
 from preview_mob_pose import posed
 from preview_mob_geometry import collect
-rp = root/'Hakkai_v7.1.0/ResourcePack'
+rp = root/'addons/hakkai/ResourcePack'
 files = ['grassland','forest','desert','ice_storm','ice_storm','underworld','sky','clockwork']
 for realm, filename in enumerate(files):
     name = f'wild_{realm}_1'; aid = f'animation.hakkai.{name}'

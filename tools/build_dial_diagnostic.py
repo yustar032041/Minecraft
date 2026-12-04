@@ -13,7 +13,7 @@ import zipfile
 from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 MANIFEST={
  'format_version':2,
  'header':{'name':'8界風記｜時計表示の切り分け（32px）','description':'調査用：8界のアイコンを一時的に32pxにします。通常リソースパックより上に置いて比較してください。時計等は変更しません。',

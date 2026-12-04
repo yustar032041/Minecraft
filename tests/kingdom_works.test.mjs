@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {WORKS,WORKSHOP_STATIONS,worksBlueprint,siteIssue,siteCorner,clearable,createKingdomWorks} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_works.js';
-import {readKingdomState} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_state.js';
+import {WORKS,WORKSHOP_STATIONS,worksBlueprint,siteIssue,siteCorner,clearable,createKingdomWorks} from '../addons/hakkai/BehaviorPack/scripts/kingdom_works.js';
+import {readKingdomState} from '../addons/hakkai/BehaviorPack/scripts/kingdom_state.js';
 
 const charter={v:1,name:'風見の国',owner:'founder',dimension:'minecraft:overworld',bell:{x:0,y:65,z:0}};
 // Flat grass world at y=64 (surface blocks), air above.

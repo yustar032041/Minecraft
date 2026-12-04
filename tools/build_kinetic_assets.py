@@ -3,7 +3,7 @@
 from pathlib import Path
 import json
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def write(path,v):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 for name,label,parts in [('gear_up','増速歯車箱',['minecraft:iron_ingot','minecraft:copper_ingot','minecraft:redstone']),('gear_down','減速歯車箱',['minecraft:iron_ingot','minecraft:iron_ingot','minecraft:copper_ingot'])]:
  base=json.loads((bp/'blocks/shaft.json').read_text());b=base['minecraft:block'];b['description']['identifier']='hakkai:'+name;b['components']['minecraft:display_name']=f'tile.hakkai:{name}.name';b['components']['minecraft:loot']=f'loot_tables/hakkai/blocks/{name}.json';write(bp/f'blocks/{name}.json',base)

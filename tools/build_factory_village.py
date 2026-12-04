@@ -60,7 +60,7 @@ for z,machine,rz in [(4,crusher,5),(-4,saw,-5)]:
 for x,z in [(-6,-6),(-6,6),(8,-8),(8,8),(-12,-12),(-12,12),(12,-12),(12,12)]:put(x,16,z,lantern)
 structure=Compound({'block_indices':List[List[Int]]([List[Int](a),List[Int]([-1])*len(a)]),'entities':List[Compound]([]),'palette':Compound({'default':Compound({'block_palette':List[Compound](palette),'block_position_data':Compound({})})})})
 f=File({'format_version':Int(1),'size':List[Int]([SIZE,H,SIZE]),'structure':structure,'structure_world_origin':List[Int]([0,0,0])},byteorder='little')
-out=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/structures/hakkai/site_59.mcstructure';f.save(out,byteorder='little');print('wrote',out,'bytes',out.stat().st_size,'palette',len(palette))
+out=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/structures/hakkai/site_59.mcstructure';f.save(out,byteorder='little');print('wrote',out,'bytes',out.stat().st_size,'palette',len(palette))
 # Distinct second exploration site: a compact ruined storm observatory.
 SIZE=45;CENTER=22;H=46;a=array('i',[-1])*(SIZE*H*SIZE)
 palette=[];pal={}

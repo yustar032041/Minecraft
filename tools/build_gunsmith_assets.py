@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from PIL import Image,ImageDraw
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def write(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 name='gun_workbench';key='hakkai_'+name
 j=json.loads((bp/'blocks/factory_pipe.json').read_text());b=j['minecraft:block'];b['description']['identifier']='hakkai:'+name;b['components']['minecraft:display_name']='tile.hakkai:'+name+'.name';b['components']['minecraft:geometry']='geometry.hakkai.gun_workbench';b['components']['minecraft:material_instances']={'*':{'texture':key,'render_method':'opaque'}};b['components']['minecraft:loot']='loot_tables/hakkai/blocks/'+name+'.json';b['components'].pop('minecraft:tick');b['components'].pop('hakkai:factory');b['components']['hakkai:gun_workbench']={};write(bp/'blocks'/f'{name}.json',j)

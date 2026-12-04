@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 n='gantry_harvester';block=read(bp/f'blocks/{n}.json')['minecraft:block'];atlas=read(rp/'textures/terrain_texture.json')['texture_data'];assert block['description']['identifier']=='hakkai:'+n
 assert 'minecraft:tick' not in block['components'] and 'hakkai:factory' not in block['components']

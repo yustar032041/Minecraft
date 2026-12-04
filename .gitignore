@@ -4,8 +4,10 @@
 /__pycache__/
 **/__pycache__/
 *.py[cod]
-/*.mcaddon
+.pytest_cache/
+node_modules/
 
-# Test archives are delivered as release assets, not new Git objects.
-/downloads/*.mcaddon
-/downloads/*.mcpack
+# Add-on archives are published as GitHub release assets, not Git objects.
+*.mcaddon
+*.mcpack
+/downloads/

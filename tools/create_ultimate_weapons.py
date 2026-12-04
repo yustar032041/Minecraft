@@ -2,7 +2,7 @@
 """Create final sword/axe using the existing template-derived inventory icons."""
 from pathlib import Path
 import json
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 for part,damage in [('sword',29),('axe',30)]:
  name='ult_'+part;ident='hakkai:'+name

@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {createMobTargetMarks} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_target_mark.js';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
+import {createMobTargetMarks} from '../addons/hakkai/BehaviorPack/scripts/mob_target_mark.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
 import {start as startMoving} from './moving_attack_fixture.mjs';
 function context(){
  const particles=[],d={id:'realm',spawnParticle:(id,pos)=>particles.push([id,{...pos}])};
@@ -60,8 +60,8 @@ test('actual mob talents mark only accepted hits, never rejected/parried or unno
 });
 
 test('main lifecycle hooks and runtime no longer request nonexistent glowing',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- const mob=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ const mob=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/mob_system.js','utf8');
  assert.ok(main.includes('mobSystem?.tickMarks(p,t)'));assert.ok(main.includes('mobSystem?.clearMarks(playerId)'));assert.ok(!mob.includes("'glowing'"));
 });
 

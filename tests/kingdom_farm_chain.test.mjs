@@ -2,11 +2,11 @@
 // output -> explicitly moved produce -> national stock. Natural growth and
 // player transfer are simulated, not a guarantee of Bedrock engine behavior.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
-import {farmStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
-import {kingdomSupply} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_supply.js';
-import {villageTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_transaction.js';
+import {kingdomMerchantSupplies} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant_supplies.js';
+import {farmStep} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
+import {kingdomSupply} from '../addons/hakkai/BehaviorPack/scripts/kingdom_supply.js';
+import {villageTransaction} from '../addons/hakkai/BehaviorPack/scripts/village_transaction.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 class Container{constructor(items){this.items=items;this.size=items.length}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone()}}
 const P=(x,y,z)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`,perm=(id,states={})=>({id,getState:k=>states[k],withState:(k,v)=>perm(id,{...states,[k]:v})});

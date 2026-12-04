@@ -13,18 +13,18 @@ refined=render_all()
 assert set(refined)==set(progress['refined_misc_existing'])
 assert set(mapping()) - set(refined) == misc
 for name,expected in refined.items():
- actual=Image.open(root/'Hakkai_v7.1.0/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
+ actual=Image.open(root/'addons/hakkai/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
  assert expected.tobytes()==actual.tobytes(),name
 for name,(kind,attr) in mapping().items():
  if name not in misc: continue
  expected=icon(name,kind,attr)
- actual=Image.open(root/'Hakkai_v7.1.0/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
+ actual=Image.open(root/'addons/hakkai/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
  assert expected.tobytes()==actual.tobytes(),name
 all_changed=progress['redrawn_existing']+progress['derived_existing']+progress['derived_extra_existing']+progress['refined_misc_existing']+progress['provisional_misc_existing']+progress['industry_generated_existing']+progress['war_generated_existing']+list(progress.get('reused_existing',{}))
-items={f.stem for f in (root/'Hakkai_v7.1.0/BehaviorPack/items').glob('*.json')}
+items={f.stem for f in (root/'addons/hakkai/BehaviorPack/items').glob('*.json')}
 assert len(all_changed)==len(set(all_changed)) and set(all_changed)==items
 for name,atlas_key in progress.get('reused_existing',{}).items():
- data=json.loads((root/'Hakkai_v7.1.0/BehaviorPack/items'/f'{name}.json').read_text())['minecraft:item']
+ data=json.loads((root/'addons/hakkai/BehaviorPack/items'/f'{name}.json').read_text())['minecraft:item']
  assert data['components']['minecraft:icon']==atlas_key
- assert atlas_key in json.loads((root/'Hakkai_v7.1.0/ResourcePack/textures/item_texture.json').read_text())['texture_data']
+ assert atlas_key in json.loads((root/'addons/hakkai/ResourcePack/textures/item_texture.json').read_text())['texture_data']
 print(f'{len(items)} items have tracked icon sources; {len(misc)} provisional and {len(progress.get("reused_existing",{}))} reused icons (visual quality unverified)')

@@ -1,16 +1,16 @@
 // Verify the real dispatch, event ordering and data using mock Bedrock APIs.
 // These tests cannot render first/third person or prove client synchronization.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {bowMotionProfile,bowMotionId} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_motions.js';
-import {weaponMotionId,playWeaponMotion} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_motion.js';
-import {setupBowTrail} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_trail.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupCombatCharge} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_charge.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
-const bows=catalog.filter(g=>g.kind==='弓'),clips=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/bow_series.animation.json','utf8')).animations;
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),castCode=main.slice(main.indexOf('function cast(p,g,charged=false){'),main.indexOf('function castElement('));
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {bowMotionProfile,bowMotionId} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_motions.js';
+import {weaponMotionId,playWeaponMotion} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_motion.js';
+import {setupBowTrail} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_trail.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupCombatCharge} from '../addons/hakkai/BehaviorPack/scripts/combat_charge.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
+const bows=catalog.filter(g=>g.kind==='弓'),clips=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/bow_series.animation.json','utf8')).animations;
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),castCode=main.slice(main.indexOf('function cast(p,g,charged=false){'),main.indexOf('function castElement('));
 function fixture(g){
  const animations=[],hits=[],particles=[],jobs=[],s={s:100,m:200,useTick:-100,cd:new Map()},system={currentTick:0,runTimeout:(fn,delay)=>jobs.push({fn,at:system.currentTick+delay}),run:fn=>jobs.push({fn,at:system.currentTick+1})};let held=`hakkai:${g.id}`;
  const d={id:'d',isChunkLoaded:()=>true,getEntitiesFromRay:()=>[],spawnParticle:id=>particles.push(id)},p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:false,isOnGround:true,dimension:d,selectedSlotIndex:0,location:{x:0,y:0,z:0},getHeadLocation:()=>({x:0,y:1,z:0}),getViewDirection:()=>({x:1,y:0,z:0}),getGameMode:()=> 'survival',getEffect:()=>undefined,addEffect(){},playAnimation:id=>animations.push(id),playSound(){}};

@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,Difficulty,EntityDamageCause} from '@minecraft/server';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {setupFushiSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
-import {setupGuardianBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {setupFushiSystem} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
+import {setupGuardianBoss} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 function fixture(type){
  const messages=[],hits=[],reports=[];let entities=[],players=[];
  const d={id:'r',getEntities:()=>entities,getPlayers:()=>players,spawnParticle:()=>{},isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:()=>undefined};

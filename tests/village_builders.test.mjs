@@ -1,8 +1,8 @@
-import {addVillageMemory} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js';
+import {addVillageMemory} from '../addons/hakkai/BehaviorPack/scripts/village_life.js';
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {claimBuilderWork,releaseBuilderWork,BLUEPRINTS,blueprint,readBuilderProject,startBuilderProject,stepBuilderProject,clearBuilderProject,foundBuilder,autoBuilderPlan,builderHome,builderPaused,setBuilderPaused,constructionCredit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js';
-import {assignSettlementRole,villagerJob} from '../Hakkai_v7.1.0/BehaviorPack/scripts/villager_jobs.js';
-import {CULTURE_SITES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
+import {claimBuilderWork,releaseBuilderWork,BLUEPRINTS,blueprint,readBuilderProject,startBuilderProject,stepBuilderProject,clearBuilderProject,foundBuilder,autoBuilderPlan,builderHome,builderPaused,setBuilderPaused,constructionCredit} from '../addons/hakkai/BehaviorPack/scripts/village_builders.js';
+import {assignSettlementRole,villagerJob} from '../addons/hakkai/BehaviorPack/scripts/villager_jobs.js';
+import {CULTURE_SITES} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
 assert.equal(BLUEPRINTS.length,5);
 const at={x:0,y:80,z:0},key=p=>`${p.x},${p.y},${p.z}`;
 function fixture(realm=0){
@@ -58,7 +58,7 @@ for(let r=0;r<8;r++){
  world.gameRules.doMobSpawning=false;assert.equal(foundBuilder(args),false);world.gameRules.doMobSpawning=true;
  assert.equal(foundBuilder(args),true);assert.equal(foundBuilder(args),false);assert.equal(spawns[0].id,'minecraft:villager_v2');assert.equal(builderHome(spawns[0]),site.id);
 }
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(main.includes('foundBuilder({site,world,dimension:p.dimension'));assert.ok(main.includes('builderWorkTick(p,t)'));assert.ok(main.includes('autoBuilderPlan(worker,{sites:site?.repeatKey?[...places,site]:places,world,num,property})'));
 console.log('Five real autonomous construction plans, obstruction/water checks, restart recovery and one-time builder founding (mocked)');
 

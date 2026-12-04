@@ -2,10 +2,10 @@
 // The 25 family-specific adjustments and tier accents are curated, not a
 // claim that every animation is independently hand-keyed. Bedrock untested.
 import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
 import {assignments,poses,base} from './build_family_action_animations.mjs';
-const out='Hakkai_v7.1.0/ResourcePack/animations/action_individual.animation.json';
+const out='addons/hakkai/ResourcePack/animations/action_individual.animation.json';
 // torso twist, weapon yaw, weapon lift: deliberately composed by theme.
 const accents={
  '剣:16':[8,7,-4], '剣:12':[-7,-5,8], '剣:8':[4,11,-8], '剣:4':[-4,8,-11], '剣:0':[12,-4,-5],

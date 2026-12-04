@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 from PIL import Image,ImageDraw
 from import_item_art import save_with_maps
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 name='ult_pickaxe';ident='hakkai:'+name
 comps={'minecraft:display_name':{'value':'item.'+ident+'.name'},'minecraft:icon':'hakkai_'+name,'minecraft:max_stack_size':1,'minecraft:hand_equipped':True,'minecraft:damage':7,'minecraft:durability':{'max_durability':2500},'minecraft:enchantable':{'slot':'pickaxe','value':15},'minecraft:tags':{'tags':['minecraft:is_pickaxe','minecraft:is_tool','minecraft:digger','minecraft:netherite_tier']},'minecraft:digger':{'use_efficiency':True,'destroy_speeds':[{'block':{'tags':"q.any_tag('minecraft:is_pickaxe_item_destructible')"},'speed':10}]+[{'block':f'hakkai:ore_{i}','speed':10} for i in range(20)]}}

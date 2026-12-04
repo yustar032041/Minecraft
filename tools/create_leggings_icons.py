@@ -12,7 +12,7 @@ from PIL import Image
 from import_item_art import cut_out,save_with_maps
 
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 source=ROOT/'tools/art_templates/leggings_steel_source.png'
 base=cut_out(source)
 # Sample the inner chest area to avoid the small series badges around its edge.

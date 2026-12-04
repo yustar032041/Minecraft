@@ -1,7 +1,7 @@
 """Second set of individually chosen provisional collision values."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_0_7':(.53,.72),'foe_2_4':(.53,.45),'foe_3_1':(.53,.72),
        'foe_4_9':(.53,.74),'foe_5_3':(.66,.64),'foe_5_5':(.53,.72),
        'foe_5_11':(.53,.72),'foe_6_1':(.53,.74),'foe_7_3':(.64,.64),

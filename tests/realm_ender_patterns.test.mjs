@@ -1,7 +1,7 @@
 // Warning geometry tests exercise the production functions, not Bedrock rendering.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ENDER_FOOTPRINTS,makeEnderFootprint,enderWarningMarkers,insideEnderFootprint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_patterns.js';
+import {ENDER_FOOTPRINTS,makeEnderFootprint,enderWarningMarkers,insideEnderFootprint} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_patterns.js';
 
 const aim={x:10,y:80,z:-3},from={x:10,y:80,z:-8};
 function f(realm){return makeEnderFootprint(realm,aim,from);}

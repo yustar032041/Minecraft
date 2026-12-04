@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupAirStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_strike.js';
+import {setupAirStrike} from '../addons/hakkai/BehaviorPack/scripts/combat_air_strike.js';
 function fixture(){
  const dmg=[],particles=[];
  const d={id:'a',getEntities:()=>[],spawnParticle:(...x)=>particles.push(x)};

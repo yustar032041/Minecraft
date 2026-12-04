@@ -1,7 +1,7 @@
 """Retired magic item cleanup and live tome wiring (static only)."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 retired=['island_stone','magic_hikari','magic_kaze','magic_mizu','magic_homura','magic_kizuna']
 atlas=json.loads((rp/'textures/item_texture.json').read_text())['texture_data']
 for name in retired:

@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack/textures'
+RP = ROOT / 'addons/hakkai/ResourcePack/textures'
 SOURCES = ROOT / 'art_sources/guide_ui'
 ITEMS = {'industrial_guide': 1024, 'return_stone': 1024}
 UI = {'bed': 256, 'home': 256, 'world': 256, 'map': 256}

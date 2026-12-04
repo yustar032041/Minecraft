@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createWardenBrain,observeWarden,wardenSituation,recordWardenHurt,recordWardenParry,chooseWardenTarget,chooseWardenMode,chooseWardenAttack,rememberWardenAttack,chooseSwordAction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_ai.js';
-import {setupWardenModes} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_modes.js';
+import {createWardenBrain,observeWarden,wardenSituation,recordWardenHurt,recordWardenParry,chooseWardenTarget,chooseWardenMode,chooseWardenAttack,rememberWardenAttack,chooseSwordAction} from '../addons/hakkai/BehaviorPack/scripts/warden_ai.js';
+import {setupWardenModes} from '../addons/hakkai/BehaviorPack/scripts/warden_modes.js';
 const boss={id:'boss',location:{x:0,y:80,z:0}};
 const player=(id,x,z=0)=>({id,isValid:true,typeId:'minecraft:player',location:{x,y:80,z}});
 function situation(b,people,t=0){observeWarden(b,boss,people,t);return wardenSituation(b,boss,people,t);}

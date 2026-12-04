@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image,ImageOps
-ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'Hakkai_v7.1.0';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'addons/hakkai';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
 NAMES=('memory_pedestal','display_lamp','gallery_monument','gallery_wall','display_column','gallery_ceiling','gallery_floor','display_tile','display_frame')
 
 def build(name):

@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from preview_mob_pose import posed
 from preview_mob_geometry import collect
-rp=root/'Hakkai_v7.1.0/ResourcePack';names=('grassland','forest','desert','ice','storm','underworld','sky','clockwork');matched=changed=0
+rp=root/'addons/hakkai/ResourcePack';names=('grassland','forest','desert','ice','storm','underworld','sky','clockwork');matched=changed=0
 for r,f in enumerate(names):
  anims=json.loads((rp/f'animations/{f}_foe_individual.animation.json').read_text())['animations']
  for i in range(12):

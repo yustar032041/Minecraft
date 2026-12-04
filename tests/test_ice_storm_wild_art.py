@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 for tool in ('build_ice_storm_wild_art.py','sync_ice_storm_wild_visuals.py'):
  subprocess.run([sys.executable,str(root/'tools'/tool),'--check'],cwd=root,check=True)
 anims=json.loads((rp/'animations/ice_storm_wild_individual.animation.json').read_text())['animations'];assert len(anims)==22

@@ -2,9 +2,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,EntityDamageCause,GameMode} from '@minecraft/server';
-import {combatPlayerAttacker} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_player_attacker.js';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {setupFushiSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {combatPlayerAttacker} from '../addons/hakkai/BehaviorPack/scripts/combat_player_attacker.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {setupFushiSystem} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 
 const player=(id,dim)=>({id,typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:3,y:70,z:0},getGameMode:()=>GameMode.Survival,sendMessage(){this.messages++;},messages:0,hits:0,applyDamage(){this.hits++;return true;},addEffect:()=>{}});
 const projectile=owner=>({getComponent:id=>id==='minecraft:projectile'?{owner}:undefined});

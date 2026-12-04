@@ -3,7 +3,7 @@
 from pathlib import Path
 import json,random
 from PIL import Image,ImageDraw
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 def save(p,j):p.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 blocks=[('wind_soil','風花の土','Windflower Soil','#657a53','#c8b995'),('mist_loam','露苔の土','Dewmoss Loam','#3f6350','#a3c6a3'),('sun_silt','日照の砂土','Sunlit Silt','#c29a65','#f0d498'),('rime_soil','霜覆いの地','Rime Soil','#8fb3bb','#def5f2'),('storm_grit','雷礫の地','Storm Grit','#5b626a','#bb9b69'),('deep_loam','燐苔の土','Phosphor Loam','#33484a','#7ed0aa'),('cloud_loam','雲草の地','Cloud Loam','#a0bcb5','#eef3db'),('epoch_soil','月影の時土','Moonlit Epoch Soil','#615c70','#c6af92')]

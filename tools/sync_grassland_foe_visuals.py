@@ -5,7 +5,7 @@ Only client animation aliases and derived resource animations are changed.
 import argparse,copy,json
 from mob_attack_joint_details import add_details,align_strike_start,add_refined_joints,neutral_refined_contact
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 WALKS=['deer','brute','brute','bug','fox','bird','spider','hare','deer','bird','brute','hare']
 STYLES=['lunge','brace','lunge','brace','lunge','cast','cast','cast','cast','cast','cast','cast']
 def encoded(o):return (json.dumps(o,ensure_ascii=False,indent=2)+'\n').encode()

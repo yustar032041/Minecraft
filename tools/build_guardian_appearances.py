@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 BASE=ROOT/'tools/art_templates/mob_baselines'
 MATERIAL=ROOT/'tools/art_templates/guardian_materials'
 SIZE=1024

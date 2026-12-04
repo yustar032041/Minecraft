@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {spawnRareEncounter,fushiThresholds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rare_encounters.js';
+import {spawnRareEncounter,fushiThresholds} from '../addons/hakkai/BehaviorPack/scripts/rare_encounters.js';
 function fixture(){
  const spawned=[],checks=[];
  const d={getEntities:()=>[],isChunkLoaded:()=>true,getPlayers:()=>[],getBlock:()=>({isAir:true}),spawnEntity:(id,at,opt)=>spawned.push({id,at,opt})};

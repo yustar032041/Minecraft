@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from mob_attack_joint_details import SELECTED,add_details
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 files=('grassland','forest','desert','ice','storm','underworld','sky','clockwork')
 count=0;total=0
 for realm,file in enumerate(files):

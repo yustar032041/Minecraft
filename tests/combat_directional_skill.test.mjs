@@ -1,6 +1,6 @@
 // Main cast routing under deterministic fake state. No engine or gamepad test.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
 function fixture(direction){
  const effects=[],notices=[],hits=[];let radius=0,consumed=0;
  const d={id:'d',spawnParticle(){}},p={id:'p',isValid:true,dimension:d,location:{x:0,y:0,z:0},getViewDirection:()=>({x:1,y:0,z:0}),addEffect:id=>effects.push(id),playAnimation(){},playSound(){}};

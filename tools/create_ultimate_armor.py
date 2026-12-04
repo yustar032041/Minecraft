@@ -13,7 +13,7 @@ import json
 from PIL import Image, ImageDraw
 from import_item_art import save_with_maps
 from create_series_armor import normals
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 def write(path,value):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 parts={'helmet':('head','armor_head',11,1500,'gear_011','helmet'),'chest':('chest','armor_torso',20,7200,'gear_186','chestplate'),'leggings':('legs','armor_legs',8,1900,'gear_186','leggings'),'boots':('feet','armor_feet',8,1700,'gear_012','boots')}

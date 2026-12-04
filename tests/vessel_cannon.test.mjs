@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {createCannons,inArc,muzzle,barrelAmmo,cannonRay,cannonFacing,FREE_AMMO,CANNON_AIM,CANNON_INTERVAL,CANNON_DAMAGE,CANNON_SHIP_DAMAGE,CANNON_RANGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_cannon.js';
-import {CANNON} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
+import {createCannons,inArc,muzzle,barrelAmmo,cannonRay,cannonFacing,FREE_AMMO,CANNON_AIM,CANNON_INTERVAL,CANNON_DAMAGE,CANNON_SHIP_DAMAGE,CANNON_RANGE} from '../addons/hakkai/BehaviorPack/scripts/vessel_cannon.js';
+import {CANNON} from '../addons/hakkai/BehaviorPack/scripts/vessel.js';
 
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount});}clone(){return new Item(this.typeId,this.amount);}}
 class Container{constructor(n=9){this.items=Array(n).fill(undefined);this.size=n;}getItem(i){return this.items[i]?.clone();}setItem(i,v){this.items[i]=v?.clone();}}

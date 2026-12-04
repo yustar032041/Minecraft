@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image,ImageOps
-ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'Hakkai_v7.1.0/ResourcePack';NAMES=('fluid_basin','fluid_loader')
+ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'addons/hakkai/ResourcePack';NAMES=('fluid_basin','fluid_loader')
 
 def build(name):
  if name not in NAMES:raise ValueError(name)

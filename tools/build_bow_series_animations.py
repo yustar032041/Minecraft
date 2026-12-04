@@ -77,7 +77,7 @@ def build():
    result[f'animation.hakkai.bow_{key}_{phase}']={'loop':False,'animation_length':length,'bones':bones}
  return {'format_version':'1.8.0','animations':result}
 
-path=Path('Hakkai_v7.1.0/ResourcePack/animations/bow_series.animation.json')
+path=Path('addons/hakkai/ResourcePack/animations/bow_series.animation.json')
 content=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
 if sys.argv[1:]==['--write']:path.write_text(content,encoding='utf8')
 elif sys.argv[1:]==['--check']:

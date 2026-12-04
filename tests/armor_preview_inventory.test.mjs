@@ -4,9 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {GUARDIAN_ARMOR_SETS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_armor_set.js';
-import {ENDGAME_ARMOR_SETS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/endgame_armor_set.js';
-const bp='Hakkai_v7.1.0/BehaviorPack',folder='art_sources/armor_wear_previews/all_sets';
+import {GUARDIAN_ARMOR_SETS} from '../addons/hakkai/BehaviorPack/scripts/guardian_armor_set.js';
+import {ENDGAME_ARMOR_SETS} from '../addons/hakkai/BehaviorPack/scripts/endgame_armor_set.js';
+const bp='addons/hakkai/BehaviorPack',folder='art_sources/armor_wear_previews/all_sets';
 const rows=JSON.parse(fs.readFileSync(`${folder}/index.json`,'utf8'));
 const namespace=id=>id.replace(/^hakkai:/,'');
 

@@ -37,7 +37,7 @@ def build():
    bones[name]={'rotation':{'0.0':[0,0,0],'0.2':a[name],f'{(4+end)/40:.3f}':b[name],f'{end/20:.2f}':[0,0,0]}}
   out[f'animation.hakkai.{kind}_{key}_air']={'loop':False,'animation_length':end/20,'bones':bones}
  return {'format_version':'1.8.0','animations':out}
-path=Path('Hakkai_v7.1.0/ResourcePack/animations/ranged_air_series.animation.json');content=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
+path=Path('addons/hakkai/ResourcePack/animations/ranged_air_series.animation.json');content=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
 if sys.argv[1:]==['--write']:path.write_text(content,encoding='utf8')
 elif sys.argv[1:]==['--check']:
  if not path.exists() or path.read_text(encoding='utf8')!=content:raise SystemExit('aerial animations stale')

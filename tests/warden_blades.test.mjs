@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
+import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
 
 test('eight blades have distinct skills and self effects; unrelated gear is untouched',()=>{
  assert.equal(WARDEN_BLADES.length,8);assert.equal(new Set(WARDEN_BLADES.map(x=>x.skill)).size,8);

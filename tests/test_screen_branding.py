@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image
-rp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+rp=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 ui=json.loads((rp/'ui/progress_screen.json').read_text())
 assert set(ui)=={'namespace','overworld_loading_background','nether_loading_background','theend_loading_background'}
 assert ui['namespace']=='progress'

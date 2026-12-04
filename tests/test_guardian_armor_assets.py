@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from build_unique_armor_art import PARTS as UNIQUE_ARMOR
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 cat=json.loads((bp/'item_catalog/crafting_item_catalog.json').read_text())['minecraft:crafting_items_catalog']['categories'][0]['groups']
 recipes={}
 for i in range(8):

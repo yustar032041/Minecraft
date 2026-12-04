@@ -2,8 +2,8 @@
 // Never modifies entity models, textures, animations or other pack assets.
 import fs from 'node:fs';
 import path from 'node:path';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-const root='Hakkai_v7.1.0',bp=path.join(root,'BehaviorPack/entities'),rp=path.join(root,'ResourcePack'),output='追加MOB見た目の棚卸し.md';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+const root='addons/hakkai',bp=path.join(root,'BehaviorPack/entities'),rp=path.join(root,'ResourcePack'),output='docs/hakkai/追加MOB見た目の棚卸し.md';
 // Non-living, boss-owned swords have their own dedicated asset audit.
 const excluded=new Set(['hakkai:time_train','hakkai:shore_ferry','hakkai:water_skiff','hakkai:war_mech','hakkai:war_sentry','hakkai:kinetic_visual','hakkai:vessel_block',...Array.from({length:8},(_,i)=>`hakkai:warden_sword_${i}`)]);
 const protectedIds=new Set(['hakkai:time_warden']);

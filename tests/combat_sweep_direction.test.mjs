@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
 function fixture(side){
  const hits=[],jobs=[],particles=[],d={id:'d',isChunkLoaded:()=>true,getEntitiesFromRay:()=>[],spawnParticle:(id,pos)=>particles.push([id,pos])};
  const p={id:'p',typeId:'minecraft:player',isValid:true,selectedSlotIndex:0,dimension:d,location:{x:0,y:0,z:0},getHeadLocation:()=>({x:0,y:1,z:0}),getViewDirection:()=>({x:1,y:0,z:0}),getGameMode:()=> 'survival',inputInfo:{getMovementVector:()=>({x:side,y:0})},playAnimation(){}};

@@ -1,11 +1,11 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes} from '../Hakkai_v7.1.0/BehaviorPack/scripts/machine_recipe_guide.js';
-import {factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {RECYCLE_DROPS,LINE_RECIPES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_line_recipes.js';
-import {farmGuideCrops,farmCrop,farmSeed} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {MINER_DEPTH,miningGuideTargets,miningResult,miningPassable} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_mining.js';
-import {attrs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
+import {MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes} from '../addons/hakkai/BehaviorPack/scripts/machine_recipe_guide.js';
+import {factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {RECYCLE_DROPS,LINE_RECIPES} from '../addons/hakkai/BehaviorPack/scripts/factory_line_recipes.js';
+import {farmGuideCrops,farmCrop,farmSeed} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {MINER_DEPTH,miningGuideTargets,miningResult,miningPassable} from '../addons/hakkai/BehaviorPack/scripts/factory_mining.js';
+import {attrs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
 test('all listed processing recipes derive from the actual machine implementation',()=>{
  assert.equal(MACHINE_RECIPE_GROUPS.length,16);assert.equal(MACHINE_RECIPES.length,254);
  for(const r of MACHINE_RECIPES){
@@ -62,12 +62,12 @@ test('searches input, output, ID and machine names and explains conditions',()=>
  assert.notEqual(MACHINE_RECIPES.filter(r=>r.kind==='fluid_loader')[0].title,MACHINE_RECIPES.filter(r=>r.kind==='fluid_loader')[1].title);
 });
 test('actual recipe menu opens machine section without disturbing existing routes',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('async function openRecipeCatalog('),end=src.indexOf('async function guide(',start);assert.ok(start>0&&end>start);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('async function openRecipeCatalog('),end=src.indexOf('async function guide(',start);assert.ok(start>0&&end>start);
  const p={isValid:true},calls=[],choices=[7,3,4];const ctx={form:async()=>choices.shift(),RECIPE_INDEX:[],openMachineCatalog:async()=>calls.push('machine'),openRecipeUses:async()=>calls.push('uses')};
  vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);await ctx.openRecipeCatalog(p);assert.deepEqual(calls,['machine','uses']);
 });
 test('actual machine menu searches and shows recipe details',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);assert.ok(a>0&&b>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);assert.ok(a>0&&b>a);
  const p={isValid:true},forms=[MACHINE_RECIPE_GROUPS.length,MACHINE_RECIPE_GROUPS.length+1],selected=[{index:0,page:0},{back:true}],shown=[];
  const ctx={MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes,form:async()=>forms.shift(),recipeQuery:async()=> 'washed_iron',guideSelect:async()=>selected.shift(),simple:async(_p,title,body)=>shown.push({title,body})};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);await ctx.openMachineCatalog(p);
@@ -75,14 +75,14 @@ test('actual machine menu searches and shows recipe details',async()=>{
 });
 
 test('real menu opens fluid group and shows tank costs',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
  const p={isValid:true},index=MACHINE_RECIPE_GROUPS.findIndex(g=>g.kind==='fluid_basin'),forms=[index,MACHINE_RECIPE_GROUPS.length+1],chosen=[{index:20,page:0},{back:true}],shown=[];
  const ctx={MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes,form:async()=>forms.shift(),guideSelect:async()=>chosen.shift(),simple:async(_p,title,body)=>shown.push({title,body})};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);await ctx.openMachineCatalog(p);
  assert.equal(shown.length,1);assert.ok(shown[0].title.includes('黒曜石'));assert.ok(shown[0].body.includes('別タンク'));assert.ok(shown[0].body.includes('4目盛り'));
 });
 test('real menu opens agricultural actions without calling them inventory outputs',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
  const p={isValid:true},index=MACHINE_RECIPE_GROUPS.findIndex(g=>g.kind==='farm_planter'),forms=[index,MACHINE_RECIPE_GROUPS.length+1],chosen=[{index:0,page:0},{back:true}],shown=[];
  const ctx={MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes,form:async()=>forms.shift(),guideSelect:async()=>chosen.shift(),simple:async(_p,title,body)=>shown.push({title,body})};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);await ctx.openMachineCatalog(p);
@@ -90,7 +90,7 @@ test('real menu opens agricultural actions without calling them inventory output
 });
 
 test('real menu opens mobile harvest actions with controller and failure guidance',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
  const p={isValid:true},index=MACHINE_RECIPE_GROUPS.findIndex(g=>g.kind==='mobile_harvester'),forms=[index,MACHINE_RECIPE_GROUPS.length+1],chosen=[{index:0,page:0},{back:true}],shown=[],prompts=[];
  const ctx={MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes,form:async(_p,title,body)=>{prompts.push(body);return forms.shift();},guideSelect:async()=>chosen.shift(),simple:async(_p,title,body)=>shown.push({title,body})};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);await ctx.openMachineCatalog(p);
@@ -98,14 +98,14 @@ test('real menu opens mobile harvest actions with controller and failure guidanc
 });
 
 test('actual machine menu lists miner actions with block, fixed output and stops',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function openMachineResults('),b=src.indexOf('async function openRecipeCatalog(',a);
  const p={isValid:true},index=MACHINE_RECIPE_GROUPS.findIndex(g=>g.kind==='miner'),forms=[index,MACHINE_RECIPE_GROUPS.length+1],chosen=[{index:0,page:0},{back:true}],shown=[],prompts=[];
  const ctx={MACHINE_RECIPES,MACHINE_RECIPE_GROUPS,searchMachineRecipes,form:async(_p,_title,body)=>{prompts.push(body);return forms.shift();},guideSelect:async()=>chosen.shift(),simple:async(_p,title,body)=>shown.push({title,body})};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);await ctx.openMachineCatalog(p);
  assert.equal(shown.length,1);assert.ok(shown[0].body.includes('hakkai:ore_0'));assert.ok(shown[0].body.includes('鉱石は樽に入れません'));assert.ok(shown[0].body.includes('幸運やシルクタッチ'));assert.ok(prompts[0].includes('採掘'));
 });
 test('miner guide names and custom targets correspond to actual pack language entries',()=>{
- const lang=fs.readFileSync('Hakkai_v7.1.0/ResourcePack/texts/ja_JP.lang','utf8');
+ const lang=fs.readFileSync('addons/hakkai/ResourcePack/texts/ja_JP.lang','utf8');
  for(const row of MACHINE_RECIPES.filter(r=>r.kind==='miner'&&r.block.startsWith('hakkai:'))){
   const index=Number(row.block.slice('hakkai:ore_'.length));assert.ok(lang.includes(`tile.hakkai:ore_${index}.name=${attrs[index]}の結晶鉱`));
   assert.ok(lang.includes(`item.hakkai:crystal_${index}.name=${attrs[index]}の結晶`));assert.ok(row.title.includes(`${attrs[index]}の結晶鉱`));

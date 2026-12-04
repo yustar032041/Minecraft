@@ -3,7 +3,7 @@
 from pathlib import Path
 import json
 from PIL import Image, ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 bp=root/'BehaviorPack';rp=root/'ResourcePack'
 names={'shaft':'動力軸','wind_rotor':'風力回転機','water_wheel':'水力回転機','crusher':'破砕機','washer':'洗浄機','press':'プレス機','saw':'製材機','factory_pipe':'搬送管'}
 ingredients={'shaft':['minecraft:iron_ingot','minecraft:stick'],'wind_rotor':['minecraft:iron_ingot','minecraft:stick','minecraft:white_wool','minecraft:redstone'],'water_wheel':['minecraft:iron_ingot','minecraft:oak_planks','minecraft:bucket','minecraft:redstone'],'crusher':['minecraft:piston','minecraft:iron_ingot','minecraft:cobblestone','minecraft:redstone'],'washer':['minecraft:bucket','minecraft:iron_ingot','minecraft:barrel','minecraft:redstone'],'press':['minecraft:piston','minecraft:iron_ingot','minecraft:anvil','minecraft:redstone'],'saw':['minecraft:iron_ingot','minecraft:iron_ingot','minecraft:stonecutter_block','minecraft:redstone'],'factory_pipe':['minecraft:hopper','minecraft:iron_ingot','minecraft:copper_ingot']}

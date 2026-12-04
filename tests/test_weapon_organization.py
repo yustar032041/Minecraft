@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from organize_weapons import KINDS,KEYS,BASE,ATTRS,ROMAN,EN_ATTR,EN,JA_DISPLAY
 from material_progression import with_tier_material
-bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 text=(bp/'scripts/data.js').read_text();data=json.loads(re.search(r'^export const catalog=(\[.*\]);$',text,re.M)[1]);weapons=[g for g in data if g['kind'] in KINDS];assert len(weapons)==141
 lang={}
 for language in ['ja_JP','en_US']:

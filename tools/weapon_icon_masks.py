@@ -4,7 +4,7 @@ import json, sys
 from pathlib import Path
 from PIL import Image
 ids=json.load(sys.stdin)
-root=Path('Hakkai_v7.1.0/ResourcePack/textures/items')
+root=Path('addons/hakkai/ResourcePack/textures/items')
 result={}
 for name in ids:
     im=Image.open(root/f'hakkai_{name}.png').convert('RGBA').resize((32,32),Image.Resampling.NEAREST)

@@ -5,7 +5,7 @@ Actual Bedrock blending/rendering are not established by these static checks.
 """
 import argparse,json
 from pathlib import Path
-RP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+RP=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 def encoded(obj):return (json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode('utf8')
 def outputs():
  paths={}

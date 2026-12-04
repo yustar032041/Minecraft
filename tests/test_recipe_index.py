@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 from collections import defaultdict
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack'
 subprocess.run([sys.executable,str(root/'tools/generate_recipe_index.py'),'--check'],check=True)
 text=(bp/'scripts/recipe_index.js').read_text()
 index=json.loads(text.split('export const RECIPE_INDEX=',1)[1].split(';\n',1)[0])
@@ -56,7 +56,7 @@ assert plot['result']=={'item':'hakkai:season_plot','count':2}
 assert not (bp/'recipes/ranch_plot.json').exists()
 for item in ('cloth','farm_fiber','barn_token'):
  assert not (bp/'items'/f'{item}.json').exists()
- for pack in (bp,root/'Hakkai_v7.1.0/ResourcePack'):
+ for pack in (bp,root/'addons/hakkai/ResourcePack'):
   for p in pack.rglob('*'):
    if p.is_file() and p.suffix in ('.json','.js','.lang'):
     text=p.read_text(encoding='utf8')

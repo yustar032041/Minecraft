@@ -2,10 +2,10 @@
 // disable actions; missing metadata or support rays must still fail closed.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {possibleFloor} from '../Hakkai_v7.1.0/BehaviorPack/scripts/floor_candidate.js';
-import {validRealmEnderRetreat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_retreat.js';
-import {findKingShadowSpawn,KING_SHADOW_SUMMONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/king_summon_positions.js';
-import {clearRushLine} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_rush_line.js';
+import {possibleFloor} from '../addons/hakkai/BehaviorPack/scripts/floor_candidate.js';
+import {validRealmEnderRetreat} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_retreat.js';
+import {findKingShadowSpawn,KING_SHADOW_SUMMONS} from '../addons/hakkai/BehaviorPack/scripts/king_summon_positions.js';
+import {clearRushLine} from '../addons/hakkai/BehaviorPack/scripts/mob_rush_line.js';
 const floor={typeId:'minecraft:stone',isAir:false,isLiquid:false,isWaterlogged:false};
 const hazard=/magma|cactus/;
 test('stable floor metadata is preliminary, unknown or dangerous floors fail closed',()=>{
@@ -36,7 +36,7 @@ test('rush permits stable air or liquid, not unknown or non-air partial endpoint
  d.getBlock=()=>({isAir:true});d.getBlockFromRay=()=>{throw Error('unloaded')};assert.equal(clearRushLine(e,p),false);
 });
 test('builder foundations reject unknown partial or waterlogged blocks', async()=>{
- const {safeBuilderGround}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js');
+ const {safeBuilderGround}=await import('../addons/hakkai/BehaviorPack/scripts/village_builders.js');
  assert.equal(safeBuilderGround({typeId:'minecraft:stone',isLiquid:false,isWaterlogged:false}),true);
  assert.equal(safeBuilderGround({typeId:'minecraft:stone_slab',isLiquid:false,isWaterlogged:false}),false);
  assert.equal(safeBuilderGround({typeId:'minecraft:stone',isLiquid:false,isWaterlogged:true}),false);

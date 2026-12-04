@@ -11,7 +11,7 @@ import collections
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0'
+ROOT = Path(__file__).resolve().parents[1] / 'addons/hakkai'
 
 
 def load(path):

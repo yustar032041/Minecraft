@@ -1,14 +1,15 @@
 // Static resource checks and simulated script events, not client rendering.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
-const g=catalog.find(x=>x.id==='gear_016'),hand=handcraftedCombat(g),animations=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted.animation.json','utf8')).animations;
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {setupHandcraftedTiming} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
+const g=catalog.find(x=>x.id==='gear_016'),hand=handcraftedCombat(g),animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted.animation.json','utf8')).animations;
 function fixture(){
  const jobs=[],hits=[],played=[],state={s:100,m:100,cd:new Map()},system={currentTick:0,runTimeout:(f,delay)=>jobs.push({f,at:system.currentTick+delay})};let held='hakkai:gear_016';
  const d={id:'world',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}}),getEntitiesFromRay:()=>[],spawnParticle(){}};
@@ -43,7 +44,7 @@ test('second crossing is canceled on item change or when a friendly blocks the l
  }
 });
 test('normal and charged skill play hand-keyed clips and hit at their impact frame',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
  for(const charged of [false,true]){const f=fixture(),played=f.played;let hits=0;f.d.getBlockFromRay=()=>undefined;const ctx={handcraftedCombat,handTiming:f.timing,catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill,system:f.system,state:()=>f.state,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[f.mid],visibleFrom:()=>true,hit:()=>{hits++;return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){},playWeaponMotion:()=>played.push('charged')};
   vm.createContext(ctx);vm.runInContext(code,ctx);ctx.cast(f.p,g,charged);assert.equal(played[0],charged?'animation.hakkai.hand_dreamstar_charged':'animation.hakkai.hand_dreamstar_skill');assert.equal(f.state.m,100-g.cost-(charged?3:0));assert.equal(hits,0);const delay=charged?hand.chargedImpact:hand.skillImpact;f.advance(delay-1);assert.equal(hits,0);f.advance(delay);assert.equal(hits,1);
  }
@@ -53,7 +54,7 @@ test('dream star ultimate plays its manual clip while retaining resource and tar
  f.state.s=19;assert.equal(ctrl.cast(f.p,f.state,g),false);assert.equal(f.played.length,0);f.state.s=20;f.state.m=10;assert.equal(ctrl.cast(f.p,f.state,g),true);assert.equal(f.state.s,0);assert.equal(f.state.m,0);assert.deepEqual(f.played,['animation.hakkai.hand_dreamstar_ultimate']);assert.equal(f.hits.length,0);f.advance(hand.ultimateImpact-1);assert.equal(f.hits.length,0);f.advance(hand.ultimateImpact);assert.ok(f.hits.length>0);
 });
 function skillContext(f,extra={}){
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement(')),calls=[];
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement(')),calls=[];
  const ctx={handcraftedCombat,handTiming:f.timing,catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill,system:f.system,state:()=>f.state,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[f.mid],visibleFrom:()=>true,hit:(_p,e)=>{calls.push(e.id);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){},...extra};
  vm.createContext(ctx);vm.runInContext(code,ctx);return {ctx,calls};
 }
@@ -86,7 +87,7 @@ test('skill rechecks the actor between hits if the first target changes player s
  const f=fixture();let count=0;const {ctx}=skillContext(f,{enemies:()=>[f.mid,{...f.mid,id:'next'}],hit:()=>{count++;f.timing.clear(f.p.id);return true;}});ctx.cast(f.p,g);f.advance(hand.skillImpact);assert.equal(count,1);
 });
 test('main hooks cancel pending hand attacks on swing, dimension, slot, death and disconnect',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  for(const pattern of [/playerSwingStart[^\n]*if\(e\.swingSource==='Attack'\)handTiming\?\.clear\(e\.player\.id\)/,/playerHotbarSelectedSlotChange[^\n]*handTiming\?\.clear\(player\.id\)/,/playerDimensionChange[^\n]*handTiming\?\.clear\(player\.id\)/,/entityDie[^\n]*handTiming\?\.clear\(deadEntity\.id\)/,/playerLeave[^\n]*handTiming\?\.clear\(playerId\)/])assert.match(s,pattern);
 });
 test('falling airstrike uses the dedicated impact animation and existing costs',()=>{
@@ -111,14 +112,14 @@ test('dream star guard plays its authored entry without altering guard cost or d
  assert.equal(guard.tick(f.p,g,f.state,1),true);assert.equal(f.state.s,95);assert.equal(f.played[0],'animation.hakkai.hand_dreamstar_guard');assert.equal(guard.scale(f.p,g,{cause:'entityAttack',damagingEntity:attacker},2,20),6);
 });
 test('parry feedback selects the held dream star animation and leaves other weapons unchanged',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('combatParry=setupCombatParry({guard:combatGuard,onSuccess:'),b=src.indexOf('const tryScriptParry=',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf("combatParry=gate('combat',()=>setupCombatParry({guard:combatGuard,onSuccess:"),b=src.indexOf('const tryScriptParry=',a);
  for(const [weapon,expected] of [[g,'animation.hakkai.hand_dreamstar_parry'],[catalog.find(x=>x.id==='gear_002'),'animation.hakkai.parry_rebound']]){
   let fn,clears=0;const f=fixture(),ctx={handTiming:{clear:()=>clears++},combatParry:undefined,combatGuard:{},handcraftedCombat,gear:new Map([['held',weapon]]),selected:()=>({typeId:'held'}),setupCombatParry:options=>(fn=options.onSuccess,{}),ultimateParryHeal(){},notice(){},wardenBoss:undefined,mobSystem:undefined,realmEnders:undefined,fushiSystem:undefined};
-  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);fn({p:f.p,attacker:{addEffect(){}},near:false,at:1});assert.equal(f.played[0],expected);assert.equal(clears,1);
+  vm.createContext(withEditionDefaults(ctx));vm.runInContext(src.slice(a,b),ctx);fn({p:f.p,attacker:{addEffect(){}},near:false,at:1});assert.equal(f.played[0],expected);assert.equal(clears,1);
  }
 });
 test('use-item swing does not cancel its own pending attack; an attack swing does',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('try{const signal=world.afterEvents.playerSwingStart;'),b=src.indexOf('weaponTrace=setupWeaponTrace',a);assert.ok(a>0&&b>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('try{const signal=world.afterEvents.playerSwingStart;'),b=src.indexOf("weaponTrace=gate('combat',()=>setupWeaponTrace",a);assert.ok(a>0&&b>a);
  let handler,cleared=0,swings=0;const ctx={world:{afterEvents:{playerSwingStart:{subscribe:fn=>handler=fn}}},weaponSwingAvailable:false,staminaGate:{blocked:()=>false},handTiming:{clear:()=>cleared++},actionCombat:{controls:()=>true,swing:()=>swings++},weaponTrace:undefined,vanillaSwingMotion(){},selected(){},state(){},report(){}};
  vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);const p={id:'p'};handler({player:p,swingSource:'UseItem'});assert.equal(cleared,0);handler({player:p,swingSource:'Attack'});assert.equal(cleared,1);assert.equal(swings,2);
 });

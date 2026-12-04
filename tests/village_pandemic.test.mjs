@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty,EntityDamageCause} from '@minecraft/server';
-import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
-import {setupVillagePandemic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_pandemic.js';
-import {setupVillageWar,warPlan,PANDEMIC_ENEMY_TYPES,WAR_TAG} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
+import {KINGDOM_KEY} from '../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js';
+import {setupVillagePandemic} from '../addons/hakkai/BehaviorPack/scripts/village_pandemic.js';
+import {setupVillageWar,warPlan,PANDEMIC_ENEMY_TYPES,WAR_TAG} from '../addons/hakkai/BehaviorPack/scripts/village_war.js';
 
 function fixture({real=false}={}){
  const props=new Map(),players=[],villagers=[],enemies=[],messages=[],reports=[],forms=[],system={currentTick:0};let absolute=0,difficulty=Difficulty.Normal,loaded=true,other=false,count=0,answers=[],afterForm=()=>{},failSave=false;
@@ -54,7 +54,7 @@ test('disabling a real outbreak during battle interrupts, cleans tracked mobs an
  const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();f.system.currentTick+=600;f.war.tick(f.system.currentTick);assert.equal(f.enemies.length,1);assert.equal(f.pandemic.configure(f.p,f.town,false),true);f.war.tick(f.system.currentTick+10);assert.equal(f.war.active(),false);assert.equal(f.enemies[0].isValid,false);assert.equal(f.read(f.town).warLast.outcome,'interrupted');assert.equal(f.read(f.town).goods,50);
 });
 test('real runtime wires the national menu, loaded-home scheduler, and attack hook',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const x of ['setupVillagePandemic','villagePandemic.open(p,t)','villagePandemic.globalTick()','villageWar.onHurt?.'])assert.ok(s.includes(x),x);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const x of ['setupVillagePandemic','villagePandemic.open(p,t)','villagePandemic.globalTick()','villageWar.onHurt?.'])assert.ok(s.includes(x),x);
 });
 
 test('an ambiguous disable is honored on the next loaded-home tick and interrupts the real outbreak',()=>{
@@ -65,7 +65,7 @@ test('an outbreak with no player present at the last death is interrupted, not r
  assert.equal(f.read(f.town).warLast.outcome,'interrupted');assert.equal(f.read(f.town).goods,50);
 });
 test('guide clearly describes opt-in, limited infection and permanent danger',async()=>{
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='疫禍の亡者');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/人から人へは広がりません/);assert.match(page[1],/未検証/);
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='疫禍の亡者');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/人から人へは広がりません/);assert.match(page[1],/未検証/);
 });
 
 test('direct infected hits affect a villager but never unrelated mobs or creative players',()=>{
@@ -108,7 +108,7 @@ test('briefing permits nearby visitors but discards stale charter, town, positio
 });
 
 test('a voluntary survivor earns pandemic record only after real victory',async()=>{
- const {DEFENSE_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();const view=f.war.partyView(f.town,f.p);assert.ok(view);assert.equal(f.war.changeParty(f.town,f.p,true,view.id),'joined');
+ const {DEFENSE_PERSONAL_KEY}=await import('../addons/hakkai/BehaviorPack/scripts/village_defense_records.js');const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();const view=f.war.partyView(f.town,f.p);assert.ok(view);assert.equal(f.war.changeParty(f.town,f.p,true,view.id),'joined');
  for(let t=f.system.currentTick+10;t<10000&&f.war.active();t+=10){f.system.currentTick=t;f.war.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}
  assert.equal(f.read(f.town).warLast.outcome,'victory');assert.equal(f.p.personal.get(DEFENSE_PERSONAL_KEY),4);assert.equal(f.read(f.town).goods,65);
 });

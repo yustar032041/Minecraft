@@ -6,7 +6,7 @@ import argparse,copy,json
 from pathlib import Path
 from mob_attack_joint_details import align_strike_start
 from build_realm_traveler_art import DESIGNS
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 
 # Eight realm-specific upper-arm gestures: (windup R/L, strike R/L).
 # Each motion starts neutral, joins exactly at the warning/strike boundary,

@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from preview_mob_pose import posed
 from preview_mob_geometry import collect
-rp=root/'Hakkai_v7.1.0/ResourcePack';geo=rp/'models/entity/fushi_chief.geo.json';texture=rp/'textures/entity/hakkai_fushi_chief.png'
+rp=root/'addons/hakkai/ResourcePack';geo=rp/'models/entity/fushi_chief.geo.json';texture=rp/'textures/entity/hakkai_fushi_chief.png'
 before=[hashlib.sha256(p.read_bytes()).hexdigest() for p in (geo,texture)]
 subprocess.run([sys.executable,str(root/'tools/sync_fushi_chief_attack_visuals.py'),'--check'],cwd=root,check=True)
 assert before==[hashlib.sha256(p.read_bytes()).hexdigest() for p in (geo,texture)]

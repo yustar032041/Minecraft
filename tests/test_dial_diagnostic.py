@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from build_dial_diagnostic import build
-source=json.loads((root/'Hakkai_v7.1.0/ResourcePack/textures/item_texture.json').read_text())['texture_data']
+source=json.loads((root/'addons/hakkai/ResourcePack/textures/item_texture.json').read_text())['texture_data']
 with tempfile.TemporaryDirectory() as d:
  a=Path(d)/'a.mcpack';b=Path(d)/'b.mcpack';assert build(a)==build(b)==len(source);assert a.read_bytes()==b.read_bytes()
  with zipfile.ZipFile(a) as z:

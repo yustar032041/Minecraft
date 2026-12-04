@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def put(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 name='war_report';key='hakkai_'+name
 put(bp/'items'/f'{name}.json',{'format_version':'1.26.0','minecraft:item':{'description':{'identifier':'hakkai:'+name,'menu_category':{'category':'items'}},'components':{'minecraft:display_name':{'value':f'item.hakkai:{name}.name'},'minecraft:icon':key,'minecraft:max_stack_size':1,'hakkai:use':{},'minecraft:interact_button':'action.interact.hakkai.use'}}})

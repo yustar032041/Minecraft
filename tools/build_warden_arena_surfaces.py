@@ -3,7 +3,7 @@
 import argparse,io,json,math,random
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';BP=ROOT/'BehaviorPack';RP=ROOT/'ResourcePack';NAMES=('warden_arena_stone','warden_arena_light')
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai';BP=ROOT/'BehaviorPack';RP=ROOT/'ResourcePack';NAMES=('warden_arena_stone','warden_arena_light')
 
 def art(name):
  i=NAMES.index(name);rng=random.Random(29422+i*117);base=(54,63,86) if i==0 else (154,186,191);line=(147,134,153) if i==0 else (225,241,230);im=Image.new('RGB',(1024,1024));d=ImageDraw.Draw(im)

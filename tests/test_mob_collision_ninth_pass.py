@@ -1,7 +1,7 @@
 """15 inspected humanoid collision prototypes; no runtime or hit validation."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_1_2':(.80,1.17),'foe_2_2':(.72,1.12),'foe_2_11':(.78,1.13),
  'foe_3_2':(.78,1.16),'foe_4_0':(.84,1.23),'foe_4_2':(.84,1.13),
  'foe_4_8':(.78,1.16),'foe_5_2':(.82,1.13),'foe_6_2':(.80,1.15),

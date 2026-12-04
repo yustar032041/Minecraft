@@ -7,7 +7,7 @@ Animations move species-specific child bones without replacing attack motion.
 import argparse, copy, json
 from mob_attack_joint_details import align_strike_start
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 OUT=ROOT/'animations/guardian_details.animation.json'
 RIG_OUT=ROOT/'animations/guardian_individual_rigs.animation.json'
 

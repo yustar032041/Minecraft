@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const rp='Hakkai_v7.1.0/ResourcePack/',bp='Hakkai_v7.1.0/BehaviorPack/';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const rp='addons/hakkai/ResourcePack/',bp='addons/hakkai/BehaviorPack/';
 const load=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const models=new Map(load(rp+'models/entity/weapon_3d.geo.json')['minecraft:geometry'].map(g=>[g.description.identifier,g]));
 const near=(a,b)=>Math.abs(a-b)<.005;

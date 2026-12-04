@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {EquipmentSlot} from '@minecraft/server';
-import {refreshArmorEffect} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_effect_refresh.js';
-import {equippedSeries} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_series.js';
-import {applyGuardianArmorBonus,GUARDIAN_ARMOR_SETS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_armor_set.js';
-import {applyEndgameArmorBonus,ENDGAME_ARMOR_SETS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/endgame_armor_set.js';
-import {applyUltimateArmorBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_armor.js';
+import {refreshArmorEffect} from '../addons/hakkai/BehaviorPack/scripts/armor_effect_refresh.js';
+import {equippedSeries} from '../addons/hakkai/BehaviorPack/scripts/armor_series.js';
+import {applyGuardianArmorBonus,GUARDIAN_ARMOR_SETS} from '../addons/hakkai/BehaviorPack/scripts/guardian_armor_set.js';
+import {applyEndgameArmorBonus,ENDGAME_ARMOR_SETS} from '../addons/hakkai/BehaviorPack/scripts/endgame_armor_set.js';
+import {applyUltimateArmorBonus} from '../addons/hakkai/BehaviorPack/scripts/ultimate_armor.js';
 function player(){
  const equipment=new Map(),effects=new Map(),calls=[];
  const p={isValid:true,location:{x:0,y:80,z:0},dimension:{spawnParticle(){}},getComponent:()=>({getEquipment:s=>equipment.has(s)?{typeId:equipment.get(s)}:undefined}),getEffect:id=>effects.get(id),addEffect(id,duration,options){calls.push([id,duration,options]);effects.set(id,{amplifier:options.amplifier,duration});return undefined;}};
  return {p,equipment,effects,calls};
 }
 function loadMain(){
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const slice=(a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert.ok(i>=0&&j>i,[a,b].join(' '));return s.slice(i,j);};
  const ctx={EquipmentSlot,refreshArmorEffect,equippedSeries,ns:'hakkai:',system:{currentTick:200}};
  vm.createContext(ctx);

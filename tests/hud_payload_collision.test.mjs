@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { hudTokens } from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import { hudTokens } from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 
-const source = fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js', 'utf8');
+const source = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js', 'utf8');
 function setup(options = {}) {
   const cfg = { hud_pos: 0, hud_size: 0, hud_color: 0, hide_hud: 0, ...options };
   const context = { hudTokens, Math, num: (_p, key) => cfg[key] ?? 0,
@@ -14,7 +15,7 @@ function setup(options = {}) {
     mobSystem: undefined, combatResonance: undefined, combatGuard: undefined,
     customShield: { cooldown: () => 0 }, combatCharge: undefined, combatUltimate: undefined,
     combatParry: undefined, combatRoll: undefined, airDash: undefined };
-  vm.createContext(context);
+  vm.createContext(withEditionDefaults(context));
   const start = source.indexOf('const bar=n=>'), end = source.indexOf('let cooldownSweep=', start);
   assert.ok(start >= 0 && end > start);
   vm.runInContext(source.slice(start, end), context);

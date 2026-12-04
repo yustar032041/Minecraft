@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image,ImageOps
-ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'Hakkai_v7.1.0';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'addons/hakkai';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
 NAMES=('meadow','mist','dune','frost','thunder','garden','cloud','time')
 
 def build(name):

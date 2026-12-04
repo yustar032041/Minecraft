@@ -1,7 +1,7 @@
 """12 individually reviewed collision prototypes, not Bedrock hit tests."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'wild_0_1':(.53,.66),'wild_2_0':(.53,.72),'wild_3_0':(.53,.68),
        'wild_7_0':(.53,.72),'wild_7_1':(.53,.68),'foe_0_5':(.53,.68),
        'foe_0_11':(.53,.69),'foe_1_9':(.53,.66),'foe_3_5':(.53,.72),

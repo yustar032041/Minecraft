@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {setupWardenModes,WARDEN_MODE_DAMAGE,wardenModeDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_modes.js';
-import {bladeDirection} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_swords.js';
+import {setupWardenModes,WARDEN_MODE_DAMAGE,wardenModeDamage} from '../addons/hakkai/BehaviorPack/scripts/warden_modes.js';
+import {bladeDirection} from '../addons/hakkai/BehaviorPack/scripts/warden_swords.js';
 function fixture(phase=4){
  let turn=0,now=0;const order=phase===1?['flight']:phase===3?['sword']:['flight','sword','flight_sword'];
  // Isolate each physical mode from the adaptive policy in this engine test.

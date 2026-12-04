@@ -4,11 +4,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {kineticNetwork,hasAdjacentWater} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {repeatSitePlan,claimedRepeatPlan,factoryRepeatKey,REPEAT_SITE_IDS,FACTORY_REALM_GROUNDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {kineticNetwork,hasAdjacentWater} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {repeatSitePlan,claimedRepeatPlan,factoryRepeatKey,REPEAT_SITE_IDS,FACTORY_REALM_GROUNDS} from '../addons/hakkai/BehaviorPack/scripts/seeded_repeat_sites.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {factoryResidentBonus} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
 
 function readNbt(buf){
  let o=0;
@@ -32,7 +32,7 @@ function readNbt(buf){
  }
  const t=u8();str();return payload(t);
 }
-const folder='Hakkai_v7.1.0/BehaviorPack/structures/hakkai';
+const folder='addons/hakkai/BehaviorPack/structures/hakkai';
 function load(v){
  const n=readNbt(fs.readFileSync(`${folder}/site_59_village_${v}.mcstructure`)),a=n.structure.block_indices[0],pal=n.structure.palette.default.block_palette;
  const at=(x,y,z)=>x<-48||x>48||z<-48||z>48||y<0||y>=46?-1:a[(x+48)*46*97+y*97+z+48];

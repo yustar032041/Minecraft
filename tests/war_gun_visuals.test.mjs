@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {setupWarFirearms,WAR_GUNS,WAR_AMMO,WAR_MAGAZINE,GUN_MOD_KEYS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_firearms.js';
-import {GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,gunModsMask,createGunEffects,gunFrame} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_gun_effects.js';
-const RP='Hakkai_v7.1.0/ResourcePack',BP='Hakkai_v7.1.0/BehaviorPack';
+import {setupWarFirearms,WAR_GUNS,WAR_AMMO,WAR_MAGAZINE,GUN_MOD_KEYS} from '../addons/hakkai/BehaviorPack/scripts/war_firearms.js';
+import {GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,gunModsMask,createGunEffects,gunFrame} from '../addons/hakkai/BehaviorPack/scripts/war_gun_effects.js';
+const RP='addons/hakkai/ResourcePack',BP='addons/hakkai/BehaviorPack';
 const json=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 class Stack{
  constructor(typeId,amount=1,props={}){this.typeId=typeId;this.amount=amount;this.props={...props};}

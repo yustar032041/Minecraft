@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
+BP=ROOT/'addons/hakkai/BehaviorPack'
 
 def main():
     for attr in range(20):

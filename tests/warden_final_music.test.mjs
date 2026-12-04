@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupWardenBoss as realSetupWardenBoss,wardenPatterns,WARDEN_HEAL_PER_SECOND} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {setupWardenBoss as realSetupWardenBoss,wardenPatterns,WARDEN_HEAL_PER_SECOND} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
 import {GameMode,Difficulty} from '@minecraft/server';

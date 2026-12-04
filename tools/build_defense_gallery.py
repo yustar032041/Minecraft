@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'art_sources/defense_records'
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/ui'
+RP=ROOT/'addons/hakkai/ResourcePack/textures/ui'
 NAMES={'village_defense':'village','undead_defense':'undead','outbreak_defense':'outbreak'}
 def main():
  ap=argparse.ArgumentParser();group=ap.add_mutually_exclusive_group(required=True);group.add_argument('--write',action='store_true');group.add_argument('--check',action='store_true');args=ap.parse_args()

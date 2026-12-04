@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const text=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const text=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 test('guide, index and selected-totem menu describe the current magic costs',()=>{
  assert.match(text,/訪問や解放なしで選べます/);
  assert.match(text,/月魔法ではトーテムは消費せず、再使用まで6秒/);

@@ -2,8 +2,8 @@
 // rendering, physics or actual multiplayer validation.
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
 const profiles=mobContentList.filter(p=>p.temper==='hostile'&&['leap','charge','armor','ward','burst'].includes(p.talent));assert.equal(profiles.length,39);
 function fixture(profile,{onParry=()=>{},onParticle=()=>{},onRay=()=>{}}={}){
  const hits=[],notices=[],mobMoves=[],playerPush=[],selfEffects=[],particles=[];let time=0,rayCount=0,all=[];

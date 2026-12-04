@@ -1,16 +1,16 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {armorRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_guide.js';
-import {RECIPE_INDEX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {progressReward} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-import {filterGear} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js';
+import {armorRecipe} from '../addons/hakkai/BehaviorPack/scripts/armor_guide.js';
+import {RECIPE_INDEX} from '../addons/hakkai/BehaviorPack/scripts/recipe_index.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {progressReward} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+import {filterGear} from '../addons/hakkai/BehaviorPack/scripts/guide_navigation.js';
 test('catalog number pages retain original number ranges across deleted entries',()=>{
  assert.equal(catalog.length,175);const all=[];
  for(let n=0;n<16;n++){const page=filterGear(catalog,'number',n);for(const g of page){assert.ok(+g.number>n*12&&+g.number<=(n+1)*12);all.push(g.id)}}
  assert.equal(all.length,175);assert.equal(new Set(all).size,175);assert.equal(all.at(-1),'gear_186');
 });
 test('real legendary guardian trial rewards leggings and emerald with one progress record',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('const legendGearTrials=['),b=src.indexOf('async function nextHeldGearRecipe(',a);assert.ok(a>0&&b>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('const legendGearTrials=['),b=src.indexOf('async function nextHeldGearRecipe(',a);assert.ok(a>0&&b>a);
  const props=new Map(),messages=[];let pick=3,rank=7,fail=false;
  class ItemStack{constructor(id,count=1){this.typeId=id;this.amount=count;this.maxAmount=id==='minecraft:emerald'?64:1}clone(){return new ItemStack(this.typeId,this.amount)}isStackableWith(other){return this.typeId===other.typeId&&this.maxAmount>1}}
  let items=[undefined,undefined],writes=0;const container={get size(){return items.length},getItem:i=>items[i]?.clone(),setItem:(i,x)=>{items[i]=x?.clone();if(fail&&++writes===2)throw Error('partial write')}};

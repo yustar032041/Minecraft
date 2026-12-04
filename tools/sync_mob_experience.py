@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from mob_experience import NO_XP, experience_reward, xp_for
 
-ENTITIES = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/BehaviorPack/entities'
+ENTITIES = Path(__file__).resolve().parents[1] / 'addons/hakkai/BehaviorPack/entities'
 
 
 def main():

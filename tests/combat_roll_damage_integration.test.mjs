@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
 let input=0,handler,guardCalls=0;
 const dim={id:'realm',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),spawnParticle:()=>{}},p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:true,isOnGround:true,dimension:dim,location:{x:0,y:80,z:0},getGameMode:()=>GameMode.Survival,getComponent:()=>undefined,inputPermissions:{isPermissionCategoryEnabled:()=>true},inputInfo:{getMovementVector:()=>({x:0,y:input})},getVelocity:()=>({x:0,z:0}),getViewDirection:()=>({x:1,z:0}),clearVelocity:()=>{},tryTeleport:()=>true,playSound:()=>{},playAnimation:()=>{}};

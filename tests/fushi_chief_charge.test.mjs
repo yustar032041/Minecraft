@@ -4,8 +4,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
-import {CHIEF_CHARGE_BOUNDS,startChiefCharge,advanceChiefCharge} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_chief_charge.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
+import {CHIEF_CHARGE_BOUNDS,startChiefCharge,advanceChiefCharge} from '../addons/hakkai/BehaviorPack/scripts/fushi_chief_charge.js';
 function fixture(){
  let tick=0,loaded=true,waterlogged=false,ground=true,wall=Infinity,ceiling=false,particlesFail=false,rayFail=false,unsupported=false,teleportOk=true,peaceful=false,evade=false,parry=false;
  const hits=[],effects=[],notices=[],particles=[],moves=[],queue=[];
@@ -103,7 +103,7 @@ test('a refused hit adds no effect; delayed frames never catch up',()=>{
  const g=ready();g.advance(60);const fn=g.queue.shift().fn;g.system.currentTick=65;fn();assert.deepEqual(g.hits,[]);assert.equal(g.moves.length,0);assert.equal(g.queue.length,0);
 });
 test('collision constants conservatively cover the authored collision and scale',()=>{
- const e=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/entities/fushi_chief.json'))['minecraft:entity'].components;
+ const e=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/fushi_chief.json'))['minecraft:entity'].components;
  assert.ok(CHIEF_CHARGE_BOUNDS.width>=e['minecraft:collision_box'].width*e['minecraft:scale'].value);
  assert.ok(CHIEF_CHARGE_BOUNDS.height>=e['minecraft:collision_box'].height*e['minecraft:scale'].value);
  assert.equal(startChiefCharge({x:0,y:0,z:0},{x:1,y:2,z:0},0),undefined);

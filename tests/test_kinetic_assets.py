@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 e=load(bp/'entities/kinetic_visual.json')['minecraft:entity']
 assert e['description']['identifier']=='hakkai:kinetic_visual'

@@ -14,7 +14,7 @@ the exact block it temporarily replaces.
 import argparse,collections,hashlib,json
 from pathlib import Path
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai'
 STAND_INS={'hakkai:vessel_block'}
 
 def strings(v):
@@ -110,7 +110,7 @@ def markdown(data,unknown,missing):
 def main():
  a=argparse.ArgumentParser();a.add_argument('--json',action='store_true');a.add_argument('--require-unique-items',action='store_true');a.add_argument('--require-unique-visible',action='store_true');a.add_argument('--write-report',action='store_true');a.add_argument('--check-report',action='store_true');args=a.parse_args();data,unknown,missing=report()
  if args.write_report or args.check_report:
-  path=ROOT.parent/'テクスチャ重複_棚卸し.md';text=markdown(data,unknown,missing)
+  path=ROOT.parents[1]/'docs/hakkai/テクスチャ重複_棚卸し.md';text=markdown(data,unknown,missing)
   if args.write_report:path.write_text(text,encoding='utf8')
   elif not path.exists() or path.read_text(encoding='utf8')!=text:raise SystemExit('Texture reuse inventory is stale')
  if args.json:print(json.dumps({'reuse':data,'unknown':unknown,'missing':missing},ensure_ascii=False,indent=2))

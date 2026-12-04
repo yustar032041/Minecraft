@@ -1,9 +1,9 @@
-import {realmPanorama} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js';
-import {realmRelief} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
-import {createLandscapeField} from '../Hakkai_v7.1.0/BehaviorPack/scripts/landscape_regions.js';
-import {valleyProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_valleys.js';
-import {extraBiomeAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/extra_biomes.js';
-import {createWorldShape} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_world_shape.js';
+import {realmPanorama} from '../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js';
+import {realmRelief} from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
+import {createLandscapeField} from '../addons/hakkai/BehaviorPack/scripts/landscape_regions.js';
+import {valleyProfile} from '../addons/hakkai/BehaviorPack/scripts/terrain_valleys.js';
+import {extraBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {createWorldShape} from '../addons/hakkai/BehaviorPack/scripts/realm_world_shape.js';
 export function seedFunctions(seed,places=[]){
  let sh=2166136261;for(const c of String(seed))sh=Math.imul(sh^c.charCodeAt(0),16777619)>>>0;
  const hash=(x,z,r,salt=0)=>{let h=(sh^Math.imul(x|0,0x9e3779b1)^Math.imul(z|0,0x85ebca6b)^Math.imul(r+1,0xc2b2ae35)^salt)>>>0;h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;h=Math.imul(h^(h>>>15),0x846ca68b)>>>0;return ((h^(h>>>16))>>>0)/4294967295;};

@@ -1,7 +1,7 @@
 """Static encounter asset and progression checks, not a Bedrock import test."""
 import json, struct
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def load(path):return json.loads(path.read_text(encoding='utf8'))
 def dims(path):
  data=path.read_bytes();assert data[:8]==b'\x89PNG\r\n\x1a\n';return struct.unpack('>II',data[16:24])

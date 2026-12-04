@@ -1,7 +1,7 @@
 """Eight elemental visuals are connected and reproducible, not rendered in Bedrock."""
 import json,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 for script in ('build_element_particles.py','build_element_cast_animations.py','render_factory_machine_panels.py'):
  subprocess.run([sys.executable,str(root/'tools'/script),'--check'],check=True)
 a=json.loads((rp/'animations/element_cast.animation.json').read_text())['animations']

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {kineticNetwork,toggleClutch} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {kineticNetwork,toggleClutch} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 const k=p=>`${p.x},${p.y},${p.z}`;
 function fixture(){const map=new Map(),d={id:'minecraft:overworld',isChunkLoaded:p=>!d.unloaded?.has(k(p)),getBlock:p=>map.get(k(p))??{typeId:'minecraft:air'},getBlockFromRay:()=>undefined};
  const put=(x,y,z,name)=>{const p={x,y,z},b={...p,location:p,typeId:`hakkai:${name}`};map.set(k(p),b);};return {d,put};}

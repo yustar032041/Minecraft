@@ -1,15 +1,15 @@
 // Mock runtime and resource wiring; this does not render in a Bedrock client.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {EquipmentSlot,EntityDamageCause} from '@minecraft/server';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {staffShieldMotionProfile,staffShieldMotionId} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_staff_shield_motions.js';
-import {weaponMotionId,playWeaponMotion} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_motion.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupCustomShield} from '../Hakkai_v7.1.0/BehaviorPack/scripts/custom_shield.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {staffShieldMotionProfile,staffShieldMotionId} from '../addons/hakkai/BehaviorPack/scripts/combat_staff_shield_motions.js';
+import {weaponMotionId,playWeaponMotion} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_motion.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupCustomShield} from '../addons/hakkai/BehaviorPack/scripts/custom_shield.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
 const all=catalog.filter(g=>['杖','盾'].includes(g.kind)),staff=all.filter(g=>g.kind==='杖'),shields=all.filter(g=>g.kind==='盾');
-const clips=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/staff_shield_series.animation.json','utf8')).animations,main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const clips=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/staff_shield_series.animation.json','utf8')).animations,main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const castCode=main.slice(main.indexOf('function cast(p,g,charged=false){'),main.indexOf('function castElement('));
 function fixture(g){
  const anim=[],hits=[],jobs=[],particles=[],allies=[],equips={},s={s:100,m:200,cd:new Map()},system={currentTick:0,runTimeout:(fn,delay)=>jobs.push({fn,at:system.currentTick+delay})};let held=`hakkai:${g.id}`;
@@ -46,9 +46,9 @@ test('all ordinary/charged skills and ultimates use correct series poses, effect
 // Extract the real production initialization, including its hand/animation
 // selection and menu/pending guard; mock only dependencies around it.
 function wiredShield(f,options={}){
- const start=main.indexOf('const customShield=setupCustomShield('),end=main.indexOf('const gear=new Map',start);
+ const start=main.indexOf("const customShield=gate('combat',()=>setupCustomShield("),end=main.indexOf('const gear=new Map',start);
  assert.ok(start>=0&&end>start);const code=main.slice(start,end).replace('const customShield=', 'globalThis.customShield=');
- const ctx={setupCustomShield,catalog,isHoldingWarGun:()=>false,shieldWear:{prepare:()=>options.prepare!==false},state:()=>f.s,handTiming:options.pending?{pending:()=>true}:undefined,gear:f.gear,playWeaponMotion,EquipmentSlot};vm.createContext(ctx);vm.runInContext(code,ctx);return ctx.customShield;
+ const ctx={gate:(_feature,setup)=>setup(),setupCustomShield,catalog,isHoldingWarGun:()=>false,shieldWear:{prepare:()=>options.prepare!==false},state:()=>f.s,handTiming:options.pending?{pending:()=>true}:undefined,gear:f.gear,playWeaponMotion,EquipmentSlot};vm.createContext(ctx);vm.runInContext(code,ctx);return ctx.customShield;
 }
 test('shield raise animation uses the real held side once, without altering 5-tick guard or cooldown',()=>{
  for(const g of shields)for(const slot of [EquipmentSlot.Mainhand,EquipmentSlot.Offhand]){const f=fixture(g);f.p.isSneaking=true;f.equips[slot]={typeId:`hakkai:${g.id}`};const ctrl=wiredShield(f),source={cause:EntityDamageCause.entityAttack,damagingEntity:f.enemy};ctrl.tick(f.p,0);assert.deepEqual(f.anim,[staffShieldMotionId(g,slot===EquipmentSlot.Offhand?'guard_off':'guard_main')],g.id);assert.equal(ctrl.blocks(f.p,source,4),false);assert.equal(ctrl.blocks(f.p,source,5),true);ctrl.tick(f.p,6);assert.equal(f.anim.length,1);f.p.isSneaking=false;ctrl.tick(f.p,7);assert.equal(ctrl.blocks(f.p,source,8),false);f.p.isSneaking=true;ctrl.tick(f.p,9);assert.equal(f.anim.length,2);

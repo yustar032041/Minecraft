@@ -95,7 +95,7 @@ def build():
    for phase,bone,p in [('guard_main','rightarm',r),('guard_off','leftarm',l)]:
     out[f'animation.hakkai.shield_{key}_{phase}']={'loop':False,'animation_length':.5,'bones':{bone:{'rotation':{'0.0':[0,0,0],'0.25':p,'0.50':[0,0,0]}}}}
  return {'format_version':'1.8.0','animations':out}
-path=Path('Hakkai_v7.1.0/ResourcePack/animations/staff_shield_series.animation.json');content=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
+path=Path('addons/hakkai/ResourcePack/animations/staff_shield_series.animation.json');content=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
 if sys.argv[1:]==['--write']:path.write_text(content,encoding='utf8')
 elif sys.argv[1:]==['--check']:
  if not path.exists() or path.read_text(encoding='utf8')!=content:raise SystemExit('staff/shield animations stale')

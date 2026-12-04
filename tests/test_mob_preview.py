@@ -9,7 +9,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from preview_mob_geometry import collect, draw_face, point, render, translate
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 
 def touches(a,b):
     return all(a['origin'][i] <= b['origin'][i]+b['size'][i]+1e-7 and

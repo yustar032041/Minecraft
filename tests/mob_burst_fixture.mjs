@@ -1,6 +1,6 @@
 // Tick scheduler and dimension mock for creature moving-wave tests.
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 export function fixture(profile,{reject=false,parry=()=>false,evade=()=>false}={}){
  let now=0,wall=Infinity,loaded=true,failVisual=false;const queue=[],players=[],hits=[],particles=[],impulses=[];
  const system={currentTick:0,runTimeout(fn,delay){queue.push({at:this.currentTick+delay,fn});}};

@@ -274,7 +274,7 @@ def build():
    assert all(frames[i][0]<frames[i+1][0] for i in range(len(frames)-1))
    animations[f'animation.hakkai.hand_{key}_{label}']={'loop':False,'animation_length':end/20,'bones':{bone:{'rotation':{time(t):v[i] for t,v in frames}} for i,bone in enumerate(bones)}}
  return json.dumps({'format_version':'1.8.0','animations':animations},ensure_ascii=False,indent=2)+'\n'
-out=Path('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_series.animation.json')
+out=Path('addons/hakkai/ResourcePack/animations/action_handcrafted_series.animation.json')
 content=build()
 if sys.argv[1:]==['--write']:out.write_text(content,encoding='utf8')
 elif sys.argv[1:]==['--check']:assert out.read_text(encoding='utf8')==content, 'handcrafted animation output stale'

@@ -11,7 +11,7 @@ from PIL import Image,ImageDraw
 from preview_mob_geometry import render,collect
 from preview_mob_pose import posed
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack';OUT=ROOT/'art_sources/realm_traveler_previews'
+RP=ROOT/'addons/hakkai/ResourcePack';OUT=ROOT/'art_sources/realm_traveler_previews'
 
 def png(image):
  out=io.BytesIO();image.save(out,format='PNG');return out.getvalue()

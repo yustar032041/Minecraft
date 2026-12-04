@@ -1,7 +1,7 @@
 """Static audit of the intended progression, not proof of in-game access."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack'
 def read(path):return json.loads((bp/path).read_text(encoding='utf8'))
 for i in range(8):
  assert 'minecraft:loot' not in read(f'entities/ender_{i}.json')['minecraft:entity']['components']

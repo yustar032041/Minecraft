@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 progress=json.loads((root/'texture_progress.json').read_text());atlas=json.loads((rp/'textures/item_texture.json').read_text())['texture_data']
 for part,damage in [('sword',29),('axe',30)]:
  name='ult_'+part;ident='hakkai:'+name;item=json.loads((bp/'items'/f'{name}.json').read_text())['minecraft:item'];c=item['components']

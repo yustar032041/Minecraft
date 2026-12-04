@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {recordTomeRealm,hasTomeRealm,clearTomePending} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
+import {recordTomeRealm,hasTomeRealm,clearTomePending} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
 function player(id){
  let data=0,mode='normal',writes=0,reads=0;
  const p={id,dimension:{id:'minecraft:overworld'},getDynamicProperty(){reads++;if(mode==='read')throw Error('read unavailable');return data;},setDynamicProperty(_k,v){writes++;if(mode==='write')throw Error('write unavailable');data=v;if(mode==='after')throw Error('after write');}};

@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
  item['minecraft:item']['components']['minecraft:icon']='hakkai_seed';write(paths[0],item);(rp/'textures/items/seed.png').unlink();assert any('missing icon file' in e for e in audit(root)[1])
  (rp/'texts/ja_JP.lang').write_text('',encoding='utf8');assert len([e for e in audit(root)[1] if 'Japanese name' in e])==2
 
-counts,errors,unchecked=audit(ROOT/'Hakkai_v7.1.0')
+counts,errors,unchecked=audit(ROOT/'addons/hakkai')
 assert not errors and not unchecked,(errors,unchecked)
 assert counts['items']==426 and counts['blocks']==171 and counts['recipes']>=412
 print('Progression reference audit: live pack and injected missing recipe, loot, placer, name and icon faults OK (static only)')

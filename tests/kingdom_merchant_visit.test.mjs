@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {GameMode} from '@minecraft/server';
-import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
-import {AUTO_RETRY,VISIT_KEY,VISIT_AUTO_KEY,VISIT_TAG,VISIT_TYPE,VISIT_DURATION,setupMerchantVisit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_visit.js';
+import {KINGDOM_KEY} from '../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js';
+import {AUTO_RETRY,VISIT_KEY,VISIT_AUTO_KEY,VISIT_TAG,VISIT_TYPE,VISIT_DURATION,setupMerchantVisit} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant_visit.js';
 function fixture(){
  const props=new Map(),entities=[],msgs=[],errors=[],forms=[],bell={x:0,y:64,z:0};let t=200,seq=0,answers=[],hook=()=>{},ground=true,occupied=false,loaded=true,fail=false;
  const dim={id:'minecraft:overworld',isChunkLoaded:()=>loaded,getBlock:()=>({typeId:'minecraft:bell'}),getPlayers:()=>occupied?[{}]:[],getEntities:()=>occupied?[{}]:[],spawnEntity(type,at){const tags=new Set(),e={id:'merchant-'+ ++seq,typeId:type,isValid:true,location:{...at},dimension:dim,addTag:s=>tags.add(s),hasTag:s=>tags.has(s),remove(){this.isValid=false}};entities.push(e);return e;}};
@@ -40,12 +40,12 @@ test('the trade window revalidates merchant identity and distance after every fo
  const f=fixture(),e=invite(f);f.p.location={...e.location};f.answers([0,0]);f.hook(()=>{f.p.location.x+=12});let spaces=0;f.deps.space=()=>{spaces++;return {}};const v=setupMerchantVisit(f.deps);await v.trade(f.p,e);assert.equal(spaces,0);assert.equal(f.forms.length,1);
 });
 test('main lifecycle wiring uses compass interaction, bounded polling, and late-load cleanup',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const phrase of ['merchantVisit.openAtBell(p,t)','merchantVisit.canInteract(p,e.target)','merchantVisit.trade(p,target)','merchantVisit.onLoad(entity)','merchantVisit.tick()'])assert.ok(s.includes(phrase),phrase);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const phrase of ['merchantVisit.openAtBell(p,t)','merchantVisit.canInteract(p,e.target)','merchantVisit.trade(p,target)','merchantVisit.onLoad(entity)','merchantVisit.tick()'])assert.ok(s.includes(phrase),phrase);
 });
 test('merchant has independent procedural model, non-spawning non-hostile entity and coherent material assets',()=>{
- const b=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/entities/kingdom_merchant.json'))['minecraft:entity'];assert.equal(b.description.is_spawnable,false);assert.equal(b.components['minecraft:type_family'].family.includes('monster'),false);assert.ok(!b.components['minecraft:attack']);
- const g=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/models/entity/kingdom_merchant.geo.json'))['minecraft:geometry'][0];assert.equal(g.description.texture_width,1024);assert.equal(g.description.texture_height,1024);for(const bone of ['head','hat','pack','arm_l','arm_r','leg_0','leg_1'])assert.ok(g.bones.some(x=>x.name===bone));
- for(const suffix of ['.png','_mer.png','_n.png','.texture_set.json'])assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/textures/entity/kingdom_merchant${suffix}`));
+ const b=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/kingdom_merchant.json'))['minecraft:entity'];assert.equal(b.description.is_spawnable,false);assert.equal(b.components['minecraft:type_family'].family.includes('monster'),false);assert.ok(!b.components['minecraft:attack']);
+ const g=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/models/entity/kingdom_merchant.geo.json'))['minecraft:geometry'][0];assert.equal(g.description.texture_width,1024);assert.equal(g.description.texture_height,1024);for(const bone of ['head','hat','pack','arm_l','arm_r','leg_0','leg_1'])assert.ok(g.bones.some(x=>x.name===bone));
+ for(const suffix of ['.png','_mer.png','_n.png','.texture_set.json'])assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/textures/entity/kingdom_merchant${suffix}`));
 });
 test('failed merchant tagging removes only the new entity and does not claim a visit',()=>{
  const f=fixture(),original=f.dim.spawnEntity;f.dim.spawnEntity=(type,pos)=>{const e=original(type,pos);e.addTag=()=>false;e.hasTag=()=>false;return e};assert.equal(f.visit.invite(f.p,f.town,f.charter),'error');assert.equal(f.entities[0].isValid,false);assert.equal(f.props.has(VISIT_KEY),false);

@@ -8,7 +8,7 @@ reproducible and changes no files. Requires Pillow.
 import argparse,io,json,math,random
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';BP=ROOT/'BehaviorPack';RP=ROOT/'ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai';BP=ROOT/'BehaviorPack';RP=ROOT/'ResourcePack'
 NAMES=['風裂の剣','霧縫いの剣','砂葬の剣','氷鏡の剣','雷迅の剣','深影の剣','雲翼の剣','時環の剣']
 PALETTES=[((25,68,86),(43,172,183),(181,255,232)),((39,40,72),(110,100,167),(218,210,255)),((91,48,18),(192,126,54),(255,223,151)),((27,61,92),(73,165,208),(206,251,255)),((50,45,80),(114,103,204),(255,230,127)),((22,18,42),(99,52,132),(225,160,247)),((41,74,101),(117,187,215),(239,252,255)),((57,39,52),(171,124,54),(255,226,148))]
 # blade width, length, guard span, blade ornament kind

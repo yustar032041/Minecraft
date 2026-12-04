@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupExpeditionRoute,readExpeditionRoute,EXPEDITION_ROUTE_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_route.js';
-import {setupExpeditionRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js';
+import {setupExpeditionRoute,readExpeditionRoute,EXPEDITION_ROUTE_KEY} from '../addons/hakkai/BehaviorPack/scripts/expedition_route.js';
+import {setupExpeditionRecords} from '../addons/hakkai/BehaviorPack/scripts/expedition_records.js';
 function fixture(){
  const realms=Array.from({length:72},(_,id)=>({id,realm:Math.floor(id/9),name:`地点${id}`,realmName:`界${Math.floor(id/9)}`}));
  const pts=new Map(realms.map(s=>[s.id,{x:500+s.id*10,z:0}]));pts.set(0,{x:10,z:0});pts.set(1,{x:20,z:0});pts.set(2,{x:20,z:10});pts.set(3,{x:0,z:100});
@@ -60,7 +60,7 @@ test('expedition journal exposes the route and retains prior journal indices',as
  await r.journal(f.p);assert.equal(calls,1);assert.equal(f.p.props.size,0);
 });
 test('guide and optional HUD integration preserve hidden and combat UI priorities',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),guide=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js','utf8');assert.match(main,/if\(ix===56\)return expeditionRecords\?\.routeMenu/);assert.match(main,/!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords/);assert.match(main,/expeditionRecords\?\.clear\(playerId\)/);assert.match(guide,/八界巡礼ルート案内/);
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),guide=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/guide_navigation.js','utf8');assert.match(main,/if\(ix===56\)return expeditionRecords\?\.routeMenu/);assert.match(main,/!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords/);assert.match(main,/expeditionRecords\?\.clear\(playerId\)/);assert.match(guide,/八界巡礼ルート案内/);
 });
 test('the route menu shows saved waypoint coordinates and discovery status, including when away',async()=>{
  const f=fixture();await plan(f);f.mark(f.p,0);f.p.dimension.id='minecraft:overworld';f.answers([2]);await f.route.menu(f.p);const body=f.pages.at(-1).body;assert.match(body,/地点0：記録済み｜X 10 \/ Z 0/);assert.match(body,/地点1：未記録｜X 20 \/ Z 0/);assert.match(body,/別の界/);

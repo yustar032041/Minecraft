@@ -7,7 +7,7 @@ rightleg / leftleg。プレイヤーにも武人にも同じアニメを使う�
 import argparse, json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack/animations'
+RP = ROOT / 'addons/hakkai/ResourcePack/animations'
 
 Z = [0, 0, 0]
 

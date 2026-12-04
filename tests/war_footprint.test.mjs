@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {clearWarFootprint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_footprint.js';
+import {clearWarFootprint} from '../addons/hakkai/BehaviorPack/scripts/war_footprint.js';
 test('machine clearance examines each distinct intersecting block column exactly once',()=>{
  for(const [at,count] of [[{x:0,y:70,z:0},4],[{x:.5,y:70,z:0},6],[{x:.5,y:70,z:.5},9],[{x:-.5,y:70,z:-.5},9]]){const seen=[],blocks=[],d={isChunkLoaded:()=>true,getBlock:q=>{blocks.push(q);return {isAir:true}}};assert.equal(clearWarFootprint(d,at,.68,(_d,q)=>{seen.push([Math.floor(q.x),Math.floor(q.z)]);return true},true),true);assert.equal(seen.length,count);assert.equal(new Set(seen.map(JSON.stringify)).size,count);assert.equal(blocks.length,count);assert.ok(blocks.every(b=>b.y===72));}
 });

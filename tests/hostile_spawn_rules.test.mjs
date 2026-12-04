@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inFactoryVillage,nearArtificialLight,disallowHostileSpawn,suppressVanillaSpawn } from '../Hakkai_v7.1.0/BehaviorPack/scripts/hostile_spawn_rules.js';
+import { inFactoryVillage,nearArtificialLight,disallowHostileSpawn,suppressVanillaSpawn } from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
 const factory={id:59,x:100,z:-50,size:97};
 const ctx={factory,world:{},num:()=>1,repeatSiteAt:(_,x,z)=>x>=500&&x<=596&&z>=500&&z<=596?{id:59}:undefined};
 function dimension(id='hakkai:realm_0',sources=[],blocked=false){

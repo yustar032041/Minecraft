@@ -1,7 +1,7 @@
 // Actual king controller with a spherical query mock, not Bedrock multiplayer.
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 
 const attacks=[
  ['八界断ち',3.5,true],['星骸落とし',4,true],['時環封じ',6,true],

@@ -1,6 +1,6 @@
 import json,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack'
 for item in ('awaken_book','village_badge','wind_legacy_memorial'):
  components=json.loads((bp/'items'/f'{item}.json').read_text())['minecraft:item']['components']
  assert 'hakkai:use' in components and 'minecraft:interact_button' in components

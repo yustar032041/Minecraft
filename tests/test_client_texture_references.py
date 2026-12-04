@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 VANILLA = json.loads((ROOT / 'tests/fixtures/vanilla_resource_keys.json').read_text(encoding='utf8'))
 assert VANILLA['revision'] == '15701fa9c13923f12662984c32c124327e40e3d3'
 vanilla_paths = set(VANILLA['resource_paths'])

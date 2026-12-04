@@ -12,7 +12,7 @@ def test_all_custom_item_icon_bindings_are_unique_and_resolve():
  assert not data['items']['identical_pixels'],data['items']['identical_pixels']
  assert not [v for v in unknown+missing if v[0]=='items']
  assert not json.loads((ROOT/'texture_progress.json').read_text()).get('reused_existing',{})
- assert (ROOT/'テクスチャ重複_棚卸し.md').read_text()==markdown(data,unknown,missing)
+ assert (ROOT/'docs/hakkai/テクスチャ重複_棚卸し.md').read_text()==markdown(data,unknown,missing)
 
 def test_first_three_categories_remain_unique_and_attachables_are_audited():
  data,unknown,missing=report()
@@ -46,7 +46,7 @@ def test_detector_finds_shared_path_and_copied_pixels(tmp_path):
  (rp/'textures/items/b.png').unlink();assert set(report(tmp_path)[2])=={('items','textures/items/b'),('attachables','textures/items/b')}
 
 def test_skiff_uses_dedicated_model_texture_and_high_resolution_icon():
- bp=ROOT/'Hakkai_v7.1.0/BehaviorPack';rp=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ bp=ROOT/'addons/hakkai/BehaviorPack';rp=ROOT/'addons/hakkai/ResourcePack'
  skiff=json.loads((rp/'entity/water_skiff.entity.json').read_text())['minecraft:client_entity']['description']
  ferry=json.loads((rp/'entity/shore_ferry.entity.json').read_text())['minecraft:client_entity']['description']
  assert skiff['textures']['default']!=ferry['textures']['default'];assert skiff['geometry']['default']!=ferry['geometry']['default']

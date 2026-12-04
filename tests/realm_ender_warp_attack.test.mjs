@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
-import {setupRealmEnders,ENDER_ABILITIES,ENDER_WARPS,ENDER_COMBO} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
+import {setupRealmEnders,ENDER_ABILITIES,ENDER_WARPS,ENDER_COMBO} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
 function fixture(realm,{unloaded=false,occupied=false,allowWarp=true,evading=()=>false,parry=()=>false}={}){
  let mob,now=0;const teleports=[],marks=[],messages=[],hits=[],effects=[],queue=[];
  const d={id:'test',isChunkLoaded:()=>!unloaded,

@@ -6,7 +6,7 @@ from mob_experience import experience_reward
 import json,random,math
 from pathlib import Path
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def write(p,v):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 def uv(u,v,w,h,front=None):
  d={s:{'uv':[u,v],'uv_size':[w,h]} for s in ('north','south','east','west','up','down')}

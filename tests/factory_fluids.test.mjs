@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,fluidRecipe,tankState,consumeTankWater,FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,fluidRecipe,tankState,consumeTankWater,FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item {constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount;this.maxAmount=typeId.endsWith('_bucket')?1:64;}clone(){return Object.assign(new Item(this.typeId,this.amount),{nameTag:this.nameTag});}isStackableWith(o){return this.typeId===o.typeId&&this.nameTag===o.nameTag;}}
 class Container {constructor(items){this.items=items;this.size=items.length;}getItem(i){return this.items[i]?.clone();}setItem(i,v){this.items[i]=v?.clone();if(this.fail){this.fail=false;throw Error('failed after write');}}}
 const perm=states=>({getState:k=>states[k],withState:(k,v)=>perm({...states,[k]:v})});

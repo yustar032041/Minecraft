@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {setupWardenBoss as realSetupWardenBoss,wardenPatterns} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {setupWardenBoss as realSetupWardenBoss,wardenPatterns} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
-import {WARDEN_EXTRA_PATTERNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_extra_patterns.js';
-import {steerWarden} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_movement.js';
+import {WARDEN_EXTRA_PATTERNS} from '../addons/hakkai/BehaviorPack/scripts/warden_extra_patterns.js';
+import {steerWarden} from '../addons/hakkai/BehaviorPack/scripts/warden_movement.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 for(let phase=0;phase<5;phase++){
  assert.equal(WARDEN_EXTRA_PATTERNS[phase].length,20);

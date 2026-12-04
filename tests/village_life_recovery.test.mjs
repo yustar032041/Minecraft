@@ -2,11 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {depositToVillage,workshopStep,contributeRequest,donation,recoverCrisis,requestStatus,detectCrisis} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {depositToVillage,workshopStep,contributeRequest,donation,recoverCrisis,requestStatus,detectCrisis} from '../addons/hakkai/BehaviorPack/scripts/village_life.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item {constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return x.typeId===this.typeId}}
 const container=items=>({items,size:items.length,getItem(i){return this.items[i]?.clone()},setItem(i,v){this.items[i]=v?.clone()}});
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
 for(const mode of ['request','stock','crisis'])test(`actual ${mode} menu restores record and inventory after write-then-throw`,async()=>{
  const initial=mode==='crisis'?{goods:1,lifeCrisis:{active:true,type:'monster',day:0}}:{goods:0};
@@ -44,7 +44,7 @@ test('failed ledger restoration is reported while inventory restoration is still
  assert.equal(c.items[0].amount,4);assert.ok(reports.some(([s])=>s.includes('記録の復旧失敗')));assert.ok(reports.some(([s])=>s.includes('復旧要確認')));
 });
 test('actual life tick restores the shared workshop cooldown record after a write-then-throw',async()=>{
- const lib=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js');
+ const lib=await import('../addons/hakkai/BehaviorPack/scripts/village_life.js');
  const input=container([new Item('minecraft:wheat',3)]),output=container([undefined]),reports=[];
  const setup={input:{x:0,y:1,z:0},output:{x:2,y:1,z:0}},initial={goods:0,lifeWorkshop:setup};let saved=JSON.stringify(initial),fail=true;
  const worker={isValid:true,typeId:'minecraft:villager_v2',role:'artisan',location:{x:1,y:1,z:0}};

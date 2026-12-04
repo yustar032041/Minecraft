@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {itemDuctStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_ducts.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {itemDuctStep} from '../addons/hakkai/BehaviorPack/scripts/factory_ducts.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item {constructor(typeId,amount=1,nameTag=''){Object.assign(this,{typeId,amount,nameTag,maxAmount:64});}clone(){return new Item(this.typeId,this.amount,this.nameTag);}isStackableWith(o){return this.typeId===o.typeId&&this.nameTag===o.nameTag;}}
 class Container {constructor(items){this.items=items;this.size=items.length;}getItem(i){return this.items[i]?.clone();}setItem(i,v){this.items[i]=v?.clone();if(this.fail){this.fail=false;throw Error('write failure');}}}
 const P=(x,y,z)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`;

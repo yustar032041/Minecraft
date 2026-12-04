@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from preview_mob_pose import posed
 from preview_mob_geometry import collect
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 rig=json.loads((rp/'animations/guardian_individual_rigs.animation.json').read_text())['animations']
 for i in range(8):
  name=f'guardian_{i}';id=f'animation.hakkai.{name}';geo=json.loads((rp/f'models/entity/{name}.geo.json').read_text())['minecraft:geometry'][0];bones={b['name'] for b in geo['bones']}

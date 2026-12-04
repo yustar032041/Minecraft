@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {GameMode,EntityDamageCause as Cause} from '@minecraft/server';
-import {setupStaminaGate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_stamina_gate.js';
+import {setupStaminaGate} from '../addons/hakkai/BehaviorPack/scripts/combat_stamina_gate.js';
 const player=(mode=GameMode.Survival)=>({id:'p',typeId:'minecraft:player',isValid:true,getGameMode:()=>mode});
 function fixture(){let value=0;const gear=new Map([['hakkai:gear_002',{kind:'弓'}],['hakkai:gear_016',{kind:'剣'}]]);return {gate:setupStaminaGate({gear,stamina:()=>value}),set:n=>value=n};}
 test('zero stamina cancels direct and player-owned projectile damage but not self/environmental damage',()=>{

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'Hakkai_v7.1.0';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'addons/hakkai';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack'
 NAMES=('windstone','mossstone','sandstone','iceglass','thunderstone','moonstone','cloudstone','clockstone')
 BASE=((153,154,111),(76,102,76),(170,126,92),(116,161,175),(83,102,124),(121,104,132),(177,183,174),(107,92,115))
 ACCENT=((201,205,144),(133,173,114),(231,177,106),(169,228,238),(145,194,209),(199,164,199),(228,228,209),(207,174,137))

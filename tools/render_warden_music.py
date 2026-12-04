@@ -10,7 +10,7 @@ from pathlib import Path
 import re, math, sys
 import numpy as np
 import soundfile as sf
-root=Path(__file__).resolve().parents[1];source=root/'music/warden_sources';out=root/'Hakkai_v7.1.0/ResourcePack/sounds/hakkai'
+root=Path(__file__).resolve().parents[1];source=root/'music/warden_sources';out=root/'addons/hakkai/ResourcePack/sounds/hakkai'
 SR=32000; rng=np.random.default_rng(81025)
 files=sorted(source.glob('*.strudel.js'))
 assert len(files)==5

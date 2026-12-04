@@ -1,9 +1,9 @@
-import {actionManaDescription} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
+import {actionManaDescription} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_mana.js';
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog,attrs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {gearKinds,filterGear,sortCombatFamilies,GUIDE_ENTRIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js';
-import {armorRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_guide.js';import {RECIPE_INDEX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {catalog,attrs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {gearKinds,filterGear,sortCombatFamilies,GUIDE_ENTRIES} from '../addons/hakkai/BehaviorPack/scripts/guide_navigation.js';
+import {armorRecipe} from '../addons/hakkai/BehaviorPack/scripts/armor_guide.js';import {RECIPE_INDEX} from '../addons/hakkai/BehaviorPack/scripts/recipe_index.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const defs=src.slice(src.indexOf('const legendGearTrials=['),src.indexOf('async function legendGearTrialBoard('));
 const helper=src.slice(src.indexOf('function gearTrialNote('),src.indexOf('/** @param',src.indexOf('function gearTrialNote(')));
 test('all 175 catalog items have recipes and only actual one-time exceptions are described',async()=>{

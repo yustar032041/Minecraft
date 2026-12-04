@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {GameMode} from '@minecraft/server';
-import {GUN_MOD_KEYS,WAR_MAGAZINE,gunMods,gunSnapshot} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_firearms.js';
-import {upgradeGunOnce,gunsmithMenu,GUNSMITH_PARTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_gunsmith.js';
+import {GUN_MOD_KEYS,WAR_MAGAZINE,gunMods,gunSnapshot} from '../addons/hakkai/BehaviorPack/scripts/war_firearms.js';
+import {upgradeGunOnce,gunsmithMenu,GUNSMITH_PARTS} from '../addons/hakkai/BehaviorPack/scripts/war_gunsmith.js';
 class Stack{constructor(typeId,amount=1,props={}){this.typeId=typeId;this.amount=amount;this.props={...props}}clone(){return new Stack(this.typeId,this.amount,this.props)}getDynamicProperty(k){return this.props[k]}getDynamicPropertyIds(){return Object.keys(this.props)}setDynamicProperty(k,v){this.props[k]=v}}
 const snapshot=gunSnapshot;
 function fixture(kind='rank'){
@@ -31,7 +31,7 @@ test('actual menu gates and confirms upgrade, revalidating after every selection
  f=fixture();f.onForm(n=>{if(n===3)f.p.location.x=100});await gunsmithMenu(f.p,f.block,f.deps);assert.equal(f.c.items[1].amount,2);
 });
 test('workbench block, component, model, crafting recipe and module assets are connected',()=>{
- const bp='Hakkai_v7.1.0/BehaviorPack/',rp='Hakkai_v7.1.0/ResourcePack/',block=JSON.parse(fs.readFileSync(bp+'blocks/gun_workbench.json'))['minecraft:block'];assert.ok(block.components['hakkai:gun_workbench']);assert.equal(block.components['minecraft:geometry'],'geometry.hakkai.gun_workbench');assert.equal(JSON.parse(fs.readFileSync(bp+'recipes/gun_workbench.json'))['minecraft:recipe_shapeless'].result.item,'hakkai:gun_workbench');assert.ok(fs.readFileSync(bp+'scripts/main.js','utf8').includes("ns+'gun_workbench',{onPlayerInteract"));assert.ok(fs.existsSync(rp+'models/blocks/gun_workbench.geo.json'));for(const id of Object.values(GUNSMITH_PARTS))assert.ok(fs.existsSync(bp+'items/'+id.slice(7)+'.json'));
+ const bp='addons/hakkai/BehaviorPack/',rp='addons/hakkai/ResourcePack/',block=JSON.parse(fs.readFileSync(bp+'blocks/gun_workbench.json'))['minecraft:block'];assert.ok(block.components['hakkai:gun_workbench']);assert.equal(block.components['minecraft:geometry'],'geometry.hakkai.gun_workbench');assert.equal(JSON.parse(fs.readFileSync(bp+'recipes/gun_workbench.json'))['minecraft:recipe_shapeless'].result.item,'hakkai:gun_workbench');assert.ok(fs.readFileSync(bp+'scripts/main.js','utf8').includes("ns+'gun_workbench',{onPlayerInteract"));assert.ok(fs.existsSync(rp+'models/blocks/gun_workbench.geo.json'));for(const id of Object.values(GUNSMITH_PARTS))assert.ok(fs.existsSync(bp+'items/'+id.slice(7)+'.json'));
 });
 
 test('upgrade rejects changes to other observable custom data before or during the debit',()=>{
@@ -48,11 +48,11 @@ test('new mechanisms are selected and installed in the actual menu with duplicat
  }
 });
 test('new module items and icons are linked to tier-four machine recipes and localized',async()=>{
- const {LINE_RECIPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_line_recipes.js'),bp='Hakkai_v7.1.0/BehaviorPack/',rp='Hakkai_v7.1.0/ResourcePack/',atlas=JSON.parse(fs.readFileSync(rp+'textures/item_texture.json')).texture_data;
+ const {LINE_RECIPES}=await import('../addons/hakkai/BehaviorPack/scripts/factory_line_recipes.js'),bp='addons/hakkai/BehaviorPack/',rp='addons/hakkai/ResourcePack/',atlas=JSON.parse(fs.readFileSync(rp+'textures/item_texture.json')).texture_data;
  for(const key of ['cycle','efficiency']){const id=GUNSMITH_PARTS[key],name=id.slice(7),item=JSON.parse(fs.readFileSync(bp+'items/'+name+'.json'))['minecraft:item'];assert.equal(item.description.identifier,id);assert.equal(item.components['minecraft:max_stack_size'],64);assert.equal(item.components['hakkai:use'],undefined);assert.equal(LINE_RECIPES.assembler.find(x=>x.output===id).industryTier,4);assert.ok(fs.existsSync(rp+atlas['hakkai_'+name].textures+'.png'));for(const lang of ['ja_JP','en_US'])assert.match(fs.readFileSync(rp+'texts/'+lang+'.lang','utf8'),new RegExp(`item.hakkai:${name}.name=`));}
 });
 
 test('workbench previews actual modified stats, including pellet count and aimed range',async()=>{
- const {WAR_GUNS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/war_firearms.js'),{gunStats}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/war_gunsmith.js');const gun=WAR_GUNS['hakkai:war_shotgun'];assert.match(gunStats(gun,{rank:0}),/基本威力 11×4｜射程 10｜間隔 24tick｜スタミナ 5｜弾倉 6/);assert.match(gunStats(gun,{rank:2,optic:1,cycle:1,efficiency:1,magazine:1}),/基本威力 16.5×4｜射程 10（しゃがみ 11.5）｜間隔 18tick｜スタミナ 4｜弾倉 9/);
+ const {WAR_GUNS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js'),{gunStats}=await import('../addons/hakkai/BehaviorPack/scripts/war_gunsmith.js');const gun=WAR_GUNS['hakkai:war_shotgun'];assert.match(gunStats(gun,{rank:0}),/基本威力 11×4｜射程 10｜間隔 24tick｜スタミナ 5｜弾倉 6/);assert.match(gunStats(gun,{rank:2,optic:1,cycle:1,efficiency:1,magazine:1}),/基本威力 16.5×4｜射程 10（しゃがみ 11.5）｜間隔 18tick｜スタミナ 4｜弾倉 9/);
  const f=fixture('cycle');f.c.items[0].setDynamicProperty(GUN_MOD_KEYS.cycle,1);f.c.items[0].setDynamicProperty(GUN_MOD_KEYS.efficiency,1);f.setChoices([0,0,1]);await gunsmithMenu(f.p,f.block,f.deps);assert.match(f.forms[0].rows[0][0],/高速1 省力1/);assert.match(f.forms[1].body,/間隔 4tick｜スタミナ 1/);assert.equal(f.c.items[1].amount,2);
 });

@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'tools'))
 from sync_crafting_unlocks import run
 
-recipes = root / 'Hakkai_v7.1.0/BehaviorPack/recipes'
+recipes = root / 'addons/hakkai/BehaviorPack/recipes'
 assert run(), 'Crafting recipe unlock is missing; run tools/sync_crafting_unlocks.py --apply'
 ids = set()
 total = 0

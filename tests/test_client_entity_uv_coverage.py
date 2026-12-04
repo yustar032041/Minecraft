@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 from PIL import Image
 
-rp = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/ResourcePack'
+rp = Path(__file__).resolve().parents[1] / 'addons/hakkai/ResourcePack'
 geometry = {}
 for file in (rp / 'models').rglob('*.json'):
     for model in json.loads(file.read_text(encoding='utf8')).get('minecraft:geometry', []):

@@ -1,7 +1,7 @@
 """NBT-level checks for culture sites; requires the optional nbtlib generator dependency."""
 from pathlib import Path
 import nbtlib
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/structures/hakkai'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/structures/hakkai'
 for realm in range(8):
     s=nbtlib.load(root/f'site_{61+realm}.mcstructure',byteorder='little')
     assert list(s['size'])==[65,46,65]

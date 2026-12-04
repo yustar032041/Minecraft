@@ -14,7 +14,7 @@ from build_forest_wild_art import c,bone,bake,PALETTE,surface,tint
 from build_guardian_appearances import MATERIAL,DESIGNS
 
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 # Eight distinct heraldic colors and names follow the existing eight realms.
 REALMS=[('wind',(114,168,96)),('grove',(65,135,99)),('dune',(206,158,83)),('ice',(101,183,209)),('storm',(181,137,58)),('abyss',(142,95,180)),('sky',(119,182,202)),('clock',(190,126,76))]
 PALETTE.update({'king_summon_hide':(66,63,75),'king_summon_plate':(53,45,65),'king_summon_rim':(198,157,78),'king_summon_jewel':(103,158,180)})

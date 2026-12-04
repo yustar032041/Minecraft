@@ -24,7 +24,7 @@ for name, digest in expected.items():
 
 stems = ('hakkai_moon_bamboo', 'hakkai_warden_brick', 'hakkai_warden_lamp')
 for pack in ('BehaviorPack', 'ResourcePack'):
-    for path in (root / 'Hakkai_v7.1.0' / pack).rglob('*'):
+    for path in (root / 'addons/hakkai' / pack).rglob('*'):
         if not path.is_file():
             continue
         assert not any(name in path.name.casefold() for name in stems), path

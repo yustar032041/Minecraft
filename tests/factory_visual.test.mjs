@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {syncKineticVisual,cleanKineticVisuals} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_visual.js';
+import {syncKineticVisual,cleanKineticVisuals} from '../addons/hakkai/BehaviorPack/scripts/factory_visual.js';
 const entities=[],props=new Map();let currentType='hakkai:shaft',loaded=true;
 const d={isChunkLoaded:()=>loaded,getBlock:()=>({typeId:currentType}),getEntities:()=>entities.filter(e=>!e.removed),spawnEntity:(type,location)=>{
  const e={type,location,removed:false,remove(){this.removed=true;},setRotation(r){this.rotation=r;},getProperty(k){return props.get(k);},setProperty(k,v){props.set(k,v);}};entities.push(e);return e;

@@ -2,9 +2,9 @@
 // Reuse audited live HP, catalog attack and damage constants. Timings, armor
 // reduction and avoidance are explicit hypotheses, not observed outcomes.
 import {execFileSync} from 'node:child_process';
-import {WARDEN_HEAL_PER_SECOND} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
-import {WARDEN_MODE_DAMAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_modes.js';
-import {WARDEN_BLADE_DAMAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_swords.js';
+import {WARDEN_HEAL_PER_SECOND} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
+import {WARDEN_MODE_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/warden_modes.js';
+import {WARDEN_BLADE_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/warden_swords.js';
 const audit=JSON.parse(execFileSync(process.execPath,['--no-warnings','--experimental-default-type=module','--experimental-loader','./tests/minecraft_stub_loader.mjs','tools/audit_battle_balance.mjs','--json'],{encoding:'utf8'}));
 // health points, not hearts. Factor .20 is a hypothetical 80% reduction,
 // not a claim about the engine's armor cap or any scripted damage cause.

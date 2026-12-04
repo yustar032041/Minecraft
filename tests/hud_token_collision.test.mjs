@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { hudTokens } from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import { hudTokens } from '../addons/hakkai/BehaviorPack/scripts/data.js';
 
-const ui = JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/ui/hud_screen.json', 'utf8'));
+const ui = JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/ui/hud_screen.json', 'utf8'));
 
 test('distinctive base marker no longer mistakes four reset codes for an addon HUD message', () => {
   const oldMarker = '§r§r§r§r';

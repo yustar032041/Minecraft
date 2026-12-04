@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 NAMES = ('stone', 'corridor', 'abyss')
 
 

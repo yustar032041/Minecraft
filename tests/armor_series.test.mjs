@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import {EquipmentSlot} from '@minecraft/server';
-import {equippedSeries} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_series.js';
+import {equippedSeries} from '../addons/hakkai/BehaviorPack/scripts/armor_series.js';
 for(let i=0;i<11;i++){
  const ids=[`gear_${String(10+16*i).padStart(3,'0')}`,`gear_${String(11+16*i).padStart(3,'0')}`,`gear_${String(12+16*i).padStart(3,'0')}`,`series_leggings_${String(i).padStart(2,'0')}`],slots=[EquipmentSlot.Chest,EquipmentSlot.Head,EquipmentSlot.Feet,EquipmentSlot.Legs];
  const gear=new Map(slots.map((slot,n)=>[slot,{typeId:'hakkai:'+ids[n]}])),p={getComponent:()=>({getEquipment:s=>gear.get(s)})};
@@ -12,7 +12,7 @@ for(let i=0;i<11;i++){
 assert.equal(equippedSeries({getComponent:()=>{throw Error();}},[],()=>false).active,false);
 assert.equal(equippedSeries({getComponent:()=>({getEquipment:()=>undefined})},[]).active,false);
 console.log('11 armor series: all four matching pieces required in correct slots (mocked)');
-const {trialRewardSlot}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/armor_series.js');
+const {trialRewardSlot}=await import('../addons/hakkai/BehaviorPack/scripts/armor_series.js');
 const emerald={amount:8,maxAmount:64}, stack=amount=>({amount,maxAmount:64,isStackableWith:()=>true}),other={amount:1,maxAmount:64,isStackableWith:()=>false};
 const container=items=>({size:items.length,getItem:i=>items[i]});
 assert.equal(trialRewardSlot(container([undefined,other]),emerald),-1,'last slot is reserved for armor');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {farmStep,farmCrop,farmSeed,farmGuideCrops} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {tankState} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {farmStep,farmCrop,farmSeed,farmGuideCrops} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {tankState} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item {constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount;this.maxAmount=64;}clone(){const a=new Item(this.typeId,this.amount);a.nameTag=this.nameTag;return a;}isStackableWith(o){return this.typeId===o.typeId&&this.nameTag===o.nameTag;}}
 class Container {constructor(items){this.items=items;this.size=items.length;}getItem(i){return this.items[i]?.clone();}setItem(i,v){this.items[i]=v?.clone();if(this.fail){this.fail=false;throw Error('write failed after mutation');}}}
 const perm=(states,id)=>({id,getState:k=>states[k],withState:(k,v)=>perm({...states,[k]:v},id)});

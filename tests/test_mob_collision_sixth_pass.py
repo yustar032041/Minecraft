@@ -1,7 +1,7 @@
 """Hand-reviewed shells, small creatures and soldiers; not Bedrock collision tests."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_0_3':(.64,.64),'foe_1_3':(.64,.60),'foe_2_3':(.66,.60),
        'foe_3_3':(.64,.56),'foe_4_3':(.66,.60),'foe_6_3':(.64,.60),
        'foe_2_8':(.70,.66),'foe_5_8':(.66,.60),'foe_2_1':(.53,.68),

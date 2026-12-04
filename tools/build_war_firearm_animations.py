@@ -3,7 +3,7 @@
 import argparse,json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/animations/war_firearms.animation.json'
+OUT=ROOT/'addons/hakkai/ResourcePack/animations/war_firearms.animation.json'
 # Reload motions: right arm, left arm, torso and held-item movement. Frames are
 # hand-authored poses for opening, handling ammunition, and closing/chambering.
 PROFILES={

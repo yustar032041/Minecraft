@@ -2,9 +2,10 @@
 // Fault injection covers mutations followed by throws, not process crashes or
 // native engine behavior. A failed rollback can still leave inconsistent data.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {progressReward} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-import {setupFushiQuest} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_quest.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {progressReward} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+import {setupFushiQuest} from '../addons/hakkai/BehaviorPack/scripts/fushi_quest.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return this.typeId===x.typeId}}
 class Container{constructor(items){this.items=items;this.size=items.length;this.count=0}getItem(i){return this.items[i]?.clone()}setItem(i,x){this.items[i]=x?.clone();if(++this.count===this.failAt){this.failAt=0;throw Error('mutated inventory')}}}
 function fixture(items=[undefined,undefined]){
@@ -19,7 +20,7 @@ function fixture(items=[undefined,undefined]){
  load('function deliverTrial(', 'function persist(');
  return {p,ctx,props,inv,notices,reports,pending,menus,messages,load};
 }
-function installFushi(f){const line=src.split('\n').find(x=>x.includes('const fushiQuest=setupFushiQuest('));assert.ok(line);vm.runInContext(line.replace('const fushiQuest=', 'this.quest='),f.ctx)}
+function installFushi(f){const line=src.split('\n').find(x=>x.includes("fushiQuest=gate('realms',()=>setupFushiQuest("));assert.ok(line);vm.runInContext(line.replace(/^\s*(?:const )?fushiQuest=/, 'this.quest='),withEditionDefaults(f.ctx))}
 test('FUSHI reward uses real registration and rolls back inventory and claimed property',()=>{
  const f=fixture([new Item('other',64)]);installFushi(f);f.props.set('hakkai:fushi_quest_bamboo',16);f.props.set('hakkai:fushi_quest_nights',2);
  assert.equal(f.ctx.quest.claim(f.p),false);assert.equal(f.props.has('hakkai:fushi_quest_claimed'),false);

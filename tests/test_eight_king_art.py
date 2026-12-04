@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack';name='eclipse_colossus'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack';name='eclipse_colossus'
 subprocess.run([sys.executable,str(root/'tools/build_eight_king_art.py'),'--check'],cwd=root,check=True)
 legacy=root/'tools/art_templates/eight_king/legacy'
 for file,digest in {

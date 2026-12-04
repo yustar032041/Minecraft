@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';
-import {factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
-import {foundFactoryResident,FACTORY_RESIDENTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_village.js';
-import {places,biomes,families} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {NEW_BIOMES,newerBiomeAt,extraBiomeAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/extra_biomes.js';
+import {factoryResidentBonus} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
+import {foundFactoryResident,FACTORY_RESIDENTS} from '../addons/hakkai/BehaviorPack/scripts/factory_village.js';
+import {places,biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {NEW_BIOMES,newerBiomeAt,extraBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 const props=new Map(),spawned=[],world={gameRules:{doMobSpawning:true}},d={id:'hakkai:realm_0',getPlayers:()=>[],getEntities:()=>[],spawnEntity:(id,at)=>{const e={id,at};spawned.push(e);return e;}};
 const town={factoryVillage:true,d,l:{x:0,y:88,z:0}};
@@ -22,7 +22,7 @@ for(let r=0;r<8;r++){
  for(let x=-1000;x<=1000;x+=30)for(let z=-1000;z<=1000;z+=30){const newer=newerBiomeAt(r,x,z,noise),previous=extraBiomeAt(r,x,z,noise);if(newer?.index===4)n++;if(previous)old++;}
  assert.ok(n>20&&old>n,`realm ${r} new and old areas`);
 }
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 // Run the actual production function, not a substitute: only a successful
 // factory transaction calls it, and its goods feed the same town record.
 const src=main.slice(main.indexOf('function production(b,count){'),main.indexOf('function gatherTown('));

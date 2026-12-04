@@ -2,13 +2,13 @@
 // and shared barrels. This verifies a real processing path, not Bedrock UI or
 // survival mining/vanilla crafting availability.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {pipeEndpoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transport.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
-import {adjacentWaterTank,consumeTankWater,prepareTankChange} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
+import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {pipeEndpoints} from '../addons/hakkai/BehaviorPack/scripts/factory_transport.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
+import {adjacentWaterTank,consumeTankWater,prepareTankChange} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
 class ItemStack{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new ItemStack(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 class Container{constructor(items=[undefined,undefined]){this.items=items;this.size=items.length}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone()}}
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),start=source.indexOf('function transfer(b){'),end=source.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),start=source.indexOf('function transfer(b){'),end=source.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
 const key=(x,y,z)=>`${x},${y},${z}`;
 function setup(ore){
  const blocks=new Map(),state={currentTick:0},reports=[];

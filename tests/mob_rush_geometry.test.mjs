@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {clearRushLine,RUSH_REACH,RUSH_HEIGHT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_rush_line.js';
-import {BODY_RUSH} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_body_rush.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {clearRushLine,RUSH_REACH,RUSH_HEIGHT} from '../addons/hakkai/BehaviorPack/scripts/mob_rush_line.js';
+import {BODY_RUSH} from '../addons/hakkai/BehaviorPack/scripts/mob_body_rush.js';
 const rush=mobContentList.filter(p=>p.temper==='hostile'&&['leap','charge'].includes(p.talent));
 assert.equal(rush.length,14);
 function fixture(profile,{x=.7,y=80,wall=false,unloaded=false,solid=false,throwRay=false,evade=false,parry=false,accept=true,particleFail=false,auto=true}={}){

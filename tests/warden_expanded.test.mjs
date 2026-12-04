@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {WARDEN_EXTRA,wardenAttackDamage,WARDEN_DAMAGE_MULTIPLIER,WARDEN_COMBO_MULTIPLIER,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {WARDEN_EXTRA,wardenAttackDamage,WARDEN_DAMAGE_MULTIPLIER,WARDEN_COMBO_MULTIPLIER,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
 import {GameMode,Difficulty} from '@minecraft/server';

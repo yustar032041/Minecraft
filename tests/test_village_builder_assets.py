@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import nbtlib
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 read=lambda p:json.loads(p.read_text(encoding='utf8'))
 for r in range(8):
  id=f'builder_{r}'

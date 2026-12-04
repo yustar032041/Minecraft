@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {EXTRA_BIOMES,extraBiomeAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/extra_biomes.js';
-import {biomes,families,wildlife,attrs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import {EXTRA_BIOMES,extraBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {biomes,families,wildlife,attrs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import fs from 'node:fs';
 const previousBiomeCount=183,previousFamilyCount=123;
@@ -15,7 +15,7 @@ for(let r=0;r<8;r++){
  for(let i=0;i<4;i++){
   const p=EXTRA_BIOMES[r][i];assert.ok(counts[i]>30,`${p.name} must appear for a representative seed`);
   assert.equal(biomes[p.id],p.key);assert.equal(families[p.key],p);assert.equal(p.realm,r);assert.ok(types.has(p.species));assert.ok(types.has(p.rareSpecies));assert.ok(attrs[p.ore]);assert.equal(p.mode,'land');
-  for(const id of [p.top,p.accent])if(id.startsWith('hakkai:'))assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${id.slice(7)}.json`),id);
+  for(const id of [p.top,p.accent])if(id.startsWith('hakkai:'))assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${id.slice(7)}.json`),id);
   ids.add(p.id);names.add(p.name);
  }
 }

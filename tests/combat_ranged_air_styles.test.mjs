@@ -1,11 +1,11 @@
 // Profile and real attack path checks; these simulate, not render, Bedrock.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {rangedAirStyle,applyRangedAirEffect} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ranged_air_styles.js';
-import {catalogBowSignature} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ranged_signatures.js';
-import {catalogStaffShieldSignature} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_staff_shield_signatures.js';
-import {setupAirStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_strike.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {rangedAirStyle,applyRangedAirEffect} from '../addons/hakkai/BehaviorPack/scripts/combat_ranged_air_styles.js';
+import {catalogBowSignature} from '../addons/hakkai/BehaviorPack/scripts/combat_ranged_signatures.js';
+import {catalogStaffShieldSignature} from '../addons/hakkai/BehaviorPack/scripts/combat_staff_shield_signatures.js';
+import {setupAirStrike} from '../addons/hakkai/BehaviorPack/scripts/combat_air_strike.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
 const weapons=catalog.filter(g=>['弓','杖','盾'].includes(g.kind));
 function fixture(g,{x=1,z=0,landed=true}={}){
  const jobs=[],hits=[],effects=[],particles=[],s={s:50},system={currentTick:10,runTimeout:(fn,n)=>jobs.push({fn,at:system.currentTick+n})};let selected=`hakkai:${g.id}`,block=false,loaded=true,friend=false,existing;

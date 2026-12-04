@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';
-import {blueprint,BLUEPRINTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js';
-import {repairPlotStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_projects.js';
-import {VILLAGE_GUIDE_CHAPTERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js';
-import {selectGuidePage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js';
+import {blueprint,BLUEPRINTS} from '../addons/hakkai/BehaviorPack/scripts/village_builders.js';
+import {repairPlotStep} from '../addons/hakkai/BehaviorPack/scripts/village_projects.js';
+import {VILLAGE_GUIDE_CHAPTERS} from '../addons/hakkai/BehaviorPack/scripts/village_guide.js';
+import {selectGuidePage} from '../addons/hakkai/BehaviorPack/scripts/guide_navigation.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 const key=p=>`${p.x},${p.y},${p.z}`,site={id:61,dim:0,x:0,z:0},resolve=(type,states)=>({type,states});
 function fixture(kind,stage){
  const plot={kind,stage,at:{x:0,y:88,z:0}},blocks=new Map(),writes=[],entities=[];let loaded=true;
@@ -59,10 +60,10 @@ for(const [stage,plan] of BLUEPRINTS.entries())for(const q of blueprint(plan.id)
 {
  assert.ok(VILLAGE_GUIDE_CHAPTERS.length>=10);for(const [title,body] of VILLAGE_GUIDE_CHAPTERS){assert.ok(title&&body.length>75);}
  const combined=VILLAGE_GUIDE_CHAPTERS.map(x=>x.join(' ')).join('\n');for(const word of ['16日','しゃがんで','空の新品','改装前','未検証','四隅めぐり','元の樽'])assert.ok(combined.includes(word),word);
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function villageGuide('),z=src.indexOf('async function dispatchGuide(',a);assert.ok(a>=0&&z>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function villageGuide('),z=src.indexOf('async function dispatchGuide(',a);assert.ok(a>=0&&z>a);
  let choices=[3,VILLAGE_GUIDE_CHAPTERS.findIndex(([title])=>title==='物資係の現物運搬'),1],seen=[];const p={isValid:true};const ctx={VILLAGE_GUIDE_CHAPTERS,checkEightRealmMemory:()=>0,realmRankUpdate:()=>0,realmRanks:[['','new']],era:()=>'',realmEchoCount:()=>0,places:[],visited:()=>false,currentPlace:()=>undefined,GUIDE_SECTIONS:[],itemTexture:x=>x,form:async(_p,title,body,rows)=>{seen.push({title,body,rows});return choices.shift();}};
  ctx.guideSelect=(p,title,body,rows)=>selectGuidePage(p,title,body,rows,ctx.form);
- vm.createContext(ctx);vm.runInContext(src.slice(a,z),ctx);await ctx.guide(p);
+ vm.createContext(withEditionDefaults(ctx));vm.runInContext(src.slice(a,z),ctx);await ctx.guide(p);
  assert.ok(seen[0].rows[3][0].includes('村と四季のガイド'));assert.ok(seen.some(s=>s.title.includes('物資係の現物運搬')));assert.ok(seen.some(s=>s.body.includes('3〜16')));
  choices=[3,VILLAGE_GUIDE_CHAPTERS.findIndex(([title])=>title==='住人による現物収穫'),1];seen=[];await ctx.guide(p);
  assert.ok(seen.some(s=>s.title.includes('住人による現物収穫')&&s.body.includes('登録解除')));
@@ -71,11 +72,11 @@ console.log('Barrel, machine, crops, full water enclosure and real guide-book na
 // Expanding repair to inventories, machines and water requires a new opt-in,
 // even when the user had enabled the old, less intrusive repair mode.
 {
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('async function villageRepairMenu('),src.indexOf('async function villageSharedRequest('));
  const props=new Map([['builder_repair_enabled_61_v1',1]]),world={},seen=[],site={id:61};
  const ctx={villageSite:()=>site,villageIdentity:s=>s.repeatKey??s.id,num:(_,k)=>props.get(k)??0,property:(_,k,v)=>props.set(k,v),BLUEPRINTS:[{},{},{},{},{}],readVillagePlot:()=>undefined,form:async(_p,_t,body,rows)=>{seen.push({body,rows});return 0;},lifeNear:()=>true,notice:()=>{},world};
- vm.createContext(ctx);vm.runInContext(code,ctx);await ctx.villageRepairMenu({},{});
+ vm.createContext(withEditionDefaults(ctx));vm.runInContext(code,ctx);await ctx.villageRepairMenu({},{});
  assert.ok(seen[0].body.includes('停止'));assert.ok(seen[0].rows[0][0].includes('許可'));assert.equal(props.get('builder_repair_enabled_61_v2'),1);
  await ctx.villageRepairMenu({},{});assert.equal(props.get('builder_repair_enabled_61_v2'),0);
  assert.match(src,/builder_repair_enabled_\$\{home\}_v2/);assert.doesNotMatch(src,/builder_repair_enabled_\$\{home\}_v1/);

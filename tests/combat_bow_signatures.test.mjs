@@ -1,18 +1,18 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {BOW_SIGNATURE_IDS,catalogBowSignature} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ranged_signatures.js';
-import {catalogSignatureSkill,signatureSkillContains,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
-import {authoredUltimate,ultimateContains} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupBowTrail} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_trail.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {BOW_SIGNATURE_IDS,catalogBowSignature} from '../addons/hakkai/BehaviorPack/scripts/combat_ranged_signatures.js';
+import {catalogSignatureSkill,signatureSkillContains,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {authoredUltimate,ultimateContains} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupBowTrail} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_trail.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 const byId=new Map(catalog.map(g=>[g.id,g])),origin={x:0,y:80,z:0},view={x:1,y:0,z:0};
 test('all twelve bows have valid, bounded distinct profiles and preserve progression',()=>{
  const bows=catalog.filter(g=>g.kind==='弓');assert.equal(bows.length,12);assert.deepEqual(new Set(BOW_SIGNATURE_IDS),new Set(bows.map(g=>g.id)));
  const skills=new Set(),ultimates=new Set(),traceTrail=new Set();
  for(const g of bows){const p=catalogBowSignature(g),s=catalogSignatureSkill(g),u=authoredUltimate(g);assert.ok(p&&s&&u,g.id);
   assert.ok(p.trace.range>=3&&p.trace.range<=5&&p.trace.cone>=.5&&p.trace.cone<=.95);assert.ok(p.trail.interval>=1&&p.trail.interval<=3&&p.trail.radius>=0&&p.trail.radius<=.25);
-  assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/particles/${p.trail.particle.slice(7)}.json`));
+  assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/particles/${p.trail.particle.slice(7)}.json`));
   assert.ok(s.range<=14&&s.targets<=6);assert.ok(u.range>=5&&u.range<=15);if(g.prev)assert.ok(u.range>authoredUltimate(byId.get(g.prev)).range,g.id);
   skills.add(s.name);ultimates.add(u.name);traceTrail.add(JSON.stringify([p.trace,p.trail]));
   assert.equal(catalogBowSignature({...g,rank:g.rank===3?2:3}),undefined);
@@ -29,7 +29,7 @@ test('bow swings use each profile range and angle without affecting vanilla arro
  }
 });
 test('all paid bow skills use their actual shapes, target limits, costs and line of sight',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
  for(const id of BOW_SIGNATURE_IDS){const g=byId.get(id),spec=catalogSignatureSkill(g),hits=[],notices=[],state={m:200,s:100,cd:new Map()},d={id:'world',spawnParticle(){}},p={id:'p',isValid:true,dimension:d,location:origin,getViewDirection:()=>view,playAnimation(){},playSound(){},addEffect(){}};
   const positions=[[2,0],[5,1],[8,-2],[4,5],[-3,0],[10,0],[8,2],[3,-2]],targets=positions.map(([x,z],i)=>({id:String(i),isValid:true,dimension:d,location:{x,y:80,z},getHeadLocation(){return {...this.location,y:81}}}));
   const ctx={catalogSignatureSkill,signatureSkillContains,showSignatureSkill,signatureSkillLineClear:(p,e,visible)=>visible(p,e.getHeadLocation()),system:{currentTick:1,runTimeout(){}},state:()=>state,notice:(_p,m)=>notices.push(m),isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>targets,visibleFrom:(_p,at)=>at.x!==2,hit:(_p,e)=>{hits.push(e.id);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){}};
@@ -68,7 +68,7 @@ test('bow trails stop on explicit clear, dimension change or an invalid/stationa
  }
 });
 test('a bow skill with insufficient mana cannot attack, display its outline, or set cooldown',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
  for(const id of BOW_SIGNATURE_IDS){const g=byId.get(id),state={s:100,m:g.cost-1,cd:new Map()},hits=[],particles=[],d={spawnParticle:(...v)=>particles.push(v)},p={id:'p',isValid:true,dimension:d,location:origin,getViewDirection:()=>view};
   const ctx={catalogSignatureSkill,signatureSkillContains,showSignatureSkill,signatureSkillLineClear:(p,e,visible)=>visible(p,e.getHeadLocation()),system:{currentTick:1},state:()=>state,notice(){},isCreative:()=>false,hit:(...v)=>hits.push(v)};
   vm.createContext(ctx);vm.runInContext(code,ctx);ctx.cast(p,g);assert.equal(state.m,g.cost-1,id);assert.equal(state.s,100,id);assert.equal(state.cd.size,0,id);assert.equal(hits.length,0,id);assert.equal(particles.length,0,id);

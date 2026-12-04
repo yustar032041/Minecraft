@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { realmOres, oreColumn } from '../Hakkai_v7.1.0/BehaviorPack/scripts/ore_distribution.js';
+import { realmOres, oreColumn } from '../addons/hakkai/BehaviorPack/scripts/ore_distribution.js';
 
-const bp = 'Hakkai_v7.1.0/BehaviorPack';
+const bp = 'addons/hakkai/BehaviorPack';
 assert.deepEqual(realmOres.flat().sort((a,b)=>a-b), Array.from({length:20},(_,i)=>i));
 for (const id of realmOres.flat()) {
  const block = JSON.parse(fs.readFileSync(`${bp}/blocks/ore_${id}.json`));

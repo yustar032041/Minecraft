@@ -11,7 +11,7 @@ from collections import deque
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageOps,ImageEnhance
 from create_series_armor import normals
-ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'Hakkai_v7.1.0';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack';EQ=RP/'textures/hakkai/equipment';ICONS=RP/'textures/items'
+ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'addons/hakkai';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack';EQ=RP/'textures/hakkai/equipment';ICONS=RP/'textures/items'
 SLOTS={'slot.armor.head':'helmet','slot.armor.chest':'chest','slot.armor.legs':'leggings','slot.armor.feet':'boots'}
 UV={'main':(0,0,16,24),'back':(16,0,16,24),'side':(32,0,8,24),'top':(40,0,8,8),'detail':(40,8,16,16),'left':(0,24,8,24),'right':(8,24,8,24),'trim':(16,24,8,8),'toeleft':(24,24,12,12),'toeright':(36,24,12,12)}
 FACES={'north':'main','south':'back','east':'side','west':'side','up':'top','down':'top'}

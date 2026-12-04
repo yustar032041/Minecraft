@@ -1,8 +1,8 @@
 // Mocked checks for separate traveler/chief paths; not a Bedrock render test.
 import assert from 'node:assert/strict';
-import {setupRealmEnders,ENDER_ABILITIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {makeEnderFootprint,enderWarningMarkers,insideEnderFootprint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_patterns.js';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupRealmEnders,ENDER_ABILITIES} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {makeEnderFootprint,enderWarningMarkers,insideEnderFootprint} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_patterns.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 import {GameMode,Difficulty} from '@minecraft/server';
 function fixture(type){
  let now=0;const hits=[],effects=[],markers=[],messages=[];

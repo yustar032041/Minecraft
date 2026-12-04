@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {openRecoveryDashboard,recoveryDashboardText} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_dashboard.js';
+import {openRecoveryDashboard,recoveryDashboardText} from '../addons/hakkai/BehaviorPack/scripts/village_recovery_dashboard.js';
 const project={v:1,battleId:1,outcome:'victory',kind:'farm',state:'active',counts:[4,8,0]};
 const drive={v:1,battleId:1,outcome:'victory',state:'active',counts:[6,4]};
 const facility={state:'pending',battleId:1,index:4,total:42,residentUsed:1,residentLimit:2,nearbyVillagers:4,repairPending:4,issues:[{code:'monster'},{code:'unloaded'}]};
@@ -52,7 +52,7 @@ test('stale changes during inspection are rejected before rendering',async()=>{
 });
 test('destination errors are reported and no success is invented',async()=>{const f=fixture();f.choice(0);f.ctx.open=()=>{throw Error('ui')};await f.run();assert.equal(f.reports.length,1);assert.match(f.notices.at(-1),/確認できません/);});
 test('the real war menu routes all dashboard shortcuts to their corresponding existing UI',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
  for(let i=0;i<5;i++){
   const f=fixture(),calls=[],c={world:f.world,ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>3},townRecord:f.ctx.read,freshWarTown:f.ctx.read,form:async()=>18,notice:()=>{},report:()=>{},recoveryBuild:{inspect:()=>facility},openRecoveryDashboard:async(p,t,ctx)=>{assert.equal(t,f.t);await ctx.open(i,p,t)},townSave:()=>{},space:()=>{},seasonDay:()=>0,openRecoveryProject:(p,t,ctx)=>calls.push(['project',p,t,ctx]),recoveryBuildMenu:(p,t)=>calls.push(['facility',p,t]),openVillageRelief:(p,t)=>calls.push(['relief',p,t]),openReliefDrive:(p,t)=>calls.push(['drive',p,t]),showDefenseDamageSurvey:(p,t)=>calls.push(['damage',p,t])};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0][0],['project','facility','relief','drive','damage'][i]);assert.equal(calls[0][1],f.p);assert.equal(calls[0][2],f.t);if(i===0)assert.equal(calls[0][3].townRecord,f.ctx.read);
  }

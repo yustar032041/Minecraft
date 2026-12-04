@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 for realm in ('underworld','sky'):
  for verb in ('build','sync'):
   suffix='art' if verb=='build' else 'visuals'

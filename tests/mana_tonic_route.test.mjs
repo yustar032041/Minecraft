@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const bp='Hakkai_v7.1.0/BehaviorPack';
+const bp='addons/hakkai/BehaviorPack';
 const source=fs.readFileSync(`${bp}/scripts/main.js`,'utf8');
 const recipe=JSON.parse(fs.readFileSync(`${bp}/recipes/mana_tonic.json`,'utf8'))['minecraft:recipe_shapeless'];
 const slice=(a,b)=>{const start=source.indexOf(a),end=source.indexOf(b,start);assert.ok(start>=0&&end>start);return source.slice(start,end);};

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-import {AMBIENCE_TAG,LEGACY_TAG,ambientParticle,realmTheme,timePhase,updateRealmAmbience} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ambience.js';
-const root='Hakkai_v7.1.0/ResourcePack';
+import {AMBIENCE_TAG,LEGACY_TAG,ambientParticle,realmTheme,timePhase,updateRealmAmbience} from '../addons/hakkai/BehaviorPack/scripts/realm_ambience.js';
+const root='addons/hakkai/ResourcePack';
 function setup(initial=[['other:cool','other_pack']]){
  const entries=initial.map(x=>[...x]),calls=[],particles=[];
  const fog={failRemove:false,failPush:false,failTags:false,
@@ -78,7 +78,7 @@ test('two players keep independent fog and particles when one disables ambience'
  assert.equal(a.particles.length,1);assert.equal(b.particles.length,2);
 });
 test('main loop calls ambience before spectator and arena exits, without fog commands',()=>{
- const main=readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const loop=main.slice(main.indexOf('let cooldownSweep=0;'));
  assert.ok(loop.indexOf('updateRealmAmbience(p,s,')<loop.indexOf('if(p.getGameMode()===GameMode.Spectator)'));
  assert.ok(loop.indexOf('updateRealmAmbience(p,s,')<loop.indexOf("if(p.dimension.id===ns+'warden_arena')"));

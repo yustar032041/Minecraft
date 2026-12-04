@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-RECIPES=ROOT/'Hakkai_v7.1.0/BehaviorPack/recipes'
+RECIPES=ROOT/'addons/hakkai/BehaviorPack/recipes'
 
 def recipe(name,inputs,output,count):
  return {'format_version':'1.21.90','minecraft:recipe_shapeless':{

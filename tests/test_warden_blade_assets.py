@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from PIL import Image
-R=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';BP=R/'BehaviorPack';RP=R/'ResourcePack'
+R=Path(__file__).resolve().parents[1]/'addons/hakkai';BP=R/'BehaviorPack';RP=R/'ResourcePack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 atlas=load(RP/'textures/item_texture.json')['texture_data']
 anim=load(RP/'animations/warden_blade.animation.json')['animations']['animation.hakkai.warden_blade.motion']

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {villageHarvestStep,validVillageHarvest} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_harvest.js';
-import {farmStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {villageHarvestStep,validVillageHarvest} from '../addons/hakkai/BehaviorPack/scripts/village_harvest.js';
+import {farmStep} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 
 class Item {
  constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64});}
@@ -75,7 +75,7 @@ test('barrel registration has bounded village coordinates',()=>{
 });
 
 test('actual village menu and block interaction register and cancel the harvest barrel',async()=>{
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const a=source.indexOf('async function villageSupplyMenu('),b=source.indexOf('async function villageCrisisMenu(',a);
  const c=source.indexOf("safeSub('world','before','playerInteractWithBlock'"),end=source.indexOf('async function returnMenu(',c);assert.ok(a>0&&b>a&&c>0&&end>c);
  const f=fixture(),state={},notices=[];let handler,pick=6;
@@ -89,7 +89,7 @@ test('actual village menu and block interaction register and cancel the harvest 
 });
 
 test('village life tick runs one registered harvest per ten seconds',()=>{
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const start=source.indexOf('function cultureTownForSite('),end=source.indexOf('async function townMenu(',start);assert.ok(start>0&&end>start);
  const f=fixture(),first=f.crop(pos(1,80,0)),second=f.crop(pos(2,80,0)),player={isValid:true,dimension:f.d,location:pos(0,80,0)};
  const state={};let now=0;f.town.data={lifeHarvest:{...f.registration},goods:0};

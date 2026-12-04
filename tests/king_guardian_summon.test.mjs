@@ -2,8 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
 function fixture(options={}){
  let now=0,brokenScan=false,blocked=false;const all=[],spawns=[],messages=[];
  const d={id:'realm',getPlayers:()=>[p],getEntities:q=>{

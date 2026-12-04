@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupFushiTotem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_totem.js';
+import {setupFushiTotem} from '../addons/hakkai/BehaviorPack/scripts/combat_totem.js';
 function fixture(){
  const queue=[],effects=[],removed=[],particles=[],damage=[],slots={Mainhand:{typeId:'hakkai:fushi_totem',clone(){return {...this}}},Offhand:undefined};
  const h={currentValue:8,setCurrentValue(v){this.currentValue=v;return true;}};

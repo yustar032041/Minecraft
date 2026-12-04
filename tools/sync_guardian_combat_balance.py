@@ -2,7 +2,7 @@
 """Synchronize reviewed normal-guardian HP; never touch king summons or art."""
 import argparse,json,re
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];DIRECTORY=ROOT/'Hakkai_v7.1.0/BehaviorPack/entities'
+ROOT=Path(__file__).resolve().parents[1];DIRECTORY=ROOT/'addons/hakkai/BehaviorPack/entities'
 VALUES=[800,850,900,1200,1300,1400,1500,1600]
 OLD=[192,200,208,216,224,232,240,248]
 PREVIOUS=[600,680,760,840,920,1000,1080,1160]

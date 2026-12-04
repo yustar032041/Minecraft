@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image
 
-rp = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0' / 'ResourcePack'
+rp = Path(__file__).resolve().parents[1] / 'addons/hakkai' / 'ResourcePack'
 images = sorted(rp.rglob('*.png'))
 assert images, 'No PNG images found'
 errors = []

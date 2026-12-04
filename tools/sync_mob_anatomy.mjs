@@ -1,7 +1,7 @@
 // Classify existing hostile client models without changing textures/geometry.
 import fs from 'node:fs';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-const rp='Hakkai_v7.1.0/ResourcePack',out='Hakkai_v7.1.0/BehaviorPack/scripts/mob_visual_anatomy.js';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+const rp='addons/hakkai/ResourcePack',out='addons/hakkai/BehaviorPack/scripts/mob_visual_anatomy.js';
 const geometry=new Map();
 for(const file of fs.readdirSync(`${rp}/models/entity`).filter(f=>f.endsWith('.json')).sort()){
  const obj=JSON.parse(fs.readFileSync(`${rp}/models/entity/${file}`,'utf8'));

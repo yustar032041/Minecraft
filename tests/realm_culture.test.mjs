@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {CULTURE_SITES,CULTURE_PEOPLE,cultureResidentIdentity,foundCultureResident,factoryResidentRole,factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {isNaturalSite} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
+import {CULTURE_SITES,CULTURE_PEOPLE,cultureResidentIdentity,foundCultureResident,factoryResidentRole,factoryResidentBonus} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {isNaturalSite} from '../addons/hakkai/BehaviorPack/scripts/natural_sites.js';
 assert.equal(CULTURE_SITES.length,8);
 for(let i=0;i<8;i++){
  const site=CULTURE_SITES[i];assert.equal(site.id,61+i);assert.equal(site.dim,i);assert.equal(site.size,65);
  assert.ok(site.story.length>80);assert.equal(places.find(p=>p.id===site.id),site);assert.ok(isNaturalSite(site));
- assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/structures/hakkai/site_${site.id}.mcstructure`));
+ assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/structures/hakkai/site_${site.id}.mcstructure`));
 }
 assert.equal(new Set(CULTURE_SITES.map(s=>s.name)).size,8);
 const entity=(n,baby=false)=>({isValid:true,nameTag:`風車村の住人 ${n}`,getComponent:id=>id==='minecraft:is_baby'&&baby?{}:undefined});
@@ -22,7 +22,7 @@ workers=[entity(1)];assert.equal(factoryResidentBonus(town,b,6000),1);
 assert.equal(factoryResidentBonus(town,b,7100),0,'outside work hours');assert.equal(factoryResidentBonus({},b,6000),0,'not this village');
 b.typeId='hakkai:saw';assert.equal(factoryResidentBonus(town,b,6000),0);workers=[entity(2)];assert.equal(factoryResidentBonus(town,b,6000),1);
 b.dimension.getEntities=()=>{throw Error('unloaded')};assert.equal(factoryResidentBonus(town,b,6000),0,'fail closed');
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(main.includes("places.length+(env")===false,'old per-biome reward indices are not shifted');
 assert.ok(main.includes('site.id>=59&&site.id<=68?4096+site.id-59:site.id'));
 assert.ok(main.includes('CULTURE_SITES.map(s=>'));assert.ok(main.includes('factoryResidentRole(e)'));

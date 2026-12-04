@@ -7,7 +7,7 @@ Runs after the encounter generator. It rewrites warden textures; do not run over
 import json, math, random
 from pathlib import Path
 from PIL import Image, ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';rp=root/'ResourcePack';bp=root/'BehaviorPack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';rp=root/'ResourcePack';bp=root/'BehaviorPack'
 def write(path,obj):
  path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 def load(path):return json.loads(path.read_text(encoding='utf8'))

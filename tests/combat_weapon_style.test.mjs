@@ -1,8 +1,8 @@
 // Deterministic fake inputs, events and rays; not a gamepad or Bedrock test.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {weaponDirection,resolveSwingStyle,styleGeometry,styleFacing,linkedTechnique} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_style.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {weaponMotionId} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_motion.js';
+import {weaponDirection,resolveSwingStyle,styleGeometry,styleFacing,linkedTechnique} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_style.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {weaponMotionId} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_motion.js';
 const g={id:'gear_008',kind:'剣',damage:10},base={id:'p',selectedSlotIndex:0,dimension:{id:'d'}};
 test('inputs have a dead zone; unavailable/invalid inputs preserve neutral behaviour',()=>{
  for(const [v,out] of [[{x:0,y:0},'neutral'],[{x:.44,y:0},'neutral'],[{x:0,y:.7},'forward'],[{x:0,y:-.8},'back'],[{x:-.8,y:.1},'left'],[{x:.8,y:.1},'right']])assert.equal(weaponDirection({inputInfo:{getMovementVector:()=>v}}),out);

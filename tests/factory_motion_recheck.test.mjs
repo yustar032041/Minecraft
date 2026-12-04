@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {moveStructure} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_motion.js';
+import {moveStructure} from '../addons/hakkai/BehaviorPack/scripts/factory_motion.js';
 const P=(x,y=20,z=0)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`;
 const perm=(id,states={})=>({type:{id},typeId:id,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(id,{...states,[k]:v})});
 function fixture(){

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw
-R=Path(__file__).resolve().parents[1];B=R/'Hakkai_v7.1.0/BehaviorPack';P=R/'Hakkai_v7.1.0/ResourcePack'
+R=Path(__file__).resolve().parents[1];B=R/'addons/hakkai/BehaviorPack';P=R/'addons/hakkai/ResourcePack'
 def write(p,o):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(o,ensure_ascii=False,indent=2)+'\n')
 entity={'format_version':'1.21.90','minecraft:entity':{'description':{'identifier':'hakkai:war_mech','is_summonable':True,'is_spawnable':False},'components':{
  'minecraft:type_family':{'family':['hakkai_war_mech']},'minecraft:health':{'value':240,'max':240},'minecraft:transient':{},'minecraft:collision_box':{'width':1.35,'height':2.5},'minecraft:physics':{'has_gravity':True,'has_collision':True},'minecraft:pushable':{'is_pushable':True,'is_pushable_by_piston':False},

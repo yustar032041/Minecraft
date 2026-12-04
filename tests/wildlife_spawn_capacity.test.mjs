@@ -1,7 +1,7 @@
 // Candidate-level cap decisions exercised with deterministic query mocks.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_spawn.js';
+import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
 function fixture(){
  const checked=[],spawned=[];
  const d={isChunkLoaded:()=>true,getPlayers:()=>[],spawnEntity:(id,pos)=>spawned.push({id,pos})};

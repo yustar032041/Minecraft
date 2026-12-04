@@ -1,10 +1,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {rushWavePlan,setupRushSession} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_session.js';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {readRushRecords,saveRushResult,describeRushRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js';
+import {rushWavePlan,setupRushSession} from '../addons/hakkai/BehaviorPack/scripts/rush_session.js';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {readRushRecords,saveRushResult,describeRushRecords} from '../addons/hakkai/BehaviorPack/scripts/rush_records.js';
 test('wave compositions reuse real hostile profiles, stay bounded, and keep boss order',()=>{
  const kinds=new Set();for(let wave=1;wave<=100;wave++){const p=rushWavePlan(wave);kinds.add(p.kind);assert.equal(p.enemies.filter(x=>x.boss).length,wave%5===0?1:0);assert.ok(p.enemies.length<=9);assert.ok(p.label);if(wave%5===0)assert.equal(p.kind,'normal');
-  const mobs=p.enemies.filter(x=>!x.boss);for(const m of mobs){assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/entities/${m.type.slice(7)}.json`));assert.equal(mobContent.get(m.type)?.temper,'hostile');if(p.kind==='charge')assert.ok(['charge','armor'].includes(mobContent.get(m.type).talent));if(p.kind==='barrage')assert.ok(['spore','time'].includes(mobContent.get(m.type).talent));}
+  const mobs=p.enemies.filter(x=>!x.boss);for(const m of mobs){assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/entities/${m.type.slice(7)}.json`));assert.equal(mobContent.get(m.type)?.temper,'hostile');if(p.kind==='charge')assert.ok(['charge','armor'].includes(mobContent.get(m.type).talent));if(p.kind==='barrage')assert.ok(['spore','time'].includes(mobContent.get(m.type).talent));}
   if(p.kind==='mixed')assert.ok(new Set(mobs.map(x=>mobContent.get(x.type).realm)).size>1);
  }
  assert.deepEqual([...kinds].sort(),['barrage','charge','mixed','normal']);

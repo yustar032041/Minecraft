@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupCombatResonance,combatEnemies,isCombatTarget,applyCombatHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
+import {setupCombatResonance,combatEnemies,isCombatTarget,applyCombatHit} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
 import {GameMode} from '@minecraft/server';
 const gear={id:'gear_002',kind:'剣'},axe={id:'gear_003',kind:'斧'},staff={id:'gear_004',kind:'杖'};
 function fixture(){

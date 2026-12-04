@@ -25,11 +25,11 @@
 //     from any point of a 12000-block square the nearest gate is at most
 //     GATE_FAR blocks away.
 // Exit code 1 if any hard check fails. --json prints the raw numbers.
-import {setupSeededWorlds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js';
-import {places,biomes,families} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {recordPoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_world_shape.js';
-import {ROAD_REALMS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
-import {GATE_MIN,GATE_MAX,GATE_PAD,RELIC_PAD,ROAD_CLEAR,GATE_CELL} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
+import {setupSeededWorlds} from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
+import {places,biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {recordPoints} from '../addons/hakkai/BehaviorPack/scripts/realm_world_shape.js';
+import {ROAD_REALMS} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
+import {GATE_MIN,GATE_MAX,GATE_PAD,RELIC_PAD,ROAD_CLEAR,GATE_CELL} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
 
 export const DISCOVERY_Y=88, DISCOVERY_BAND=64, GATE_FAR=2800;
 

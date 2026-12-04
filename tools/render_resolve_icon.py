@@ -2,7 +2,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 from import_item_art import save_with_maps
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/textures/items'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/textures/items'
 im=Image.open(root/'hakkai_warden_sigil.png').convert('RGBA')
 draw=ImageDraw.Draw(im)
 draw.polygon([(64,22),(72,51),(100,58),(74,68),(65,99),(56,69),(29,59),(55,51)],fill=(255,224,103,240),outline=(255,255,225,255),width=3)

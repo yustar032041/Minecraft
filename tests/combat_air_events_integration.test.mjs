@@ -1,10 +1,10 @@
-import {protectsPlayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
+import {protectsPlayer} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {setupAirStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_strike.js';
+import {setupAirStrike} from '../addons/hakkai/BehaviorPack/scripts/combat_air_strike.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const hurt=src.slice(src.indexOf("safeSub('world','after','entityHurt'"),src.indexOf("safeSub('world','after','playerDimensionChange'"));
 // Only the after-hurt handler, ending at its own subscription close.
 const end=hurt.indexOf("\n});");assert.ok(end>0);

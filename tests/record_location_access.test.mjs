@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {setupExpeditionRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js';
-import {setupFrontierWorlds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/frontier_worlds.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {setupExpeditionRecords} from '../addons/hakkai/BehaviorPack/scripts/expedition_records.js';
+import {setupFrontierWorlds} from '../addons/hakkai/BehaviorPack/scripts/frontier_worlds.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const section=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 test('each hidden route is outside currentPlace but its real tick works with the owning realm site',()=>{
  const marks=new Set(),cd=new Map(),given=[];

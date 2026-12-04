@@ -1,7 +1,7 @@
 """Verify native creative-inventory egg declarations, not in-game rendering/use."""
 from pathlib import Path
 import json
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 names=[*(f'guardian_{i}' for i in range(8)),'eclipse_colossus','time_warden','fushi_chief']
 for name in names:
  ent=json.loads((bp/'entities'/f'{name}.json').read_text())['minecraft:entity']['description']

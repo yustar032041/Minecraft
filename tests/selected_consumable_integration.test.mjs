@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {useSelectedConsumable} from '../Hakkai_v7.1.0/BehaviorPack/scripts/selected_consumable.js';
-import {castNewMagic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_magic.js';
-import {isRecoveryFood} from '../Hakkai_v7.1.0/BehaviorPack/scripts/food_recovery.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {useSelectedConsumable} from '../addons/hakkai/BehaviorPack/scripts/selected_consumable.js';
+import {castNewMagic} from '../addons/hakkai/BehaviorPack/scripts/combat_magic.js';
+import {isRecoveryFood} from '../addons/hakkai/BehaviorPack/scripts/food_recovery.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class Item{
  constructor(typeId,amount=1,tag=''){Object.assign(this,{typeId,amount,tag})}
  clone(){return new Item(this.typeId,this.amount,this.tag)}

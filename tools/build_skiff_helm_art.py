@@ -12,7 +12,7 @@ import numpy as np
 from scipy import ndimage
 from PIL import Image,ImageFilter
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 KEY='hakkai_water_skiff_helm'
 
 def build():

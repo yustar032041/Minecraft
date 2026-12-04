@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {RUSH_HEIGHT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_rush_line.js';
-import {GUARD_STYLES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_guard_styles.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {RUSH_HEIGHT} from '../addons/hakkai/BehaviorPack/scripts/mob_rush_line.js';
+import {GUARD_STYLES} from '../addons/hakkai/BehaviorPack/scripts/mob_guard_styles.js';
 const guards=mobContentList.filter(p=>p.temper==='hostile'&&['ward','armor'].includes(p.talent));
 assert.equal(guards.length,18);
 assert.deepEqual(Object.keys(GUARD_STYLES).sort(),guards.map(p=>p.id).sort());

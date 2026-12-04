@@ -1,7 +1,7 @@
 """Check the prototype's complete material path and pack references (not game behavior)."""
 import json,struct
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def load(path):return json.loads(path.read_text(encoding='utf8'))
 def dim(path):return struct.unpack('>II',path.read_bytes()[16:24])
 recipe=load(bp/'recipes/warden_sigil.json')['minecraft:recipe_shapeless']

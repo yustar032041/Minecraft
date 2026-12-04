@@ -4,7 +4,7 @@ import numpy as np
 import soundfile as sf
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT/'addons/hakkai/ResourcePack'
 
 class MusicAssets(unittest.TestCase):
  def test_sources_and_audio(self):

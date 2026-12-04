@@ -2,7 +2,7 @@
 """Build the eight compact, distinctly tinted elemental spell particles."""
 import argparse,copy,json
 from pathlib import Path
-RP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/particles'
+RP=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/particles'
 COLORS=[[.65,1,.88,1],[.2,.65,1,1],[1,.26,.05,1],[.75,.49,.20,1],[1,.92,.20,1],[1,1,.78,1],[.62,.25,.9,1],[.95,.58,1,1]]
 def outputs():
  base=json.loads((RP/'mob_wind.json').read_text())

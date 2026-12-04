@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import {rescueWarden} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_rescue.js';
+import assert from 'node:assert/strict';import {rescueWarden} from '../addons/hakkai/BehaviorPack/scripts/warden_rescue.js';
 function fixture(){let nearby=false,loaded=true,blocked=false,teleportOK=true;const dest=[];
  const d={getPlayers:()=>nearby?[{}]:[],isChunkLoaded:()=>loaded,getBlock:p=>({typeId:p.y===79?'hakkai:clockstone':'minecraft:air',isLiquid:false,isWaterlogged:false,isAir:p.y!==79&&!blocked})};
  const e={dimension:d,location:{x:0,y:60,z:0},tryTeleport:(p,opts)=>{dest.push([p,opts]);return teleportOK;}};
@@ -17,7 +17,7 @@ console.log('Warden rescue: out-of-bounds only, safe loaded landing, players, ob
 // The real boss controller also cancels its pending attack when rescue is
 // unsafe, and resumes only after the entity has returned to the arena.
 {
- const {setupWardenBoss}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js');
+ const {setupWardenBoss}=await import('../addons/hakkai/BehaviorPack/scripts/warden_boss.js');
  const {GameMode,Difficulty}=await import('@minecraft/server');
  const f=fixture(),hits=[],messages=[];f.d.id='hakkai:warden_arena';f.d.spawnParticle=()=>{};f.e.id='boss';f.e.isValid=true;f.e.typeId='hakkai:time_warden';f.e.location={x:0,y:80,z:0};
  const hp={currentValue:5000,effectiveMax:5000,setCurrentValue(v){this.currentValue=v;}};f.e.getComponent=()=>hp;f.e.getDynamicProperty=()=>undefined;f.e.setDynamicProperty=()=>{};

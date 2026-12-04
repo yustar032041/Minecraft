@@ -4,7 +4,7 @@ Changes presentation text only: not talent, variant, IDs, AI, drops or effects.
 """
 import argparse,json,re
 from pathlib import Path
-FILE=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js'
+FILE=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/scripts/mob_content.js'
 PATTERN=re.compile(r'(\["hakkai:(wild_[0-7]_[012])", )(\{[^\r\n]*\})(\])')
 # The per-ID descriptions follow the current body or moving-shot paths.
 # They do not promise splash, reflected damage, or damage on a later landing.

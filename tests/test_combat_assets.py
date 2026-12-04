@@ -1,7 +1,7 @@
 """References and wiring only; cannot verify Bedrock visuals or animations."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';rp=root/'ResourcePack';bp=root/'BehaviorPack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';rp=root/'ResourcePack';bp=root/'BehaviorPack'
 for name in ('wind_trace','wind_burst'):
  effect=json.loads((rp/'particles'/f'{name}.json').read_text())['particle_effect']
  assert effect['description']['identifier']==f'hakkai:{name}'

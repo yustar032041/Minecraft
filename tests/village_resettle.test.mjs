@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {createVillageResettle,readRebuild,planNewcomer,REBUILD_WORK,NEWCOMER_COST,NEWCOMER_INTERVAL,NEWCOMER_MAX,WORKSTATION_JOBS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_resettle.js';
-import {findPath,createPathSearch,routeStep,passable,standable} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_path.js';
+import {createVillageResettle,readRebuild,planNewcomer,REBUILD_WORK,NEWCOMER_COST,NEWCOMER_INTERVAL,NEWCOMER_MAX,WORKSTATION_JOBS} from '../addons/hakkai/BehaviorPack/scripts/village_resettle.js';
+import {findPath,createPathSearch,routeStep,passable,standable} from '../addons/hakkai/BehaviorPack/scripts/village_path.js';
 
 const key=p=>`${p.x},${p.y},${p.z}`;
 const VARIANTS=Object.fromEntries(Object.values(WORKSTATION_JOBS).map(([e,v])=>[e,v]));

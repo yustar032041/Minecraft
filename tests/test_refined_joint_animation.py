@@ -3,7 +3,7 @@ import json,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from mob_attack_joint_details import REFINED_JOINTS,add_refined_joints
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 files={0:'grassland',1:'forest',2:'desert',3:'ice',4:'storm',5:'underworld',6:'sky',7:'clockwork'}
 count=walks=0
 for (realm,index),names in REFINED_JOINTS.items():

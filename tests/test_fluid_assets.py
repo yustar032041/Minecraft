@@ -1,7 +1,7 @@
 """Static links for the liquid network; does not validate engine behavior."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 atlas=load(rp/'textures/terrain_texture.json')['texture_data']
 names=['fluid_tank','fluid_pipe','fluid_pump','fluid_pump_west','fluid_pump_north','fluid_pump_south','fluid_pump_up','fluid_pump_down','fluid_loader','fluid_basin','gear_up_y','gear_down_y','gear_up_z','gear_down_z']

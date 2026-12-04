@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const root='Hakkai_v7.1.0/';
+const root='addons/hakkai/';
 const source=fs.readFileSync(root+'BehaviorPack/scripts/main.js','utf8');
 const start=source.indexOf('async function returnMenu(p){');
 const end=source.indexOf('\nfunction menu(p,fn)',start);

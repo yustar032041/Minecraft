@@ -2,10 +2,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
 import {fixture} from './mob_burst_fixture.mjs';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {BURST_DESIGNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_burst_wave.js';
-import {guardianShapeContains} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_attacks.js';
-import {scaledMobDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {BURST_DESIGNS} from '../addons/hakkai/BehaviorPack/scripts/mob_burst_wave.js';
+import {guardianShapeContains} from '../addons/hakkai/BehaviorPack/scripts/guardian_attacks.js';
+import {scaledMobDamage} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
 const bursts=mobContentList.filter(p=>p.temper==='hostile'&&p.talent==='burst');assert.equal(bursts.length,7);
 assert.deepEqual(Object.keys(BURST_DESIGNS).sort(),bursts.map(p=>p.id).sort());
 assert.equal(new Set(Object.values(BURST_DESIGNS)).size,7);

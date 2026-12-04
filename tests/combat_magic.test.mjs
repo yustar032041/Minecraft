@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {castNewMagic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_magic.js';
+import {castNewMagic} from '../addons/hakkai/BehaviorPack/scripts/combat_magic.js';
 function fixture(){
  const hits=[],marks=[],particles=[],messages=[],queue=[],staggered=[],pushes=[],effects=[],fires=[];
  const d={id:'a',isChunkLoaded:()=>true,getBlockFromRay:()=>undefined,getEntitiesFromRay:()=>[],getEntities:()=>[],getPlayers:()=>[],spawnParticle:(...x)=>particles.push(x)};

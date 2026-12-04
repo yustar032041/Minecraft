@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
 function fixture(){
  const events=[];const dimension={id:'realm',spawnParticle:()=>{}};

@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('surplus',ROOT/'tools/sync_surplus_recipes.py')
 surplus=importlib.util.module_from_spec(spec);spec.loader.exec_module(surplus)
-R=ROOT/'Hakkai_v7.1.0/BehaviorPack/recipes'
+R=ROOT/'addons/hakkai/BehaviorPack/recipes'
 def read(name):return json.loads((R/(name+'.json')).read_text())['minecraft:recipe_shapeless']
 class SurplusTests(unittest.TestCase):
  def test_generator_and_collisions(self):
@@ -34,7 +34,7 @@ class SurplusTests(unittest.TestCase):
      if isinstance(out,dict):out=out.get('item')
      self.assertNotIn(out,targets,p.name)
  def test_unlocked_and_existing_items(self):
-  declared={json.loads(p.read_text())['minecraft:item']['description']['identifier'] for p in (ROOT/'Hakkai_v7.1.0/BehaviorPack/items').glob('*.json')}
+  declared={json.loads(p.read_text())['minecraft:item']['description']['identifier'] for p in (ROOT/'addons/hakkai/BehaviorPack/items').glob('*.json')}
   for name in surplus.recipes():
    r=read(name);self.assertEqual(r['unlock'],[{'context':'AlwaysUnlocked'}]);self.assertEqual(r['tags'],['crafting_table'])
    for v in [*r['ingredients'],r['result']]:

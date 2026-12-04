@@ -1,9 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {createVoyageSystem,computePockets,transformPoint,PROFILES,segmentDuration,VESSEL_ENTITY,RESERVE,MODEL_YAW,RECORD_PREFIX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_voyage.js';
-import {blockVisual,cullHiddenFaces,visualProperties} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_visual.js';
-import {VESSEL_TEXTURES,VESSEL_VISUALS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_visual_table.js';
-import {HULL,HELM,PROPELLER,BALLOON} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
-import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {createVoyageSystem,computePockets,transformPoint,PROFILES,segmentDuration,VESSEL_ENTITY,RESERVE,MODEL_YAW,RECORD_PREFIX} from '../addons/hakkai/BehaviorPack/scripts/vessel_voyage.js';
+import {blockVisual,cullHiddenFaces,visualProperties} from '../addons/hakkai/BehaviorPack/scripts/vessel_visual.js';
+import {VESSEL_TEXTURES,VESSEL_VISUALS} from '../addons/hakkai/BehaviorPack/scripts/vessel_visual_table.js';
+import {HULL,HELM,PROPELLER,BALLOON} from '../addons/hakkai/BehaviorPack/scripts/vessel.js';
+import {kineticNetwork} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
@@ -176,19 +176,19 @@ test('eased profiles and durations',()=>{
 
 test('every hull block has a stand-in appearance and the client assets match the table',()=>{
  for(const id of HULL)assert.ok(VESSEL_VISUALS[id],id);
- const client=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/entity/vessel_block.entity.json','utf8'))['minecraft:client_entity'].description;
+ const client=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/entity/vessel_block.entity.json','utf8'))['minecraft:client_entity'].description;
  assert.equal(Object.keys(client.textures).length,VESSEL_TEXTURES.length);VESSEL_TEXTURES.forEach((t,i)=>assert.equal(client.textures[`t${i}`],t));
- for(const t of VESSEL_TEXTURES)if(!t.startsWith('textures/blocks/')||t.includes('hakkai_'))assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/${t}.png`),t);
+ for(const t of VESSEL_TEXTURES)if(!t.startsWith('textures/blocks/')||t.includes('hakkai_'))assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/${t}.png`),t);
  const vanilla=JSON.parse(fs.readFileSync('tools/data/vanilla_vessel_textures.json','utf8'));
  for(const t of VESSEL_TEXTURES)if(t.startsWith('textures/blocks/')&&!t.includes('hakkai_'))assert.ok(Object.values(vanilla).some(f=>typeof f==='object'&&Object.values(f).includes(t)),t);
- const be=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/entities/vessel_block.json','utf8'))['minecraft:entity'];
+ const be=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/vessel_block.json','utf8'))['minecraft:entity'];
  assert.ok(Object.keys(be.description.properties).length<=32);assert.ok(!be.components['minecraft:transient'],'stand-ins persist so voyages can be recovered');
  assert.equal(be.components['minecraft:physics'].has_collision,false);
- const rc=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/render_controllers/vessel_block.render_controllers.json','utf8')).render_controllers;
+ const rc=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/render_controllers/vessel_block.render_controllers.json','utf8')).render_controllers;
  for(const c of Object.values(rc))assert.equal(c.arrays.textures['Array.tex'].length,VESSEL_TEXTURES.length);
- const reserve=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/blocks/vessel_reserve.json','utf8'))['minecraft:block'];
+ const reserve=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/vessel_reserve.json','utf8'))['minecraft:block'];
  assert.equal(reserve.components['minecraft:collision_box'],false);assert.equal(reserve.components['minecraft:selection_box'],false);assert.equal(reserve.permutations.length,16);assert.deepEqual(reserve.description.states['hakkai:solid'],[false,true]);
  const props=visualProperties(blockVisual('hakkai:shaft',perm('hakkai:shaft')));assert.equal(props['hakkai:shape'],1);assert.ok(props['hakkai:tex_n']>0);
  const lantern=blockVisual('minecraft:sea_lantern');assert.equal(lantern.strip,1);assert.equal(lantern.light,15);
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_reserve'",'voyage.onEntityLoad','playerInteractWithEntity','voyage.tick()'])assert.ok(main.includes(s),s);
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_reserve'",'voyage.onEntityLoad','playerInteractWithEntity','voyage.tick()'])assert.ok(main.includes(s),s);
 });

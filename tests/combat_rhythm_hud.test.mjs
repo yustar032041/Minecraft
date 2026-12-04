@@ -1,11 +1,12 @@
 // Tests actual HUD serialization with mocked Bedrock, not client rendering.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {hudTokens} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),from=main.indexOf('const bar=n=>'),end=main.indexOf('let cooldownSweep=',from);
+import {hudTokens} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),from=main.indexOf('const bar=n=>'),end=main.indexOf('let cooldownSweep=',from);
 function fixture(g={id:'gear_016',kind:'剣',damage:10,cost:7}){
  const p={id:'p',isOnGround:true,isSneaking:false,creative:false},s={s:100,m:100,cd:new Map(),until:0};let prompt='',follow=false,ultWait=0;const gear=new Map([['hakkai:'+g.id,g]]);
  const c={hudTokens,Math,num:()=>0,isCreative:p=>p.creative,gear,selected:()=>({typeId:'hakkai:'+g.id}),isTraceWeapon:x=>!!x&&x.damage>0,mobSystem:undefined,combatResonance:undefined,combatGuard:undefined,customShield:{cooldown:()=>0},combatCharge:undefined,combatUltimate:{cooldown:()=>ultWait,status:()=>""},combatParry:undefined,combatRoll:undefined,airDash:undefined,actionCombat:{prompt:()=>prompt,followup:()=>follow}};
- vm.createContext(c);vm.runInContext(main.slice(from,end),c);
+ vm.createContext(withEditionDefaults(c));vm.runInContext(main.slice(from,end),c);
  return {p,s,g,line:t=>c.hudLine(p,s,t),prompt:x=>prompt=x,follow:x=>follow=x,ultWait:x=>ultWait=x};
 }
 test('combo and skill cues share the actual HUD payload with truthful costs and cooldowns',()=>{

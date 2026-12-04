@@ -9,10 +9,12 @@ import json
 from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
+# --pack DIR indexes another copy of the pack (used for single-feature editions).
+PACK=Path(sys.argv[sys.argv.index('--pack')+1]).resolve() if '--pack' in sys.argv else ROOT/'addons/hakkai'
+BP=PACK/'BehaviorPack'
 OUT=BP/'scripts/recipe_index.js'
 lang={}
-for line in (ROOT/'Hakkai_v7.1.0/ResourcePack/texts/ja_JP.lang').read_text(encoding='utf-8').splitlines():
+for line in (PACK/'ResourcePack/texts/ja_JP.lang').read_text(encoding='utf-8').splitlines():
     if '=' in line and not line.startswith('#'):
         k,v=line.split('=',1);lang[k]=v
 vanilla={'book':'本','paper':'紙','iron_ingot':'鉄インゴット','gold_ingot':'金インゴット','copper_ingot':'銅インゴット','diamond':'ダイヤモンド','emerald':'エメラルド','stick':'棒','string':'糸','leather':'革','redstone':'レッドストーン','coal':'石炭','charcoal':'木炭','cobblestone':'丸石','stone':'石','glass':'ガラス','crafting_table':'作業台','piston':'ピストン','furnace':'かまど','water_bucket':'水入りバケツ','lava_bucket':'溶岩入りバケツ','egg':'卵','sugar':'砂糖','bowl':'ボウル','bread':'パン','netherite_ingot':'ネザライトインゴット','nether_star':'ネザースター'}
@@ -23,6 +25,8 @@ vanilla.update({
  'glowstone':'グロウストーン','stone_bricks':'石レンガ','iron_helmet':'鉄のヘルメット','iron_chestplate':'鉄のチェストプレート','iron_boots':'鉄のブーツ',
  'amethyst_shard':'アメジストの欠片','oak_planks':'オークの板材','iron_leggings':'鉄のレギンス','feather':'羽根','hopper':'ホッパー','baked_potato':'ベイクドポテト','flint':'火打石','wheat_seeds':'小麦の種','gravel':'砂利','sweet_berries':'スイートベリー','glass_bottle':'ガラス瓶','carrot':'ニンジン','dried_kelp':'乾燥した昆布','cooked_beef':'ステーキ','cooked_cod':'焼き鱈','bucket':'バケツ','pumpkin_seeds':'カボチャの種','oak_leaves':'オークの葉','dandelion':'タンポポ','brown_mushroom':'茶色のキノコ','cooked_chicken':'焼き鳥','brick':'レンガ','glow_berries':'グロウベリー','dirt':'土','compass':'コンパス','bone_meal':'骨粉','cauldron':'大釜','iron_nugget':'鉄塊','iron_hoe':'鉄のクワ','pumpkin_pie':'パンプキンパイ','cherry_leaves':'サクラの葉','rail':'レール','wheat':'小麦','apple':'リンゴ','azure_bluet':'ヒナソウ','snowball':'雪玉','iron_pickaxe':'鉄のツルハシ','beetroot':'ビートルート','tripwire_hook':'トリップワイヤーフック','beetroot_soup':'ビートルートスープ','pink_dye':'桃色の染料','red_tulip':'赤色のチューリップ','ice':'氷','sugar_cane':'サトウキビ','hay_block':'干草の俵','sunflower':'ヒマワリ','yellow_dye':'黄色の染料','gunpowder':'火薬','bell':'鐘','goat_horn':'ヤギの角','oak_fence':'オークのフェンス','lantern':'ランタン','ladder':'はしご','netherite_helmet':'ネザライトのヘルメット','netherite_chestplate':'ネザライトのチェストプレート','netherite_leggings':'ネザライトのレギンス','netherite_boots':'ネザライトのブーツ','netherite_pickaxe':'ネザライトのツルハシ','netherite_sword':'ネザライトの剣','netherite_axe':'ネザライトの斧','white_wool':'白色の羊毛','phantom_membrane':'ファントムの皮膜','spruce_planks':'トウヒの板材','barrel':'樽','anvil':'金床','stonecutter_block':'石切台','comparator':'レッドストーンコンパレーター','lever':'レバー','slime_ball':'スライムボール','smooth_stone':'滑らかな石','shears':'ハサミ','golden_apple':'金のリンゴ','chest':'チェスト','shield':'盾','gold_nugget':'金塊','iron_sword':'鉄の剣','iron_axe':'鉄の斧','bow':'弓'
 })
+# Materials used only by the edition-only shard recipes (existing names win).
+for k,v in {'kelp':'コンブ','charcoal':'木炭','clay_ball':'粘土玉','glowstone_dust':'グロウストーンダスト','ink_sac':'イカスミ','gunpowder':'火薬','prismarine_crystals':'プリズマリンクリスタル','string':'糸','snowball':'雪玉','sand':'砂','oak_log':'オークの原木','cod':'生鱈','light_blue_dye':'空色の染料','quartz':'ネザークォーツ','barrel':'樽','sugar_cane':'サトウキビ'}.items():vanilla.setdefault(k,v)
 def name(id):
     if id.startswith('minecraft:'):
         short=id.split(':',1)[1];return vanilla.get(short,short)+'（'+id+'）'

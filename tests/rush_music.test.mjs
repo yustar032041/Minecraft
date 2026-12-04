@@ -1,12 +1,12 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';
-import {setupRushMusic,RUSH_MUSIC} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_music.js';
-import {WARDEN_DIMENSION} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena.js';
+import {setupRushMusic,RUSH_MUSIC} from '../addons/hakkai/BehaviorPack/scripts/rush_music.js';
+import {WARDEN_DIMENSION} from '../addons/hakkai/BehaviorPack/scripts/warden_arena.js';
 const p=id=>({id,isValid:true,dimension:{id:WARDEN_DIMENSION},events:[],playMusic(name,opts){this.events.push(['play',name,opts]);},stopMusic(){this.events.push(['stop']);}});
 test('the imported exact Ogg Vorbis has a streamed music definition',()=>{
- const bytes=fs.readFileSync('Hakkai_v7.1.0/ResourcePack/sounds/hakkai/rush_theme.ogg');
+ const bytes=fs.readFileSync('addons/hakkai/ResourcePack/sounds/hakkai/rush_theme.ogg');
  assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),'9401c830260fa4577434afca3a04fa53ee2513e301115766a46a1feffad0bf06');
  assert.equal(bytes.subarray(0,4).toString(),'OggS');assert.equal(bytes.subarray(28,35).toString(),'\x01vorbis');
- const def=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/sounds/sound_definitions.json')).sound_definitions[RUSH_MUSIC];
+ const def=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/sounds/sound_definitions.json')).sound_definitions[RUSH_MUSIC];
  assert.equal(def.category,'music');assert.equal(def.sounds[0].name,'sounds/hakkai/rush_theme');assert.equal(def.sounds[0].stream,true);
 });
 test('independent listeners loop once, stop on finish/exit, and respect mute',()=>{

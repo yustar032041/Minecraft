@@ -1,8 +1,8 @@
 // Moving drain shots: mocked timing and raycasts, not engine collision/render.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {scaledMobDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {scaledMobDamage} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
 import {start,fixture} from './moving_attack_fixture.mjs';
 const drains=mobContentList.filter(p=>p.temper==='hostile'&&p.talent==='leech');assert.equal(drains.length,8);
 for(const profile of drains){

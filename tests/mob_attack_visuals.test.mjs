@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {setupNativeMobStrikes,patrolCast,creatureWindup,creatureStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_attack_visuals.js';
-import {patrolMagicHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/patrol_magic.js';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {setupNativeMobStrikes,patrolCast,creatureWindup,creatureStrike} from '../addons/hakkai/BehaviorPack/scripts/mob_attack_visuals.js';
+import {patrolMagicHit} from '../addons/hakkai/BehaviorPack/scripts/patrol_magic.js';
 import fs from 'node:fs';import vm from 'node:vm';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {creatureVisualAnimation} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_visual_styles.js';
+import {creatureVisualAnimation} from '../addons/hakkai/BehaviorPack/scripts/mob_visual_styles.js';
 
 test('native contacts are cosmetic, bounded and restricted to attacking mobs',()=>{
  const animations=[],particles=[],d={spawnParticle:(...x)=>particles.push(x)};
@@ -147,7 +147,7 @@ test('melee patrol strikes are cosmetic on actual contact and do not cover range
 });
 
 test('village mage selects visible permitted hostile and starts its scheduled bolt',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const begin=src.indexOf(" for(const mage of d.getEntities({type:ns+'village_mage'");const end=src.indexOf(' const dutyStart=',begin);assert.ok(begin>0&&end>begin);
  const source=src.slice(begin,end),calls=[];let allowed=true,visible=true;
  const d={getEntities:()=>[mage]},system={},world={};

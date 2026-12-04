@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from import_item_art import save_with_maps
 SOURCE=ROOT/'art_sources/ultimate_pickaxe_revision.png'
-OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/items/hakkai_ult_pickaxe.png'
+OUT=ROOT/'addons/hakkai/ResourcePack/textures/items/hakkai_ult_pickaxe.png'
 def render():
  image=Image.open(SOURCE).convert('RGB');w,h=image.size;pix=image.load();mask=Image.new('L',(w,h),255);mp=mask.load();q=collections.deque()
  def add(x,y):

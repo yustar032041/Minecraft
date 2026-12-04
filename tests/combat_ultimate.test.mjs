@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 function fixture(){
  const dmg=[],knock=[];const d={id:'realm',getEntities:()=>[],spawnParticle:()=>{}};
  const p={id:'p',typeId:'minecraft:player',isValid:true,dimension:d,location:{x:0,y:0,z:0},getGameMode:()=> 'survival',playAnimation:()=>{},playSound:()=>{}};

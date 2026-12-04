@@ -13,7 +13,7 @@ import subprocess, sys
 
 root=Path(__file__).resolve().parents[1]
 subprocess.run([sys.executable,str(root/'tools/build_factory_village.py')],check=True)
-out=root/'Hakkai_v7.1.0/BehaviorPack/structures/hakkai'
+out=root/'addons/hakkai/BehaviorPack/structures/hakkai'
 base=load(out/'site_59.mcstructure',byteorder='little')
 # Separate distinct arrangement, skyline and local elevations, not just colors.
 layouts=[

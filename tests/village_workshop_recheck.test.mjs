@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {workshopStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {workshopStep} from '../addons/hakkai/BehaviorPack/scripts/village_life.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item{constructor(typeId,amount=1,tag='',stackable=true){Object.assign(this,{typeId,amount,tag,stackable,maxAmount:64})}clone(){return new Item(this.typeId,this.amount,this.tag,this.stackable)}isStackableWith(x){return this.stackable&&x.stackable&&this.typeId===x.typeId&&this.tag===x.tag}}
 const item=(id,n=1,tag='',stackable=true)=>new Item(id,n,tag,stackable);
 const inventory=values=>({items:values,size:values.length,getItem(i){return this.items[i]?.clone()},setItem(i,v){this.items[i]=v?.clone()}});
@@ -54,8 +54,8 @@ test('worker invalidation, role change and dimension change during processing st
  }
 });
 test('actual village tick preserves a changed ledger instead of saving an old workshop plan',async()=>{
- const fs=await import('node:fs'),vm=await import('node:vm'),lib=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js');
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
+ const fs=await import('node:fs'),vm=await import('node:vm'),lib=await import('../addons/hakkai/BehaviorPack/scripts/village_life.js');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
  for(const stage of ['before','after']){
   const input=inventory([item('minecraft:wheat',3)]),output=inventory([undefined]),setup={input:{x:0,y:1,z:0},output:{x:2,y:1,z:0}},initial={goods:0,lifeWorkshop:setup};let stored=JSON.stringify(initial),changed=false;const reports=[];
   const worker={id:'artisan',isValid:true,typeId:'minecraft:villager_v2',role:'artisan',location:{x:1,y:1,z:0}};
@@ -79,8 +79,8 @@ test('invalid worker coordinates fail closed rather than passing a NaN distance 
  const f=fixture();f.worker.location.x=NaN;assert.equal(workshopStep(f.town,f.setup,f.opts),undefined);assert.equal(f.input.items[0].amount,3);assert.equal(f.output.items[0],undefined);
 });
 test('actual tick verifies ledger rollback after a write-then-throw without overwriting a different cache',async()=>{
- const fs=await import('node:fs'),vm=await import('node:vm'),lib=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js');
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
+ const fs=await import('node:fs'),vm=await import('node:vm'),lib=await import('../addons/hakkai/BehaviorPack/scripts/village_life.js');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
  for(const mode of ['restore','silent-failure','changed-cache']){
   const input=inventory([item('minecraft:wheat',3)]),output=inventory([undefined]),setup={input:{x:0,y:1,z:0},output:{x:2,y:1,z:0}},initial={goods:0,lifeWorkshop:setup};let stored=JSON.stringify(initial),writes=0;const reports=[];
   const worker={id:'artisan',isValid:true,typeId:'minecraft:villager_v2',role:'artisan',location:{x:1,y:1,z:0}},d={id:'hakkai:realm_0',isChunkLoaded:()=>true,getBlock:p=>p.y===0?{typeId:'hakkai:town_bell'}:{typeId:'minecraft:barrel',getComponent:()=>({container:p.x?output:input})},getEntities:q=>q.families?[]:[worker],spawnParticle(){}};worker.dimension=d;

@@ -4,10 +4,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const recipeDir=path.join(root,'Hakkai_v7.1.0/BehaviorPack/recipes');
+const recipeDir=path.join(root,'addons/hakkai/BehaviorPack/recipes');
 export const EQUIPMENT=`crusher washer press saw compressor mill kiln mixer assembler miner sorter shaft clutch gear_up gear_down gear_up_z gear_down_z gear_up_y gear_down_y wind_rotor water_wheel conveyor factory_pipe factory_pipe_west factory_pipe_north factory_pipe_south factory_pipe_up factory_pipe_down filter_router farm_planter farm_harvester farm_fertilizer item_duct item_extractor item_extractor_west item_extractor_north item_extractor_south item_extractor_up item_extractor_down fluid_pipe fluid_tank fluid_basin fluid_loader fluid_pump fluid_pump_west fluid_pump_north fluid_pump_south fluid_pump_up fluid_pump_down gantry gantry_west gantry_north gantry_south gantry_up gantry_down gantry_frame gantry_panel gantry_joint gantry_joint_west gantry_joint_north gantry_joint_south gantry_joint_up gantry_joint_down gantry_harvester bearing`.split(' ');
 export const BASE=`anvil barrel bone_meal brick bucket cauldron cobblestone comparator copper_ingot crafting_table feather flint furnace glass gravel hopper iron_hoe iron_ingot iron_nugget iron_pickaxe lever oak_planks piston rail redstone shears slime_ball smooth_stone stick stonecutter_block string wheat_seeds white_wool raw_iron raw_gold raw_copper`.split(' ').map(x=>`minecraft:${x}`).concat('world:water_source');
 const id=x=>`hakkai:${x}`;
@@ -54,7 +54,7 @@ export function report(equipment=loadEquipmentRecipes(),routes=oreRoutes(),base=
  return {text:lines.join('\n'),missing,reached};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- const {text,missing}=report();const out=path.join(root,'工業設備の依存関係検査.md');
+ const {text,missing}=report();const out=path.join(root,'docs/hakkai/工業設備の依存関係検査.md');
  if(missing.length)throw Error(`Unreachable targets: ${missing.join(', ')}`);
  if(process.argv.includes('--check')){if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==text)throw Error('Factory bootstrap report is stale');console.log('Factory bootstrap report matches');}
  else {fs.writeFileSync(out,text);console.log(`Factory bootstrap: ${EQUIPMENT.length} equipment, 6 intermediates, 9 ore stages; static assumptions`);}

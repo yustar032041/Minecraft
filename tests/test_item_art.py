@@ -10,7 +10,7 @@ import zlib
 
 root = Path(__file__).resolve().parents[1]
 progress = json.loads((root / 'texture_progress.json').read_text(encoding='utf-8'))
-directory = root / 'Hakkai_v7.1.0/ResourcePack/textures/items'
+directory = root / 'addons/hakkai/ResourcePack/textures/items'
 
 
 def pixels(path):

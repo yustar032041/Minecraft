@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from preview_mob_pose import sample,posed
 from preview_mob_geometry import collect
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 assert sample({'0.0':[0,0,0],'1.0':[10,-4,2]},.5)==[5,-2,1]
 assert sample({'0.0':[0,0,0],'1.0':[10,-4,2]},2)==[10,-4,2]
 assert sample(['query.anim_time',0,0],0) is None

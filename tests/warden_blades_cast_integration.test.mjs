@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
 test('each actual cast spends resources and invokes its blade effect on accepted hit',()=>{
  for(const g of WARDEN_BLADES){

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {GameMode} from '@minecraft/server';
-import {setupWaterSkiff,clearSkiffWater,SKIFF_CONTROLLER,SKIFF_TAG,SKIFF_TYPE,SKIFF_LIFETIME} from '../Hakkai_v7.1.0/BehaviorPack/scripts/water_skiff.js';
+import {setupWaterSkiff,clearSkiffWater,SKIFF_CONTROLLER,SKIFF_TAG,SKIFF_TYPE,SKIFF_LIFETIME} from '../addons/hakkai/BehaviorPack/scripts/water_skiff.js';
 const key=p=>`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`,P=(x,y,z)=>({x,y,z});
 function fixture(){
  const cells=new Map(),objects=[],messages=[],errors=[],system={currentTick:0},state={busy:false,menu:false};let seq=0,loaded=true,spawnFail=false,mountFail=false,mode=GameMode.Survival,queryHook,spawnHook;
@@ -54,7 +54,7 @@ test('failed removal is retried and pilot loses control immediately',()=>{
  const f=fixture();assert.ok(f.skiff.deploy(f.p));const e=f.active(),remove=e.remove;let attempts=0;e.remove=function(){if(++attempts===1)throw Error('temporary');remove.call(this)};f.skiff.unmount(f.p);assert.equal(f.skiff.activeCount(),1);assert.equal(f.p.riding,undefined);f.system.currentTick=2;f.skiff.tick();assert.equal(e.isValid,false);assert.equal(f.skiff.activeCount(),0);
 });
 test('controller item, recipe and main integration are wired without altering ferry entity assets',()=>{
- const bp='Hakkai_v7.1.0/BehaviorPack/',rp='Hakkai_v7.1.0/ResourcePack/';const item=JSON.parse(fs.readFileSync(bp+'items/water_skiff_helm.json'))['minecraft:item'];assert.equal(item.description.identifier,SKIFF_CONTROLLER);assert.equal(item.components['minecraft:icon'],'hakkai_water_skiff_helm');const recipe=JSON.parse(fs.readFileSync(bp+'recipes/water_skiff_helm.json'))['minecraft:recipe_shapeless'];assert.equal(recipe.result.item,SKIFF_CONTROLLER);assert.equal(recipe.ingredients.length,4);
+ const bp='addons/hakkai/BehaviorPack/',rp='addons/hakkai/ResourcePack/';const item=JSON.parse(fs.readFileSync(bp+'items/water_skiff_helm.json'))['minecraft:item'];assert.equal(item.description.identifier,SKIFF_CONTROLLER);assert.equal(item.components['minecraft:icon'],'hakkai_water_skiff_helm');const recipe=JSON.parse(fs.readFileSync(bp+'recipes/water_skiff_helm.json'))['minecraft:recipe_shapeless'];assert.equal(recipe.result.item,SKIFF_CONTROLLER);assert.equal(recipe.ingredients.length,4);
  const ferry=JSON.parse(fs.readFileSync(bp+'entities/water_skiff.json'))['minecraft:entity'];assert.equal(ferry.components['minecraft:rideable'].seat_count,1);assert.equal(ferry.components['minecraft:timer'].time.min,30);const main=fs.readFileSync(bp+'scripts/main.js','utf8');for(const hook of ['waterSkiff.use(p)','waterSkiff.tick()','waterSkiff.onDeath(e.deadEntity)','waterSkiff.onLoad(entity)','waterSkiff.unmount({id:playerId})'])assert.ok(main.includes(hook),hook);assert.ok(fs.readFileSync(rp+'texts/ja_JP.lang','utf8').includes('item.hakkai:water_skiff_helm.name='));
 });
 test('world limit is four independent craft and one owner cannot start two',()=>{
@@ -67,7 +67,7 @@ test('a craft moved, obstructed, or remounted during spawn cannot become a track
  for(const change of ['teleport','block','mode']){const f=fixture();f.spawnHook(e=>{if(change==='teleport')e.location.x+=1;if(change==='block')f.cells.set(key(e.location),f.block('minecraft:stone'));if(change==='mode')f.setMode(GameMode.Spectator)});assert.equal(f.skiff.deploy(f.p),false,change);assert.equal(f.skiff.activeCount(),0);assert.equal(f.p.riding,undefined);assert.ok(f.objects.filter(e=>e.typeId===SKIFF_TYPE).every(e=>!e.isValid));}
 });
 test('guide describes limited temporary watercraft, remaining dangers, and the untested status',async()=>{
- const {INDUSTRY_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(x=>x[0]==='小舟の操縦試作');assert.ok(page);assert.ok(page[1].length<500);for(const s of ['オーク板材2','約28秒','溺れる','チェスト','飛行','実機未検証'])assert.ok(page[1].includes(s),s);
+ const {INDUSTRY_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(x=>x[0]==='小舟の操縦試作');assert.ok(page);assert.ok(page[1].length<500);for(const s of ['オーク板材2','約28秒','溺れる','チェスト','飛行','実機未検証'])assert.ok(page[1].includes(s),s);
 });
 test('last clearance query must not permit launch after losing authorization or changing the water',()=>{
  for(const change of ['held','mode','move','water']){
@@ -84,7 +84,7 @@ test('skiff status warns the current rider of remaining time without changing st
  assert.deepEqual(e.location,pos);assert.equal(f.cells.size,before);assert.equal(f.skiff.activeCount(),1);f.c.slots[0]={typeId:'minecraft:stick'};assert.equal(f.skiff.status(f.p,10),'');f.c.slots[0]={typeId:SKIFF_CONTROLLER};e.getComponent('minecraft:rideable').ejectRider(f.p);assert.equal(f.skiff.status(f.p,10),'');
 });
 test('HUD includes skiff status in the existing normalized extra-text pipeline',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(s,/typeof waterSkiff!==[\x27]undefined[\x27]\?waterSkiff\?\.status\?\.\(p,t\)/);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(s,/typeof waterSkiff!==[\x27]undefined[\x27]\?waterSkiff\?\.status\?\.\(p,t\)/);
 });
 test('blocked movement reports an approximate cause to the rider and clears after recovery or time',()=>{
  for(const why of ['water','entity','teleport']){

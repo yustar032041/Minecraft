@@ -1,7 +1,7 @@
 """Static checks: Bedrock UI ordering/rendering still needs an in-game test."""
 import collections,json,re
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack';rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack';rp=root/'addons/hakkai/ResourcePack'
 cat=json.loads((bp/'item_catalog/crafting_item_catalog.json').read_text())
 assert cat['format_version']=='1.21.60'
 sections=cat['minecraft:crafting_items_catalog']['categories'];assert len(sections)==1 and sections[0]['category_name']=='equipment'

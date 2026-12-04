@@ -6,8 +6,8 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-bp = root / 'Hakkai_v7.1.0/BehaviorPack/items'
-rp = root / 'Hakkai_v7.1.0/ResourcePack'
+bp = root / 'addons/hakkai/BehaviorPack/items'
+rp = root / 'addons/hakkai/ResourcePack'
 progress = json.loads((root / 'texture_progress.json').read_text(encoding='utf-8'))
 atlas = json.loads((rp / 'textures/item_texture.json').read_text(encoding='utf-8'))['texture_data']
 items = {}

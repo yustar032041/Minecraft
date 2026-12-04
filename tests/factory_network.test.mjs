@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {kineticPower,hasAdjacentWater,kineticNetwork,factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {kineticPower,hasAdjacentWater,kineticNetwork,factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 const key=p=>`${p.x},${p.y},${p.z}`;const origin={x:0,y:80,z:0};
 function fixture(){
  const blocks=new Map();const d={isChunkLoaded:p=>!d.unloaded?.has(key(p)),getBlock:p=>blocks.get(key(p))??{typeId:'minecraft:air'},getBlockFromRay:()=>d.roof?{}:undefined};

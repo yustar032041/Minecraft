@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-bp = root/'Hakkai_v7.1.0/BehaviorPack'
+bp = root/'addons/hakkai/BehaviorPack'
 spec = importlib.util.spec_from_file_location('mob_experience', root/'tools/mob_experience.py')
 policy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(policy)

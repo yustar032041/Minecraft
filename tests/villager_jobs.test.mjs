@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {JOBS,jobBlock,villagerJob,workstationTick,releaseWorkstation,releaseDeadWorker} from '../Hakkai_v7.1.0/BehaviorPack/scripts/villager_jobs.js';
-import {claimBuilderWork,releaseBuilderWork,builderRealm} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js';
+import {JOBS,jobBlock,villagerJob,workstationTick,releaseWorkstation,releaseDeadWorker} from '../addons/hakkai/BehaviorPack/scripts/villager_jobs.js';
+import {claimBuilderWork,releaseBuilderWork,builderRealm} from '../addons/hakkai/BehaviorPack/scripts/village_builders.js';
 import {world as apiWorld} from '@minecraft/server';
-import {friendlySupportTick} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_residents.js';
+import {friendlySupportTick} from '../addons/hakkai/BehaviorPack/scripts/friendly_residents.js';
 function fixture(role='guide'){
  const data=new Map(),entities=new Map(),at={x:10,y:70,z:-5};let loaded=true;
  const world={getDynamicProperty:k=>data.get(k),setDynamicProperty(k,v){if(v===undefined)data.delete(k);else data.set(k,v)},getEntity:id=>entities.get(id)};
@@ -51,7 +51,7 @@ test('extra guide/healer roles provide support without changing ordinary village
 });
 test('production guard loop damages only visible hostile mobs, not creepers or peaceful wildlife',async()=>{
  const fs=await import('node:fs'),vm=await import('node:vm');
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const guard={id:'g'},attacks=[];
  const mobs=[{isValid:true,typeId:'minecraft:creeper'}, {isValid:true,typeId:'hakkai:wild_0_0'}, {isValid:true,typeId:'minecraft:zombie',location:{x:1,y:0,z:0},applyDamage:(n,opts)=>attacks.push([n,opts])}];
  const dimension={getEntities:q=>q.families[0]==='villager'?[guard]:mobs};guard.location={x:0,y:0,z:0};
@@ -62,7 +62,7 @@ test('production guard loop damages only visible hostile mobs, not creepers or p
 });
 
 test('settlement role keeps normal villager data and builder home, without workplace claim',async()=>{
- const {assignSettlementRole}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/villager_jobs.js');
+ const {assignSettlementRole}=await import('../addons/hakkai/BehaviorPack/scripts/villager_jobs.js');
  for(const role of Object.keys(JOBS)){
   const f=fixture(role),e=f.person();e.setDynamicProperty('custom:trade','kept');
   assert.equal(assignSettlementRole(e,role,59),true);
@@ -77,9 +77,9 @@ test('settlement role keeps normal villager data and builder home, without workp
 
 test('production interaction preserves standing vanilla trade and opens each additive role only while sneaking',async()=>{
  const fs=await import('node:fs'),vm=await import('node:vm');
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const start=src.indexOf("safeSub('world','before','playerInteractWithEntity',e=>{"),end=src.indexOf(" if(e.target.typeId===ns+'fushi'",start);assert.ok(start>0&&end>start);
- let handler,opened=0;const ctx={safeSub:(_a,_b,_c,f)=>handler=f,world:{},villagerJob:e=>e.role,menu:()=>opened++,cultureResidentIdentity:()=>undefined};
+ let handler,opened=0;const ctx={hasFeature:()=>true,safeSub:(_a,_b,_c,f)=>handler=f,world:{},villagerJob:e=>e.role,menu:()=>opened++,cultureResidentIdentity:()=>undefined};
  vm.createContext(ctx);vm.runInContext(src.slice(start,end)+'});',ctx);
  for(const role of ['guide','healer','artisan','guard','builder']){
   const target={typeId:'minecraft:villager_v2',nameTag:'',role};

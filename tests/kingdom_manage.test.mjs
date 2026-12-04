@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {kingdomManage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_manage.js';
-import {readKingdomState,addMember,makeCensus,recordCensus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_state.js';
-import {createKingdomWorks} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_works.js';
+import {kingdomManage} from '../addons/hakkai/BehaviorPack/scripts/kingdom_manage.js';
+import {readKingdomState,addMember,makeCensus,recordCensus} from '../addons/hakkai/BehaviorPack/scripts/kingdom_state.js';
+import {createKingdomWorks} from '../addons/hakkai/BehaviorPack/scripts/kingdom_works.js';
 
 const charter={v:1,name:'風見の国',owner:'founder',dimension:'minecraft:overworld',bell:{x:0,y:65,z:0}};
 function fixture({player='founder',at={x:10,y:65,z:0}}={}){
@@ -49,6 +49,6 @@ test('construction orders are placed at the player and cancelled for a refund; j
 });
 
 test('main wires the kingdom to bells, daily settlement, construction ticks, war defences, fleet industry and migrants',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  for(const s of ['openManage:kingdomManageOpen','isMember:kingdomIsMember','settleDays(s,seasonDay()','works.tick()','fortBonus:t=>','kingdomIndustryTier(s,seasonDay())','preferRole:t=>','claimed:()=>kingdomWorksCache','claimed:()=>villageResettleCache','kingdomSystem();','d.kingdomMigrants>0'])assert.ok(src.includes(s),s);
 });

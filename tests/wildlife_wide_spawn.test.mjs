@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_spawn.js';
+import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
 
 function fixture(){
  const spawned=[], players=[];

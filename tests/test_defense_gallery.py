@@ -13,7 +13,7 @@ def test_distinct_originals_and_reproducible_gallery():
   with Image.open(ROOT/'art_sources/defense_records'/f'{name}.png') as im:
    assert im.mode=='RGB' and im.width==im.height and im.width>=1024
    originals.add(hashlib.sha256(im.tobytes()).hexdigest())
-  with Image.open(ROOT/'Hakkai_v7.1.0/ResourcePack/textures/ui'/f'hakkai_defense_{target}.png') as im:
+  with Image.open(ROOT/'addons/hakkai/ResourcePack/textures/ui'/f'hakkai_defense_{target}.png') as im:
    assert im.mode=='RGB' and im.size==(1024,1024)
    textures.add(hashlib.sha256(im.tobytes()).hexdigest())
  assert len(originals)==len(textures)==3

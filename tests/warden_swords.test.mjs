@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupWardenSwords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_swords.js';
+import {setupWardenSwords} from '../addons/hakkai/BehaviorPack/scripts/warden_swords.js';
 function fixture(){
  const properties=new Map(),entities=[],hits=[],messages=[];let serial=0;
  const world={getDynamicProperty:k=>properties.get(k),setDynamicProperty:(k,v)=>properties.set(k,v)};

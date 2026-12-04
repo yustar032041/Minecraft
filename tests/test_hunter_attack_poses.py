@@ -1,7 +1,7 @@
 """Static attack pose continuity and actual rig references; not engine render."""
 import json,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 for name,file in [('foe_0_4','grassland'),('foe_1_4','forest'),('foe_5_4','underworld')]:
  model=json.loads((rp/f'models/entity/{name}.geo.json').read_text())['minecraft:geometry'][0]
  bones={b['name'] for b in model['bones']}

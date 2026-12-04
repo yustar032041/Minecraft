@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {DEFENSE_PERSONAL_KEY,DEFENSE_RECORDS,defenseBit,readDefensePersonal,defenseForTrading,showDefenseGallery,manageDefenseParty} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js';
+import {DEFENSE_PERSONAL_KEY,DEFENSE_RECORDS,defenseBit,readDefensePersonal,defenseForTrading,showDefenseGallery,manageDefenseParty} from '../addons/hakkai/BehaviorPack/scripts/village_defense_records.js';
 function fixture(bits=5){
  const values=new Map([[DEFENSE_PERSONAL_KEY,bits]]),forms=[],notes=[],reports=[];let allowed=true,answers=[],after=()=>{};
  const p={getDynamicProperty:k=>values.get(k)},form=async(_p,title,body,rows)=>{forms.push({title,body,rows});after(title);return answers.shift()};
@@ -22,9 +22,9 @@ test('participation UI requires confirmation and rechecks battle ID and eligibil
  for(const scenario of ['join','leave','cancel','stale']){let id=3,joined=scenario==='leave';const notes=[],calls=[],p={},war={partyView:()=>({id,count:1,joined}),changeParty:(_t,_p,next,expected)=>{calls.push({next,expected});return expected===id?(next?'joined':'left'):'invalid'}};const form=async()=>{if(scenario==='stale')id=4;return scenario==='cancel'?1:0};await manageDefenseParty(p,{}, {war,form,notice:(_p,s)=>notes.push(s)});if(scenario==='cancel')assert.equal(calls.length,0);else{assert.deepEqual(calls,[{next:scenario!=='leave',expected:3}]);assert.match(notes[0],scenario==='stale'?/変わった/:scenario==='leave'?/辞退/:/参加しました/);}}
 });
 test('main, logout and museum expose the controller without inventing personal victories',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),museum=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_museum.js','utf8');for(const s of ['manageDefenseParty','showDefenseGallery','villageWar.leave(playerId)','defense:defenseForTrading(p,report)'])assert.ok(main.includes(s),s);assert.ok(museum.includes('showDefenseGallery'));
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),museum=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/kingdom_museum.js','utf8');for(const s of ['manageDefenseParty','showDefenseGallery','villageWar.leave(playerId)','defense:defenseForTrading(p,report)'])assert.ok(main.includes(s),s);assert.ok(museum.includes('showDefenseGallery'));
 });
 
 test('battle briefing opens only from a valid current snapshot',async()=>{
- const {showDefenseBrief}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');for(const why of ['normal','notThere','stale']){const pages=[],notes=[],war={partyView:()=>why==='notThere'?undefined:{id:12},battleBrief:(_t,_p,id)=>why==='stale'?undefined:`battle ${id}`};await showDefenseBrief({}, {},{war,form:async(_p,title,body)=>pages.push({title,body}),notice:(_p,s)=>notes.push(s)});assert.equal(pages.length,why==='normal'?1:0);if(why==='normal')assert.equal(pages[0].body,'battle 12');else assert.equal(notes.length,1);}
+ const {showDefenseBrief}=await import('../addons/hakkai/BehaviorPack/scripts/village_defense_records.js');for(const why of ['normal','notThere','stale']){const pages=[],notes=[],war={partyView:()=>why==='notThere'?undefined:{id:12},battleBrief:(_t,_p,id)=>why==='stale'?undefined:`battle ${id}`};await showDefenseBrief({}, {},{war,form:async(_p,title,body)=>pages.push({title,body}),notice:(_p,s)=>notes.push(s)});assert.equal(pages.length,why==='normal'?1:0);if(why==='normal')assert.equal(pages[0].body,'battle 12');else assert.equal(notes.length,1);}
 });

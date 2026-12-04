@@ -1,8 +1,8 @@
 // Minimal Node simulation, not a Bedrock runtime test.
 import assert from 'node:assert/strict';
-import {setupRealmEnders,enderRealm,inEnderWarning,ENDER_ABILITIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {makeEnderFootprint,enderWarningMarkers} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_patterns.js';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupRealmEnders,enderRealm,inEnderWarning,ENDER_ABILITIES} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {makeEnderFootprint,enderWarningMarkers} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_patterns.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture(type){
  const effects=[],damage=[],messages=[],particles=[],animations=[];

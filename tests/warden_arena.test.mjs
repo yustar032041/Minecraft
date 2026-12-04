@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {setupWardenArena,WARDEN_DIMENSION} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena.js';
+import {setupWardenArena,WARDEN_DIMENSION} from '../addons/hakkai/BehaviorPack/scripts/warden_arena.js';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {isWardenStructure} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena_protection.js';
+import {isWardenStructure} from '../addons/hakkai/BehaviorPack/scripts/warden_arena_protection.js';
 const key=p=>`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`;
 class Dim{
  constructor(id){this.id=id;this.blocks=new Map();this.writes=[];this.players=[];this.entities=[];}

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
-import {guardianChallengeHint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_challenge.js';
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
+import {guardianChallengeHint} from '../addons/hakkai/BehaviorPack/scripts/guardian_challenge.js';
 const site={id:1,name:'始まりの草原',x:100,z:200},location={x:100,y:88,z:200};
 const base={site,location,peaceful:false,remaining:0,nearby:false,name:'風の守護獣'};
 test('guide displays correct next steps without claiming the ground is already safe',()=>{
@@ -16,7 +16,7 @@ test('guide displays correct next steps without claiming the ground is already s
 });
 
 test('real quest form displays current state and rechecks distance after selection',async()=>{
- const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const a=src.indexOf('async function quest(p){'),b=src.indexOf('async function settings(p){',a);assert.ok(a>0&&b>a);
  let shown='',notices=[],spawned=[],move=false;const state={cd:new Map()},d={id:'realm',getEntities:()=>[],spawnEntity:(id,where)=>{spawned.push([id,where]);return {id:'boss',isValid:true,typeId:id}}};
  const p={isValid:true,location:{...location},dimension:d};
@@ -30,7 +30,7 @@ test('real quest form displays current state and rechecks distance after selecti
 });
 
 test('actual quest fails safely on state changes, unknown scans and uncertain spawn',async()=>{
- const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function quest(p){'),b=src.indexOf('async function settings(p){',a);
+ const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function quest(p){'),b=src.indexOf('async function settings(p){',a);
  for(const mode of ['dimension','invalid','scan','spawn']){
   const notes=[],reports=[],spawned=[],cooldown={cd:new Map()},world={getDifficulty:()=>1};let inForm=false;
   const d={id:'realm',getEntities:()=>{if(mode==='scan'&&!inForm)throw Error('scan unavailable');return [];},spawnEntity:()=>{spawned.push(1);if(mode==='spawn')throw Error('unknown outcome');return {id:'boss',typeId:'hakkai:guardian_0',isValid:true}}};
@@ -44,7 +44,7 @@ test('actual quest fails safely on state changes, unknown scans and uncertain sp
 });
 
 test('actual quest rechecks site, difficulty, cooldown, nearby and floor after a form waits',async()=>{
- const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function quest(p){'),b=src.indexOf('async function settings(p){',a);
+ const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function quest(p){'),b=src.indexOf('async function settings(p){',a);
  for(const mode of ['site','peaceful','cooldown','nearby','floor','invalid-coordinates','invalid-result','tracking-error']){
   let phase='preview',shown='',spawns=0,activeSite=site;const notes=[],cd={cd:new Map()},world={difficulty:1,getDifficulty(){return this.difficulty}},dim={id:'realm',getEntities:()=>phase==='after'&&mode==='nearby'?[{}]:[],spawnEntity:()=>{spawns++;return mode==='invalid-result'?undefined:{id:'boss',isValid:true,typeId:'hakkai:guardian_0'}}};
   const p={id:'p',isValid:true,dimension:dim,location:{...location}},m=createGuardianMultiplayer({spectator:'spectator'});if(mode==='tracking-error')m.track=()=>{throw Error('unavailable')};

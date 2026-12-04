@@ -1,7 +1,7 @@
 """Static checks only: the particle's appearance still needs a Bedrock client."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack';bp=root/'BehaviorPack'
 particle=json.loads((rp/'particles/warning_marker.json').read_text())['particle_effect']
 assert particle['description']['identifier']=='hakkai:warning_marker'

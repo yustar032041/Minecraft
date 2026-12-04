@@ -8,7 +8,7 @@ import json,re,subprocess,sys
 from material_progression import with_tier_material
 from organize_weapons import organize_weapons
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'; RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]; BP=ROOT/'addons/hakkai/BehaviorPack'; RP=ROOT/'addons/hakkai/ResourcePack'
 OLD=['霧銀の旅装','深影の黒曜甲','紅蓮の守護装','大地の古代装','雷光の紫電装','星輝の白銀装','夢幻の藤霞装','翠風の森装','蒼海の潮騎装','天空の白翼装','時環の覇者装']
 FAMILIES=['霧銀装','深影装','紅蓮装','大地装','雷光装']
 EN=['Mist Silver','Deep Shadow','Crimson','Ancient Earth','Thunderlight']

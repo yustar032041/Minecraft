@@ -1,7 +1,7 @@
-import {validRoute} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_projects.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {validRoute} from '../addons/hakkai/BehaviorPack/scripts/village_projects.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {seasonAt,festivalAt,villageTier,requestStatus,contributeRequest,festivalJoin,donation,workDay,detectCrisis,recoverCrisis,addVillageMemory,depositToVillage,validWorkshop,workshopStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js';
+import {seasonAt,festivalAt,villageTier,requestStatus,contributeRequest,festivalJoin,donation,workDay,detectCrisis,recoverCrisis,addVillageMemory,depositToVillage,validWorkshop,workshopStep} from '../addons/hakkai/BehaviorPack/scripts/village_life.js';
 assert.deepEqual([0,4,8,12,16].map(d=>seasonAt(d).name),['春','夏','秋','冬','春']);
 assert.equal(seasonAt(15).dayInSeason,4);assert.equal(seasonAt(16).year,2);
 for(let day=0;day<32;day++){assert.equal(seasonAt(day).index,Math.floor(day/4)%4);assert.equal(seasonAt(day).dayInSeason,day%4+1);assert.equal(festivalAt(day,0).open,day%4===1);}
@@ -48,7 +48,7 @@ const snap=c=>c.items.map(x=>x&&[x.typeId,x.amount]);
 // Execute the actual shared UI handlers. Both players contribute to the same
 // town record; stale forms re-read the current record before committing.
 {
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=main.slice(main.indexOf('function cultureTownForSite('),main.indexOf('async function townMenu('));
  const props=new Map(),world={},mode={Survival:'survival',Adventure:'adventure',Creative:'creative'};let day=0,choice=0,monsters=0,rain=false;
  const d={id:'hakkai:realm_0',getBlock:()=>({typeId:'hakkai:town_bell'}),getEntities:q=>q.families?.includes('monster')?Array(monsters).fill({}):[],spawnParticle(){}};
@@ -89,7 +89,7 @@ console.log('Season cycle, 32 festivals, shared requests/records, role-gated sto
 // Barrel binding uses the real before-interaction handler: two different
 // barrels in the same dimension, explicit per-player selection, no edits.
 {
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');let handler,notes=[];
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');let handler,notes=[];
  const mode={Survival:'survival',Adventure:'adventure',Creative:'creative'};
  const d={id:'hakkai:realm_0',isChunkLoaded:()=>true,getBlock:()=>({typeId:'minecraft:barrel'})};
  const t={d,l:{x:0,y:88,z:0},key:'village',data:{goods:0}},store=new Map(),s={};
@@ -105,7 +105,7 @@ console.log('Season cycle, 32 festivals, shared requests/records, role-gated sto
 // Exercise the production life tick, including the real 60-second workshop
 // cooldown, role/stock gating, and shared persisted record.
 {
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=main.slice(main.indexOf('function cultureTownForSite('),main.indexOf('async function townMenu('));
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=main.slice(main.indexOf('function cultureTownForSite('),main.indexOf('async function townMenu('));
  const props=new Map(),mode={Survival:'survival',Adventure:'adventure',Creative:'creative'},source=inventory([new Item('minecraft:wheat',9)]),output=inventory([undefined]);
  let now=0;const worker={isValid:true,typeId:'minecraft:villager_v2',role:'artisan',location:{x:1,y:88,z:0}},input={x:0,y:88,z:0},out={x:2,y:88,z:0};
  const d={id:'hakkai:realm_0',isChunkLoaded:()=>true,getBlock:p=>p.x===0&&p.y===87?{typeId:'hakkai:town_bell'}:{typeId:'minecraft:barrel',getComponent:()=>({container:p.x===0?source:output})},getEntities:q=>q.families?[]:[worker],spawnParticle(){}};

@@ -3,17 +3,17 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {scaledMobDamage,scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
-import {GUARDIAN_TECHNIQUES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
-import {ENDER_ABILITIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {scaledMobDamage,scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
+import {GUARDIAN_TECHNIQUES} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
+import {ENDER_ABILITIES} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
 const base=p=>{const v=p.variant;return ({thorns:3+v*2,web:2+v,spore:2+v,frost:3+v,shock:4+v*2,time:2+v,gust:2+v,mark:v===2?4:2,leech:5+v,leap:5+v*2,charge:6+v*2,ward:2+v,armor:2+v,burst:5+v*2})[p.talent];};
 test('all 104 hostile entity definitions keep increasing native HP and nondecreasing melee by corresponding group',()=>{
  execFileSync('python3',['tools/sync_realm_entity_progression.py','--check']);
  for(const [kind,i] of [...Array.from({length:12},(_,i)=>['foe',i]),['wild',2]]){
   let previous;
   for(let realm=0;realm<8;realm++){
-   const c=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/${kind}_${realm}_${i}.json`))['minecraft:entity'].components;
+   const c=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/${kind}_${realm}_${i}.json`))['minecraft:entity'].components;
    const now=[c['minecraft:health'].value,c['minecraft:attack'].damage];
    if(previous){assert.ok(now[0]>previous[0]);assert.ok(now[1]>=previous[1]);}previous=now;
   }

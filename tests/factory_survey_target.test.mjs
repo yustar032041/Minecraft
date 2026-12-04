@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {planSurveyedTarget,startSurveyedTarget} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_survey_target.js';
-import {gantryAutoTick} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
+import {planSurveyedTarget,startSurveyedTarget} from '../addons/hakkai/BehaviorPack/scripts/factory_survey_target.js';
+import {gantryAutoTick} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
 const P=(x,y,z)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`,perm=(typeId,s={})=>({typeId,type:{id:typeId},getAllStates:()=>({...s}),getState:k=>s[k],withState:(k,v)=>perm(typeId,{...s,[k]:v})});
 function fixture(offset=0){
  const cells=new Map(),entities=[],unloaded=new Set(),cycleAt=new Map();let writes=0,power='running';
@@ -41,10 +41,10 @@ test('target does not grow when a previous obstacle is removed, and inconsistent
  assert.equal(startSurveyedTarget(f.block(),p,f.deps).target,3);
 });
 test('selection UI confirms separately and reconnects to ordinary target safety',()=>{
- const text=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(text,/前進の仮終点まで予約/);assert.match(text,/後退の仮終点まで予約/);assert.match(text,/planSurveyedTarget\(now/);assert.match(text,/startSurveyedTarget\(now,plan/);assert.match(text,/新しくつながる部品・収穫・権限は未確認/);assert.match(text,/const yes=await form\(player,'§6仮終点まで移動？'/);
+ const text=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(text,/前進の仮終点まで予約/);assert.match(text,/後退の仮終点まで予約/);assert.match(text,/planSurveyedTarget\(now/);assert.match(text,/startSurveyedTarget\(now,plan/);assert.match(text,/新しくつながる部品・収穫・権限は未確認/);assert.match(text,/const yes=await form\(player,'§6仮終点まで移動？'/);
 });
 test('industry guide explains resurvey, conservative player collision and no free navigation',async()=>{
- const {INDUSTRY_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(([t])=>t==='船体への準備：接続調査');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/再調査/);assert.match(page[1],/操作者自身/);assert.match(page[1],/自由航行は未実装/);
+ const {INDUSTRY_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(([t])=>t==='船体への準備：接続調査');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/再調査/);assert.match(page[1],/操作者自身/);assert.match(page[1],/自由航行は未実装/);
 });
 test('a new hazard or loss of power after booking still stops the ordinary motor without moving',()=>{
  for(const why of ['entity','blocked','power']){
@@ -56,13 +56,13 @@ test('a new hazard or loss of power after booking still stops the ordinary motor
  }
 });
 test('a shorter surveyed destination works in either direction and cannot exceed the surveyed clearance',async()=>{
- const {shortenSurveyedTarget}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_survey_target.js');
+ const {shortenSurveyedTarget}=await import('../addons/hakkai/BehaviorPack/scripts/factory_survey_target.js');
  for(const [offset,direction,steps,target] of [[0,1,2,2],[5,-1,2,3]]){const f=fixture(offset),p=planSurveyedTarget(f.block(),direction,f.deps),short=shortenSurveyedTarget(p,steps);assert.equal(short.target,target);assert.equal(short.steps,steps);assert.equal(startSurveyedTarget(f.block(),short,f.deps).ok,true);for(let tick=10;tick<=180;tick+=10)gantryAutoTick(f.block(),{...f.deps,tick});assert.equal(f.block().permutation.getState('hakkai:offset'),target);assert.equal(f.block().permutation.getState('hakkai:motion'),0);}
  const f=fixture(),p=planSurveyedTarget(f.block(),1,f.deps);for(const n of [0,-1,9,1.5,NaN])assert.equal(shortenSurveyedTarget(p,n).ok,false);for(const bad of [{...p,target:99},{...p,step:0},{...p,offset:-3},null])assert.equal(shortenSurveyedTarget(bad,1).ok,false);
 });
 test('a shorter proposal is rechecked and rejects a hazard within the selected segment',async()=>{
- const {shortenSurveyedTarget}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_survey_target.js');for(const why of ['blocked','entity','unloaded','power']){const f=fixture(),p=shortenSurveyedTarget(planSurveyedTarget(f.block(),1,f.deps),2);if(why==='blocked')f.put(P(3,64,0),'minecraft:stone');if(why==='entity')f.entities.push({typeId:'minecraft:player',location:P(3,64,0)});if(why==='unloaded')f.unloaded.add(key(P(3,64,0)));if(why==='power')f.setPower('no_source');assert.equal(startSurveyedTarget(f.block(),p,f.deps).ok,false,why);assert.equal(f.writes(),0,why);}
+ const {shortenSurveyedTarget}=await import('../addons/hakkai/BehaviorPack/scripts/factory_survey_target.js');for(const why of ['blocked','entity','unloaded','power']){const f=fixture(),p=shortenSurveyedTarget(planSurveyedTarget(f.block(),1,f.deps),2);if(why==='blocked')f.put(P(3,64,0),'minecraft:stone');if(why==='entity')f.entities.push({typeId:'minecraft:player',location:P(3,64,0)});if(why==='unloaded')f.unloaded.add(key(P(3,64,0)));if(why==='power')f.setPower('no_source');assert.equal(startSurveyedTarget(f.block(),p,f.deps).ok,false,why);assert.equal(f.writes(),0,why);}
 });
 test('distance menu is wired to a fresh survey and the common confirmation and motor',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(s,/仮調査して距離を選ぶ/);assert.match(s,/shortenSurveyedTarget\(plan,steps\)/);assert.match(s,/choice===8\|\|choice===9\|\|choice===11/);assert.match(s,/仮調査する距離/);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(s,/仮調査して距離を選ぶ/);assert.match(s,/shortenSurveyedTarget\(plan,steps\)/);assert.match(s,/choice===8\|\|choice===9\|\|choice===11/);assert.match(s,/仮調査する距離/);
 });

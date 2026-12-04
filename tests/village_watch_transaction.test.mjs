@@ -1,10 +1,10 @@
 // Actual deferred village-watch handler, with mock Bedrock entities and storage.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {inventoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
+import {inventoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return this.typeId===x.typeId}}
 class Inventory{constructor(items){this.items=items;this.size=items.length;this.n=0}getItem(i){return this.items[i]?.clone()}setItem(i,x){this.items[i]=x?.clone();if(++this.n===this.failAt){this.failAt=0;throw Error('slot mutated')}}}
 function fixture({mode='survival',emeralds=2}={}){
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function villageWatch('),b=src.indexOf('const seasonalCrops=',a);assert.ok(a>=0&&b>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function villageWatch('),b=src.indexOf('const seasonalCrops=',a);assert.ok(a>=0&&b>a);
  let day=5,blocked=false,failSpawn=false;const pending=[],notices=[],reports=[],spawned=[],props=new Map([['hakkai:trust',12]]),inv=new Inventory([emeralds?new Item('minecraft:emerald',emeralds):undefined]);
  const d={id:'realm',getEntities:()=>blocked?[{},{}]:spawned.filter(x=>!x.removed),spawnEntity:(id,at)=>{if(failSpawn)throw Error('spawn failed');const e={id,at,removed:false,remove(){this.removed=true}};spawned.push(e);return e}};
  const p={isValid:true,mode,dimension:d,location:{x:0,y:0,z:0},inv,getGameMode(){return this.mode},getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(v===undefined)props.delete(k);else props.set(k,v);if(this.failKey===k){this.failKey=undefined;throw Error('property mutated')}}};

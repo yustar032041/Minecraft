@@ -1,10 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {SPECIAL_MATERIALS,searchSpecialMaterials} from '../Hakkai_v7.1.0/BehaviorPack/scripts/special_material_guide.js';
-import {attrs,places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {realmOres} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ore_distribution.js';
-import {factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {MACHINE_RECIPES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/machine_recipe_guide.js';
-const bp='Hakkai_v7.1.0/BehaviorPack',src=fs.readFileSync(`${bp}/scripts/main.js`,'utf8');
+import {SPECIAL_MATERIALS,searchSpecialMaterials} from '../addons/hakkai/BehaviorPack/scripts/special_material_guide.js';
+import {attrs,places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {realmOres} from '../addons/hakkai/BehaviorPack/scripts/ore_distribution.js';
+import {factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {MACHINE_RECIPES} from '../addons/hakkai/BehaviorPack/scripts/machine_recipe_guide.js';
+const bp='addons/hakkai/BehaviorPack',src=fs.readFileSync(`${bp}/scripts/main.js`,'utf8');
 const read=p=>JSON.parse(fs.readFileSync(`${bp}/${p}`,'utf8'));
 const entry=id=>SPECIAL_MATERIALS.find(row=>row[0]===id);
 test('34 supplemental paths name actual custom definitions and accurately identify 20 ore loot and regions',()=>{

@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 for tool in ('build_desert_foe_art.py','sync_desert_foe_visuals.py'):
  subprocess.run([sys.executable,str(root/'tools'/tool),'--check'],cwd=root,check=True)
 anims=json.loads((rp/'animations/desert_foe_individual.animation.json').read_text())['animations'];assert len(anims)==48
@@ -66,7 +66,7 @@ for i in range(12):
 assert len(shapes)==12 and len(hashes)==12 and all(rigs[i].isdisjoint(rigs[j]) for i in range(12) for j in range(i))
 # The low beetle now uses an explicitly tuned smaller provisional collision.
 # Its real interaction, pathfinding and animation still require Bedrock tests.
-bp=root/'Hakkai_v7.1.0/BehaviorPack';entity=json.loads((bp/'entities/foe_2_0.json').read_text())['minecraft:entity']['components']
+bp=root/'addons/hakkai/BehaviorPack';entity=json.loads((bp/'entities/foe_2_0.json').read_text())['minecraft:entity']['components']
 assert entity['minecraft:collision_box']=={'width':0.72,'height':0.53}
 m=json.loads((rp/'models/entity/foe_2_0.geo.json').read_text())['minecraft:geometry'][0]
 heights=[v for b in m['bones'] for c in b.get('cubes',[]) for v in (c['origin'][1],c['origin'][1]+c['size'][1])]

@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {wardenPatterns,wardenAttackDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
-import {wardenModeDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_modes.js';
-import {wardenBladeScale} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_swords.js';
+import {wardenPatterns,wardenAttackDamage} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
+import {wardenModeDamage} from '../addons/hakkai/BehaviorPack/scripts/warden_modes.js';
+import {wardenBladeScale} from '../addons/hakkai/BehaviorPack/scripts/warden_swords.js';
 const total=(a,p)=>wardenAttackDamage(a,false,p)*(a.strikes??1);
 test('late patterns are individually no weaker than their corresponding earlier form, with lower peaks',()=>{
  const forms=Array.from({length:5},(_,p)=>wardenPatterns(p));

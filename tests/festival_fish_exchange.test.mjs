@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function harvestMarket('),b=src.indexOf('const runes=',a);assert.ok(a>0&&b>a);
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function harvestMarket('),b=src.indexOf('const runes=',a);assert.ok(a>0&&b>a);
 function fixture(choices,items={}){
  const p={isValid:true},exchanges=[],notices=[],forms=[],inv=new Map(Object.entries(items));let near=true;
  const ctx={villagerNear:()=>near,simple:async()=>{},era:()=> '夏',seasonDay:()=>10,seasonAt:()=>({dayInSeason:1}),num:()=>-1,ns:'hakkai:',space:()=>inv,total:(c,id)=>c.get(id)||0,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});const action=choices.shift();if(typeof action==='function')return action();return action;},exchange:(_p,id,n,out,count=1)=>{exchanges.push([id,n,out,count]);if((inv.get(id)||0)<n)return false;inv.set(id,inv.get(id)-n);return true;},notice:(_,text)=>notices.push(text),property:()=>{}};

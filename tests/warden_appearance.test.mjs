@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {updateWardenAppearance,cancelWardenFlight} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_appearance.js';
-import {setupWardenBoss as realSetupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {updateWardenAppearance,cancelWardenFlight} from '../addons/hakkai/BehaviorPack/scripts/warden_appearance.js';
+import {setupWardenBoss as realSetupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
 import {Difficulty,GameMode} from '@minecraft/server';

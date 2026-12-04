@@ -6,7 +6,7 @@ and multiplayer visibility must be checked separately. No texture changes.
 """
 import argparse,json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/particles'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/particles'
 parser=argparse.ArgumentParser();parser.add_argument('--write',action='store_true');parser.add_argument('--check',action='store_true');args=parser.parse_args()
 if args.write==args.check:parser.error('choose --write or --check')
 for color in ('impact','spore','frost','spark','shadow','sand','wind','time','ward'):

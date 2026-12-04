@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 hashes=json.loads((root/'tests/fixtures/pbr_block_original_pixels.json').read_text())
 assert len(hashes)==17
 for name,expected in hashes.items():
-    with Image.open(root/f'Hakkai_v7.1.0/ResourcePack/textures/blocks/hakkai_{name}.png') as src:
+    with Image.open(root/f'addons/hakkai/ResourcePack/textures/blocks/hakkai_{name}.png') as src:
         image=src.convert('RGBA');assert image.size==(32,32),name
         half=image.resize((16,16),Image.Resampling.NEAREST)
         assert hashlib.sha256(half.tobytes()).hexdigest()==expected,name

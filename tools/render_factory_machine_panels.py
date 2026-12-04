@@ -3,7 +3,7 @@
 import argparse,math
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/blocks'
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'addons/hakkai/ResourcePack/textures/blocks'
 # Each machine has a colour and a large high-contrast functional pictogram.
 COLORS={'crusher':('#4f5a62','#cfb18b'),'washer':('#226d88','#6ad8fa'),'press':('#784c49','#f0a774'),'saw':('#685239','#e7c679'),'mixer':('#347c71','#81e5cf'),'assembler':('#745185','#daa6ff'),'filter_router':('#507d46','#bfe38a')}
 def render(kind,frame):

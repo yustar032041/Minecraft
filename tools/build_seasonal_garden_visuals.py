@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 ART=ROOT/'art_sources/seasonal_garden'
 NAMES=('spring_tulip','summer_corn','autumn_squash','ice_blossom','summer_sunflower')
 # Each reference is a standalone AI-generated botanical artwork. The four

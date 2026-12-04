@@ -1,7 +1,7 @@
 """Static bootstrap check; engine availability / machine outputs require Bedrock QA."""
 from pathlib import Path
 import json
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack'
 prefixes=('factory_pipe','farm_','fluid_','gantry','gear_up','gear_down','item_extractor')
 exact={'assembler','bearing','clutch','compressor','conveyor','crusher','filter_router','item_duct','kiln','mill','miner','mixer','press','saw','shaft','sorter','washer','water_wheel','wind_rotor'}
 ids={'hakkai:'+p.stem for p in (root/'blocks').glob('*.json') if p.stem in exact or p.stem.startswith(prefixes)}

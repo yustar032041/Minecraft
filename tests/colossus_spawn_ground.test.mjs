@@ -3,16 +3,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {clearColossusSpawnGround as clear} from '../Hakkai_v7.1.0/BehaviorPack/scripts/colossus_spawn_ground.js';
+import {clearColossusSpawnGround as clear} from '../addons/hakkai/BehaviorPack/scripts/colossus_spawn_ground.js';
 const floor={typeId:'hakkai:clockstone',isAir:false,isLiquid:false,isWaterlogged:false};
 function dimension(){return {isChunkLoaded:()=>true,getBlock:p=>p.y===79?floor:{isAir:true}};}
 test('known full floor and all 5x5x10 body cells work without isSolid',()=>{
  const calls=[],d=dimension(),get=d.getBlock;d.getBlock=p=>{calls.push(p);return get(p)};
  assert.equal(clear(d,0,80,0),true);assert.equal(calls.length,25*11);
- const entity=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/entities/eclipse_colossus.json'))['minecraft:entity'].components['minecraft:collision_box'];
+ const entity=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/eclipse_colossus.json'))['minecraft:entity'].components['minecraft:collision_box'];
  assert.ok(entity.width<=5&&entity.height<=10);
  for(const id of ['clockstone','brasswork','timeglass','ruin_clockstone']){
-  const block=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${id}.json`))['minecraft:block'].components;
+  const block=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/blocks/${id}.json`))['minecraft:block'].components;
   assert.equal(block['minecraft:geometry'],'minecraft:geometry.full_block');assert.equal(block['minecraft:collision_box'],undefined);
  }
 });

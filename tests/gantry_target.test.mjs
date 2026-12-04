@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {gantryAutoTick,gantryState,setGantryMode,startGantryTarget,armGantry,disarmGantry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
+import {gantryAutoTick,gantryState,setGantryMode,startGantryTarget,armGantry,disarmGantry} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
 const P=(x,y,z)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`;
 const perm=(id,s={})=>({typeId:id,type:{id},getAllStates:()=>({...s}),getState:k=>s[k],withState:(k,v)=>perm(id,{...s,[k]:v})});
 function fixture(name='gantry',offset=0){
@@ -57,7 +57,7 @@ test('a newer stop or re-arm during a native write is not replaced by the older 
  }
 });
 test('target menu reconfirms reach, mode, block identity and state after both forms',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function gantryMenu('),z=src.indexOf('function factoryMeter(',a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf('async function gantryMenu('),z=src.indexOf('function factoryMeter(',a);
  for(const mutation of ['none','offset','mode','block','far','dimension','adventure','cancel','same','unloaded']){
   let state={offset:2,mode:0},calls=0,started=[],disarmed=0,notices=[];const player={isValid:true,dimension:{id:'d'},location:P(-2,64,0),getGameMode:()=> 'survival'};
   const block={typeId:'hakkai:gantry',x:0,y:64,z:0};const d={id:'d',isChunkLoaded:()=>mutation!=='unloaded'||calls<2,getBlock:()=>block};block.dimension=d;

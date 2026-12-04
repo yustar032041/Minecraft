@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {WARDEN_HEAL_PER_SECOND,wardenPhase,wardenAttackDamage,wardenPatterns,WARDEN_PHASES,WARDEN_ALTERNATES,WARDEN_DAMAGE_MULTIPLIER,WARDEN_COMBO_MULTIPLIER,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {WARDEN_HEAL_PER_SECOND,wardenPhase,wardenAttackDamage,wardenPatterns,WARDEN_PHASES,WARDEN_ALTERNATES,WARDEN_DAMAGE_MULTIPLIER,WARDEN_COMBO_MULTIPLIER,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
 for(const [hp,p] of [[5000,0],[4001,0],[4000,1],[3000,2],[2000,3],[1000,4],[0,4]])assert.equal(wardenPhase(hp),p,`hp=${hp}`);
 assert.equal(WARDEN_PHASES.length,5);
 function fixture(){

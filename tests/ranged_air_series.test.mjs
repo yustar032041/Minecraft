@@ -1,15 +1,15 @@
 // Real animation dispatch and combat modules with mocked Bedrock state only.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {weaponMotionId} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_motion.js';
-import {bowMotionProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_motions.js';
-import {staffShieldMotionProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_staff_shield_motions.js';
-import {rangedAirStyle} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ranged_air_styles.js';
-import {setupAirStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_strike.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupBowTrail} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_trail.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {weaponMotionId} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_motion.js';
+import {bowMotionProfile} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_motions.js';
+import {staffShieldMotionProfile} from '../addons/hakkai/BehaviorPack/scripts/combat_staff_shield_motions.js';
+import {rangedAirStyle} from '../addons/hakkai/BehaviorPack/scripts/combat_ranged_air_styles.js';
+import {setupAirStrike} from '../addons/hakkai/BehaviorPack/scripts/combat_air_strike.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupBowTrail} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_trail.js';
 const weapons=catalog.filter(g=>['弓','杖','盾'].includes(g.kind)),bows=weapons.filter(g=>g.kind==='弓');
-const clips=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/ranged_air_series.animation.json','utf8')).animations;
+const clips=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/ranged_air_series.animation.json','utf8')).animations;
 function fixture(g){
  const anim=[],hits=[],jobs=[],particles=[],s={s:50,useTick:-100},system={currentTick:0,runTimeout:(fn,n)=>jobs.push({fn,at:system.currentTick+n})};let held=`hakkai:${g.id}`,velocity=-.2,block=false,loaded=true,friend=false;
  const d={id:'world',spawnParticle:(id)=>particles.push(id),isChunkLoaded:()=>loaded,getBlockFromRay:()=>block?{block:{location:{x:1,y:81,z:0}},faceLocation:{x:0,y:0,z:0}}:undefined};

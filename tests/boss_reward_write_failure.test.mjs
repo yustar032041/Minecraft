@@ -2,11 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {inventoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-import {awardCoopBoss,COOP_BOSS_REWARDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/boss_rewards.js';
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
+import {inventoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+import {awardCoopBoss,COOP_BOSS_REWARDS} from '../addons/hakkai/BehaviorPack/scripts/boss_rewards.js';
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
 
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class ItemStack{
  constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount;this.maxAmount=64;}
  clone(){return new ItemStack(this.typeId,this.amount)}

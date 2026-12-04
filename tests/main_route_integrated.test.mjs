@@ -4,11 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import * as gates from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js';
-import {REALM_NAMES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import * as gates from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
+import {REALM_NAMES} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
 const gateCtx={readGates:gates.readGates,realmOpen:gates.realmOpen,passedCount:gates.passedCount,gatePassed:gates.gatePassed,GATE_KEY:gates.GATE_KEY,MONUMENT_REALMS:REALM_NAMES};
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const section=(a,b)=>{let i=source.indexOf(a),j=source.indexOf(b,i);assert.ok(i>=0&&j>i);return source.slice(i,j);};
 
 test('eight destinations unlock through actual map selections, arrivals and great gate passages',async()=>{

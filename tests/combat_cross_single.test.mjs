@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
 test('a one-pulse cross covers both mirrored sectors without double hitting their overlap',()=>{
  const g=catalog.find(x=>x.id==='gear_133'),move=authoredMove(g,2);assert.equal(move.shape,'cross');assert.equal((move.pulses??[0]).length,1);
  const jobs=[],hits=[],particles=[],sys={currentTick:0,runTimeout:(f,n)=>jobs.push({at:sys.currentTick+n,f})},d={id:'d',isChunkLoaded:()=>true,getEntitiesFromRay:()=>[],spawnParticle:(_id,pos)=>particles.push(pos)};

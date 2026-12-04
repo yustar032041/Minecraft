@@ -12,7 +12,7 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'art_sources/depths_relics'
-UI=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/ui'
+UI=ROOT/'addons/hakkai/ResourcePack/textures/ui'
 NAMES=('entrance_tablet','corridor_seal','abyss_core')
 
 def create(name):

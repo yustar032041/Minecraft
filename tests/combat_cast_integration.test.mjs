@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {setupCombatResonance} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
+import {setupCombatResonance} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
 import {GameMode,EntityDamageCause} from '@minecraft/server';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {prepareWindRay,renderWindRay} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_wind_ray.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {prepareWindRay,renderWindRay} from '../addons/hakkai/BehaviorPack/scripts/combat_wind_ray.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
 const system={currentTick:0,runTimeout:()=>{}};const damage=[],particles=[],notices=[],props=[];
 const dimension={id:'hakkai:realm_0',spawnParticle:(...v)=>particles.push(v)};
@@ -87,7 +87,7 @@ console.log('Combat integration: real cast resource/cooldown checks, charge spen
 // Armor's displayed/worn defense was corrected without silently increasing
 // its active skill's resistance duration or granting an extra effect.
 {
- const {catalog}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/data.js');
+ const {catalog}=await import('../addons/hakkai/BehaviorPack/scripts/data.js');
  const affected=catalog.filter(item=>Object.hasOwn(item,'skillDefense'));assert.equal(affected.length,15,'通常防具14点＋夜渡り装・終章の鎧');
  let tick=1000;
  for(const item of affected){

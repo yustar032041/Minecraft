@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 from build_guardian_appearances import face_sizes, fits, paste_with_gutter, bytes_png
 
-ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'Hakkai_v7.1.0/ResourcePack';SIZE=1024
+ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'addons/hakkai/ResourcePack';SIZE=1024
 
 def c(origin,size,mat):return {'origin':origin,'size':size,'material':mat}
 def bone(name,pivot,cubes,parent=None):

@@ -4,14 +4,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {withEditionDefaults} from './edition_ctx.mjs';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const slice=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);};
 
 test('the real map gate: the first realm is open, each next realm opens through the previous great gate',async()=>{
- const gates=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js');
+ const gates=await import('../addons/hakkai/BehaviorPack/scripts/realm_gates.js');
  const props=new Map(),player={getDynamicProperty:k=>props.get(k)};let creative=false;
  const ctx={isCreative:()=>creative,visited:()=>true,total:()=>0,space:()=>({}),ns:'hakkai:',readGates:gates.readGates,realmOpen:gates.realmOpen,GATE_KEY:gates.GATE_KEY};
- vm.createContext(ctx);vm.runInContext(slice('function unlocked(p,site){','async function map(p){')+';this.unlocked=unlocked;',ctx);
+ vm.createContext(withEditionDefaults(ctx));vm.runInContext(slice('function unlocked(p,site){','async function map(p){')+';this.unlocked=unlocked;',ctx);
  // Visiting alone no longer opens anything; the gates do.
  for(let id=1;id<=8;id++)assert.equal(ctx.unlocked(player,{id,dim:id-1,kind:'realm'}),id===1,`realm ${id} before any gate`);
  assert.equal(ctx.unlocked(player,{id:0,dim:0,kind:'hub'}),true);
@@ -28,7 +29,7 @@ test('the real map gate: the first realm is open, each next realm opens through 
 
 test('the recovery helper reissues missing guide and return stone without duplicating owned ones',()=>{
  const items=new Set(),ctx={ns:'hakkai:',space:()=>items,getItem:(c,id)=>c.has(id)?0:-1,give:(_p,id)=>{items.add(id);return true;}};
- vm.createContext(ctx);vm.runInContext(slice('function restore(p){','function parsePoint(p,k){')+';this.restore=restore;',ctx);
+ vm.createContext(withEditionDefaults(ctx));vm.runInContext(slice('function restore(p){','function parsePoint(p,k){')+';this.restore=restore;',ctx);
  assert.equal(ctx.restore({}),true);assert.deepEqual([...items].sort(),['hakkai:guide','hakkai:return_stone']);
  assert.equal(ctx.restore({}),true);assert.equal(items.size,2);
  items.delete('hakkai:return_stone');ctx.give=()=>false;

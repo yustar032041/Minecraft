@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupVillageRebuild} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_rebuild.js';
-import {setupVillageOutpost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_outpost.js';
-import {setupVillageCampaign} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_campaign.js';
+import {setupVillageRebuild} from '../addons/hakkai/BehaviorPack/scripts/village_rebuild.js';
+import {setupVillageOutpost} from '../addons/hakkai/BehaviorPack/scripts/village_outpost.js';
+import {setupVillageCampaign} from '../addons/hakkai/BehaviorPack/scripts/village_campaign.js';
 
 function fixture(){
  const props=new Map(),blocks=new Map(),players=[],entities=[],msgs=[],errors=[],system={currentTick:0};let absolute=0,counter=0,loaded=true,writes=0;
@@ -86,7 +86,7 @@ test('construction pauses if an earlier outpost block is removed rather than cla
  const marker=f.d.getBlock({x:70,y:80,z:0});marker.setType('minecraft:air');for(let i=0;i<60;i++)camp.tick(20+i*10);assert.equal(camp.load().index,1);assert.equal(camp.load().phase,'building');assert.equal(marker.typeId,'minecraft:air');
 });
 test('campaign menu requires final informed consent and rejects stale village data',async()=>{
- const vm=(await import('node:vm')).default,fs=(await import('node:fs')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const vm=(await import('node:vm')).default,fs=(await import('node:fs')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('async function chooseCampaignFaction('),src.indexOf('async function townWarMenu('));
  for(const mode of ['agree','cancel','stale']){
   const town={key:'town',d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:80,z:0}},p={isValid:true,dimension:town.d,location:{...town.l}};let seq=0,ledger='old';const calls=[];
@@ -95,7 +95,7 @@ test('campaign menu requires final informed consent and rejects stale village da
  }
 });
 test('building selection requires two corners and explicit confirmation before capture',async()=>{
- const vm=(await import('node:vm')).default,fs=(await import('node:fs')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function chooseCampaignFaction('),src.indexOf('async function townWarMenu('));
+ const vm=(await import('node:vm')).default,fs=(await import('node:fs')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function chooseCampaignFaction('),src.indexOf('async function townWarMenu('));
  for(const accept of [true,false]){
   const t={d:{id:'minecraft:overworld'},l:{x:0,y:80,z:0}},p={isValid:true,dimension:t.d,location:{x:4,y:80,z:0}},session={warSelection:{kind:'rebuild',town:t,expires:1000}},calls=[];let task;
   const ctx={WAR_FACTIONS:{},state:()=>session,system:{currentTick:1},dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),notice:()=>{},report:()=>{},menu:(_p,fn)=>{task=fn(p)},form:async(_p,_title,body)=>{assert.match(body,/改装前/);return accept?0:1},villageRebuild:{capture:(_t,a,b)=>{calls.push([a,b]);return 'ok'},enable:()=>true}};
@@ -134,7 +134,7 @@ test('outpost recognizes an ambiguous victory-state write and never repeats its 
 });
 
 test('undead outpost enemies survive village-war load cleanup while tracked and are removed after restart',async()=>{
- const {setupVillageWar,PANDEMIC_ENEMY_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js');const f=fixture();const args={world:f.world,system:f.system,getTown:()=>f.town,readTown:f.read,saveTown:f.save,safeNear:(_d,p)=>p,report:f.report};let camp=setupVillageOutpost(args);const war=setupVillageWar({world:f.world,system:f.system,townRecord:f.read,townSave:f.save,safeNear:(_d,p)=>p,notice:()=>{},report:f.report});
+ const {setupVillageWar,PANDEMIC_ENEMY_TYPES}=await import('../addons/hakkai/BehaviorPack/scripts/village_war.js');const f=fixture();const args={world:f.world,system:f.system,getTown:()=>f.town,readTown:f.read,saveTown:f.save,safeNear:(_d,p)=>p,report:f.report};let camp=setupVillageOutpost(args);const war=setupVillageWar({world:f.world,system:f.system,townRecord:f.read,townSave:f.save,safeNear:(_d,p)=>p,notice:()=>{},report:f.report});
  f.p.location={x:76,y:80,z:0};assert.equal(camp.register(f.p,f.town,'undead',{x:70,y:79,z:0}),'ok');for(let i=0;i<100&&camp.load().phase==='building';i++){f.system.currentTick+=10;camp.tick(f.system.currentTick);}assert.equal(camp.start(f.p),true);
  const original=f.d.spawnEntity;f.d.spawnEntity=(type,at)=>{const e=original.call(f.d,type,at);war.onLoad(e,camp.isSpawning()||camp.isEnemy(e));camp.onLoad(e);return e;};
  for(let i=0;i<15&&!f.entities.some(e=>PANDEMIC_ENEMY_TYPES.includes(e.typeId));i++){f.system.currentTick+=30;camp.tick(f.system.currentTick);}

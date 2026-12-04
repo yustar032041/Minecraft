@@ -7,7 +7,7 @@ silently replaced by another generator.
 import json,re
 from material_progression import with_tier_material
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';RP=ROOT/'addons/hakkai/ResourcePack'
 KINDS=['剣','斧','弓','杖','ハンマー','槍','盾','扇','指輪','首飾り','本','石']
 KEYS=['sword','axe','bow','staff','hammer','spear','shield','fan','ring','necklace','book','stone']
 EN=['Sword','Axe','Bow','Staff','Hammer','Spear','Shield','Fan','Arcane Ring','Arcane Pendant','Arcane Book','Arcane Stone']

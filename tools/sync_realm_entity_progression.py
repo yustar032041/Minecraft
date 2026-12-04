@@ -8,7 +8,7 @@ are scaled separately in realm_balance.js. No claim about actual Bedrock TTK.
 import argparse,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ENTITIES=ROOT/'Hakkai_v7.1.0/BehaviorPack/entities'
+ENTITIES=ROOT/'addons/hakkai/BehaviorPack/entities'
 POLICY=ROOT/'tools/realm_entity_progression_policy.json'
 
 def main():

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {tomeSpells,tomeCurrent,tomeNext,tomeCrouchTick} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {tomeSpells,tomeCurrent,tomeNext,tomeCrouchTick} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf('const TOME_SPELLS='),src.indexOf('function shore(p){'));
 const attrs=['風','水','火','土','雷','光','闇','時'];const pairs=[{a:0,b:1,label:'霧'},{a:2,b:3,label:'溶岩'},{a:4,b:1,label:'嵐'},{a:5,b:6,label:'虹'},{a:7,b:0,label:'疾風'}];
 let held='hakkai:element_tome',casts=[],notices=[];const props=new Map();

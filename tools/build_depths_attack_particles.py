@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 ART=ROOT/'art_sources/depths_attacks'
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 NAMES=('stone','corridor','abyss')
 
 def sprite(name):

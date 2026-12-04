@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import {setupFushiQuest} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_quest.js';import {setupMoonBamboo} from '../Hakkai_v7.1.0/BehaviorPack/scripts/moon_bamboo.js';import {GameMode} from '@minecraft/server';
+import assert from 'node:assert/strict';import {setupFushiQuest} from '../addons/hakkai/BehaviorPack/scripts/fushi_quest.js';import {setupMoonBamboo} from '../addons/hakkai/BehaviorPack/scripts/moon_bamboo.js';import {GameMode} from '@minecraft/server';
 const data=new Map(),messages=[];let room=false,awards=0,now=26000,phase=0;
 const p={isValid:true,dimension:{id:'hakkai:realm_7'},getGameMode:()=>GameMode.Survival,getDynamicProperty:k=>data.get(k),setDynamicProperty:(k,v)=>v===undefined?data.delete(k):data.set(k,v)};
 const quest=setupFushiQuest({claimReward:p=>{if(!room)return 'full';p.setDynamicProperty('hakkai:fushi_quest_claimed',1);awards++;return 'ok';},notice:(_,m)=>messages.push(m)});

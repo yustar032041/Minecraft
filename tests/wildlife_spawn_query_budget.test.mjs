@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {spawnWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_spawn.js';
+import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
 function fixture(){
  const counts={snapshot:0,filtered:0,avoid:0,spawn:0};let all=[];
  const d={id:'hakkai:realm_0',isChunkLoaded:()=>true,getPlayers(query){

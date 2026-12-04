@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {moveOne,vanillaCarryStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_projects.js';
+import {moveOne,vanillaCarryStep} from '../addons/hakkai/BehaviorPack/scripts/village_projects.js';
 class Item{constructor(typeId,amount=1,tag='',stackable=true){Object.assign(this,{typeId,amount,tag,maxAmount:64,stackable});}clone(){return new Item(this.typeId,this.amount,this.tag,this.stackable)}isStackableWith(x){return this.stackable&&x.stackable&&this.typeId===x.typeId&&this.tag===x.tag}}
 const item=(id,n=1,tag='',stack=true)=>new Item(id,n,tag,stack);
 function inv(values){return {items:values,size:values.length,getItem(i){return this.items[i]?.clone()},setItem(i,v){this.items[i]=v?.clone()}};}

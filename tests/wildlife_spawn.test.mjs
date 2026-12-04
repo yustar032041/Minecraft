@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {spawnWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_spawn.js';
-import {validWildlifeGround,possibleWildlifeSite} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_ground.js';
-import {pickRealmWildlife,pickTimedRealmWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_selection.js';
-import {wildlife,places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
+import {validWildlifeGround,possibleWildlifeSite} from '../addons/hakkai/BehaviorPack/scripts/wildlife_ground.js';
+import {pickRealmWildlife,pickTimedRealmWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_selection.js';
+import {wildlife,places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {Difficulty} from '@minecraft/server';
-import {inFactoryVillage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/hostile_spawn_rules.js';
+import {inFactoryVillage} from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
 function spawnFixture(){
  const spawned=[],players=[];
  const d={id:'hakkai:realm_0',getEntities:()=>[],getPlayers:()=>players,isChunkLoaded:()=>true,getLightLevel:()=>0,spawnEntity:(...x)=>spawned.push(x),getBiome:()=>({id:'minecraft:plains'}),getBlock:()=>({typeId:'minecraft:grass_block'})};
@@ -41,7 +41,7 @@ for(const change of [f=>f.d.isChunkLoaded=()=>false,f=>f.args.safe=()=>false,f=>
  f.args.safe=()=>++calls<=396;assert.equal(spawnWildlife(f.args),false,'fallback rechecked before placement');assert.equal(f.spawned.length,0);
 }
 // Execute the real integration function for each realm, using Bedrock stubs.
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=main.slice(main.indexOf('function hostileSpawnContext()'),main.indexOf("safeSub('world','after','entityHurt'",main.indexOf('function wildlifeTick(')));
 const random=Object.create(Math);random.random=()=>.99;
 function makeCtx(f,opts={}){

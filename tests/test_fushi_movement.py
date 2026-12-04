@@ -1,7 +1,7 @@
 """FUSHI walk and chief crown topology, static rather than a Bedrock render test."""
 import json,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 subprocess.run([sys.executable,str(root/'tools/sync_fushi_movement.py'),'--check'],cwd=root,check=True)
 subprocess.run([sys.executable,str(root/'tools/sync_fushi_chief_attack_visuals.py'),'--check'],cwd=root,check=True)
 anim=json.loads((rp/'animations/fushi.animation.json').read_text())['animations']

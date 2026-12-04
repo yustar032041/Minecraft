@@ -1,7 +1,7 @@
 """Boss pose assets and bone references, not an engine/rendering test."""
 import json,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 subprocess.run([sys.executable,str(root/'tools/build_eight_king_combat.py'),'--check'],cwd=root,check=True)
 bones={b['name'] for b in json.loads((rp/'models/entity/eclipse_colossus.geo.json').read_text())['minecraft:geometry'][0]['bones']}
 anims=json.loads((rp/'animations/eight_king_combat.animation.json').read_text())['animations'];assert len(anims)==7

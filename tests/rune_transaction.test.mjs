@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {inventoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {inventoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class Item{
  constructor(typeId,amount=1,{name='sword',damage=0,lore=[],props={},enchants=[]}={}){Object.assign(this,{typeId,amount,maxAmount:typeId.endsWith('_sword')?1:64,nameTag:name,damage,lore:[...lore],props:{...props},enchants:[...enchants]})}
  clone(){return new Item(this.typeId,this.amount,{name:this.nameTag,damage:this.damage,lore:this.lore,props:this.props,enchants:this.enchants})}

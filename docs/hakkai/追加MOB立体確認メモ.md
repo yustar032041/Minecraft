@@ -40,7 +40,7 @@
 python tools/preview_mob_prototypes.py --output-dir build/mob_gallery
 # build/mob_gallery/index.html をブラウザで開く
 # 1種だけの場合：
-python tools/preview_mob_geometry.py Hakkai_v7.1.0/ResourcePack/models/entity/foe_0_0.geo.json Hakkai_v7.1.0/ResourcePack/textures/entity/foe_0_0.png --output build/mob_preview/foe_0_0.png
+python tools/preview_mob_geometry.py addons/hakkai/ResourcePack/models/entity/foe_0_0.geo.json addons/hakkai/ResourcePack/textures/entity/foe_0_0.png --output build/mob_preview/foe_0_0.png
 ```
 
 プレビューは面別UVの箱、骨の親子関係、静止時の回転を近似的に描きます。Box UVやmirrorは非対応として拒否します。面の向き・回転順・透明部分・交差する面の描画順はBedrockと一致すると保証できません。アニメーション、実際の照明、PBR、当たり判定、距離による見え方、マルチ・負荷は再現しません。画面上の隙間・重なりもモデル座標と併せて判断し、必ず統合版で検証してください。

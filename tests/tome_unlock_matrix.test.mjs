@@ -1,8 +1,8 @@
 // Mocked main.js path: selections and casts do not depend on visit history.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {tomeSpells,tomeCurrent,tomeNext,tomeUnlocked} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
-import {attrs,pairs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=source.indexOf('const TOME_SPELLS='),b=source.indexOf('function shore(p){',a);assert.ok(a>=0&&b>a);
+import {tomeSpells,tomeCurrent,tomeNext,tomeUnlocked} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
+import {attrs,pairs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=source.indexOf('const TOME_SPELLS='),b=source.indexOf('function shore(p){',a);assert.ok(a>=0&&b>a);
 test('all 18 spells are selectable and castable with all 256 legacy visit combinations',()=>{
  const spells=tomeSpells(attrs,pairs);assert.equal(spells.length,18);
  for(let mask=0;mask<256;mask++){

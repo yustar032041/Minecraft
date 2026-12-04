@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {linkFinisher} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_link_finish.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
+import {linkFinisher} from '../addons/hakkai/BehaviorPack/scripts/combat_link_finish.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
 const g={id:'gear_008',kind:'剣',damage:6,rank:1},style={linked:true,stage:3};
 function world(consumeCounter=()=>false){
  const hits=[],effects=[],jobs=[],d={id:'d',isChunkLoaded:()=>true,getEntitiesFromRay:()=>[],spawnParticle(){}};

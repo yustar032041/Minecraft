@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 atlas=read(rp/'textures/terrain_texture.json')['texture_data']
 for n in ['wind_soil','mist_loam','sun_silt','rime_soil','storm_grit','deep_loam','cloud_loam','epoch_soil']:

@@ -1,6 +1,6 @@
-import {protectsPlayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
+import {protectsPlayer} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const hurt=src.slice(src.indexOf("safeSub('world','after','entityHurt'"));const hit=src.slice(src.indexOf("safeSub('world','after','entityHitEntity'"),src.indexOf("safeSub('world','after','playerSpawn'"));
 for(const order of ['hurt-first','hit-first']){
  let records=[],air=0,casts=0;const handlers={},s={s:30,useTick:0,cd:new Map()},g={kind:'剣',id:'gear_001',damage:6};

@@ -6,7 +6,7 @@ signature ids, loot, XP, spawn, models, damage code, AI components or hitboxes.
 """
 import argparse,json,re
 from pathlib import Path
-BP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/scripts'
+BP=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/scripts'
 # id: (expected original talent, new talent, action label, accurate primary
 # action description, short guide role, short guide description).
 OVERRIDES={

@@ -7,7 +7,7 @@ import copy, json
 from pathlib import Path
 from PIL import Image, ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'; RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+BP=ROOT/'addons/hakkai/BehaviorPack'; RP=ROOT/'addons/hakkai/ResourcePack'
 JP=['風裂の剣','霧縫いの剣','砂葬の剣','氷鏡の剣','雷迅の剣','深影の剣','雲翼の剣','時環の剣']
 EN=['Windrending Sword','Mistweaver Sword','Sandburial Sword','Ice Mirror Sword','Thunderflash Sword','Deep Shadow Sword','Cloudwing Sword','Time Ring Sword']
 def write(p,o):p.write_text(json.dumps(o,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

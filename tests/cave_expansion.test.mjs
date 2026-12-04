@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {caveInterval,solidIntervals} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
+import {caveInterval,solidIntervals} from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 const {hash}=seedFunctions('731');
 function old(realm,x,z,top,bottom){

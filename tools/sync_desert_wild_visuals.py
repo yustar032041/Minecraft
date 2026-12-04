@@ -7,7 +7,7 @@ No behavior, combat values or collision boxes are modified.
 import argparse,copy,json
 from mob_attack_joint_details import align_strike_start, neutral_wild_contact
 from pathlib import Path
-RP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+RP=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 def encoded(obj):return (json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');p.add_argument('--check',action='store_true');a=p.parse_args()

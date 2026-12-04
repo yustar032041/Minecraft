@@ -2,9 +2,9 @@
 // runtime visibility, timing, geometry rendering, or multiplayer behavior.
 import fs from 'node:fs';
 import path from 'node:path';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-const root=path.resolve('Hakkai_v7.1.0'),bp=path.join(root,'BehaviorPack'),rp=path.join(root,'ResourcePack');
-const out='追加MOB攻撃演出の棚卸し.md';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+const root=path.resolve('addons/hakkai'),bp=path.join(root,'BehaviorPack'),rp=path.join(root,'ResourcePack');
+const out='docs/hakkai/追加MOB攻撃演出の棚卸し.md';
 const langs=new Map(fs.readFileSync(path.join(rp,'texts/ja_JP.lang'),'utf8').split(/\r?\n/).flatMap(line=>{
  const m=/^entity\.(hakkai:[^=]+)\.name=(.*)$/.exec(line);return m?[[m[1],m[2]]]:[];
 }));

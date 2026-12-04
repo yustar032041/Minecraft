@@ -1,19 +1,19 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {authoredUltimate,ultimateContains} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {CATALOG_ACTION_STYLE_COUNT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_action_styles.js';
-import {CATALOG_ULTIMATE_STYLE_COUNT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_ultimate_styles.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {authoredUltimate,ultimateContains} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {CATALOG_ACTION_STYLE_COUNT} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_action_styles.js';
+import {CATALOG_ULTIMATE_STYLE_COUNT} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_ultimate_styles.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 const kinds=['剣','斧','槍','ハンマー','扇'],weapons=catalog.filter(g=>[...kinds,'弓','杖','盾'].includes(g.kind));
 const melee=weapons.filter(g=>kinds.includes(g.kind)),byId=new Map(weapons.map(g=>[g.id,g]));
 const winding={'剣':4,'斧':6,'槍':5,'ハンマー':7,'扇':4};
 
 test('59 melee weapons have actual selectable, distinct per-item three-stage tracks',()=>{
- const file=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_individual.animation.json','utf8')).animations;
+ const file=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_individual.animation.json','utf8')).animations;
  assert.equal(melee.length,59);assert.equal(CATALOG_ACTION_STYLE_COUNT,25);assert.equal(Object.keys(file).length,177);
  const motion=new Set();
  for(const g of melee)for(let stage=1;stage<=3;stage++){

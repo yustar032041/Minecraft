@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {readDarkRoute,routeKey,routeTargets,routeBattleRole,routeScanIndex,canRouteBattle,completedRouteStage,updateDarkRoute} from '../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js';
+import {readDarkRoute,routeKey,routeTargets,routeBattleRole,routeScanIndex,canRouteBattle,completedRouteStage,updateDarkRoute} from '../addons/hakkai/BehaviorPack/scripts/dark_expedition.js';
 const world=()=>{const p=new Map();return {p,getDynamicProperty:k=>p.get(k),setDynamicProperty(k,v){if(v===undefined)p.delete(k);else p.set(k,v)}}};
 test('route cycles provide two ordered-independent branches and one further convergence',()=>{
  for(const origin of [[0,0],[-640,128]])for(const stage of [0,1,20]){const t=routeTargets(origin,stage),w=world(),r=readDarkRoute(w,origin);assert.equal(routeScanIndex(origin,stage,t.branches[0].x+18,t.branches[0].z+18),0);assert.equal(routeScanIndex(origin,stage,t.branches[1].x+18,t.branches[1].z+18),1);assert.equal(routeBattleRole(origin,stage,t.final.x,t.final.z),2);assert.equal(completedRouteStage(origin,t.final.x,t.final.z),stage);assert.equal(canRouteBattle(r.value,2),false);assert.equal(canRouteBattle({scans:3,wins:3},2),true);}
@@ -18,7 +18,7 @@ test('updates check snapshots, guards, concurrent replacement and ambiguous nati
  }
 });
 test('riddles vary by landmark and expedition cycle and remain valid bounded choices',async()=>{
- const {routePuzzle}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');for(let type=0;type<3;type++){const variants=new Set();for(let stage=0;stage<18;stage++){const p=routePuzzle(type,stage);assert.equal(p.answers.length,3);assert.ok(p.correct>=0&&p.correct<3);variants.add(p.clue);}assert.equal(variants.size,9);}
+ const {routePuzzle}=await import('../addons/hakkai/BehaviorPack/scripts/dark_expedition.js');for(let type=0;type<3;type++){const variants=new Set();for(let stage=0;stage<18;stage++){const p=routePuzzle(type,stage);assert.equal(p.answers.length,3);assert.ok(p.correct>=0&&p.correct<3);variants.add(p.clue);}assert.equal(variants.size,9);}
  assert.throws(()=>routePuzzle(3,0));assert.throws(()=>routePuzzle(0,-1));
 });
 test('each stage has deterministic alternate objectives without colliding with the other roles',()=>{

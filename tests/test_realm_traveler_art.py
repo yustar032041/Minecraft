@@ -2,7 +2,7 @@
 import json,subprocess,sys,tempfile,shutil
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 sys.path.insert(0,str(root/'tools'))
 from build_realm_traveler_art import DESIGNS,SILHOUETTES,BUILD_PROPORTIONS,MATERIAL,build
 subprocess.run([sys.executable,str(root/'tools/build_realm_traveler_art.py'),'--check'],cwd=root,check=True)

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {setupWarDuelists,chooseDuelistPattern,duelistPatterns,DUELIST_PATTERNS,GENERAL_PATTERNS,inStrike,duelistDamage,DUELIST_ALLY_TAG,spawnDuelist} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_duelist.js';
+import {setupWarDuelists,chooseDuelistPattern,duelistPatterns,DUELIST_PATTERNS,GENERAL_PATTERNS,inStrike,duelistDamage,DUELIST_ALLY_TAG,spawnDuelist} from '../addons/hakkai/BehaviorPack/scripts/war_duelist.js';
 
 function fixture({rank=0,arms=0,evading=false,parry=false,tags=[]}={}){
  const jobs=[],anims=[],hits=[],effects=[];
@@ -27,7 +27,7 @@ test('patterns differ per weapon and rank; generals gain command, five-hit and l
  assert.ok(duelistPatterns(0,2).some(p=>p.id==='general_roar'));assert.ok(!duelistPatterns(0,0).some(p=>p.id==='sword_iai'));
  assert.equal(chooseDuelistPattern(2,0,8,{},0,0).id,'spear_meteor');
  assert.equal(chooseDuelistPattern(2,0,8,{spear_meteor:100},0,0),undefined,'cooldown');
- const rp=['action_arts','war_duelist','action_combat'].map(n=>fs.readFileSync(`Hakkai_v7.1.0/ResourcePack/animations/${n}.animation.json`,'utf8')).join('');
+ const rp=['action_arts','war_duelist','action_combat'].map(n=>fs.readFileSync(`addons/hakkai/ResourcePack/animations/${n}.animation.json`,'utf8')).join('');
  for(const arms of [0,1,2,3,4])for(const p of [...DUELIST_PATTERNS[arms],...GENERAL_PATTERNS]){
   assert.ok(rp.includes(`animation.hakkai.${p.pose}"`),p.pose);for(const s of p.steps)if(s.anim)assert.ok(rp.includes(`animation.hakkai.${s.anim}"`),s.anim);
  }
@@ -61,19 +61,19 @@ test('spawned duelists carry their weapon, rank event and name',()=>{
  assert.deepEqual(calls,[['hakkai:arms',3],'hakkai:become_general','a']);assert.equal(e.nameTag,'将軍・大槌');
  calls.length=0;spawnDuelist({spawnEntity:()=>e},{x:0,y:0,z:0},{arms:1,rank:1,seed:7});
  assert.deepEqual(calls,[['hakkai:arms',1],'hakkai:become_captain','hakkai_kit_1_7',['hakkai:shield',true]],'装備一式は seed の印で決まり、盾が見える');
- const bp=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/entities/war_duelist.json','utf8'));
+ const bp=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/war_duelist.json','utf8'));
  assert.equal(bp['minecraft:entity'].components['minecraft:attack'].damage,0,'script owns every hit');
- const rc=fs.readFileSync('Hakkai_v7.1.0/ResourcePack/render_controllers/war_duelist.render_controllers.json','utf8');
+ const rc=fs.readFileSync('addons/hakkai/ResourcePack/render_controllers/war_duelist.render_controllers.json','utf8');
  for(const w of ['w_sword','w_axe','w_spear','w_hammer','w_fan','w_bow','o_shield','o_flask'])assert.ok(rc.includes(w),w);
  for(const k of ['hakkai:tool','hakkai:shield'])assert.ok(JSON.stringify(bp).includes(k),k);
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/setupWarDuelists\(\{world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear,threatened:/);
  assert.match(main,/warDuelists\?\.onHurt/);assert.match(main,/warDuelists\?\.wander\(p,t\)/);
 });
 
 // ---- 本物のプレイヤーのような武人：ロール・盾・見切り構え・薬・弓・持ち替え・護符 ----
-import {duelistKit,bestArms,patternWindup,DUELIST_STAMINA,COMMON_PATTERNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_duelist.js';
-import {setHint,clearHints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_hints.js';
+import {duelistKit,bestArms,patternWindup,DUELIST_STAMINA,COMMON_PATTERNS} from '../addons/hakkai/BehaviorPack/scripts/war_duelist.js';
+import {setHint,clearHints} from '../addons/hakkai/BehaviorPack/scripts/combat_hints.js';
 function arena({rank=0,arms=0,seed=1,hp=30,max=34,threat=false,broken=false,rnd=()=>0,px=2}={}){
  const jobs=[],anims=[],hits=[],effects=[],props={},arrows=[],sounds=[];
  const system={currentTick:0,run:fn=>jobs.push({fn,at:system.currentTick}),runTimeout:(fn,delay)=>jobs.push({fn,at:system.currentTick+delay})};

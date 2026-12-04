@@ -13,7 +13,7 @@ import numpy as np
 from scipy.signal import butter, lfilter
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 OUT = RP / 'sounds/hakkai/gun'
 SR = 44100
 

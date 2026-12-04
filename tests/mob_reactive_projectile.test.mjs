@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
 import {Difficulty} from '@minecraft/server';
 const reactive=mobContentList.filter(p=>p.talent==='armor'||p.talent==='ward'||p.talent==='defend'&&p.temper!=='hostile');
 test('all 26 reactive creatures recognize a player projectile owner without guessing',()=>{

@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from build_depths_enemies import SPECS
 
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+BP=ROOT/'addons/hakkai/BehaviorPack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 ART=ROOT/'art_sources/depths'
 def read(path):return json.loads(path.read_text(encoding='utf8'))
 

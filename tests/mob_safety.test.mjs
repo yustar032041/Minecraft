@@ -2,12 +2,12 @@
 // Bedrock's rendering, networking, damage pipeline, or entity AI.
 import assert from 'node:assert/strict';
 import {start as movingStart} from './moving_attack_fixture.mjs';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {BODY_RUSH} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_body_rush.js';
-import {GUARD_STYLES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_guard_styles.js';
-import {creatureVisualAnimation} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_visual_styles.js';
-import {kingWarningMarkerCount} from '../Hakkai_v7.1.0/BehaviorPack/scripts/attack_warning.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {BODY_RUSH} from '../addons/hakkai/BehaviorPack/scripts/mob_body_rush.js';
+import {GUARD_STYLES} from '../addons/hakkai/BehaviorPack/scripts/mob_guard_styles.js';
+import {creatureVisualAnimation} from '../addons/hakkai/BehaviorPack/scripts/mob_visual_styles.js';
+import {kingWarningMarkerCount} from '../addons/hakkai/BehaviorPack/scripts/attack_warning.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture(type, options={}){
  const effects=[],pushes=[],mobPushes=[],hits=[],markers=[],messages=[],animations=[];

@@ -3,14 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {GUARDIAN_TECHNIQUES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
-import {scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
-import {CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
-import {wardenPatterns,wardenAttackDamage,WARDEN_HEAL_PER_SECOND} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
-import {WARDEN_MODE_DAMAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_modes.js';
-import {WARDEN_BLADE_DAMAGE,WARDEN_BLADE_PULSE_DAMAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_swords.js';
+import {GUARDIAN_TECHNIQUES} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
+import {scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
+import {CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
+import {wardenPatterns,wardenAttackDamage,WARDEN_HEAL_PER_SECOND} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
+import {WARDEN_MODE_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/warden_modes.js';
+import {WARDEN_BLADE_DAMAGE,WARDEN_BLADE_PULSE_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/warden_swords.js';
 const hpAfter=(damage,hits,{health=20,armor=20,resistance=0}={})=>health-hits*damage*(1-Math.min(20,armor)*.04)*(1-resistance*.2);
-const root='Hakkai_v7.1.0/BehaviorPack/entities';
+const root='addons/hakkai/BehaviorPack/entities';
 test('guardian HP and attack budgets increase as the eight realms advance',()=>{
  const hp=Array.from({length:8},(_,i)=>JSON.parse(fs.readFileSync(`${root}/guardian_${i}.json`))['minecraft:entity'].components['minecraft:health']);
  assert.deepEqual(hp.map(x=>x.value),[800,850,900,1200,1300,1400,1500,1600]);
@@ -39,8 +39,8 @@ test('warden patterns, combos, modes and blades have deliberate separate budgets
  assert.ok(Object.values(WARDEN_MODE_DAMAGE).every(n=>n>0&&n<=33));
  assert.ok(WARDEN_BLADE_DAMAGE.every(n=>n>0&&n<=18));
  assert.ok(Object.values(WARDEN_BLADE_PULSE_DAMAGE).every(n=>n>0&&n<=15));
- const gear=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/items/gear_213.json'))['minecraft:item'].components;
+ const gear=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/items/gear_213.json'))['minecraft:item'].components;
  assert.equal(gear['minecraft:wearable'].protection,20);
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/chest\.typeId===ns\+'gear_213'[\s\S]{0,150}resistance[\s\S]{0,100}health_boost/);
 });

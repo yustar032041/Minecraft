@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {GameMode} from '@minecraft/server';
-import {isRecoveryFood,applyFoodRecovery} from '../Hakkai_v7.1.0/BehaviorPack/scripts/food_recovery.js';
+import {isRecoveryFood,applyFoodRecovery} from '../addons/hakkai/BehaviorPack/scripts/food_recovery.js';
 
 const values={trail_ration:[35,0],camp_stew:[50,10],dried_meat:[18,0],preserved_ration:[35,5],spring_garden_soup:[25,8],summer_corn_stew:[30,5],autumn_squash_potage:[28,8],frost_blossom_tea:[22,15],sunflower_trail_bowl:[32,5],spring_water_flask:[10,4],camp_herbal_tea:[14,8],gathered_herb_bundle:[8,4],roasted_root_plate:[24,3],forest_trail_meal:[30,12],camp_mushroom_wrap:[26,6],forager_nut_mix:[20,10],dried_sweet_berries:[12,0],smoked_fish_strip:[16,2],expedition_bento:[38,8],camp_supply_pack:[44,14]};
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const start=src.indexOf('function use(e){');
 const useCode=src.slice(start,src.indexOf('system.runInterval(()=>{',start));
 const registration=src.split('\n').find(x=>x.includes("safeReg(itemComponentRegistry,ns+'use'"));
@@ -31,7 +31,7 @@ for(const [name,[s,m]] of Object.entries(values))test(`${name}: only consume cal
  assert.equal(f.state(p).useTick,100);assert.equal(f.debits.length,0);
 });
 test('table is exactly the food items bound to hakkai:use',()=>{
- const dir='Hakkai_v7.1.0/BehaviorPack/items';const found=[];
+ const dir='addons/hakkai/BehaviorPack/items';const found=[];
  for(const file of fs.readdirSync(dir).filter(x=>x.endsWith('.json'))){const item=JSON.parse(fs.readFileSync(`${dir}/${file}`,'utf8'))['minecraft:item'];if(item?.components?.['minecraft:food']&&item.components['hakkai:use']!==undefined){found.push(item.description.identifier.slice(7));assert.ok(item.components['minecraft:use_modifiers']);assert.equal(item.components['minecraft:food'].can_always_eat,false);}}
  assert.deepEqual(found.sort(),Object.keys(values).sort());
  assert.equal(isRecoveryFood('hakkai:__proto__'),false);assert.equal(isRecoveryFood('minecraft:trail_ration'),false);

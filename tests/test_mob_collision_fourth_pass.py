@@ -1,7 +1,7 @@
 """Reviewed bird and wild creatures: static only, not a Bedrock hitbox test."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_3_9':(.58,.74),'wild_1_1':(.55,.52),'wild_1_2':(.62,.80),
        'wild_3_2':(.62,.78),'wild_5_0':(.62,.52),'wild_5_1':(.66,.56),
        'wild_5_2':(.82,.54),'wild_6_2':(.62,.78)}

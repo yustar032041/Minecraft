@@ -4,7 +4,7 @@ from array import array
 from pathlib import Path
 from nbtlib import File, Compound, List, Int, Byte, String
 SIZE,H,C=65,46,32
-OUT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/structures/hakkai'
+OUT=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/structures/hakkai'
 THEMES=[
  ('minecraft:grass_block','minecraft:dirt','hakkai:windworn_sandstone','minecraft:oak_planks','hakkai:sky_crystal'),
  ('minecraft:moss_block','minecraft:rooted_dirt','minecraft:oak_log','minecraft:oak_planks','hakkai:glow_moss'),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {EquipmentSlot as Slot,GameMode} from '@minecraft/server';
-import {setupShieldWear} from '../Hakkai_v7.1.0/BehaviorPack/scripts/shield_wear.js';
-import {deferShieldArrow} from '../Hakkai_v7.1.0/BehaviorPack/scripts/shield_reflect.js';
+import {setupShieldWear} from '../addons/hakkai/BehaviorPack/scripts/shield_wear.js';
+import {deferShieldArrow} from '../addons/hakkai/BehaviorPack/scripts/shield_reflect.js';
 function makeItem(type='hakkai:gear_006',damage=0,max=20,props={},unbreakable=false){
  const durability={damage,maxDurability:max,unbreakable};
  return {typeId:type,getDynamicProperty:k=>props[k],setDynamicProperty:(k,v)=>{props[k]=v},getComponent:k=>k==='minecraft:durability'?durability:undefined,

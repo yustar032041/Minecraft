@@ -7,8 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from build_seasonal_garden_visuals import NAMES, BOXES, outputs, previews, geometry
 from preview_mob_geometry import collect
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
+RP=ROOT/'addons/hakkai/ResourcePack'
+BP=ROOT/'addons/hakkai/BehaviorPack'
 legacy=ROOT/'tools/art_templates/seasonal_garden/legacy'
 geo=json.loads((RP/'models/blocks/field_crops.geo.json').read_text())['minecraft:geometry']
 models={g['description']['identifier']:g for g in geo}

@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {vesselStep,collectVessel,analyzeVessel,helmMotion,HELM,PROPELLER,BALLOON,VESSEL_ERRORS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
-import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {collectStructure,toggleJointCluster} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_motion.js';
+import {vesselStep,collectVessel,analyzeVessel,helmMotion,HELM,PROPELLER,BALLOON,VESSEL_ERRORS} from '../addons/hakkai/BehaviorPack/scripts/vessel.js';
+import {kineticNetwork} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {collectStructure,toggleJointCluster} from '../addons/hakkai/BehaviorPack/scripts/factory_motion.js';
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
 class Item{constructor(typeId,amount=1,nameTag=''){Object.assign(this,{typeId,amount,nameTag});}clone(){return new Item(this.typeId,this.amount,this.nameTag);}}
@@ -88,9 +88,9 @@ test('opt-in joint clusters move a connected payload but never terrain beyond th
  for(let x=5;x<40;x++)w.put(P(x,10,0),'minecraft:oak_planks');assert.equal(collectStructure(w.d,P(0,10,0)).reason,'size');assert.equal(toggleJointCluster(j),0);assert.equal(collectStructure(w.d,P(0,10,0)).parts.length,3);
 });
 test('assets, wiring and guide are present',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_helm'","ns+'motion_joint'",'voyage.tick()'])assert.ok(main.includes(s),s);
- for(const n of ['vessel_helm','vessel_propeller','vessel_balloon'])assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${n}.json`));
- const helm=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/blocks/vessel_helm.json','utf8'))['minecraft:block'];assert.deepEqual(helm.description.states['hakkai:facing'],[0,1,2,3]);assert.ok(helm.components['hakkai:vessel_helm']);
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_helm'","ns+'motion_joint'",'voyage.tick()'])assert.ok(main.includes(s),s);
+ for(const n of ['vessel_helm','vessel_propeller','vessel_balloon'])assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${n}.json`));
+ const helm=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/vessel_helm.json','utf8'))['minecraft:block'];assert.deepEqual(helm.description.states['hakkai:facing'],[0,1,2,3]);assert.ok(helm.components['hakkai:vessel_helm']);
  assert.ok(Object.values(VESSEL_ERRORS).every(x=>typeof x==='string'&&x.length));
- assert.ok(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js','utf8').includes('船の舵輪'));
+ assert.ok(fs.readFileSync('addons/hakkai/BehaviorPack/scripts/industry_guide.js','utf8').includes('船の舵輪'));
 });

@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 totem=json.loads((bp/'items/fushi_totem.json').read_text())['minecraft:item']['components']
 assert totem['minecraft:allow_off_hand'] is True and totem['hakkai:use']=={}
 item=json.loads((bp/'items/resolve_charm.json').read_text())['minecraft:item']

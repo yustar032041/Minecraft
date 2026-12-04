@@ -1,7 +1,7 @@
 // Mock-only tests: distinct normal-guardian wave speeds and unchanged king shadows.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {GUARDIAN_WAVE_SPEEDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
+import {GUARDIAN_WAVE_SPEEDS} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
 import {fixture} from './guardian_wave_fixture.mjs';
 
 test('eight realm guardians launch at their individual rates, without changing king shadows',()=>{

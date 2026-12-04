@@ -1,7 +1,7 @@
 """Static asset and action wiring checks; real Bedrock animation remains untested."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack'; bp=root/'BehaviorPack'
 anims=json.loads((rp/'animations/patrol_attacks.animation.json').read_text())['animations']
 for name,shorts in {'village_watch':['patrol_strike'],'village_mage':['patrol_strike','patrol_cast'],'village_archer':['patrol_shot']}.items():

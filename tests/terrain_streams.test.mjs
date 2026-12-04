@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {streamPlan} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_streams.js';
-import {realmRelief} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
-import {createLandscapeField} from '../Hakkai_v7.1.0/BehaviorPack/scripts/landscape_regions.js';
-import {valleyProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_valleys.js';
-import {extraBiomeAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/extra_biomes.js';
+import {streamPlan} from '../addons/hakkai/BehaviorPack/scripts/terrain_streams.js';
+import {realmRelief} from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
+import {createLandscapeField} from '../addons/hakkai/BehaviorPack/scripts/landscape_regions.js';
+import {valleyProfile} from '../addons/hakkai/BehaviorPack/scripts/terrain_valleys.js';
+import {extraBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 const key=p=>`${p.x},${p.z}`;
 for(const r of [0,1,2,3,4,7]){

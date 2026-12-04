@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/ResourcePack'
+ROOT = Path(__file__).resolve().parents[1] / 'addons/hakkai/ResourcePack'
 
 
 def texture_paths(value):

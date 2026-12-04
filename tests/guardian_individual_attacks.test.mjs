@@ -2,9 +2,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS,guardianShapeContains} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_attacks.js';
-import {GUARDIAN_TECHNIQUES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
-import {scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
+import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS,guardianShapeContains} from '../addons/hakkai/BehaviorPack/scripts/guardian_attacks.js';
+import {GUARDIAN_TECHNIQUES} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
+import {scaledRealmDamage,REALM_GUARDIAN_MULTIPLIERS} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
 import {fixture} from './guardian_wave_fixture.mjs';
 const starts=[30,120,210],impacts=[70,160,250];
 assert.equal(new Set(GUARDIAN_REALM_ATTACKS.map(row=>row.map(x=>x.shape).join(','))).size,8);

@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {surveyGantry,surveyText} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ship_survey.js';
-import {gantryStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
+import {surveyGantry,surveyText} from '../addons/hakkai/BehaviorPack/scripts/ship_survey.js';
+import {gantryStep} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
 function fixture(id='gantry'){
@@ -37,7 +37,7 @@ test('survey cannot promise that an earlier clear path still remains clear',()=>
  const f=fixture();f.put(P(1,64,0),'hakkai:gantry_frame');const a=f.run();assert.equal(a.directions[0].ok,true);f.put(P(2,64,0),'minecraft:stone');assert.equal(gantryStep(f.d.getBlock(f.ctrl),1,{kineticNetwork:f.net}).reason,'blocked');assert.equal(f.writes(),0);
 });
 test('main UI exposes a read-only survey separately from every movement action',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.ok(s.includes("['接続構造を調査']"));assert.ok(s.includes("if(choice===6)return simple(player,'§6接続構造の調査',surveyText(surveyGantry(now,{kineticNetwork,report})))"));
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.ok(s.includes("['接続構造を調査']"));assert.ok(s.includes("if(choice===6)return simple(player,'§6接続構造の調査',surveyText(surveyGantry(now,{kineticNetwork,report})))"));
 });
 test('changing a source block or controller during survey invalidates the result without overwriting changes',()=>{
  for(const which of ['source','controller']){const f=fixture();f.put(P(1,64,0),'hakkai:gantry_frame');const changed=which==='source'?P(1,64,0):f.ctrl;
@@ -46,7 +46,7 @@ test('changing a source block or controller during survey invalidates the result
  }
 });
 test('industrial guide explains the distinction between an inspection and an actual ship',async()=>{
- const {INDUSTRY_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(([title])=>title==='船体への準備：接続調査');assert.ok(page);assert.match(page[1],/水も移動先を塞ぎます/);assert.match(page[1],/自由航行は未実装/);assert.match(page[1],/実機未検証/);
+ const {INDUSTRY_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/industry_guide.js');const page=INDUSTRY_CHAPTERS.find(([title])=>title==='船体への準備：接続調査');assert.ok(page);assert.match(page[1],/水も移動先を塞ぎます/);assert.match(page[1],/自由航行は未実装/);assert.match(page[1],/実機未検証/);
 });
 test('route survey finds first blocker up to the range limit without moving or skipping intermediate steps',()=>{
  const f=fixture();f.put(P(1,64,0),'hakkai:gantry_frame');f.put(P(5,64,0),'minecraft:water');f.put(P(7,64,0),'minecraft:stone');const a=f.run(),forward=a.directions[0];

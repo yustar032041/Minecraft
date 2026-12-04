@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {Difficulty,EntityDamageCause} from '@minecraft/server';
-import {setupDarkHazards} from '../Hakkai_v7.1.0/BehaviorPack/scripts/dark_hazards.js';
+import {setupDarkHazards} from '../addons/hakkai/BehaviorPack/scripts/dark_hazards.js';
 function fixture(level=1){
  const hits=[],particles=[],notices=[],players=[];let enabled=true,loaded=true,block='minecraft:crying_obsidian',particleFailure=false;
  const world={getAllPlayers:()=>players,getDifficulty:()=>enabled?Difficulty.Normal:Difficulty.Peaceful};

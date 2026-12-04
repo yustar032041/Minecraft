@@ -1,8 +1,8 @@
 // Scripted paths and controller mocks; not Bedrock physics or rendering QA.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {TWIN_CREATURES,SHOT_SPEED,hasTwinShot} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_shot_styles.js';
-import {startMobProjectile,advanceMobProjectile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_projectile.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {TWIN_CREATURES,SHOT_SPEED,hasTwinShot} from '../addons/hakkai/BehaviorPack/scripts/mob_shot_styles.js';
+import {startMobProjectile,advanceMobProjectile} from '../addons/hakkai/BehaviorPack/scripts/mob_projectile.js';
 import {start} from './moving_attack_fixture.mjs';
 assert.equal(TWIN_CREATURES.length,30);assert.equal(new Set(TWIN_CREATURES).size,30);
 for(const id of TWIN_CREATURES)test(`${id}: two separate visible trajectories share one damage opportunity`,()=>{

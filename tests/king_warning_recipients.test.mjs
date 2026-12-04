@@ -1,7 +1,7 @@
 // Simulates changing query results; checks that only actual recipients can be
 // damaged. Does not verify Bedrock delivery, timing or network behavior.
 import assert from 'node:assert/strict';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture({fail=false}={}){
  let tick=0,queries=0;const warnings=[],hits=[],markers=[],players=[];

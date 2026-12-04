@@ -2,10 +2,10 @@
 // Verifies routing/mana, not runtime effects, animation or networking.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {GameMode} from '@minecraft/server';
-import {tomeSpells,tomeCurrent,tomeNext} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
-import {castNewMagic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_magic.js';
-import {attrs,pairs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {tomeSpells,tomeCurrent,tomeNext} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
+import {castNewMagic} from '../addons/hakkai/BehaviorPack/scripts/combat_magic.js';
+import {attrs,pairs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const sections=[['function castElement(', '\nasync function form('],['function castMagic(p,kind){','async function totemMagicMenu('],['const TOME_SPELLS=','function shore(p){']];
 test('each of 18 real tome routes spends its mana without realm visits or ordinary cooldown',()=>{
  let selection=0;const notices=[],marks=[],s={s:100,m:100,cd:new Map([['spell',9999]])};

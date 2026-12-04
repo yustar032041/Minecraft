@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {setupFushiSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {setupFushiSystem} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 
 function fixture(type){
  let now=0;const notices=[],hits=[],effects=[],selfEffects=[],heals=[],impulses=[],animations=[],summons=[],scheduled=[];

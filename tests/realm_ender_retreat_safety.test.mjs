@@ -4,8 +4,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty,EntityDamageCause} from '@minecraft/server';
-import {validRealmEnderRetreat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_retreat.js';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
+import {validRealmEnderRetreat} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_retreat.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
 const point={x:4.5,y:80,z:.5};
 function floorWorld(){
  const rays=[];
@@ -14,7 +14,7 @@ function floorWorld(){
 }
 test('all eight authored collision boxes fit the landing check assumptions',()=>{
  for(let i=0;i<8;i++){
-  const e=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/ender_${i}.json`))['minecraft:entity'];
+  const e=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/ender_${i}.json`))['minecraft:entity'];
   assert.deepEqual(e.components['minecraft:collision_box'],{width:.65,height:2.75});
   assert.equal(e.components['minecraft:scale'],undefined);
  }

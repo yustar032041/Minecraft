@@ -16,7 +16,7 @@ assert superseded=={'ult_helmet','ult_chest','ult_boots'}
 assert superseded <= set(progress['redrawn_existing'])
 assert set(images)-superseded <= set(progress['planned_art_only']) | set(progress['derived_extra_existing'])
 for name,expected in images.items():
- actual=Image.open(root/'Hakkai_v7.1.0/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
+ actual=Image.open(root/'addons/hakkai/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
  assert (armor_icon(name) if name in superseded else expected).tobytes()==actual.tobytes(),name
- assert (root/'Hakkai_v7.1.0/BehaviorPack/items'/f'{name}.json').exists() == (name in {'warden_core','ult_helmet','ult_chest','ult_boots','ult_sword','ult_axe'})
+ assert (root/'addons/hakkai/BehaviorPack/items'/f'{name}.json').exists() == (name in {'warden_core','ult_helmet','ult_chest','ult_boots','ult_sword','ult_axe'})
 print('7 extra icons: four match templates and three armor icons match their independent art (static only)')

@@ -1,8 +1,8 @@
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 // Exercises the production entityDie subscriber, not a substitute reward model.
 function fixture(){
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const a=src.indexOf("safeSub('world','after','entityDie',({deadEntity,damageSource})=>{"),b=src.indexOf("safeSub('world','after','entityDie',e=>",a);assert.ok(a>0&&b>a);
  let handler,failGive=false,failDrop=false;const items=new Map(),props=new Map(),drops=[],messages=[],reports=[];
  const dim={id:'realm',spawnItem:(stack,loc)=>{if(failDrop)throw Error('cannot spawn');drops.push([stack.typeId,loc]);},spawnParticle:()=>{}};
@@ -32,7 +32,7 @@ test('non-player kills or unrelated types do not issue a player core',()=>{
 });
 
 test('real legacy forge and final trial can both consume guardian cores after rematches',async()=>{
- const f=fixture(),s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(let i=0;i<8;i++){f.kill(i);f.items.set(`hakkai:gear_${196+i}`,1);f.items.set(`hakkai:crystal_${i}`,4);}f.items.set('minecraft:emerald',384);f.items.set('minecraft:ancient_debris',8);f.items.set('minecraft:netherite_ingot',1);
+ const f=fixture(),s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(let i=0;i<8;i++){f.kill(i);f.items.set(`hakkai:gear_${196+i}`,1);f.items.set(`hakkai:crystal_${i}`,4);}f.items.set('minecraft:emerald',384);f.items.set('minecraft:ancient_debris',8);f.items.set('minecraft:netherite_ingot',1);
  const a=s.indexOf('const guardianLegacyGear=['),b=s.indexOf('function applyGuardianLegacyEffects(',a),c=s.indexOf('async function finalAwakeningTrial('),d=s.indexOf('async function finalChronicle(',c);assert.ok(a>0&&b>a&&c>0&&d>c);
  let pick=0;const notes=[],container={size:64,getItem:()=>undefined},num=(_p,k,fallback=0)=>f.props.get(k)??fallback;
  const ctx={ns:'hakkai:',space:()=>container,realmRankIndex:()=>7,realmRanks:Array.from({length:8},(_,i)=>[i,`rank${i}`]),num,property:(_p,k,v)=>f.props.set(k,v),guardianCoreNames:Array.from({length:8},(_,i)=>`core${i}`),
@@ -48,7 +48,7 @@ test('real legacy forge and final trial can both consume guardian cores after re
  f.items.set('minecraft:netherite_ingot',1);await ctx.final(f.player);assert.equal(f.items.get('hakkai:gear_213'),1);assert.equal(f.items.get('hakkai:wind_legacy_memorial'),1);assert.equal(f.props.get('final_awakening_complete'),1);
 });
 test('overlapping legacy forms and a previously incomplete final form use current progress',async()=>{
- const f=fixture(),s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),pending=[],notes=[];
+ const f=fixture(),s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),pending=[],notes=[];
  const a=s.indexOf('const guardianLegacyGear=['),b=s.indexOf('function applyGuardianLegacyEffects(',a),c=s.indexOf('async function finalAwakeningTrial('),d=s.indexOf('async function finalChronicle(',c);
  const ctx={ns:'hakkai:',space:()=>({}),realmRankIndex:()=>7,realmRanks:Array.from({length:8},(_,i)=>[i,`rank${i}`]),num:(_p,k,v=0)=>f.props.get(k)??v,guardianCoreNames:Array.from({length:8},(_,i)=>`core${i}`),total:(_c,id)=>f.items.get(id)??0,form:()=>new Promise(resolve=>pending.push(resolve)),notice:(_p,m)=>notes.push(m),simple:()=>{},
  deliverTrial:(_p,costs,products,updates)=>{if(costs.some(([id,n])=>(f.items.get(id)??0)<n))return false;for(const [id,n] of costs)f.items.set(id,f.items.get(id)-n);for(const [id,n] of products)f.items.set(id,(f.items.get(id)??0)+n);for(const [key,value] of Object.entries(updates))f.props.set(key,value);return true;}};

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {bearingState,setBearingMode,bearingStep,bearingAutoTick,armBearing} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_bearing.js';
-import {gantryStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
-import {PAYLOAD} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_motion.js';
+import {bearingState,setBearingMode,bearingStep,bearingAutoTick,armBearing} from '../addons/hakkai/BehaviorPack/scripts/factory_bearing.js';
+import {gantryStep} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
+import {PAYLOAD} from '../addons/hakkai/BehaviorPack/scripts/factory_motion.js';
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
 function fixture(type='bearing'){
@@ -43,7 +43,7 @@ for(let n=1;n<=5;n++){
 assert.ok(PAYLOAD.has('minecraft:red_concrete')&&PAYLOAD.has('hakkai:fluid_tank'));assert.ok(!PAYLOAD.has('minecraft:chest')&&!PAYLOAD.has('hakkai:crusher'));
 console.log('Bearing rotation, joint direction, payload/tank state, abort, rollback and restart OK (simulated)');
 {
- const {kineticNetwork}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js');
+ const {kineticNetwork}=await import('../addons/hakkai/BehaviorPack/scripts/factory_network.js');
  const f=fixture();f.put(P(0,21,0),'hakkai:gantry_frame');f.put(P(1,21,0),'hakkai:gantry_panel');
  assert.equal(bearingStep(f.get(f.ctrl),1,{kineticNetwork,resolve:id=>perm(id)}).reason,'power');
  f.put(P(-1,20,0),'hakkai:water_wheel');f.put(P(-2,20,0),'minecraft:water');

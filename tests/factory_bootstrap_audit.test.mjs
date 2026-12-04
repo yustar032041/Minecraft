@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {BASE,EQUIPMENT,loadEquipmentRecipes,oreRoutes,reachable,report} from '../tools/audit_factory_bootstrap.mjs';
-import {factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 
 const rules=loadEquipmentRecipes(),routes=oreRoutes();
 test('65 named factory block recipes resolve without any additional item as a seed',()=>{
@@ -10,7 +10,7 @@ test('65 named factory block recipes resolve without any additional item as a se
  assert.equal(BASE.filter(x=>x.startsWith('hakkai:')).length,0);
  const {missing,reached}=report(rules,routes);assert.deepEqual(missing,[]);
  for(const name of EQUIPMENT){
-  const block=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${name}.json`));
+  const block=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/blocks/${name}.json`));
   assert.equal(block['minecraft:block'].description.identifier,`hakkai:${name}`);
   assert.ok(reached.has(`hakkai:${name}`));
  }
@@ -49,10 +49,10 @@ test('unknown ingredients, station or formats fail closed',()=>{
  assert.throws(()=>loadEquipmentRecipes(['crusher'],()=>JSON.stringify({'minecraft:recipe_shaped':sample})),/type/);
 });
 test('generated audit remains in sync with recipe and production definitions',()=>{
- assert.equal(fs.readFileSync('工業設備の依存関係検査.md','utf8'),report(rules,routes).text);
+ assert.equal(fs.readFileSync('docs/hakkai/工業設備の依存関係検査.md','utf8'),report(rules,routes).text);
 });
 test('new recipes in covered equipment families are not silently omitted',()=>{
  const family=/^(?:crusher|washer|press|saw|compressor|mill|kiln|mixer|assembler|miner|sorter|shaft|clutch|gear_(?:up|down)(?:_.*)?|wind_rotor|water_wheel|conveyor|factory_pipe(?:_.*)?|filter_router|farm_(?:planter|harvester|fertilizer)|item_(?:duct|extractor(?:_.*)?)|fluid_(?:pipe|tank|basin|loader|pump(?:_.*)?)|gantry(?:_.*)?|bearing)$/;
- const all=fs.readdirSync('Hakkai_v7.1.0/BehaviorPack/recipes').filter(x=>x.endsWith('.json')).map(x=>x.slice(0,-5)).filter(x=>family.test(x)).sort();
+ const all=fs.readdirSync('addons/hakkai/BehaviorPack/recipes').filter(x=>x.endsWith('.json')).map(x=>x.slice(0,-5)).filter(x=>family.test(x)).sort();
  assert.deepEqual([...EQUIPMENT].sort(),all);
 });

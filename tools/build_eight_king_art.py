@@ -91,7 +91,7 @@ def material(mat):
 
 def build():
  out=bake('eclipse_colossus','',design(),paint,material)
- geo=ROOT/'Hakkai_v7.1.0/ResourcePack/models/entity/eclipse_colossus.geo.json'
+ geo=ROOT/'addons/hakkai/ResourcePack/models/entity/eclipse_colossus.geo.json'
  obj=json.loads(out[geo]);obj['minecraft:geometry'][0]['description'].update(visible_bounds_width=5,visible_bounds_height=5,visible_bounds_offset=[0,1.4,0])
  out[geo]=(json.dumps(obj,ensure_ascii=False,indent=2)+'\n').encode();return out
 

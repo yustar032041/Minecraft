@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupMoonBamboo,isMoonlitNight} from '../Hakkai_v7.1.0/BehaviorPack/scripts/moon_bamboo.js';
+import {setupMoonBamboo,isMoonlitNight} from '../addons/hakkai/BehaviorPack/scripts/moon_bamboo.js';
 import {GameMode} from '@minecraft/server';
 let now=30000,time=14000,phase=0,grove=true,roll=0,spawnFail=false,propertyFail=false;const drops=[],fx=[],props=new Map(),errors=[];
 const dimension={id:'hakkai:realm_7',spawnItem:(item,at)=>{if(spawnFail)throw Error('spawn unavailable');drops.push([item,at]);},spawnParticle:(id,at)=>fx.push([id,at])};
@@ -21,7 +21,7 @@ propertyFail=true;no('no cooldown storage');propertyFail=false;spawnFail=true;no
 assert.equal(moon.onBreak(event),true);assert.equal(drops.length,1);assert.equal(drops[0][0].typeId,'hakkai:fushi_totem');assert.deepEqual(drops[0][1],{x:1.5,y:90.5,z:-2.5});assert.equal(fx.length,1);
 no('cooldown');now+=23999;no('cooldown before expiry');now++;assert.equal(moon.onBreak(event),true);assert.equal(drops.length,2);
 now-=50000;no('time rewind does not create free rewards');
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(source.includes("safeSub('world','after','playerBreakBlock',e=>moonBamboo.onBreak(e))"));
 assert.ok(source.includes('seededWorlds?.isGenerated(7,at)&&seededWorlds?.isMoonGrove(at)'));
 console.log('Moon bamboo: area, moon/time, survival, chance, saved cooldown and failed spawn rollback (mocked)');

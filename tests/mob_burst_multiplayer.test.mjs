@@ -1,7 +1,7 @@
 // Multiplayer/geometry simulation; no claim about live client synchronization.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {BURST_DESIGNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_burst_wave.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {BURST_DESIGNS} from '../addons/hakkai/BehaviorPack/scripts/mob_burst_wave.js';
 import {fixture} from './mob_burst_fixture.mjs';
 const bursts=mobContentList.filter(p=>p.temper==='hostile'&&p.talent==='burst');
 function point(shape,r){const a=shape==='side'?Math.PI/2:shape==='diagonal'?Math.PI/4:0;return {x:r*Math.cos(a),z:r*Math.sin(a)};}

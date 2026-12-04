@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {setupFushiTotem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_totem.js';
+import {setupFushiTotem} from '../addons/hakkai/BehaviorPack/scripts/combat_totem.js';
 function fixture(hand){
  const mk=()=>({typeId:'hakkai:fushi_totem',tag:'original',clone(){return {...this}}});
  let held=mk(),writes=0,mode='throw-on-first';const queue=[],damage=[],reports=[],effects=[];

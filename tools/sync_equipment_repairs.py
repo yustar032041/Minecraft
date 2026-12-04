@@ -7,7 +7,7 @@ not proof that a particular Bedrock client will allow a given anvil operation.
 """
 import argparse,json,math,re
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';ITEMS=BP/'items'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';ITEMS=BP/'items'
 
 def repair_material(ident):
     m=re.fullmatch(r'gear_(\d{3})',ident)

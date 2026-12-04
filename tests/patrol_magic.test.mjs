@@ -1,7 +1,7 @@
 // Simulated tick/ray behavior, not Bedrock collision or multiplayer QA.
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {EntityDamageCause,Difficulty} from '@minecraft/server';
-import {patrolMagicHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/patrol_magic.js';
+import {patrolMagicHit} from '../addons/hakkai/BehaviorPack/scripts/patrol_magic.js';
 let counter=0;
 function fixture({result=true,damageThrows=false,effectThrows=false,animationThrows=false,particleThrows=false}={}){
  let wall=Infinity,loaded=true,others=[];const damage=[],effects=[],animations=[],particles=[],queue=[];

@@ -1,7 +1,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'addons/hakkai/ResourcePack'
 NAMES=('war_pistol','war_shotgun','war_rifle','war_machine_gun','war_cannon','war_sniper')
 def test_gun_models_use_distinct_high_resolution_materials():
  seen=set()

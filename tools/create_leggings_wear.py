@@ -8,7 +8,7 @@ Run after create_ultimate_armor.py and create_series_armor.py. Requires Pillow.
 from pathlib import Path
 import json
 from PIL import Image
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 eq=root/'textures/hakkai/equipment';attach=root/'attachables'
 
 def update(name,chest):

@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 function fixture(){
  let tick=0;const hits=[],messages=[];let evading=false,parrying=false;
  const d={id:'realm',getEntities:()=>[boss],getPlayers:()=>players,spawnParticle:()=>{}};
@@ -16,7 +16,7 @@ function fixture(){
  return {p,boss,players,messages,hits,make,go,setEvading:v=>evading=v,setParrying:v=>parrying=v};
 }
 test('native unannounced melee removed and proximity strike has 2 second warning',()=>{
- const c=JSON.parse(readFileSync(new URL('../Hakkai_v7.1.0/BehaviorPack/entities/eclipse_colossus.json',import.meta.url)))['minecraft:entity'].components;
+ const c=JSON.parse(readFileSync(new URL('../addons/hakkai/BehaviorPack/entities/eclipse_colossus.json',import.meta.url)))['minecraft:entity'].components;
  assert.equal(c['minecraft:attack'],undefined);assert.equal(c['minecraft:behavior.melee_attack'],undefined);assert.ok(c['minecraft:behavior.move_towards_target']);
  const f=fixture();assert.ok(f.messages.some(([t,,m])=>t===190&&m.includes('近接攻撃')&&m.includes('2秒後')));
  f.go(220);assert.deepEqual(f.hits,[]);f.go(230);assert.deepEqual(f.hits,[[230,'p',9]]);

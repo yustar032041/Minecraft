@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 from render_extra_item_icons import recolor, REALM_ATTRS
 from import_item_art import save_with_maps
-ROOT=Path(__file__).resolve().parents[1];bp=ROOT/'Hakkai_v7.1.0/BehaviorPack';rp=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];bp=ROOT/'addons/hakkai/BehaviorPack';rp=ROOT/'addons/hakkai/ResourcePack'
 def write(path,data):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
 atlas_path=rp/'textures/item_texture.json';atlas=json.loads(atlas_path.read_text())
 progress_path=ROOT/'texture_progress.json';progress=json.loads(progress_path.read_text())

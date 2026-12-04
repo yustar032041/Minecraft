@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 from preview_mob_geometry import collect,render
 from preview_mob_pose import posed
-ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'Hakkai_v7.1.0/ResourcePack';OUT=ROOT/'art_sources/guardian_previews'
+ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'addons/hakkai/ResourcePack';OUT=ROOT/'art_sources/guardian_previews'
 def png(im):
  b=io.BytesIO();im.save(b,format='PNG');return b.getvalue()
 def build():

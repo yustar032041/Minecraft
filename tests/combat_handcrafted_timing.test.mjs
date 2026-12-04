@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {setupHandcraftedTiming} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js';
 const g=catalog.find(x=>x.id==='gear_016');
 function fixture(){
  const jobs=[],state={s:10,m:10},system={runTimeout:(fn,delay)=>jobs.push({fn,delay})};let held='hakkai:gear_016',mode='survival',hp=20;

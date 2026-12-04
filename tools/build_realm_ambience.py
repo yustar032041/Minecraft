@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/ResourcePack/fogs'
+ROOT = Path(__file__).resolve().parents[1] / 'addons/hakkai/ResourcePack/fogs'
 # Each column is intentionally realm-specific; these are distance fog colors,
 # not a replacement for the sky, directional light or block textures.
 COLORS = [

@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {openVillageRelief,assessReliefVillager,inspectReliefVillagers,reliefCandidates} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief.js';
-import {openReliefTriage,reliefTriageText} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief_triage.js';
+import {openVillageRelief,assessReliefVillager,inspectReliefVillagers,reliefCandidates} from '../addons/hakkai/BehaviorPack/scripts/village_relief.js';
+import {openReliefTriage,reliefTriageText} from '../addons/hakkai/BehaviorPack/scripts/village_relief_triage.js';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function fixture(){
  const props=new Map(),pages=[],notices=[],reports=[];let entities=[],busy=false,loaded=true,near=true,answers=[],formHook=()=>{},saveHook=()=>{},fail='',day=5;
@@ -58,7 +58,7 @@ test('pending uncaptured and newly generated villagers do not receive the paid e
 test('incomplete or corrupted food and battle records fail closed without writes',async()=>{
  for(const food of [undefined,-1,10,1.5,NaN]){const f=fixture(),v=f.add('v');f.save({...f.t.data,warFood:food});const before=f.raw();f.answers([0]);await f.run();assert.equal(f.raw(),before);assert.equal(v.applied.length,0);}
 });
-test('entry point exposes relief through the war menu',()=>{const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===16\)return openVillageRelief/);assert.match(main,/戦後の村人救護/);});
+test('entry point exposes relief through the war menu',()=>{const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===16\)return openVillageRelief/);assert.match(main,/戦後の村人救護/);});
 test('concurrent confirmations from the same ledger charge only once',async()=>{
  const f=fixture(),v=f.add('v');let release;const gate=new Promise(resolve=>{release=resolve});let shown=0;
  f.ctx.form=async()=>{shown++;await gate;return 0};const a=f.run(),b=f.run();assert.equal(shown,2);release();await Promise.all([a,b]);assert.equal(f.t.data.warFood,1);assert.equal(v.applied.length,1);
@@ -116,11 +116,11 @@ test('triage failure to assess combat or nearby monsters is explicitly uncertain
  const f=fixture();f.add('v');const base=f.d.getEntities;f.d.getEntities=o=>{if(o.families?.includes('monster')&&o.maxDistance===28)throw Error('threat');return base(o)};f.ctx.busy=()=>{throw Error('busy')};f.answers([1]);await triage(f);assert.match(f.pages.at(-1).body,/戦闘または戦争処理中/);assert.match(f.pages.at(-1).body,/敵を確認できません/);assert.equal(f.reports.length,2);
 });
 test('triage button uses original town and delegates only to existing consent-based relief',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>19,openReliefTriage:async(p,t,ctx)=>{assert.equal(t,f.t);await ctx.openRelief(p,t)},openVillageRelief:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>19,openReliefTriage:async(p,t,ctx)=>{assert.equal(t,f.t);await ctx.openRelief(p,t)},openVillageRelief:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
 });
 test('enemy appearing after triage cannot bypass actual relief safety checks',async()=>{
  const f=fixture(),v=f.add('v');f.answers([0]);f.formHook(()=>f.add('z',{family:'monster',type:'minecraft:zombie',x:5}));await triage(f,()=>f.run());assert.equal(f.t.data.warFood,2);assert.equal(v.applied.length,0);assert.match(f.notices.at(-1),/魔物/);
 });
 test('dashboard shortcut opens triage with the same player and bell',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>18,recoveryBuild:{inspect:()=>({state:'missing'})},openRecoveryDashboard:async(p,t,ctx)=>ctx.open(6,p,t),openReliefTriage:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];const code=src.slice(src.indexOf('function reliefTriageMenu('),src.indexOf('async function townMenu('));const c={world:f.ctx.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist,refreshTown:()=>true,form:async()=>18,recoveryBuild:{inspect:()=>({state:'missing'})},openRecoveryDashboard:async(p,t,ctx)=>ctx.open(6,p,t),openReliefTriage:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
 });

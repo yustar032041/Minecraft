@@ -2,9 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {WAR_FACTIONS,warPlan} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
-import {defensePreparationPreview,showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_preparation.js';
-import {villageTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_transaction.js';
+import {WAR_FACTIONS,warPlan} from '../addons/hakkai/BehaviorPack/scripts/village_war.js';
+import {defensePreparationPreview,showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from '../addons/hakkai/BehaviorPack/scripts/village_defense_preparation.js';
+import {villageTransaction} from '../addons/hakkai/BehaviorPack/scripts/village_transaction.js';
 
 function fixture(data={goods:50,warFort:0,warFood:0,warWins:0}){
  const props=new Map(),forms=[],notes=[],reports=[],blocks=new Map();let busy=false,loaded=true,answers=[],after=()=>{},onWrite=()=>{},saveFailure='';
@@ -58,11 +58,11 @@ test('repair survey classifies only current candidates without modifying terrain
  const f=fixture(),entries=[{x:2,y:80,z:0,type:'minecraft:oak_planks'},{x:3,y:80,z:0,type:'minecraft:oak_planks'},{x:4,y:80,z:0,type:'minecraft:stone_bricks'}];f.war.damageList=()=>entries;f.blocks.set('3,80,0',{isAir:false});const load=f.town.d.isChunkLoaded;f.town.d.isChunkLoaded=p=>p.x===4?false:load(p);await showDefenseDamageSurvey(f.p,f.town,f.ctx);assert.equal(f.forms.length,1);assert.match(f.forms[0].body,/空き 1｜埋まり 1｜未読込・不明 1/);assert.match(f.forms[0].body,/oak_planks：2/);assert.match(f.forms[0].body,/建物全体は調査しません/);assert.equal(f.props.size,0);assert.equal(f.amount(),64);
 });
 test('all entry points are exposed after existing stable menu choices',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const text of ['if(choice===10)return showDefensePlanning','if(choice===11)return prepareDefenseBatch','if(choice===12)return showDefenseDamageSurvey'])assert.ok(src.includes(text),text);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const text of ['if(choice===10)return showDefensePlanning','if(choice===11)return prepareDefenseBatch','if(choice===12)return showDefenseDamageSurvey'])assert.ok(src.includes(text),text);
 });
 
 test('the real village war menu routes all three new actions without changing old indexes',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
  for(const [choice,name] of [[10,'planning'],[11,'batch'],[12,'survey'],[13,'recovery']]){
   const f=fixture(),calls=[];const c={world:f.world,townRecord:f.ctx.townRecord,villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0},form:async()=>choice,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>false,space:()=>f.container,showDefensePlanning:()=>calls.push('planning'),prepareDefenseBatch:()=>calls.push('batch'),showDefenseDamageSurvey:()=>calls.push('survey'),restoreDefenseBatch:()=>calls.push('recovery')};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.town);assert.deepEqual(calls,[name]);
  }
@@ -75,7 +75,7 @@ test('survey aborts on changed record during inspection and treats block API err
 });
 
 test('the original one-step defense donation also rechecks state after inventory writes',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
  for(const why of ['ok','ledger','position','combat','identity']){const f=fixture();let granted=false,accepted;const ctx={world:f.world,townRecord:f.ctx.townRecord,villageWar:{recover:()=>true,status:()=>undefined,active:()=>why==='combat'&&granted,damageCount:()=>0},form:async()=>1,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:(_p,_t,_cost,_product,_next,_updates,{verify})=>{granted=true;if(why==='ledger')f.props.set('hakkai:'+f.town.key,'changed');if(why==='position')f.p.location.x=30;if(why==='identity')f.p.id='other';accepted=verify();return accepted}};vm.createContext(ctx);vm.runInContext(code,ctx);await ctx.townWarMenu(f.p,f.town);assert.ok(granted);assert.equal(accepted,why==='ok',why);
  }
 });

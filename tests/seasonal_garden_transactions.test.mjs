@@ -1,9 +1,9 @@
 // Production custom-component callback with actual transaction planner.
 // Native event order, block loading and client behavior require Bedrock tests.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {inventoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-import {seasonalPlants} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {inventoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+import {seasonalPlants} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class Item{constructor(typeId,amount=1,tag=''){Object.assign(this,{typeId,amount,tag,maxAmount:64})}clone(){return new Item(this.typeId,this.amount,this.tag)}isStackableWith(x){return this.typeId===x.typeId&&this.tag===x.tag}}
 class Inventory{constructor(items){this.items=items;this.size=items.length;this.writes=0}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone();if(++this.writes===this.failAt){this.failAt=0;throw Error('slot mutated then failed')}}}
 const perm=age=>({getState:()=>age,withState:(_k,n)=>perm(n)});
@@ -48,5 +48,5 @@ test('natural random growth remains independent and requires farmland',()=>{
  const f=setup('spring_tulip',0);f.handler.onRandomTick({block:f.b});assert.equal(f.b.permutation.getState(),1);f.b.floor='minecraft:dirt';f.handler.onRandomTick({block:f.b});assert.equal(f.b.permutation.getState(),1);
 });
 test('five real blocks and output item definitions retain the custom component',()=>{
- for(const plant of seasonalPlants){const block=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${plant.id}.json`))['minecraft:block'];const item=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/items/${plant.id}_produce.json`))['minecraft:item'];assert.ok(block.components['hakkai:field_crop']);assert.equal(item.description.identifier,'hakkai:'+plant.id+'_produce');}
+ for(const plant of seasonalPlants){const block=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/blocks/${plant.id}.json`))['minecraft:block'];const item=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/items/${plant.id}_produce.json`))['minecraft:item'];assert.ok(block.components['hakkai:field_crop']);assert.equal(item.description.identifier,'hakkai:'+plant.id+'_produce');}
 });

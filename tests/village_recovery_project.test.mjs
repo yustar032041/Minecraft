@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {openRecoveryProject,readRecoveryProject,RECOVERY_PROJECTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_project.js';
-import {villageTier} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js';
+import {openRecoveryProject,readRecoveryProject,RECOVERY_PROJECTS} from '../addons/hakkai/BehaviorPack/scripts/village_recovery_project.js';
+import {villageTier} from '../addons/hakkai/BehaviorPack/scripts/village_life.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 
 class Item{constructor(typeId,amount){this.typeId=typeId;this.amount=amount}clone(){return new Item(this.typeId,this.amount)}isStackableWith(other){return this.typeId===other.typeId}}
 function fixture(initial={goods:50,warLast:{id:1,outcome:'victory'}}){
@@ -56,7 +57,7 @@ test('inventory callbacks recheck ledger, player, war and day before saving, nev
 test('writes that fail after mutation are restored, while conflicting later village data is not overwritten',async()=>{
  for(const why of ['before','after','later','move']){const f=fixture();await start(f);const before=structuredClone(f.t.data);if(why==='before'||why==='after')f.fail(why);if(why==='later')f.onSave(()=>{f.onSave(()=>{});f.props.set('hakkai:'+f.t.key,JSON.stringify({...f.t.data,goods:41}));});if(why==='move')f.onSave(()=>{f.onSave(()=>{});f.p.dimension={id:'other'};});await contribute(f,f.p,0);assert.equal(f.p.inv.items[0].amount,why==='later'?12:16,why);if(why==='later')assert.equal(JSON.parse(f.props.get('hakkai:'+f.t.key)).goods,41);else assert.deepEqual(f.t.data,before,why);assert.ok(f.reports.length,why);}
 });
-test('new UI routes exist without shifting previous village-life or war indexes',()=>{const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(src,/if\(ix===7\)return openRecoveryProject/);assert.match(src,/if\(choice===14\)return openRecoveryProject/);assert.match(src,/if\(choice===13\)return restoreDefenseBatch/);});
+test('new UI routes exist without shifting previous village-life or war indexes',()=>{const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(src,/if\(ix===7\)return openRecoveryProject/);assert.match(src,/if\(choice===14\)return openRecoveryProject/);assert.match(src,/if\(choice===13\)return restoreDefenseBatch/);});
 
 test('donations may draw from multiple stacks, and altered slots are not blindly overwritten',async()=>{
  const f=fixture();await start(f);f.p.inv.items[0]=new Item('minecraft:oak_planks',2);f.p.inv.items.push(new Item('minecraft:oak_planks',2));await contribute(f,f.p,0);assert.equal(f.p.inv.items[0],undefined);assert.equal(f.p.inv.items.at(-1),undefined);assert.equal(progress(f).counts[0],4);
@@ -70,9 +71,9 @@ test('starting failures and invalid or creative players do not spend materials o
  for(const why of ['before','after','creative','spectator','bad']){const f=fixture(why==='bad'?{goods:10,warLast:{id:1,outcome:'victory'},lifeRecoveryProject:'bad'}:undefined);if(why==='before'||why==='after')f.fail(why);if(why==='creative')f.p.getGameMode=()=>GameMode.Creative;if(why==='spectator')f.p.getGameMode=()=>GameMode.Spectator;const before=f.p.inv.items.map(x=>x?.amount);await start(f);assert.deepEqual(f.p.inv.items.map(x=>x?.amount),before,why);if(why==='after')assert.equal(progress(f).state,'active','ambiguous start is not automatically undone');else if(why!=='bad')assert.equal(progress(f),undefined);assert.ok(!f.notices.some(x=>x.includes('開始しました')),why);}
 });
 test('actual village-life and war menu handlers open the same shared project',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- {const f=fixture(),calls=[];const code=src.slice(src.indexOf('async function villageLifeMenu('),src.indexOf('async function villageRepairMenu('));const c={world:f.world,villageWar:f.war,townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,space:f.ctx.space,seasonDay:f.ctx.seasonDay,notice:()=>{},report:()=>{},lifeNear:()=>true,lifeRealm:()=>0,lifeBuildings:()=>0,villageTier:()=>({name:'村',structures:0,points:0}),seasonAt:()=>({year:1,name:'春',dayInSeason:1}),festivalAt:()=>({title:'祭り',open:false}),requestStatus:()=>({}),form:async()=>7,openRecoveryProject:(_p,t)=>calls.push(t)};vm.createContext(c);vm.runInContext(code,c);await c.villageLifeMenu(f.p,f.t);assert.equal(calls[0],f.t);}
- {const f=fixture(),calls=[];f.d.getBlock=()=>({typeId:'minecraft:bell'});const code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));const c={world:f.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,space:f.ctx.space,seasonDay:f.ctx.seasonDay,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,form:async()=>14,openRecoveryProject:(_p,t)=>calls.push(t)};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls[0],f.t);}
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ {const f=fixture(),calls=[];const code=src.slice(src.indexOf('async function villageLifeMenu('),src.indexOf('async function villageRepairMenu('));const c={world:f.world,villageWar:f.war,townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,space:f.ctx.space,seasonDay:f.ctx.seasonDay,notice:()=>{},report:()=>{},lifeNear:()=>true,lifeRealm:()=>0,lifeBuildings:()=>0,villageTier:()=>({name:'村',structures:0,points:0}),seasonAt:()=>({year:1,name:'春',dayInSeason:1}),festivalAt:()=>({title:'祭り',open:false}),requestStatus:()=>({}),form:async()=>7,openRecoveryProject:(_p,t)=>calls.push(t)};vm.createContext(withEditionDefaults(c));vm.runInContext(code,c);await c.villageLifeMenu(f.p,f.t);assert.equal(calls[0],f.t);}
+ {const f=fixture(),calls=[];f.d.getBlock=()=>({typeId:'minecraft:bell'});const code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));const c={world:f.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,space:f.ctx.space,seasonDay:f.ctx.seasonDay,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,form:async()=>14,openRecoveryProject:(_p,t)=>calls.push(t)};vm.createContext(withEditionDefaults(c));vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls[0],f.t);}
 });
 
 test('a multi-slot inventory failure restores already-consumed slots without recording progress',async()=>{
@@ -126,10 +127,10 @@ test('simultaneous mixed set confirmations spend exactly one contributor against
 });
 test('malformed multi-item helper requests fail closed before writing slots or ledger',async()=>{
  // Direct malformed requests must not write any slot or ledger.
- const {donateRecoveryMaterials}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_project.js');
+ const {donateRecoveryMaterials}=await import('../addons/hakkai/BehaviorPack/scripts/village_recovery_project.js');
  for(const items of [[],[{id:'a',count:0}],[{id:'a',count:2},{id:'a',count:2}],Array.from({length:4},(_,i)=>({id:`a${i}`,count:1}))]){const f=fixture(),data=structuredClone(f.t.data),c={data,key:f.t.key,raw:undefined},before=f.p.inv.items.map(x=>x?.amount),r=donateRecoveryMaterials({container:f.p.inv,items,c,world:f.world,t:f.t,townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,next:data,verify:()=>true,afterSave:()=>true});assert.equal(r,'error');assert.deepEqual(f.p.inv.items.map(x=>x?.amount),before);assert.deepEqual(f.t.data,data);}
 });
 test('the original item/count transaction entry remains compatible',async()=>{
- const {donateRecoveryMaterials}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_project.js'),f=fixture(),c={data:structuredClone(f.t.data),key:f.t.key,raw:undefined},next={...f.t.data,goods:51};
+ const {donateRecoveryMaterials}=await import('../addons/hakkai/BehaviorPack/scripts/village_recovery_project.js'),f=fixture(),c={data:structuredClone(f.t.data),key:f.t.key,raw:undefined},next={...f.t.data,goods:51};
  const r=donateRecoveryMaterials({container:f.p.inv,item:'minecraft:bread',count:2,c,world:f.world,t:f.t,townRecord:f.ctx.townRecord,townSave:f.ctx.townSave,next,verify:()=>true,afterSave:()=>true});assert.equal(r,'ok');assert.equal(f.p.inv.items[2].amount,6);assert.equal(f.t.data.goods,51);
 });

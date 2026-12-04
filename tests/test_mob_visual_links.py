@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 NAMES = ([f'foe_{r}_{i}' for r in range(8) for i in range(12)]
          + [f'wild_{r}_{i}' for r in range(8) for i in range(3)]
          + [f'guardian_{i}' for i in range(8)]

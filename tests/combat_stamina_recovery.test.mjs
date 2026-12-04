@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const start=source.indexOf('     if(isCreative(p)){s.s=max;s.m=max;}else{',source.indexOf('const guarding=shieldStance'));
 const end=source.indexOf('\n     // The trial arena',start);
 assert.ok(start>=0&&end>start);

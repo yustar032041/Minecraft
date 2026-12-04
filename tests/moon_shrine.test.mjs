@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {placeMoonShrine} from '../Hakkai_v7.1.0/BehaviorPack/scripts/moon_shrine.js';
+import {placeMoonShrine} from '../addons/hakkai/BehaviorPack/scripts/moon_shrine.js';
 function fixture(){
  const blocks=new Map(),writes=[],spawns=[],errors=[];let player=false,existing=false,loaded=true,failed=false;
  const key=p=>`${p.x},${p.y},${p.z}`;

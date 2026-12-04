@@ -2,7 +2,7 @@
 import hashlib,json
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';rp=root/'ResourcePack';bp=root/'BehaviorPack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';rp=root/'ResourcePack';bp=root/'BehaviorPack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 e=load(bp/'entities/time_warden.json')['minecraft:entity'];props=e['description']['properties']
 assert props['hakkai:form']=={'type':'int','range':[0,4],'default':0,'client_sync':True}

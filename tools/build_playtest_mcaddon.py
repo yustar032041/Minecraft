@@ -9,7 +9,7 @@ import argparse,copy,hashlib,io,json,shutil,tempfile,uuid,zipfile
 from pathlib import Path
 from sync_crafting_unlocks import run as check_crafting_unlocks
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'Hakkai_v7.1.0'
+SOURCE=ROOT/'addons/hakkai'
 PACKS=('BehaviorPack','ResourcePack')
 VERSION=[0,1,0]
 

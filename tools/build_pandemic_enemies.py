@@ -11,8 +11,8 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-BP = ROOT / 'Hakkai_v7.1.0/BehaviorPack'
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+BP = ROOT / 'addons/hakkai/BehaviorPack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 ART = ROOT / 'art_sources/pandemic'
 SPECS = {
     'plague_revenant': dict(head=[428, 110, 590, 338], body=[375, 415, 650, 665], arm_l=[145, 570, 220, 840], arm_r=[805, 570, 880, 840], leg_l=[265, 1080, 370, 1370], leg_r=[655, 1080, 760, 1370], detail=[190, 320, 300, 500], width=8, arm=3.5, speed=.19, attack=3, shape='shoulders'),

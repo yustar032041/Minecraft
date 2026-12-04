@@ -1,7 +1,7 @@
 """Static linkage checks; these do not simulate Bedrock block ticks or crafting."""
 import json
 from pathlib import Path
-root = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0'
+root = Path(__file__).resolve().parents[1] / 'addons/hakkai'
 bp, rp = root / 'BehaviorPack', root / 'ResourcePack'
 atlas = json.loads((rp / 'textures/terrain_texture.json').read_text())['texture_data']
 for role, ingredient in [('guide','compass'),('healer','golden_apple'),('artisan','chest'),('guard','shield'),('builder','iron_ingot')]:

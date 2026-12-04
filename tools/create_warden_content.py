@@ -4,7 +4,7 @@ from mob_experience import experience_reward
 import json
 from pathlib import Path
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def write(path,obj):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 for name in ('fushi_totem','warden_sigil','warden_core'):
  components={'minecraft:display_name':{'value':f'item.hakkai:{name}.name'},'minecraft:icon':f'hakkai_{name}','minecraft:max_stack_size':1 if name!='warden_core' else 64,'minecraft:glint':True}

@@ -9,7 +9,7 @@ Legacy factory generators must run before this script, not after it.
 import argparse,hashlib,io,json,math,random
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';RP=ROOT/'addons/hakkai/ResourcePack'
 NAMES=('shaft','wind_rotor','water_wheel','gear_up','gear_down','gear_up_z','gear_down_z','gear_up_y','gear_down_y','clutch','crusher','saw','press','washer','mixer','assembler','fluid_basin','farm_harvester','farm_fertilizer','farm_planter')
 PALETTES=((138,105,67),(214,195,153),(54,112,134),(189,137,63),(110,141,154),(195,148,71),(109,143,165),(185,130,80),(113,137,144),(186,109,62),(117,118,121),(158,156,144),(159,102,100),(56,135,163),(127,152,151),(168,117,76),(60,149,142),(176,135,72),(83,145,105),(167,118,64))
 

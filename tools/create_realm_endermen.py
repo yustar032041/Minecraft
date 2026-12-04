@@ -8,7 +8,7 @@ from mob_experience import experience_reward
 import json, math, random, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 bp=root/'BehaviorPack';rp=root/'ResourcePack'
 # Legacy generator overwrites client definitions and original 512px images.
 # Guard the individual traveler overhaul unless explicitly requested.

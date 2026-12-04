@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-RECIPES = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/BehaviorPack/recipes'
+RECIPES = Path(__file__).resolve().parents[1] / 'addons/hakkai/BehaviorPack/recipes'
 TYPES = ('minecraft:recipe_shaped', 'minecraft:recipe_shapeless')
 UNLOCK = [{'context': 'AlwaysUnlocked'}]
 

@@ -2,7 +2,7 @@
 """Build brief moving-shot particles from existing approved sprite assets."""
 import argparse,json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/particles'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/particles'
 p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');args=p.parse_args()
 for color in ('impact','spore','frost','spark','shadow','sand','wind','time'):
  obj=json.loads((root/f'mob_{color}.json').read_text())

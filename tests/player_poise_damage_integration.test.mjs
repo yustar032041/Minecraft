@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
-import {setupPlayerPoise,PLAYER_POISE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/player_poise.js';
-import {setHint,peekHint,hasTrait,clearHints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_hints.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {setupPlayerPoise,PLAYER_POISE} from '../addons/hakkai/BehaviorPack/scripts/player_poise.js';
+import {setHint,peekHint,hasTrait,clearHints} from '../addons/hakkai/BehaviorPack/scripts/combat_hints.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
 function harness(extra={}){
  let handler;const queue=[],s={s:50};

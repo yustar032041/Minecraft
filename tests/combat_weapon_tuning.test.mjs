@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {WEAPON_TUNING,tuneStage,tuneArt,tuneTraits,weaponBaseDamage,actionStageCost,weaponImpact,weaponDetailLines,KIND_DAMAGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
-import {artMove,artCooldown,weaponArtLines,ARTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_arts.js';
-import {TRAITS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {WEAPON_TUNING,tuneStage,tuneArt,tuneTraits,weaponBaseDamage,actionStageCost,weaponImpact,weaponDetailLines,KIND_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {artMove,artCooldown,weaponArtLines,ARTS} from '../addons/hakkai/BehaviorPack/scripts/combat_arts.js';
+import {TRAITS} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
 
 const MELEE=['剣','斧','ハンマー','槍','扇'];
 const melee=catalog.filter(g=>MELEE.includes(g.kind)&&authoredMove(g,1));
@@ -116,9 +116,9 @@ test('装備の詳細に性能表と武器技が出る',()=>{
 
 test('戦闘処理に調整がつながっている',async()=>{
  const fs=await import('node:fs');
- const src=fs.readFileSync(new URL('../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js',import.meta.url),'utf8');
+ const src=fs.readFileSync(new URL('../addons/hakkai/BehaviorPack/scripts/combat_action.js',import.meta.url),'utf8');
  for(const w of ['tuneStage(g,stage,authoredMove(g,stage))','tuneTraits(g,stage,','actionStageCost(g,stage)','weaponImpact(g)','weaponBaseDamage(g)'])assert.ok(src.includes(w),w);
- const main=fs.readFileSync(new URL('../Hakkai_v7.1.0/BehaviorPack/scripts/main.js',import.meta.url),'utf8');
+ const main=fs.readFileSync(new URL('../addons/hakkai/BehaviorPack/scripts/main.js',import.meta.url),'utf8');
  assert.ok(main.includes('weaponDetailLines')&&main.includes('weaponArtLines'));
 });
 

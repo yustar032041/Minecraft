@@ -24,7 +24,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
-RP = ROOT / 'Hakkai_v7.1.0/ResourcePack'
+RP = ROOT / 'addons/hakkai/ResourcePack'
 NAMES = ['war_pistol', 'war_shotgun', 'war_rifle', 'war_machine_gun', 'war_cannon', 'war_sniper']
 # Reload ticks mirror WAR_GUNS in war_firearms.js (checked by tests).
 RELOAD = {'war_pistol': 30, 'war_shotgun': 40, 'war_rifle': 40, 'war_machine_gun': 55, 'war_cannon': 60, 'war_sniper': 50}

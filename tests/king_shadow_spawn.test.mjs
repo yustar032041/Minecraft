@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {KING_SHADOW_SUMMONS,findKingShadowSpawn} from '../Hakkai_v7.1.0/BehaviorPack/scripts/king_summon_positions.js';
+import {KING_SHADOW_SUMMONS,findKingShadowSpawn} from '../addons/hakkai/BehaviorPack/scripts/king_summon_positions.js';
 const aim={x:.5,y:80,z:.5},angle=0;
 for(const shape of KING_SHADOW_SUMMONS){
- const e=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/${shape.type}.json`))['minecraft:entity'];
+ const e=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/${shape.type}.json`))['minecraft:entity'];
  assert.deepEqual(e.components['minecraft:collision_box'],{width:shape.width,height:shape.height},`${shape.type} spawn clearance matches collision`);
  const calls=[],safe={isChunkLoaded:()=>true,getEntities:()=>[],getBlock:p=>{calls.push(p);return p.y===79?{isAir:false,isLiquid:false,isWaterlogged:false,typeId:'minecraft:stone'}:{isAir:true}},
   getBlockFromRay:origin=>({face:'Up',block:{location:{x:Math.floor(origin.x),y:79,z:Math.floor(origin.z)}},faceLocation:{x:0,y:1,z:0}})};

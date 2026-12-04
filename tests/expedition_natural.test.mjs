@@ -1,5 +1,5 @@
-import assert from 'node:assert/strict';import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {setupExpeditionRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js';
+import assert from 'node:assert/strict';import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {setupExpeditionRecords} from '../addons/hakkai/BehaviorPack/scripts/expedition_records.js';
 const props=new Map(),notices=[],rewards=[];const world={};
 const num=(e,k)=>props.get(`${e.id??'world'}:${k}`)??0,property=(e,k,v)=>props.set(`${e.id??'world'}:${k}`,v);
 const frontierWorlds={siteCoords:(_r,i)=>i===3?[310,25]:[700+i*20,0],isGenerated:()=>true};

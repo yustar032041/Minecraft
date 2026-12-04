@@ -4,8 +4,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {progressReward} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {progressReward} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 class Item {
  constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount;this.maxAmount=/hakkai:gear_\d+$/.test(typeId)?1:64}
  clone(){return new Item(this.typeId,this.amount)}

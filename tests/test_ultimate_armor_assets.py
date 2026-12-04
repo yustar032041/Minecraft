@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 for part,slot,protection in [('helmet','head',11),('chest','chest',20),('leggings','legs',8),('boots','feet',8)]:
  name=f'ult_{part}';item=json.loads((bp/'items'/f'{name}.json').read_text())['minecraft:item'];c=item['components']
  assert item['description']['identifier']==f'hakkai:{name}'

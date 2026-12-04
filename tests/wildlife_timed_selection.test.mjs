@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {wildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {pickTimedRealmWildlife as pick} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_selection.js';
+import {wildlife} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {pickTimedRealmWildlife as pick} from '../addons/hakkai/BehaviorPack/scripts/wildlife_selection.js';
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};}
 test('every realm species is reachable, despite biome favourites',()=>{
  for(let realm=0;realm<8;realm++){

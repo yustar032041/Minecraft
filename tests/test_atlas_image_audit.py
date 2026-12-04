@@ -30,8 +30,8 @@ with TemporaryDirectory() as folder:
     except FileNotFoundError:
         pass
 
-item = atlas_report(ROOT / 'Hakkai_v7.1.0/ResourcePack', 'item_texture.json')
-terrain = atlas_report(ROOT / 'Hakkai_v7.1.0/ResourcePack', 'terrain_texture.json')
+item = atlas_report(ROOT / 'addons/hakkai/ResourcePack', 'item_texture.json')
+terrain = atlas_report(ROOT / 'addons/hakkai/ResourcePack', 'terrain_texture.json')
 assert item['entries'] == 427 and terrain['entries'] == 239
 assert len([image for image in item['images'] if image['above_limit']]) == 24
 assert len([image for image in terrain['images'] if image['above_limit']]) == 54

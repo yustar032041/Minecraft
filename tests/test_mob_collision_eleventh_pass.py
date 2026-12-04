@@ -1,7 +1,7 @@
 """Grassland deer, hunter and crystal: static check, not runtime hit tests."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_0_0':(.53,.84),'foe_0_4':(.53,.65),'foe_0_6':(.78,.55),'wild_0_0':(.53,1.0)}
 for name,(w,h) in boxes.items():
  e=json.loads((bp/f'{name}.json').read_text())['minecraft:entity'];c=e['components']

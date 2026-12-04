@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {setupCombatCharge,RELEASE_WEAPON_KINDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_charge.js';import {GameMode} from '@minecraft/server';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('function completeFocus('),end=src.indexOf('function transfer(b){',start);assert.ok(start>=0&&end>start);
+import {setupCombatCharge,RELEASE_WEAPON_KINDS} from '../addons/hakkai/BehaviorPack/scripts/combat_charge.js';import {GameMode} from '@minecraft/server';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('function completeFocus('),end=src.indexOf('function transfer(b){',start);assert.ok(start>=0&&end>start);
 const callbacks={},stops=[],casts=[],system={currentTick:0,run:fn=>stops.push(fn)},s={useTick:-100},weapon={kind:'剣',id:'s'},shield={kind:'盾',id:'d'},gear=new Map([['s',weapon],['d',shield]]);
 const p={id:'p',isValid:true,isSneaking:true,selectedSlotIndex:0,dimension:{id:'r'},getGameMode:()=>GameMode.Survival};let selectedId='s';
 const cast=(_,g,c)=>casts.push([g.id,c]),selected=()=>({typeId:selectedId}),state=()=>s,combatCharge=setupCombatCharge({system,gear,selected,state,cast});

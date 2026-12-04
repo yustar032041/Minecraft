@@ -1,7 +1,7 @@
 """Static checks for localization encoding and referenced terrain art, not rendering tests."""
 import json
 from pathlib import Path
-root = Path('Hakkai_v7.1.0/ResourcePack')
+root = Path('addons/hakkai/ResourcePack')
 keys = []
 for language in ('ja_JP', 'en_US'):
     raw = (root / 'texts' / f'{language}.lang').read_bytes()

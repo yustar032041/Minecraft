@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {footworkChoice,setupMobFootwork,FOOTWORK} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_footwork.js';
+import {footworkChoice,setupMobFootwork,FOOTWORK} from '../addons/hakkai/BehaviorPack/scripts/mob_footwork.js';
 
 test('footwork picks back, side and dash steps from range',()=>{
  assert.equal(footworkChoice(1.5,0),'back');assert.equal(footworkChoice(4,0),'side');assert.equal(footworkChoice(9,0),'dash');
@@ -26,7 +26,7 @@ test('footwork waits, respects busy windups and only steps on level supported gr
  assert.equal(blocked.step(w,{...p,dimension:w.dimension},200),undefined,'walls stop the step');
 });
 test('mob system wires footwork outside windups',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/mob_system.js','utf8');
  assert.match(src,/footwork\.step\(entity,player,t,!!\(ms\?\.pending\|\|ms\?\.flight\|\|ms\?\.second\)\)/);
  assert.ok(FOOTWORK.dash.distance>FOOTWORK.side.distance);
 });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {repeatSitePlan,placeRepeatSite,repeatKey,factoryRepeatKey,REPEAT_SITE_IDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
-import {siteBounds,siteIntersects} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {repeatSitePlan,placeRepeatSite,repeatKey,factoryRepeatKey,REPEAT_SITE_IDS} from '../addons/hakkai/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {siteBounds,siteIntersects} from '../addons/hakkai/BehaviorPack/scripts/natural_sites.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {BlockVolume} from '@minecraft/server';
 for(const seed of ['731','another','-88'])for(let realm=0;realm<8;realm++){
@@ -43,7 +43,7 @@ for(const reason of ['generated','skipped','block','player','entity','load-failu
 console.log('Repeat sites: seeded distribution, actual templates, conflicts, per-cell state and safe preflight (mocked)');
 // Exercise the actual viewport scheduler and reservation, not only the planner.
 {
- const {setupSeededWorlds}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js');
+ const {setupSeededWorlds}=await import('../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js');
  const plan=sample,b=siteBounds(plan),marks=new Map(),jobs=[],calls=[];
  const dim={id:`hakkai:realm_${plan.dim}`,isChunkLoaded:at=>at.x>=b.x0&&at.x<=b.x1&&at.z>=b.z0&&at.z<=b.z1,getPlayers:()=>[player]};
  const player={id:'p',dimension:dim,location:{x:b.x0-10,y:88,z:plan.z},sendMessage:()=>{}};

@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 from build_guardian_appearances import face_sizes, fits, paste_with_gutter, bytes_png
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack';BASE=ROOT/'tools/art_templates/mob_baselines/realm_ender.geo.json';MATERIAL=ROOT/'tools/art_templates/traveler_materials';SIZE=1024
+RP=ROOT/'addons/hakkai/ResourcePack';BASE=ROOT/'tools/art_templates/mob_baselines/realm_ender.geo.json';MATERIAL=ROOT/'tools/art_templates/traveler_materials';SIZE=1024
 
 def c(origin,size):return {'origin':origin,'size':size}
 # Individual arrangements rather than automated recolors. Cube positions in

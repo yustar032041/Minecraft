@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
 
 function fixture(){
  const hits=[],messages=[],queries=[],reports=[];const system={currentTick:0};
@@ -26,7 +26,7 @@ function fixture(){
 test('every scripted wildlife profile has the queried entity family',()=>{
  assert.equal(mobContentList.length,120);
  for(const profile of mobContentList){
-  const entity=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/${profile.id}.json`,'utf8'))['minecraft:entity'];
+  const entity=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/${profile.id}.json`,'utf8'))['minecraft:entity'];
   assert.ok(entity.components['minecraft:type_family'].family.includes('hakkai_wildlife'),profile.id);
  }
 });

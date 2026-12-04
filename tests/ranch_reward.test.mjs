@@ -1,10 +1,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {inventoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
+import {inventoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
 // Production after-interact callback and planner; event delivery is mocked.
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return this.typeId===x.typeId}}
 class Inventory{constructor(items){this.items=items;this.size=items.length;this.writes=0}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone();if(++this.writes===this.failAt){this.failAt=0;throw Error('slot mutated')}}}
 function setup(type='sheep'){
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=s.indexOf('const ranchFood='),b=s.indexOf('const nativeMobStrikes=',a);assert.ok(a>0&&b>a);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=s.indexOf('const ranchFood='),b=s.indexOf('const nativeMobStrikes=',a);assert.ok(a>0&&b>a);
  let handler,day=4;const notes=[],reports=[],props=new Map();
  const target={isValid:true,typeId:'minecraft:'+type,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(v===undefined)props.delete(k);else props.set(k,v);if(this.fail){this.fail=false;throw Error('property mutated')}}};
  const player=(items=[undefined])=>({mode:'survival',getGameMode(){return this.mode},inv:new Inventory(items)});

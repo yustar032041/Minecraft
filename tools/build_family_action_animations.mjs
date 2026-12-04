@@ -5,9 +5,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {catalogFamilyMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_families.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-const out='Hakkai_v7.1.0/ResourcePack/animations/action_families.animation.json';
+import {catalogFamilyMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_families.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+const out='addons/hakkai/ResourcePack/animations/action_families.animation.json';
 const assignments={
  '剣:16':['lunge','sweep_r','cross'], '剣:12':['sweep_l','lunge','smash'],
  '剣:8':['lunge','sweep_l','double_thrust'], '剣:4':['lunge','sweep_r','spin'], '剣:0':['lunge','sweep_l','spin'],

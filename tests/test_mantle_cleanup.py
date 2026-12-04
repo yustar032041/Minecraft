@@ -1,6 +1,6 @@
 import json,re
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];pack=root/'Hakkai_v7.1.0';ids=[f'gear_{13+16*i:03}' for i in range(11)]
+root=Path(__file__).resolve().parents[1];pack=root/'addons/hakkai';ids=[f'gear_{13+16*i:03}' for i in range(11)]
 for ident in ids:
  for path in [pack/'BehaviorPack/items'/f'{ident}.json',pack/'BehaviorPack/recipes'/f'{ident}.json',pack/'ResourcePack/attachables'/f'{ident}.json',pack/'ResourcePack/particles'/f'{ident}.json']:
   assert not path.exists(),path

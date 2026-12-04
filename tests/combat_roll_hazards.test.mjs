@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {GameMode} from '@minecraft/server';
 // Stable API-shaped blocks intentionally omit the preview-only isSolid field.
 const air={typeId:'minecraft:air',isAir:true,isLiquid:false,isWaterlogged:false};

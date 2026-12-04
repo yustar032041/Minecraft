@@ -1,6 +1,6 @@
 // Simulation of the actual king cycle; no Bedrock spawning, terrain or rendering.
 import assert from 'node:assert/strict';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture({failMarker=false,full=false,nearby=1,blocked=false,unloaded=false,occupied=false}={}){
  let time=0,floorType='minecraft:stone';const spawns=[],warnings=[],notices=[],searches=[];

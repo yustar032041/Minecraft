@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 test('appearance inventory covers all creatures without claiming visual quality',()=>{
  const out=execFileSync(process.execPath,['--experimental-default-type=module','tools/audit_mob_appearance.mjs','--check'],{encoding:'utf8'});
  assert.match(out,/159 entities; 158 review candidates; 1 protected/);
- const rows=fs.readFileSync('追加MOB見た目の棚卸し.md','utf8').split('\n').filter(s=>s.startsWith('| hakkai:'));
+ const rows=fs.readFileSync('docs/hakkai/追加MOB見た目の棚卸し.md','utf8').split('\n').filter(s=>s.startsWith('| hakkai:'));
  assert.equal(rows.length,159);
  for(let i=0;i<8;i++)assert.match(rows.find(s=>s.startsWith(`| hakkai:king_guardian_${i} |`)),/要現物確認/);
  for(const id of ['hakkai:time_warden'])assert.match(rows.find(s=>s.startsWith(`| ${id} |`)),/管理者（別工程）/);

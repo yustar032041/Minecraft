@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {safeWildlifeEscape} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_escape.js';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {safeWildlifeEscape} from '../addons/hakkai/BehaviorPack/scripts/wildlife_escape.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture(){
  const particles=[],impulses=[],effects=[],floorQueries=[];let mode='clear';

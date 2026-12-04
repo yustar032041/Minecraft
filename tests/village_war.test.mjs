@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,WAR_TACTICS,PANDEMIC_ENEMY_TYPES,CREW_TAG,CREW_ABOARD,CREW_TOTAL,CREW_INTERVAL} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
+import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,WAR_TACTICS,PANDEMIC_ENEMY_TYPES,CREW_TAG,CREW_ABOARD,CREW_TOTAL,CREW_INTERVAL} from '../addons/hakkai/BehaviorPack/scripts/village_war.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 
 function fixture(id='minecraft:overworld'){
@@ -58,7 +58,7 @@ test('restart recovery records interruption and cleans loaded tagged attackers, 
  const late={isValid:true,hasTag:x=>x===WAR_TAG,remove(){this.isValid=false;}};fresh.onLoad(late);assert.equal(late.isValid,false);
 });
 test('real entry points include both types of bell and hook spawn, death, and periodic updates',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/minecraft:bell/);assert.match(main,/town_bell/);assert.match(main,/村の戦争と復興/);assert.match(main,/villageWar\.start\(t,p,options\)/);assert.match(main,/villageWar\.onDeath\(e\)/);assert.match(main,/villageWar\.tick\(t\)/);assert.match(main,/villageWar\.isSpawning\(\)/);assert.match(main,/villageWar\.onLoad\(entity,villageOutpost\.isSpawning\(\)\|\|villageOutpost\.isEnemy\(entity\)\)/);
 });
 
@@ -72,7 +72,7 @@ test('unavailable spawn sites abort and retain no invented kills or victory',()=
  assert.equal(war.active(),false);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.enemies.length,0);assert.equal(f.read().goods,50);
 });
 test('battle menu requires explicit confirmation and rechecks proximity after form returns',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));assert.ok(code.includes('了承して開始'));
  for(const mode of ['confirm','reject','left','stale']){
   const calls=[],town={d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:0,z:0}},p={isValid:true,dimension:town.d,location:{x:0,y:0,z:0}};
@@ -152,7 +152,7 @@ test('all eight realm armies use distinct native creatures in both overworld and
 });
 test('only war-mode realm mobs receive the villager target event; wild AI stays player-only',()=>{
  for(let r=0;r<8;r++)for(let i=0;i<3;i++){
-  const ent=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/foe_${r}_${i}.json`))['minecraft:entity'],base=ent.components['minecraft:behavior.nearest_attackable_target'];
+  const ent=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/foe_${r}_${i}.json`))['minecraft:entity'],base=ent.components['minecraft:behavior.nearest_attackable_target'];
   assert.deepEqual(base.entity_types.map(x=>x.filters.value),['player']);assert.ok(ent.components['minecraft:behavior.melee_attack']);assert.ok(ent.components['minecraft:attack']);
   const war=ent.component_groups['hakkai:village_war']['minecraft:behavior.nearest_attackable_target'];assert.deepEqual(war.entity_types.map(x=>x.filters.value),['player','villager']);assert.equal(war.must_see,true);
   assert.deepEqual(ent.events['hakkai:village_war'].add.component_groups,['hakkai:village_war']);
@@ -169,7 +169,7 @@ test('realm war enemies can cause recorded villager deaths and the same bounded 
  f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:e}});f.v.isValid=false;f.tick(660);f.tick(670);assert.equal(f.read().warLast.losses,1);assert.equal(f.read().warLast.broken,1);assert.equal(f.read().warLast.outcome,'defeat');
 });
 test('realm selection confirms selected faction and prevents start on stale or canceled forms',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
  for(let r=0;r<8;r++)for(const mode of ['confirm','stale','cancel','leave']){
   const calls=[],town={key:'one',d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:0,z:0}},p={isValid:true,dimension:town.d,location:{x:0,y:0,z:0}};let forms=0,record='old';
   const ctx={WAR_FACTIONS,WAR_REALMS,WAR_TACTICS,warPlan,world:{getDynamicProperty:()=>record},villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0,start:(_t,_p,o)=>calls.push(o)},townRecord:()=>({goods:10}),notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>true,
@@ -181,7 +181,7 @@ test('realm selection confirms selected faction and prevents start on stale or c
 
 function warFriend(f,id){const p={...f.p,id,location:{...f.p.location},personal:new Map()};f.players.push(p);return p;}
 function finishWarThroughVictory(f){for(let t=f.system.currentTick+10;t<20000&&f.war.active()&&f.war.status(f.town)!=='結果の保存中';t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}assert.equal(f.war.status(f.town),'結果の保存中');}
-async function defenseKey(){return (await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js')).DEFENSE_PERSONAL_KEY;}
+async function defenseKey(){return (await import('../addons/hakkai/BehaviorPack/scripts/village_defense_records.js')).DEFENSE_PERSONAL_KEY;}
 test('undead raids mix the new exclusive soldiers with vanilla and never apply pandemic poison or buffs',()=>{
  const f=fixture();f.world.gameRules.mobGriefing=false;assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);let poison=0;f.p.getEffect=()=>undefined;f.p.addEffect=()=>poison++;
  for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onHurt({hurtEntity:f.p,damageSource:{cause:'entityAttack',damagingEntity:e}});f.war.onDeath({deadEntity:e});e.isValid=false;}}
@@ -231,7 +231,7 @@ test('party entry rejects identity or ledger changes during the final bell query
 });
 
 test('stale confirmation is rejected even when another volunteer joins and leaves before it returns',async()=>{
- const {manageDefenseParty}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture();f.war.start(f.town,f.p);const friend=warFriend(f,'friend'),id=f.war.partyView(f.town,f.p).id,notes=[];
+ const {manageDefenseParty}=await import('../addons/hakkai/BehaviorPack/scripts/village_defense_records.js');const f=fixture();f.war.start(f.town,f.p);const friend=warFriend(f,'friend'),id=f.war.partyView(f.town,f.p).id,notes=[];
  await manageDefenseParty(f.p,f.town,{war:f.war,form:async()=>{assert.equal(f.war.changeParty(f.town,friend,true,id),'joined');assert.equal(f.war.changeParty(f.town,friend,false,id),'left');return 0},notice:(_p,s)=>notes.push(s)});assert.equal(f.war.partyView(f.town,f.p).joined,false);assert.match(notes.at(-1),/変わった/);
 });
 
@@ -261,7 +261,7 @@ test('a write that commits the repair ledger then throws is rolled back without 
 });
 
 async function batchFixture({amount=6,entries}={}){
- const {restoreDefenseBatch}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_batch.js');const f=fixture(),list=entries??[2,3,4].map(x=>({x,y:80,z:0,type:'minecraft:oak_planks'}));f.town.data.warDamage=list.map(x=>({...x}));f.p.location={x:0,y:80,z:10};for(const e of list)f.block(e,'minecraft:air');const inv=container('minecraft:oak_planks',amount),pages=[],notes=[];let choices=[0,1,0],after=()=>{};
+ const {restoreDefenseBatch}=await import('../addons/hakkai/BehaviorPack/scripts/village_recovery_batch.js');const f=fixture(),list=entries??[2,3,4].map(x=>({x,y:80,z:0,type:'minecraft:oak_planks'}));f.town.data.warDamage=list.map(x=>({...x}));f.p.location={x:0,y:80,z:10};for(const e of list)f.block(e,'minecraft:air');const inv=container('minecraft:oak_planks',amount),pages=[],notes=[];let choices=[0,1,0],after=()=>{};
  const ctx={world:f.world,war:f.war,townRecord:f.args.townRecord,near:()=>true,space:()=>inv,form:async(_p,title,body,rows)=>{pages.push({title,body,rows});after(title);return choices.shift()},notice:(_p,s)=>notes.push(s),report:f.args.report};
  return {...f,ctx,inv,pages,notes,run:()=>restoreDefenseBatch(f.p,f.town,ctx),answers:x=>choices=x,after:x=>after=x};
 }

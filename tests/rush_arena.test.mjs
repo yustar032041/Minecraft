@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {setupRushArena} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_arena.js';
-import {rushWavePlan} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_session.js';
-import {WARDEN_DIMENSION} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena.js';
-import {readRushRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js';
+import {setupRushArena} from '../addons/hakkai/BehaviorPack/scripts/rush_arena.js';
+import {rushWavePlan} from '../addons/hakkai/BehaviorPack/scripts/rush_session.js';
+import {WARDEN_DIMENSION} from '../addons/hakkai/BehaviorPack/scripts/warden_arena.js';
+import {readRushRecords} from '../addons/hakkai/BehaviorPack/scripts/rush_records.js';
 import {GameMode,Difficulty} from '@minecraft/server';
 function fixture(){
  const props=new Map(),messages=[],sounds=[],errors=[],cleaned=[],system={currentTick:0},entities=[];let serial=0,players=[],fail=false,difficulty=Difficulty.Normal,formHandler=async()=>undefined;const restored=[];
@@ -152,8 +152,8 @@ test('old arena menus cannot start, end, or spend a new run; departed players ca
 });
 
 test('rush multiplier is registered before protection and the FUSHI lethal-hit reservation (mock event ordering)',async()=>{
- const fs=await import('node:fs'),vm=(await import('node:vm')).default,{setupFushiTotem}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/combat_totem.js');
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=source.indexOf('let rushHurtAvailable=false;'),b=source.indexOf("safeSub('world','before','entityHurt'",a),end=source.indexOf('const _melee=',b);assert.ok(a>=0&&b>a&&end>b);
+ const fs=await import('node:fs'),vm=(await import('node:vm')).default,{setupFushiTotem}=await import('../addons/hakkai/BehaviorPack/scripts/combat_totem.js');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=source.indexOf('let rushHurtAvailable=false;'),b=source.indexOf("safeSub('world','before','entityHurt'",a),end=source.indexOf('const _melee=',b);assert.ok(a>=0&&b>a&&end>b);
  const f=fixture();f.ctrl.start(f.a);f.tick(40);const enemy=f.entities[0],queue=[],handlers=[];const hp={currentValue:10,effectiveMax:20,setCurrentValue(x){this.currentValue=x;}},items={Mainhand:undefined,Offhand:{typeId:'hakkai:fushi_totem',clone(){return {...this};}}};
  const equip={getEquipment:slot=>items[slot],setEquipment:(slot,v)=>(items[slot]=v,true)};f.a.getComponent=id=>id==='minecraft:health'?hp:id==='minecraft:equippable'?equip:undefined;f.a.getEffects=()=>[];f.a.addEffect=()=>{};f.a.playSound=()=>{};
  const system={currentTick:40,run:fn=>queue.push(fn)},totem=setupFushiTotem({system,notice:()=>{}});let dodge=false,shield=false,shieldDamage=0;
@@ -183,7 +183,7 @@ test('a mixed disconnect and death ends without falsely reporting a full death w
  assert.ok(chat.some(x=>x.includes('死亡または離脱')));assert.ok(chat.every(x=>!x.includes('全滅')));f.tick(50);assert.equal(f.ctrl.active(),false);
 });
 test('scoreboard pages individual and team records and can be opened outside the arena',async()=>{
- const f=fixture();const {saveRushResult}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js');
+ const f=fixture();const {saveRushResult}=await import('../addons/hakkai/BehaviorPack/scripts/rush_records.js');
  for(let i=0;i<7;i++)saveRushResult(f.world,[{id:'x'+i,name:'player'+i,score:i*100,cleared:i},{id:'buddy'+i,name:'buddy'+i,score:10,cleared:i}],i+1,'score-'+i);
  f.a.dimension={id:'minecraft:overworld'};const screens=[],choices=[0,1,2,1,3];
  f.setForm(async(_p,title,body,buttons)=>{screens.push({title,body,buttons});return choices.shift()});await f.ctrl.openScoreboard(f.a);

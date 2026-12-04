@@ -1,7 +1,7 @@
 """Static asset links for the new swords; not a Bedrock rendering test."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 bp=root/'BehaviorPack';rp=root/'ResourcePack'
 load=lambda path:json.loads(path.read_text(encoding='utf8'))
 rc=load(rp/'render_controllers/warden_sword.render_controllers.json')['render_controllers']

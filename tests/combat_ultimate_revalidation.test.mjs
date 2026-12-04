@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 const weapon={id:'gear_008',kind:'剣',damage:8,rank:1,a:0,skill:'test'};
 function setup(){
  let blocker=false,visible=true;const hits=[],status=[],d={id:'d',isChunkLoaded:()=>true,getEntitiesFromRay:()=>blocker?[{entity:{id:'ally',isValid:true,typeId:'minecraft:cow',getComponent:()=>({hasTypeFamily:()=>false})},distance:1}]:[],spawnParticle(){}};

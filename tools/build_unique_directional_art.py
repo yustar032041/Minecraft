@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'Hakkai_v7.1.0';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack';SUFFIXES=('','_west','_north','_south','_up','_down')
+ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'addons/hakkai';BP=PACK/'BehaviorPack';RP=PACK/'ResourcePack';SUFFIXES=('','_west','_north','_south','_up','_down')
 TONES=((62,133,149),(116,104,143),(89,143,129),(159,111,80),(100,151,170),(151,109,121))
 
 def color(name):

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {skyRoute,skySiteRoute} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
-import {blendSiteHeight,seededSitePlans} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import {skyRoute,skySiteRoute} from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
+import {blendSiteHeight,seededSitePlans} from '../addons/hakkai/BehaviorPack/scripts/natural_sites.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 const noise=(x,z,scale,r,salt)=>Math.sin(x/scale+salt)*.5+Math.cos(z/scale-salt)*.5;
 let checked=0;
 for(let seed=0;seed<20;seed++){

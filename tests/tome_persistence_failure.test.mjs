@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {tomeSpells,tomeCurrent,tomeNext,tomeUnlocked,hasTomeRealm} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
-import {attrs,home,pairs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {tomeSpells,tomeCurrent,tomeNext,tomeUnlocked,hasTomeRealm} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
+import {attrs,home,pairs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf('const TOME_SPELLS='),src.indexOf('function shore(p){'));
 function fixture(realm=4){
  const data=new Map(),casts=[],notices=[];let fail=true;

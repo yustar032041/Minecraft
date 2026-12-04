@@ -1,16 +1,16 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {isActionWeapon} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {catalogFamily,CATALOG_FAMILY_COUNT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_families.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {authoredUltimate,ultimateContains,authoredUltimateBonus,AUTHORED_ULTIMATE_IDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {ULTIMATE_FAMILY_COUNT} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_families.js';
-import {isTraceWeapon} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {isActionWeapon} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {catalogFamily,CATALOG_FAMILY_COUNT} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_families.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {authoredUltimate,ultimateContains,authoredUltimateBonus,AUTHORED_ULTIMATE_IDS} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {ULTIMATE_FAMILY_COUNT} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_families.js';
+import {isTraceWeapon} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 
 const melee=catalog.filter(isActionWeapon);
 test('every catalog weapon of the five action classes resolves to a deliberate family',()=>{
@@ -28,8 +28,8 @@ test('every catalog weapon of the five action classes resolves to a deliberate f
  assert.equal(isActionWeapon({id:'gear_002',kind:'弓'}),false);
 });
 test('family choreography exists at every real weapon stage and matches hit timing',()=>{
- const animations=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_families.animation.json','utf8')).animations;
- const hand={...JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted.animation.json','utf8')).animations,...JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_series.animation.json','utf8')).animations};
+ const animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_families.animation.json','utf8')).animations;
+ const hand={...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted.animation.json','utf8')).animations,...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_series.animation.json','utf8')).animations};
  assert.equal(Object.keys(animations).length,245);const winding={'剣':4,'斧':6,'槍':5,'ハンマー':7,'扇':4};
  const examples=new Set();for(const g of melee)for(let stage=1;stage<=3;stage++){
   const m=authoredMove(g,stage),a=m.handAnimation?hand[`animation.hakkai.${m.handAnimation}`]:animations[`animation.hakkai.${m.familyAnimation}`];assert.ok(a,g.id);
@@ -42,7 +42,7 @@ test('family choreography exists at every real weapon stage and matches hit timi
 });
 
 test('special weapons have stage one and two tracks synchronized to their gameplay timings',()=>{
- const animations=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
+ const animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
  for(const g of [...WARDEN_BLADES,...ULTIMATE_WEAPONS])for(let stage=1;stage<=2;stage++){
   const m=authoredMove(g,stage),a=animations[`animation.hakkai.${m.handAnimation}`];assert.ok(a,g.id);
   assert.ok(a.bones.body&&a.bones.rightarm&&a.bones.rightitem,g.id);
@@ -61,7 +61,7 @@ test('ordinary melee families select distinct geometry and improved tiers',()=>{
  assert.equal(authoredMove(find('gear_181'),3).effect,'slowness');
 });
 test('always-on action integration retains event-registration fail-safe and has no toggle',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(s,/enabled:\(\)=>weaponSwingAvailable&&actionHurtAvailable/);
  assert.doesNotMatch(s,/action_prototype/);
  assert.match(s,/if\(actionCombat\?\.controls\(e.player\)\)actionCombat.swing\(e\);else\{weaponTrace\?\.swing/);
@@ -76,7 +76,7 @@ test('all 95 catalog weapons resolve to 40 ultimate families with progression re
  assert.equal(families.size,40);
 });
 test('ten finisher animations track the action windup, extra hit and recovery',()=>{
- const animations=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
+ const animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
  for(const g of [...WARDEN_BLADES,...ULTIMATE_WEAPONS]){
   const m=authoredMove(g,3),a=animations[`animation.hakkai.${m.handAnimation}`];
   const first=m.windup??(g.kind==='斧'?6:4),last=first+Math.max(...(m.pulses??[0]));

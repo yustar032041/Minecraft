@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {gantryStep,gantryState,setGantryMode,gantryAutoTick,armGantry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
+import {gantryStep,gantryState,setGantryMode,gantryAutoTick,armGantry} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
 function fixture(name='gantry'){
@@ -38,7 +38,7 @@ for(let fail=1;fail<=5;fail++){
 }
 console.log('Six directional gantries, overlapping frames, bounds, protection, power, automatic stop and rollback OK (simulated)');
 {
- const {kineticNetwork}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js');
+ const {kineticNetwork}=await import('../addons/hakkai/BehaviorPack/scripts/factory_network.js');
  const f=fixture();f.put(P(1,20,0),'hakkai:gantry_frame');assert.equal(gantryStep(f.get(f.ctrl),1,{kineticNetwork}).reason,'power');
  // Waterwheel avoids the real wind-rotor height and sky requirements.
  f.put(P(0,21,0),'hakkai:water_wheel');f.put(P(-1,21,0),'minecraft:water');

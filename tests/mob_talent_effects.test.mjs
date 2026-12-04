@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {talentImpact} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_talent_effects.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {talentImpact} from '../addons/hakkai/BehaviorPack/scripts/mob_talent_effects.js';
 
 test('all hostile talents have bounded, registered cosmetic impacts',()=>{
  const impacts=new Set();
@@ -13,7 +13,7 @@ test('all hostile talents have bounded, registered cosmetic impacts',()=>{
   const center=['ward','armor'].includes(profile.talent)?mob.location:{x:4,y:5,z:6};
   for(const {id,loc} of emitted){
    assert.ok(Math.hypot(loc.x-center.x,loc.z-center.z)<=.45+1e-9,profile.id);
-   const particle=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/ResourcePack/particles/${id.slice(7)}.json`));
+   const particle=JSON.parse(fs.readFileSync(`addons/hakkai/ResourcePack/particles/${id.slice(7)}.json`));
    assert.equal(particle.particle_effect.description.identifier,id);
    assert.equal(particle.particle_effect.components['minecraft:emitter_rate_instant'].num_particles,1);
    impacts.add(id);
@@ -28,7 +28,7 @@ test('malformed input or unavailable cosmetic effects cannot interrupt gameplay'
 });
 
 test('king attacks select a pose appropriate to their existing technique',async()=>{
- const {bossVisualAnimation}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js');
+ const {bossVisualAnimation}=await import('../addons/hakkai/BehaviorPack/scripts/mob_system.js');
  const styles={cleave:'cleave',starfall:'cast',time_snare:'cast',star_collapse:'cast',summon:'cast',eclipse_burst:'wave',rift_wave:'wave',roar:'wave',rewind:'wave'};
  for(const [kind,style] of Object.entries(styles))for(const phase of ['windup','strike'])assert.equal(bossVisualAnimation(kind,phase),`animation.hakkai.eclipse_${style}_${phase}`);
 });

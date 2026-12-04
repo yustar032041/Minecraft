@@ -3,7 +3,7 @@
 from pathlib import Path
 import json
 from PIL import Image,ImageDraw
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 def save(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 name='gantry_harvester';j=load(bp/'blocks/gantry_frame.json');b=j['minecraft:block'];b['description']['identifier']='hakkai:'+name;b['components']['minecraft:display_name']='tile.hakkai:'+name+'.name';b['components']['minecraft:loot']='loot_tables/hakkai/blocks/'+name+'.json';b['components']['minecraft:material_instances']['*']['texture']='hakkai_'+name;save(bp/f'blocks/{name}.json',j)

@@ -1,7 +1,7 @@
 // Cosmetic vanilla-weapon hooks, evaluated with mock event objects.
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {vanillaWeaponKind,vanillaSwingMotion} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_motion.js';
-import {setupBowTrail} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_trail.js';
+import {vanillaWeaponKind,vanillaSwingMotion} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_motion.js';
+import {setupBowTrail} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_trail.js';
 
 test('vanilla combat items use cosmetic motions but tools and addon IDs do not',()=>{
  for(const tier of ['wooden','stone','iron','golden','diamond','netherite']){

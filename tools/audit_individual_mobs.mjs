@@ -2,17 +2,17 @@
 // quality, in-game collision shapes, Bedrock execution or multiplayer.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {guardians} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {isMovingProjectileTalent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/attack_warning.js';
-import {CREATURE_PATHS,TRAVELER_PATHS,PATH_LABELS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_attack_paths.js';
-import {TWIN_CREATURES,SHOT_SPEED,hasTwinShot} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_shot_styles.js';
-import {BODY_RUSH} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_body_rush.js';
-import {BURST_DESIGNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_burst_wave.js';
-import {GUARD_STYLES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_guard_styles.js';
-import {WILDLIFE_STYLES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_styles.js';
-import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_attacks.js';
-const BP='Hakkai_v7.1.0/BehaviorPack/entities/',out='追加MOB個別技台帳.md';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {guardians} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {isMovingProjectileTalent} from '../addons/hakkai/BehaviorPack/scripts/attack_warning.js';
+import {CREATURE_PATHS,TRAVELER_PATHS,PATH_LABELS} from '../addons/hakkai/BehaviorPack/scripts/mob_attack_paths.js';
+import {TWIN_CREATURES,SHOT_SPEED,hasTwinShot} from '../addons/hakkai/BehaviorPack/scripts/mob_shot_styles.js';
+import {BODY_RUSH} from '../addons/hakkai/BehaviorPack/scripts/mob_body_rush.js';
+import {BURST_DESIGNS} from '../addons/hakkai/BehaviorPack/scripts/mob_burst_wave.js';
+import {GUARD_STYLES} from '../addons/hakkai/BehaviorPack/scripts/mob_guard_styles.js';
+import {WILDLIFE_STYLES} from '../addons/hakkai/BehaviorPack/scripts/wildlife_styles.js';
+import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/guardian_attacks.js';
+const BP='addons/hakkai/BehaviorPack/entities/',out='docs/hakkai/追加MOB個別技台帳.md';
 const esc=s=>String(s).replaceAll('|','\\|').replaceAll('\n',' ');
 const shape={circle:'全周',wedge:'扇',wide:'広い扇',line:'直線',double:'双閃',cross:'十字',diagonal:'斜め四方',side:'左右'};
 function box(id){

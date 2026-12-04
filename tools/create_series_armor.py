@@ -9,7 +9,7 @@ from PIL import Image,ImageDraw,ImageFilter,ImageOps
 from import_item_art import save_with_maps
 from render_gear_icons import catalog
 from render_extra_item_icons import recolor
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';RP=ROOT/'Hakkai_v7.1.0/ResourcePack';EQ=RP/'textures/hakkai/equipment'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';RP=ROOT/'addons/hakkai/ResourcePack';EQ=RP/'textures/hakkai/equipment'
 NAMES=['霧銀装 I','深影装 I','紅蓮装 I','大地装 I','雷光装 I','霧銀装 II','深影装 II','紅蓮装 II','大地装 II','雷光装 II','霧銀装 III']
 def write(path,obj):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 def itemid(i):return f'series_leggings_{i:02}'

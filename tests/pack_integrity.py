@@ -5,8 +5,9 @@ import struct
 import uuid
 import zlib
 
-root = pathlib.Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0'
+root = pathlib.Path(__file__).resolve().parents[1] / 'addons/hakkai'
 bp, rp = root / 'BehaviorPack', root / 'ResourcePack'
+RELEASE_VERSION = [int(x) for x in json.loads((root / 'editions.json').read_text(encoding='utf-8'))['release'].split('.')]
 errors = []
 
 def load(path):
@@ -33,11 +34,11 @@ for manifest in manifests:
         if value in seen:
             errors.append(f'duplicate manifest UUID: {value}')
         seen.add(value)
-        if part.get('version') != [7, 1, 64]:
+        if part.get('version') != RELEASE_VERSION:
             errors.append(f'incorrect pack version: {part}')
-if not any(d.get('uuid') == manifests[1].get('header', {}).get('uuid') and d.get('version') == [7,1,64]
+if not any(d.get('uuid') == manifests[1].get('header', {}).get('uuid') and d.get('version') == RELEASE_VERSION
            for d in manifests[0].get('dependencies', [])):
-    errors.append('BP does not reference RP at 7.1.64')
+    errors.append(f'BP does not reference RP at {RELEASE_VERSION}')
 
 declared_content = set()
 for directory in ('items', 'blocks', 'entities', 'recipes', 'features', 'feature_rules'):
@@ -114,7 +115,7 @@ for path in rp.rglob('*.png'):
         errors.append(f'{path}: {exc}')
 
 # The newly redrawn icons and their PBR companions must stay the same size.
-progress = load(root.parent / 'texture_progress.json')
+progress = load(root.parents[1] / 'texture_progress.json')
 for icon in sum((progress.get(group, []) for group in ('redrawn_existing', 'derived_existing', 'derived_extra_existing', 'refined_misc_existing', 'provisional_misc_existing', 'planned_art_only')), []):
     name = 'hakkai_' + icon
     directory = rp / 'textures/items'
@@ -132,7 +133,7 @@ for icon in sum((progress.get(group, []) for group in ('redrawn_existing', 'deri
         path = directory / (expected + '.png')
         try:
             header = path.read_bytes()[:24]
-            source = root.parent / 'art_sources/mob_drop_elements' / (icon.removeprefix('drop_element_') + '.png')
+            source = root.parents[1] / 'art_sources/mob_drop_elements' / (icon.removeprefix('drop_element_') + '.png')
             bespoke_drop = icon.startswith('drop_element_') and source.is_file()
             size = (1024, 1024) if icon in {'guide', 'industrial_guide', 'return_stone', 'water_skiff_helm'} else (512, 512) if bespoke_drop else (128, 128)
             if header[:8] != b'\x89PNG\r\n\x1a\n' or struct.unpack('>II', header[16:24]) != size:

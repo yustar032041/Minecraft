@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupCombatRoll,JUST_DODGE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupCombatRoll,JUST_DODGE} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
 function fixture(){
  let input=0;const notices=[],deferred=[],effects=[],sounds=[];
@@ -32,8 +32,8 @@ test('late, environmental or attacker-less hits are ordinary dodges',()=>{
 test('a failing reward never changes the dodge and wiring scales both counter paths',()=>{
  const f=fixture();f.start(0);f.p.playSound=()=>{throw Error('x')};f.enemy.addEffect=()=>{throw Error('y')};
  assert.equal(f.hit(3),true);assert.doesNotThrow(()=>f.flush());
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- assert.ok(main.includes('onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state});'));
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ assert.ok(main.includes('onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));'));
  assert.equal((main.match(/counterScale:\(p,t\)=>combatRoll\?\.counterScale\?\.\(p,t\)\?\?1/g)??[]).length,2);
- for(const file of ['combat_weapon_trace.js','combat_action.js'])assert.match(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/scripts/${file}`,'utf8'),/\(6\+rank\*2\)\*scale/);
+ for(const file of ['combat_weapon_trace.js','combat_action.js'])assert.match(fs.readFileSync(`addons/hakkai/BehaviorPack/scripts/${file}`,'utf8'),/\(6\+rank\*2\)\*scale/);
 });

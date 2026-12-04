@@ -2,10 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
-import {MUSEUM_KEY,VAULT_MAX,MUSEUM_INCOME_MAX,setupKingdomMuseum} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_museum.js';
-import {LUXURY_OFFERS,LUXURY_STOCK_KEY,LUXURY_PERIOD,kingdomMerchantLuxury,luxuryAvailable,luxuryUnlocked,readLuxuryProgress} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_luxury.js';
-import {MERCHANT_OFFERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant.js';
+import {KINGDOM_KEY} from '../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js';
+import {MUSEUM_KEY,VAULT_MAX,MUSEUM_INCOME_MAX,setupKingdomMuseum} from '../addons/hakkai/BehaviorPack/scripts/kingdom_museum.js';
+import {LUXURY_OFFERS,LUXURY_STOCK_KEY,LUXURY_PERIOD,kingdomMerchantLuxury,luxuryAvailable,luxuryUnlocked,readLuxuryProgress} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant_luxury.js';
+import {MERCHANT_OFFERS} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant.js';
 
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64});}clone(){return new Item(this.typeId,this.amount);}isStackableWith(o){return this.typeId===o.typeId;}}
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
@@ -127,14 +127,14 @@ test('unmet conditions, missing payment or a changed record never trade',async()
 });
 test('rare books are appended after the original three and each has a matching vanilla loot table',()=>{
  assert.deepEqual(MERCHANT_OFFERS.slice(0,3).map(x=>x.id),['swift_sneak','soul_speed','wind_burst']);
- for(const id of ['mending','breach','density']){const o=MERCHANT_OFFERS.find(x=>x.id===id);assert.ok(o,id);const e=read(`Hakkai_v7.1.0/BehaviorPack/loot_tables/hakkai/merchant/${id}.json`).pools[0].entries[0];assert.deepEqual(e.functions[0].enchants,[{id,level:o.level}]);}
+ for(const id of ['mending','breach','density']){const o=MERCHANT_OFFERS.find(x=>x.id===id);assert.ok(o,id);const e=read(`addons/hakkai/BehaviorPack/loot_tables/hakkai/merchant/${id}.json`).pools[0].entries[0];assert.deepEqual(e.functions[0].enchants,[{id,level:o.level}]);}
 });
 test('merchant cannot be hurt, burned or pushed; realm wildlife has an exhibit event that removes its despawn group',()=>{
- const m=read('Hakkai_v7.1.0/BehaviorPack/entities/kingdom_merchant.json')['minecraft:entity'].components;assert.deepEqual(m['minecraft:damage_sensor'].triggers,[{cause:'all',deals_damage:'no'}]);assert.ok(m['minecraft:fire_immune']);assert.equal(m['minecraft:pushable'].is_pushable,false);
- for(let r=0;r<8;r++)for(let i=0;i<3;i++){const e=read(`Hakkai_v7.1.0/BehaviorPack/entities/wild_${r}_${i}.json`)['minecraft:entity'];assert.deepEqual(e.events['hakkai:exhibit'],{remove:{component_groups:['hakkai:wild']}});assert.ok(e.component_groups['hakkai:wild']['minecraft:despawn']);}
+ const m=read('addons/hakkai/BehaviorPack/entities/kingdom_merchant.json')['minecraft:entity'].components;assert.deepEqual(m['minecraft:damage_sensor'].triggers,[{cause:'all',deals_damage:'no'}]);assert.ok(m['minecraft:fire_immune']);assert.equal(m['minecraft:pushable'].is_pushable,false);
+ for(let r=0;r<8;r++)for(let i=0;i<3;i++){const e=read(`addons/hakkai/BehaviorPack/entities/wild_${r}_${i}.json`)['minecraft:entity'];assert.deepEqual(e.events['hakkai:exhibit'],{remove:{component_groups:['hakkai:wild']}});assert.ok(e.component_groups['hakkai:wild']['minecraft:despawn']);}
 });
 test('main wires capture, the museum patrol, treasury income and the luxury menu',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  for(const x of ['kingdomMuseum.canCapture(p,e.target)','kingdomMuseum.capture(p,target)','kingdomMuseum.tick(','credit:museumIncome','getProgress:travelRecords','realmNames:MONUMENT_REALMS'])assert.ok(s.includes(x),x);
- const v=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_visit.js','utf8');assert.ok(v.includes('openLuxury:(p)=>kingdomMerchantLuxury('));
+ const v=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/kingdom_merchant_visit.js','utf8');assert.ok(v.includes('openLuxury:(p)=>kingdomMerchantLuxury('));
 });

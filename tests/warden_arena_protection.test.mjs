@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {WARDEN_DIMENSION} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena.js';
-import {isWardenStructure,protectWardenBreak,protectWardenExplosion} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena_protection.js';
-import {validWardenArenaFloor} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena_floor.js';
+import {WARDEN_DIMENSION} from '../addons/hakkai/BehaviorPack/scripts/warden_arena.js';
+import {isWardenStructure,protectWardenBreak,protectWardenExplosion} from '../addons/hakkai/BehaviorPack/scripts/warden_arena_protection.js';
+import {validWardenArenaFloor} from '../addons/hakkai/BehaviorPack/scripts/warden_arena_floor.js';
 const arena={id:WARDEN_DIMENSION},other={id:'hakkai:realm_7'};
 const block=(dimension,x,y,z)=>({dimension,location:{x,y,z}});
 
@@ -33,13 +33,13 @@ test('explosion removes only arena structure from impact list, including lights'
 });
 
 test('before-event callbacks are registered through real main entry point',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/safeSub\('world','before','playerBreakBlock',protectWardenBreak\)/);
  assert.match(main,/safeSub\('world','before','explosion',protectWardenExplosion\)/);
 });
 
 test('new structural definitions resist mining and explosions and cannot be moved by pistons',()=>{
- const bp='Hakkai_v7.1.0/BehaviorPack/blocks/';
+ const bp='addons/hakkai/BehaviorPack/blocks/';
  for(const [id,texture,light] of [['warden_arena_stone','hakkai_warden_arena_stone',4],['warden_arena_light','hakkai_warden_arena_light',15]]){
   const block=JSON.parse(fs.readFileSync(bp+id+'.json'))['minecraft:block'];
   assert.equal(block.description.identifier,'hakkai:'+id);

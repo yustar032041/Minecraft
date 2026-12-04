@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {EquipmentSlot} from '@minecraft/server';
-import {GUARDIAN_ARMOR_SETS,guardianArmorStatus,applyGuardianArmorBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_armor_set.js';
-import {armorRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_guide.js';
-import {RECIPE_INDEX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js';
+import {GUARDIAN_ARMOR_SETS,guardianArmorStatus,applyGuardianArmorBonus} from '../addons/hakkai/BehaviorPack/scripts/guardian_armor_set.js';
+import {armorRecipe} from '../addons/hakkai/BehaviorPack/scripts/armor_guide.js';
+import {RECIPE_INDEX} from '../addons/hakkai/BehaviorPack/scripts/recipe_index.js';
 function fixture(i=0){
  const def=GUARDIAN_ARMOR_SETS[i],items=new Map([[EquipmentSlot.Chest,def.chests[0]],[EquipmentSlot.Head,'hakkai:'+def.companions[0]],[EquipmentSlot.Legs,'hakkai:'+def.companions[1]],[EquipmentSlot.Feet,'hakkai:'+def.companions[2]]]);let effect,fail=false;const calls=[];
  const p={isValid:true,getComponent:()=>({getEquipment:slot=>items.has(slot)?{typeId:items.get(slot)}:undefined}),getEffect:()=>effect,addEffect:(...args)=>{if(fail)throw Error();calls.push(args);return {}}};
@@ -29,7 +29,7 @@ test('bonus never overwrites stronger or longer effects, and safely handles reje
  assert.equal(guardianArmorStatus(fixture().p,8).active,false);
 });
 test('real guardian armor guide connects all eight families to their chest source and recipes',async()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),a=s.indexOf('async function guardianArmorMenu('),b=s.indexOf('async function ultimateArmorPage(',a);assert.ok(a>0&&b>a);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=s.indexOf('async function guardianArmorMenu('),b=s.indexOf('async function ultimateArmorPage(',a);assert.ok(a>0&&b>a);
  let picks=[];const calls=[];const ctx={GUARDIAN_ARMOR_SETS,guardianArmorStatus,armorRecipe,RECIPE_INDEX,form:async(_p,title,body)=>{calls.push([title,body]);return picks.shift()},simple:async(_p,title,body)=>calls.push([title,body])};
  const defsStart=s.indexOf('const realmAwakenedGear=['),defsEnd=s.indexOf('async function realmAwakeningBoard(',defsStart);
  vm.createContext(ctx);vm.runInContext(s.slice(defsStart,defsEnd)+';this.realmAwakenedGear=realmAwakenedGear;',ctx);ctx.realmRanks=Array.from({length:8},(_,i)=>[0,'rank'+i]);ctx.guardians=Array.from({length:8},(_,i)=>'guardian'+i);

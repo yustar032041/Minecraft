@@ -1,9 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {seriesLegUpgrade} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_series.js';
-import {armorRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_guide.js';
-import {RECIPE_INDEX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {seriesLegUpgrade} from '../addons/hakkai/BehaviorPack/scripts/armor_series.js';
+import {armorRecipe} from '../addons/hakkai/BehaviorPack/scripts/armor_guide.js';
+import {RECIPE_INDEX} from '../addons/hakkai/BehaviorPack/scripts/recipe_index.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const a=source.indexOf('async function nextHeldGearRecipe('),b=source.indexOf('async function survivalGuide(',a);assert.ok(a>0&&b>a);
 const calls=[];let held;const ctx={ns:'hakkai:',selected:()=>held,gear:new Map(catalog.map(g=>['hakkai:'+g.id,g])),catalog,seriesLegUpgrade,armorRecipe,RECIPE_INDEX,simple:async(_p,title,body)=>calls.push({title,body}),ownsArmorPiece:(_p,id)=>id==='gear_161'};vm.createContext(ctx);vm.runInContext(source.slice(a,b),ctx);
 test('each leg chain and all catalog progression routes show actual recipes, without transactions',async()=>{

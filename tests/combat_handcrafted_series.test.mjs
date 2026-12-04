@@ -4,20 +4,20 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {tuneStage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {tuneStage} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
 const tunedMove=(g,s)=>tuneStage(g,s,authoredMove(g,s));
-import {authoredUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
-import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
+import {authoredUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {setupHandcraftedTiming} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
 const pairs=[['001','081','161'],['004','084','164'],['005','085','165'],['007','087','167'],['032','112'],['016','096','176'],['017','097','177'],['020','100','180'],['021','101','181'],['023','103','183'],['048','128'],['033','113'],['036','116'],['037','117'],['039','119'],['064','144'],['049','129'],['052','132'],['053','133'],['055','135'],['065','145'],['068','148'],['069','149'],['071','151'],['080','160']].map(pair=>pair.map(n=>catalog.find(x=>x.id==='gear_'+n)));
-const animations={...JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted.animation.json')).animations,...JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_series.animation.json')).animations};
+const animations={...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted.animation.json')).animations,...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_series.animation.json')).animations};
 function fixture(g){
  const jobs=[],hits=[],played=[],s={s:100,m:100,cd:new Map()},system={currentTick:0,runTimeout:(f,n)=>jobs.push({f,at:system.currentTick+n})};let held='hakkai:'+g.id;
  const d={id:'world',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:()=>undefined,getEntitiesFromRay:()=>[],spawnParticle(){}};
@@ -55,7 +55,7 @@ test('all tiers execute their three combos at the authored pulses',()=>{
  }
 });
 test('all new series skill and crouch skill spend then hit only at their own impact; swapping cancels',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
  for(const g of pairs.flat())for(const charged of [false,true])for(const swap of [false,true]){
   const f=fixture(g),h=handcraftedCombat(g),hits=[];
   const ctx={handcraftedCombat,handTiming:f.timing,actionCombat:f.action,catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill,system:f.system,state:()=>f.s,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[f.enemy],visibleFrom:()=>true,hit:()=>{hits.push(f.system.currentTick);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){}};

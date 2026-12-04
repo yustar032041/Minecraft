@@ -4,7 +4,7 @@ import argparse
 import copy
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/animations'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/animations'
 source=json.loads((root/'creature_talent_attacks.animation.json').read_text(encoding='utf8'))['animations']
 out=root/'creature_anatomy_attacks.animation.json'
 

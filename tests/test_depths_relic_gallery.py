@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 SOURCE=ROOT/'art_sources/depths_relics'
-UI=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/ui'
+UI=ROOT/'addons/hakkai/ResourcePack/textures/ui'
 NAMES=('entrance_tablet','corridor_seal','abyss_core')
 
 def test_original_sources_and_gallery_icons_are_independent_high_resolution():

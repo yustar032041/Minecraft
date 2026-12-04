@@ -1,7 +1,7 @@
 import collections,json
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 groups=json.loads((bp/'item_catalog/crafting_item_catalog.json').read_text())['minecraft:crafting_items_catalog']['categories'][0]['groups']
 recipes={}
 for family,chests,materials in [('nightwalker',['gear_186','gear_187'],['hakkai:crystal_6','hakkai:shard_18','minecraft:emerald']),('united',['gear_212','gear_213'],['hakkai:crystal_7','hakkai:chronicle_fragment','minecraft:emerald'])]:

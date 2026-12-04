@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {GameMode} from '@minecraft/server';
-import {setupAirDash} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_dash.js';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupAirDash} from '../addons/hakkai/BehaviorPack/scripts/combat_air_dash.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 let input=0,impulses=0,moves=0;
 const d={id:'r',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}}),spawnParticle:()=>{}};
 const p={id:'p',typeId:'minecraft:player',isValid:true,isOnGround:true,isSneaking:false,isSwimming:false,isFlying:false,isGliding:false,dimension:d,location:{x:.5,y:80,z:.5},getGameMode:()=>GameMode.Survival,getComponent:()=>undefined,getVelocity:()=>({x:0,y:-.2,z:0}),getViewDirection:()=>({x:1,y:0,z:0}),inputPermissions:{isPermissionCategoryEnabled:()=>true},inputInfo:{getMovementVector:()=>({x:0,y:input})},applyImpulse:()=>impulses++,clearVelocity:()=>{},tryTeleport(pos){moves++;this.location={...pos};return true;},playAnimation:()=>{},playSound:()=>{}};

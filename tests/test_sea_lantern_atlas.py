@@ -1,7 +1,7 @@
 """Do not override the vanilla animated sea lantern atlas entry or image."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack'
 atlas=json.loads((rp/'textures/terrain_texture.json').read_text())['texture_data']
 assert 'sea_lantern' not in atlas

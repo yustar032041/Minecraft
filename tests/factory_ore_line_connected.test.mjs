@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {findLineRecipe,filteredDestination} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_lines.js';
-import {pipeEndpoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transport.js';
-import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,adjacentWaterTank,tankState,consumeTankWater,prepareTankChange} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
-import {farmStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {itemDuctStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_ducts.js';
-import {MINER_DEPTH,miningPassable,miningResult} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_mining.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {findLineRecipe,filteredDestination} from '../addons/hakkai/BehaviorPack/scripts/factory_lines.js';
+import {pipeEndpoints} from '../addons/hakkai/BehaviorPack/scripts/factory_transport.js';
+import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,adjacentWaterTank,tankState,consumeTankWater,prepareTankChange} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
+import {farmStep} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {itemDuctStep} from '../addons/hakkai/BehaviorPack/scripts/factory_ducts.js';
+import {MINER_DEPTH,miningPassable,miningResult} from '../addons/hakkai/BehaviorPack/scripts/factory_mining.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 
 class ItemStack{
  constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}
@@ -24,7 +24,7 @@ class Container{
 const item=(id,amount=1)=>new ItemStack(id,amount);
 const snap=c=>c.items.filter(Boolean).map(i=>[i.typeId,i.amount]);
 const key=({x,y,z})=>`${x},${y},${z}`;
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const start=src.indexOf('function transfer(b){'),end=src.indexOf("safeSub('system','before','startup'",start);
 assert.ok(start>=0&&end>start);
 function line(metal){

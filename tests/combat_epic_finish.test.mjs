@@ -5,16 +5,16 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupCombatPoise,poiseMax,poiseDamage,fatalBonus,isMajor,poiseLabel,BREAK_TICKS,BOSS_BREAK_TICKS,BOSS_RECOVER} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_poise.js';
-import {LAUNCH,GUARD_KEEP,launchVector,launchPlayer,wardenLaunchTier} from '../Hakkai_v7.1.0/BehaviorPack/scripts/boss_impact.js';
-import {FINALE,FINALE_DAMAGE,finalePool,pickFinale,segmentDistance,setupWardenFinale,FIRE_DROPS,TIME_STOP_TICKS,FINALE_FIRST} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_finale.js';
-import {setupWardenBoss,WARDEN_HEAL_PER_SECOND,WARDEN_EXTRA} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
-import {SECOND_MOVES,secondMove,insideSecond,secondOutline,SECOND_WINDUP} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_second_move.js';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {setupGuardianBoss,GUARDIAN_FINISHER,GUARDIAN_FINISHER_WINDUP,guardianLaunchTier} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
+import {setupCombatPoise,poiseMax,poiseDamage,fatalBonus,isMajor,poiseLabel,BREAK_TICKS,BOSS_BREAK_TICKS,BOSS_RECOVER} from '../addons/hakkai/BehaviorPack/scripts/combat_poise.js';
+import {LAUNCH,GUARD_KEEP,launchVector,launchPlayer,wardenLaunchTier} from '../addons/hakkai/BehaviorPack/scripts/boss_impact.js';
+import {FINALE,FINALE_DAMAGE,finalePool,pickFinale,segmentDistance,setupWardenFinale,FIRE_DROPS,TIME_STOP_TICKS,FINALE_FIRST} from '../addons/hakkai/BehaviorPack/scripts/warden_finale.js';
+import {setupWardenBoss,WARDEN_HEAL_PER_SECOND,WARDEN_EXTRA} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
+import {SECOND_MOVES,secondMove,insideSecond,secondOutline,SECOND_WINDUP} from '../addons/hakkai/BehaviorPack/scripts/mob_second_move.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {setupGuardianBoss,GUARDIAN_FINISHER,GUARDIAN_FINISHER_WINDUP,guardianLaunchTier} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
 
-const SCRIPTS='Hakkai_v7.1.0/BehaviorPack/scripts';
+const SCRIPTS='addons/hakkai/BehaviorPack/scripts';
 
 // ---------- 体幹・致命の一撃・ロックオン ----------
 function poiseFixture(typeId='hakkai:foe_0_0',maxHealth=40){
@@ -292,8 +292,8 @@ test('守護獣は体力半分で怒り、4回に1回は3秒構えの奥義（�
 // ---------- 配線 ----------
 test('main.js の配線：体幹・ロックオン・ガード判定・召喚制限',()=>{
  const main=fs.readFileSync(`${SCRIPTS}/main.js`,'utf8');
- for(const s of ["import { setupCombatPoise } from './combat_poise.js';",'combatPoise=setupCombatPoise(','beforeHit:(p,e,info)=>combatPoise?.note(p,e,info)','assist:p=>combatPoise?.locked(p)',
-  'combatPoise?.onHurt(','combatPoise?.onParry(p,attacker)','combatPoise?.tick(t)','combatPoise?.forget(','combatPoise?.hud?.(p,t)','isGuarding,tryParry:tryScriptParry','wardenBoss=setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),'])
+ for(const s of ["import { setupCombatPoise } from './combat_poise.js';","combatPoise=gate('combat',()=>setupCombatPoise(",'beforeHit:(p,e,info)=>combatPoise?.note(p,e,info)','assist:p=>combatPoise?.locked(p)',
+  'combatPoise?.onHurt(','combatPoise?.onParry(p,attacker)','combatPoise?.tick(t)','combatPoise?.forget(','combatPoise?.hud?.(p,t)','isGuarding,tryParry:tryScriptParry',"wardenBoss=gate('realms',()=>setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),"])
   assert.ok(main.includes(s),s);
  const action=fs.readFileSync(`${SCRIPTS}/combat_action.js`,'utf8');
  assert.ok(action.includes("beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit',poiseScale:traitPoiseScale(traits)*weaponImpact(g),traits})"));

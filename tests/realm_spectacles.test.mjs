@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {REALM_LANDSCAPES,REALM_SURFACES,realmPanorama,realmSurface,spectaclePlan,cavernHangingPlan} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js';
+import {REALM_LANDSCAPES,REALM_SURFACES,realmPanorama,realmSurface,spectaclePlan,cavernHangingPlan} from '../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 assert.equal(new Set(REALM_LANDSCAPES).size,8);
 for(const seed of ['1','731','other']){
@@ -26,7 +26,7 @@ for(let r=0;r<8;r++)for(let variant=0;variant<3;variant++)for(let rotation=0;rot
  assert.deepEqual(p,spectaclePlan(r,-3,4,hash));
  assert.equal(new Set(p.map(q=>`${q.x},${q.y},${q.z}`)).size,p.length);
  assert.ok(p.every(q=>q.x>=-48&&q.x< -32&&q.z>=64&&q.z<80&&q.y>=1&&q.y<=23));
- for(const q of p)if(q.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${q.type.slice(7)}.json`),q.type);
+ for(const q of p)if(q.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${q.type.slice(7)}.json`),q.type);
 }
 assert.deepEqual(spectaclePlan(0,0,0,()=>1),[]);assert.equal(realmPanorama(-1,0,0,()=>1),0);
 for(const seed of ['1','731']){
@@ -40,7 +40,7 @@ console.log('8 seeded panorama fields, 24 chunk-contained silhouettes × 4 rotat
 
 // The new 48x48 ruins are deterministic, local writes only, and consist of
 // several independently protected chunks; incomplete tiles are possible.
-const {grandStructureTile}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');
+const {grandStructureTile}=await import('../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js');
 for(let realm=0;realm<8;realm++){
  const all=[];for(let cx=-4;cx<=-2;cx++)for(let cz=8;cz<=10;cz++){
   const tile=grandStructureTile(realm,cx,cz,()=>0);assert.deepEqual(tile,grandStructureTile(realm,cx,cz,()=>0));assert.ok(tile.length>0);
@@ -48,7 +48,7 @@ for(let realm=0;realm<8;realm++){
  }
  assert.ok(all.length>500);assert.equal(new Set(all.map(p=>`${p.x},${p.y},${p.z}`)).size,all.length);
  assert.ok(Math.max(...all.map(p=>p.x))-Math.min(...all.map(p=>p.x))>=39);
- for(const q of all)if(q.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${q.type.slice(7)}.json`),q.type);
+ for(const q of all)if(q.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${q.type.slice(7)}.json`),q.type);
  assert.equal(grandStructureTile(realm,3,0,()=>0).length,0,'fourth tile is spacing');
  assert.equal(grandStructureTile(realm,0,0,()=>.99).length,0,'seed chance');
 }

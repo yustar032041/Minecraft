@@ -1,8 +1,8 @@
-import {isRecoveryFood} from '../Hakkai_v7.1.0/BehaviorPack/scripts/food_recovery.js';
+import {isRecoveryFood} from '../addons/hakkai/BehaviorPack/scripts/food_recovery.js';
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {INDUSTRY_CHAPTERS,claimIndustryGuide} from '../Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js';
-import {selectGuidePage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js';
-import {pipeEndpoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transport.js';
+import {INDUSTRY_CHAPTERS,claimIndustryGuide} from '../addons/hakkai/BehaviorPack/scripts/industry_guide.js';
+import {selectGuidePage} from '../addons/hakkai/BehaviorPack/scripts/guide_navigation.js';
+import {pipeEndpoints} from '../addons/hakkai/BehaviorPack/scripts/factory_transport.js';
 const player={isValid:true,typeId:'minecraft:player',getGameMode:()=> 'survival'},messages=[];
 let has=false,full=false,given=0;
 const deps={ns:'hakkai:',space:()=>({}),getItem:()=>has?0:-1,give:(_,id)=>{assert.equal(id,'hakkai:industrial_guide');if(full)return false;given++;has=true;return true;},notice:(_,m)=>messages.push(m)};
@@ -13,9 +13,9 @@ assert.ok(INDUSTRY_CHAPTERS.find(([title])=>title==='混合と組立')[1].includ
 const orePage=INDUSTRY_CHAPTERS.find(([title])=>title==='鉱石を2倍にする')[1];assert.ok(orePage.includes('88／128 SU'));assert.ok(orePage.includes('実機未検証'));assert.ok(orePage.includes('樽・破砕機・樽・洗浄機・樽・風力加工機・樽'));
 const materials=INDUSTRY_CHAPTERS.find(([title])=>title==='加工機と生き物素材')[1];
 assert.ok(materials.includes('20属性の生体核片→同属性の欠片2'));assert.ok(!materials.includes('素材120種'));
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function industrialGuide('),z=src.indexOf('async function dispatchGuide(',a);assert.ok(a>=0&&z>a);
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('async function industrialGuide('),z=src.indexOf('async function dispatchGuide(',a);assert.ok(a>=0&&z>a);
 let choices=[],display=[],routes=[];
-const c={INDUSTRY_CHAPTERS,claimIndustryGuide,space:deps.space,getItem:deps.getItem,give:deps.give,notice:deps.notice,ns:'hakkai:',
+const c={hasFeature:()=>true,INDUSTRY_CHAPTERS,claimIndustryGuide,space:deps.space,getItem:deps.getItem,give:deps.give,notice:deps.notice,ns:'hakkai:',
  checkEightRealmMemory:()=>0,realmRankUpdate:()=>0,realmRanks:[['','new']],era:()=>'',realmEchoCount:()=>0,places:[],visited:()=>false,currentPlace:()=>undefined,
  GUIDE_SECTIONS:[{title:'T',hint:'H',icon:'guide',ids:[12]}],GUIDE_ENTRIES:{12:'entry'},GUIDE_ICONS:{12:'guide'},itemTexture:id=>id,
  form:async(_,title,body,rows)=>{display.push({title,body,rows});return choices.shift();},dispatchGuide:(_,route)=>routes.push(route)};
@@ -41,7 +41,7 @@ choices=[4,3,0,0,1,1,4];await c.guide(player);
 assert.ok(display.some(x=>x.title==='試験の素材'),'reverse recipe usage is reachable');
 // Exercise real search menu, input, literal filtering, result details and back.
 {
- const {searchGuideEntries}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/guide_navigation.js');
+ const {searchGuideEntries}=await import('../addons/hakkai/BehaviorPack/scripts/guide_navigation.js');
  let prompts=[],shown=[],nextChoices=[5,0,1,6,0,0,1,1,4],inputs=['試験','diamond'];
  class ModalFormData{title(v){this.t=v;return this}textField(){return this}async show(){prompts.push(this.t);return {canceled:false,formValues:[inputs.shift()]};}}
  const c2={RECIPE_INDEX:[[0,'試験装備（hakkai:gear_010）','鉄を使う'],[1,'別の機械','材料']],RECIPE_USES:[['minecraft:diamond','ダイヤモンド（minecraft:diamond）',[0]]],

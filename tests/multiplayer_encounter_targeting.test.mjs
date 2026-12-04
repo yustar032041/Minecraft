@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
 import {start as startMoving} from './moving_attack_fixture.mjs';
-import {setupFushiSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
+import {setupFushiSystem} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
 function fixture(chief){
  const effects=[],hits=[],messages=[],system={currentTick:0};let mob;
  const d={id:'realm',spawnParticle:()=>{},getEntities:()=>[mob],getPlayers:()=>[],isChunkLoaded:()=>true,getBlock:()=>({isAir:true})};

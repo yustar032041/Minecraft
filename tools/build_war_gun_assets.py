@@ -3,7 +3,7 @@
 import argparse,json
 from pathlib import Path
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]; bp=root/'Hakkai_v7.1.0/BehaviorPack/items';rp=root/'Hakkai_v7.1.0/ResourcePack';tex=rp/'textures/items'
+root=Path(__file__).resolve().parents[1]; bp=root/'addons/hakkai/BehaviorPack/items';rp=root/'addons/hakkai/ResourcePack';tex=rp/'textures/items'
 names={'war_pistol':('戦役ピストル','Campaign Pistol'),'war_shotgun':('戦役ショットガン','Campaign Shotgun'),'war_rifle':('戦役アサルトライフル','Campaign Assault Rifle'),'war_machine_gun':('戦役機関銃','Campaign Machine Gun'),'war_ammo':('戦役弾薬','Campaign Ammunition'),'war_receiver':('戦役用機関部','Campaign Receiver'),'war_cannon':('戦役携帯砲','Campaign Heavy Cannon'),'war_shell':('戦役砲弾','Campaign Cannon Shell'),'war_sniper':('戦役狙撃銃','Campaign Sniper Rifle'),'war_upgrade_core':('戦役強化核','Campaign Upgrade Core'),'war_optic_module':('精密照準部品','Precision Optic Module'),'war_stabilizer_module':('反動制御部品','Recoil Stabilizer Module'),'war_magazine_module':('拡張弾倉部品','Extended Magazine Module'),'war_cycle_module':('高速機構部品','Rapid Cycling Module'),'war_efficiency_module':('省力機構部品','Efficiency Module')}
 parser=argparse.ArgumentParser();parser.add_argument('--only',action='append',choices=list(names));args=parser.parse_args()
 if args.only:names={k:v for k,v in names.items() if k in set(args.only)}

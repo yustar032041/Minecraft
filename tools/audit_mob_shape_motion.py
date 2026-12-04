@@ -11,8 +11,8 @@ from pathlib import Path
 from preview_mob_geometry import collect, ROOT, RP
 from preview_mob_prototypes import GROUPS
 
-BP = ROOT / 'Hakkai_v7.1.0/BehaviorPack'
-OUTPUT = ROOT / '追加MOB判定と動作の確認表.md'
+BP = ROOT / 'addons/hakkai/BehaviorPack'
+OUTPUT = ROOT / 'docs/hakkai/追加MOB判定と動作の確認表.md'
 
 def selected(components):
     keys = ('minecraft:collision_box', 'minecraft:movement', 'minecraft:can_fly',

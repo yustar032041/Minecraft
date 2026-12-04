@@ -1,3 +1,4 @@
+import { hasFeature, gate, EDITION } from './edition.js';
 import { refreshArmorEffect } from './armor_effect_refresh.js';
 import { updateRealmAmbience, realmTheme, timePhase } from './realm_ambience.js';
 import { useDefenseScroll, useWarHorn, useKeepsake } from './combat_aids.js';
@@ -21,7 +22,7 @@ import { placeRepeatSite } from './seeded_repeat_sites.js';
 import { setupBowTrail } from './combat_bow_trail.js';
 import { setupWeaponTrace, isTraceWeapon } from './combat_weapon_trace.js';
 import { tomeSpells, tomeCurrent, tomeNext, tomeCrouchTick } from './spell_tome.js';
-import { VILLAGE_GUIDE_CHAPTERS } from './village_guide.js';
+import { VILLAGE_GUIDE_CHAPTERS, villageGuideChapters } from './village_guide.js';
 import { setupVillageWar, WAR_REALMS, WAR_FACTIONS, WAR_TACTICS, warPlan, renownLevel, RENOWN_NAMES, RENOWN_STEPS } from './village_war.js';
 import { setupWarDuelists, DUELIST_TYPE } from './war_duelist.js';
 import { setupPlayerPoise, PLAYER_POISE } from './player_poise.js';
@@ -160,10 +161,10 @@ const guardianMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectato
 const bossMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,tracked:e=>Boolean(COOP_BOSS_REWARDS[e?.typeId])});
 let frontierWorlds, expeditionRecords, seededWorlds, mobSystem, realmEnders, fushiSystem, wardenArena, wardenBoss, combatResonance, combatGuard, combatRoll, combatParry, airDash, airStrike, fushiTotem, combatUltimate, combatCharge, weaponTrace, bowTrail, actionCombat, rushArena, handTiming, combatPoise;
 let actionHurtAvailable=false;
-const shieldWear=setupShieldWear({system});
-const customShield=setupCustomShield({catalog,prepare:shieldWear.prepare,suppressed:isHoldingWarGun,onRaise:(p,item)=>{
+const shieldWear=gate('combat',()=>setupShieldWear({system}));
+const customShield=gate('combat',()=>setupCustomShield({catalog,prepare:shieldWear.prepare,suppressed:isHoldingWarGun,onRaise:(p,item)=>{
  try{const s=state(p);if(s.busy||s.menu||handTiming?.pending(p.id))return;const g=gear.get(item.typeId);playWeaponMotion(p,g,item.slot===EquipmentSlot.Offhand?'guard_off':'guard_main');}catch{}
-}});
+}}));
 const gear=new Map([...catalog,...ULTIMATE_WEAPONS,...WARDEN_BLADES].map(g=>[ns+g.id,g]));
 const atlasGrid=new Map(atlas.map(a=>[`${a.col},${a.row}`,a]));
 const travelSites=new Map([...places,...atlas,...linkedRealms].map(s=>[s.id,s]));
@@ -201,7 +202,7 @@ function state(p){
  return sessions.get(p.id);
 }
 // Before-event reads do not create or mutate session state.
-const staminaGate=setupStaminaGate({gear,stamina:p=>sessions.has(p.id)?sessions.get(p.id).s:num(p,'stamina',100)});
+const staminaGate=gate('combat',()=>setupStaminaGate({gear,stamina:p=>sessions.has(p.id)?sessions.get(p.id).s:num(p,'stamina',100)}));
 safeSub('world','before','itemUse',e=>staminaGate.cancelUse(e));
 function report(label,err){console.error(`[8界風記: ${label}] ${String(err)}`);}
 function notice(p,line,t=55){const s=state(p);s.action=line;s.until=system.currentTick+t;}
@@ -248,7 +249,7 @@ function deliverMarked(p,products,key,index){
 function persist(p,s){property(p,'stamina',Math.round(s.s));property(p,'mana',Math.round(s.m));}
 function restore(p){
  let complete=true;
- for(const id of ['guide','return_stone']){
+ for(const id of hasFeature('realms')?['guide','return_stone']:['guide']){
    if(getItem(space(p),ns+id)<0&&!give(p,ns+id))complete=false;
  }
  return complete;
@@ -3343,7 +3344,7 @@ async function quest(p){
  }
 }
 async function settings(p){
- const ix=await form(p,'風記の設定','表示と効果音は個人設定。プレイヤー同士の攻撃は全員共通のワールド設定です。',[
+ const all=[
    [`HUD：${num(p,'hide_hud')?'非表示':'表示'}`],[`HUDテーマ：${num(p,'hud_color')?'淡色':'標準'}`],
    [`追加の環境音：${num(p,'mute')?'無効':'有効'}`],['今の足場を帰還地点に登録'],
    [`HUD位置：${['左上','右上','通常のアクションバー'][num(p,'hud_pos')]??'左上'}`],[`HUDの大きさ：${num(p,'hud_size')?'大きい':'標準'}`],
@@ -3351,7 +3352,13 @@ async function settings(p){
    [`各界の霧と天候演出：${num(p,'quiet_climate')?'無効':'有効'}`],
    [`バニラ村の自動検出：${num(p,'no_bell_search')?'無効':'有効'}`],
    [`プレイヤー同士の攻撃：${friendlyFireEnabled()?'ON（当たる）':'OFF（当たらない）'}｜全員共通`]
- ]);
+ ];
+ // Single-feature editions hide switches for systems they do not include;
+ // the branches below keep using the full-pack positions.
+ const keep=all.map((_,i)=>i).filter(i=>(i!==8||hasFeature('town'))&&((i!==3&&i!==6&&i!==7)||hasFeature('realms')));
+ const picked=await form(p,'風記の設定','表示と効果音は個人設定。プレイヤー同士の攻撃は全員共通のワールド設定です。',keep.map(i=>all[i]));
+ if(picked===undefined)return;
+ const ix=keep[picked];
  if(ix===undefined)return;
  if(ix<3){const k=['hide_hud','hud_color','mute'][ix];property(p,k,1-num(p,k));return;}
  if(ix===4){property(p,'hud_pos',(num(p,'hud_pos')+1)%3);return;}
@@ -3898,7 +3905,7 @@ let realmNpcLifeTick=0;
 system.runInterval(()=>{
  const tick=system.currentTick;if(tick<realmNpcLifeTick)return;realmNpcLifeTick=tick+100;
  const phase=realmNpcDayPhase(),day=Math.floor(world.getAbsoluteTime()/24000);
- for(const dimId of ['minecraft:overworld','minecraft:nether','minecraft:the_end',...Array.from({length:8},(_,i)=>`hakkai:realm_${i}`)]){
+ for(const dimId of ['minecraft:overworld','minecraft:nether','minecraft:the_end',...(hasFeature('realms')?Array.from({length:8},(_,i)=>`hakkai:realm_${i}`):[])]){
   let dim;try{dim=world.getDimension(dimId);}catch{continue;}
   let guides=[];try{guides=dim.getEntities({type:'minecraft:villager_v2'}).filter(e=>e.isValid&&typeof e.nameTag==='string'&&e.nameTag.startsWith('§d風記の案内人§r｜'));}catch{continue;}
   for(const npc of guides){
@@ -4457,34 +4464,22 @@ async function combatGuide(p){
 }
 async function survivalGuide(p){
  const rows=[
-  ['旅の地図・行き先を選ぶ'],
-  ['水辺の釣り・釣果を集める'],
-  ['季節の収穫市・食料を準備する'],
-  ['村の集落台帳・村の暮らし'],
-  ['自然調査ノート・発見を記録する'],
-  ['追加レシピ・道具と料理を確認する'],
-  ['季節の菜園・作物を育てる'],
-  ['港の船便・交易と船旅'],
-  ['風記の手引き・野営と休息'],
-  ['生き物・素材・技図鑑'],
-  ['時空の闘技場・再入場'],
-  ['風紋連撃・戦闘の試作'],
-  ['風の旅帳へ戻る']
+  ['旅の地図・行き先を選ぶ',()=>map(p)],
+  ['水辺の釣り・釣果を集める',()=>fishing(p)],
+  ['季節の収穫市・食料を準備する',()=>harvestMarket(p)],
+  ...(hasFeature('town')?[['村の集落台帳・村の暮らし',()=>townMenu(p)]]:[]),
+  ['自然調査ノート・発見を記録する',()=>journal(p)],
+  ['追加レシピ・道具と料理を確認する',()=>recipeIndex(p)],
+  ['季節の菜園・作物を育てる',()=>gardenGuide(p)],
+  ['港の船便・交易と船旅',()=>harbor(p)],
+  ['風記の手引き・野営と休息',()=>help(p)],
+  ['生き物・素材・技図鑑',()=>openCreatureGuide(p)],
+  ['時空の闘技場・再入場',()=>wardenArena?.open(p)],
+  ['風紋連撃・戦闘の試作',()=>combatGuide(p)],
+  ['風の旅帳へ戻る',()=>guide(p)]
  ];
- const i=await paged(p,'サバイバル実践ガイド','冒険の準備から生活、探索、記録まで、実際に使える機能へ進めます。',rows);
- if(i===0)return map(p);
- if(i===1)return fishing(p);
- if(i===2)return harvestMarket(p);
- if(i===3)return townMenu(p);
- if(i===4)return journal(p);
- if(i===5)return recipeIndex(p);
- if(i===6)return gardenGuide(p);
- if(i===7)return harbor(p);
- if(i===8)return help(p);
- if(i===9)return openCreatureGuide(p);
- if(i===10)return wardenArena?.open(p);
- if(i===11)return combatGuide(p);
- if(i===12)return guide(p);
+ const i=await paged(p,'サバイバル実践ガイド','冒険の準備から生活、探索、記録まで、実際に使える機能へ進めます。',rows.map(([label])=>[label]));
+ if(Number.isInteger(i))return rows[i]?.[1]();
 }
 
 // The guide uses the same ActionFormData path as the rest of the pack. Every
@@ -4534,10 +4529,11 @@ async function colossusGuide(p){
  if(choice===0)return simple(p,'§4終焉の八界王｜攻略帳','三段階の巨大ボス。八界断ち、星骸落とし、時環封じ、蝕光爆ぜ、影兵招来、八界守護の影、時空裂波、終焉咆哮、逆刻再編、星蝕の収束を使う。特別な守護獣は王の構えの後に王の周囲へ現れ、各界で通常種とは異なる形の波を使う。通常の守護核・討伐記録は得られない。\n\n赤い予告輪の外へ退避し、逆刻再編は回復を行う。予告中に近い攻撃をパリィできれば中断できる場合があるが、普通の攻撃だけでは止まらない。強力な攻撃は防具を整えても危険。討伐済みの守護獣の素材で作れる上位防具・武器を整え、食料や回復薬を持とう。条件と素材が揃えば八界統合装・風記の永劫鎧も王の前に作れる。条件を満たす参加者はそれぞれ時蝕核を獲得できる。時蝕核1個を作業台で時の結晶8個に加工できる（核は消費）。');
 }
 async function villageGuide(p){
+ const chapters=typeof villageGuideChapters==='function'&&typeof hasFeature==='function'?villageGuideChapters(hasFeature):VILLAGE_GUIDE_CHAPTERS;
  while(p.isValid){
-  const chosen=await guideSelect(p,'§6村と四季のガイド','§7知りたい項目を選んでね。村の画面の開き方から、祭り・仕事・運搬・修理まで説明します。',VILLAGE_GUIDE_CHAPTERS.map(([title])=>[title]));
+  const chosen=await guideSelect(p,'§6村と四季のガイド','§7知りたい項目を選んでね。村の画面の開き方から、祭り・仕事・運搬・修理まで説明します。',chapters.map(([title])=>[title]));
   if(chosen.closed||chosen.back)return;
-  const chapter=VILLAGE_GUIDE_CHAPTERS[chosen.index];if(!chapter)return;
+  const chapter=chapters[chosen.index];if(!chapter)return;
   const action=await form(p,`§6${chapter[0]}`,chapter[1],[['§b項目一覧に戻る'],['§8本を閉じる']]);
   if(action!==0)return;
  }
@@ -4611,15 +4607,24 @@ async function openMachineCatalog(p){
  }
 }
 // Supplemental dynamic item paths are intentionally separate from JSON recipes.
+// Single-feature editions only list items that their pack contains.
+function specialMaterialVisible([id]){
+ if(id.startsWith('hakkai:ore_'))return hasFeature('realms');
+ if(/^hakkai:(?:crushed|washed)_/.test(id))return hasFeature('town');
+ if(id.startsWith('hakkai:festival_fish_'))return hasFeature('town')||hasFeature('realms');
+ if(id.startsWith('hakkai:rune_book_'))return hasFeature('combat');
+ return true;
+}
 async function openSpecialMaterialCatalog(p){
+ const SPECIAL_MATERIALS_SHOWN=typeof specialMaterialVisible==='function'?SPECIAL_MATERIALS.filter(specialMaterialVisible):SPECIAL_MATERIALS;
  while(p.isValid){
-  const selected=await form(p,'§b動的アイテムの入手と使い道',`レシピJSONだけでは探せない一部の鉱石・工業中間品・祭り魚・刻印書（${SPECIAL_MATERIALS.length}種）。全アイテムや全入手経路の一覧ではありません。`,[['一覧から選ぶ'],['名前・IDで検索'],['戻る']]);
+  const selected=await form(p,'§b動的アイテムの入手と使い道',`レシピJSONだけでは探せない一部の鉱石・工業中間品・祭り魚・刻印書（${SPECIAL_MATERIALS_SHOWN.length}種）。全アイテムや全入手経路の一覧ではありません。`,[['一覧から選ぶ'],['名前・IDで検索'],['戻る']]);
   if(selected===undefined||selected===2)return;
-  if(selected===0){await openRecipeResults(p,SPECIAL_MATERIALS,'§b動的アイテム一覧');continue;}
+  if(selected===0){await openRecipeResults(p,SPECIAL_MATERIALS_SHOWN,'§b動的アイテム一覧');continue;}
   if(selected===1){
    const query=await recipeQuery(p,'§e動的アイテムを検索');if(query===undefined)continue;
    if(!query.trim()){await simple(p,'検索','名前やIDを入力してください。');continue;}
-   const rows=searchSpecialMaterials(query);
+   const rows=searchSpecialMaterials(query).filter(r=>SPECIAL_MATERIALS_SHOWN.includes(r));
    if(!rows.length){await simple(p,'検索結果','この補足一覧にはありません。追加レシピや機械加工も確認してください。');continue;}
    await openRecipeResults(p,rows,`§e動的アイテム検索結果（${rows.length}件）`);continue;
   }
@@ -4637,7 +4642,11 @@ async function openSurplusGuide(p){
 async function openRecipeCatalog(p){
  const groups=['装備・終刻のレシピ','その他の作業台レシピ','燻製・醸造レシピ'];
  while(p.isValid){
-  const selected=await form(p,'§6追加レシピ一覧',`パックのレシピJSON ${RECIPE_INDEX.length}件。項目を選ぶと素材・配置・作成場所を表示します。バニラ素材は名前とIDを併記します。機械加工は別の一覧から探せます。交換・報酬は含まれません。`,[...groups.map((g,i)=>[`${g}（${RECIPE_INDEX.filter(r=>r[0]===i).length}件）`]),['§b素材から使い道を探す'],['閉じる'],['§e完成品の名前・IDで検索'],['§e素材の名前・IDで検索'],['§b機械加工レシピ・検索'],['§b動的アイテムの入手と使い道'],['§a余った素材の活用']]);
+  const has=f=>typeof hasFeature!=='function'||hasFeature(f);
+  // Rows keep their full-pack numbers; editions hide machines and realm drops.
+  const visible=[0,1,2,3,4,5,6,7,8,9].filter(i=>(i!==7||has('town'))&&(i!==9||has('realms')));
+  const picked=await form(p,'§6追加レシピ一覧',`パックのレシピJSON ${RECIPE_INDEX.length}件。項目を選ぶと素材・配置・作成場所を表示します。バニラ素材は名前とIDを併記します。${has('town')?'機械加工は別の一覧から探せます。':''}交換・報酬は含まれません。`,[...groups.map((g,i)=>[`${g}（${RECIPE_INDEX.filter(r=>r[0]===i).length}件）`]),['§b素材から使い道を探す'],['閉じる'],['§e完成品の名前・IDで検索'],['§e素材の名前・IDで検索'],['§b機械加工レシピ・検索'],['§b動的アイテムの入手と使い道'],['§a余った素材の活用']].filter((_,i)=>visible.includes(i)));
+  const selected=picked===undefined?undefined:visible[picked];
   if(selected===undefined||selected===4)return;
   if(selected===3){await openRecipeUses(p);continue;}
   if(selected===7){await openMachineCatalog(p);continue;}
@@ -4657,6 +4666,7 @@ async function openRecipeCatalog(p){
  }
 }
 async function guide(p){
+ if(!hasFeature('realms'))return editionGuide(p);
  while(p.isValid){
   const realmCount=checkEightRealmMemory(p);
   const rank=realmRankUpdate(p),rankName=realmRanks[rank][1];
@@ -4665,8 +4675,8 @@ async function guide(p){
   const rows=[
    ['§b旅の地図\n§7行き先を選ぶ',itemTexture('return_stone')],
    ['§aサバイバル実践ガイド\n§7はじめての冒険はこちら',itemTexture('trail_ration')],
-   ['§e工業ガイド本を受け取る\n§7工場の動力・加工・搬送',itemTexture('industrial_guide')],
-   ['§a村と四季のガイド\n§7祭り・運搬・自動修理',itemTexture('guide')],
+   hasFeature('town')?['§e工業ガイド本を受け取る\n§7工場の動力・加工・搬送',itemTexture('industrial_guide')]:['§7工業ガイド本\n§8この版には入っていません'],
+   hasFeature('town')?['§a村と四季のガイド\n§7祭り・運搬・自動修理',itemTexture('guide')]:['§7村と四季のガイド\n§8この版には入っていません'],
    ['§e追加レシピ一覧\n§7素材・配置・作成場所','textures/blocks/hakkai_assembler_0'],
    ...GUIDE_SECTIONS.map(section=>[`§6${section.title}\n§7${section.hint}`,itemTexture(section.icon)]),
    ['§6八界の大門と大遺構\n§7解放・封印・番人'],
@@ -4678,20 +4688,35 @@ async function guide(p){
   if(choice===undefined||choice===rows.length-1)return;
   if(choice===0)return dispatchGuide(p,0);
   if(choice===1)return dispatchGuide(p,52);
-  if(choice===2)return claimIndustryGuide(p,{space,getItem,give,notice,ns});
-  if(choice===3)return villageGuide(p);
+  if(choice===2)return hasFeature('town')?claimIndustryGuide(p,{space,getItem,give,notice,ns}):simple(p,'工業ガイド本','工業と村の暮らしは、完成版または「工業と村の暮らし」版で遊べます。');
+  if(choice===3)return hasFeature('town')?villageGuide(p):simple(p,'村と四季のガイド','村と四季の暮らしは、完成版または「工業と村の暮らし」版で遊べます。');
   if(choice===4)return openRecipeCatalog(p);
   if(choice===rows.length-2)return darkDungeon.open(p);
   if(choice===rows.length-4)return realmMonumentsMenu(p);
   if(choice===rows.length-3)return surfaceFrontierCache?surfaceFrontierCache.journal(p):simple(p,'地上の三層探検','準備中です。少し待ってから開いてください。');
   const section=GUIDE_SECTIONS[choice-5];if(!section)return;
-  const sectionRows=section.ids.map(id=>[`§r${GUIDE_ENTRIES[id]}`,itemTexture(GUIDE_ICONS[id])]);
+  const sectionIds=section.ids.filter(id=>hasFeature('town')||!TOWN_GUIDE_ROUTES.has(id));
+  const sectionRows=sectionIds.map(id=>[`§r${GUIDE_ENTRIES[id]}`,itemTexture(GUIDE_ICONS[id])]);
   const picked=await guideSelect(p,`§6風の旅帳｜${section.title}`,`§7${section.hint}`,sectionRows);
   if(picked.closed)return;
   if(picked.back)continue;
-  const route=section.ids[picked.index];
+  const route=sectionIds[picked.index];
   if(route!==undefined)return dispatchGuide(p,route);
  }
+}
+// Routes that need the village and industry systems (hidden without 'town').
+const TOWN_GUIDE_ROUTES=new Set([12]);
+// Table of contents for the single-feature editions (no realm travel).
+async function editionGuide(p){
+ const rows=[];
+ if(hasFeature('gear'))rows.push(['§6装備とレシピ図鑑\n§7全装備の性能・作り方',itemTexture('gear_048'),()=>details(p)],['§b装備の作り方と試練\n§7素材の集め方・強化',itemTexture('crystal_0'),()=>gearAcquisitionGuide(p)],['§b装備の段階と製作案内\n§7I→II→IIIの進め方',itemTexture('gear_010'),()=>gearEvolutionChronicle(p)]);
+ if(hasFeature('combat'))rows.push(['§c戦闘の操作\n§7回避・防御・パリィ・技',itemTexture('dodge_scroll'),()=>combatGuide(p)],['§d八属性と合成魔法の図鑑\n§7魔導書で使える魔法',itemTexture('element_tome'),()=>magicIndex(p)]);
+ if(hasFeature('town'))rows.push(['§a村と四季のガイド\n§7祭り・仕事・運搬',itemTexture('guide'),()=>villageGuide(p)],['§e工業ガイド本を受け取る\n§7工場の動力・加工・搬送',itemTexture('industrial_guide'),()=>claimIndustryGuide(p,{space,getItem,give,notice,ns})],['§a村の集落台帳\n§7近くの村の暮らし','textures/blocks/hakkai_town_bell',()=>townMenu(p)],['§e季節の収穫市',itemTexture('autumn_squash_produce'),()=>harvestMarket(p)],['§a季節の菜園',itemTexture('summer_corn_seed'),()=>gardenGuide(p)]);
+ rows.push(['§e追加レシピ一覧\n§7素材・配置・作成場所','textures/blocks/hakkai_assembler_0',()=>openRecipeCatalog(p)],['§7設定',undefined,()=>settings(p)],['§7ガイド本の再発行',undefined,()=>notice(p,restore(p)?'§aガイド本は持ち物にある':'§e持ち物に空きを作ってね')],['§8本を閉じる']);
+ const body=`§6${EDITION.name}§r\n§7この版で遊べる内容だけを表示しています。八界の冒険・村と工業・戦闘をまとめて遊ぶときは、完成版を入れてください（単体版と完成版は同時に入れないでください）。`;
+ const choice=await form(p,'§6§l8界風記 §r§7｜風の旅帳',body,rows.map(([label,icon])=>icon?[label,icon]:[label]));
+ if(choice===undefined||choice===rows.length-1)return;
+ return rows[choice]?.[2]?.();
 }
 async function dispatchGuide(p,ix){
  if(ix===52)return survivalGuide(p);
@@ -4773,11 +4798,13 @@ async function recipeIndex(p){
 async function gearAcquisitionGuide(p){
  const pick=await form(p,'装備の作り方と試練',`装備は通常の作業台で製作できます。武器・魔具・11系列の防具は、II以降に前段階の同種装備が必要です。\n\n耐久が残る追加装備は金床で修理する設定です。Iは鉄インゴット、IIはダイヤモンド、IIIはネザライトの欠片1個で最大耐久の約4分の1を回復。守護装の頭・脚・足と夜渡りの頭・脚・足はダイヤ、八界統合・終刻の部位や道具はネザライトの欠片です。覚醒の胴はダイヤ、極以降の胴はネザライトの欠片。金床での費用・エンチャント・実際の操作は統合版で要確認。壊れた装備そのものは修理できません。\n\n守護獣の継承試練では特定の装備を各1回、装備セット試練では夜渡り装・終章の鎧を1回受け取れます。試練報酬は通常レシピとは別の入手経路で、前段階の装備は必要ありません。`,[
   ['装備とレシピ図鑑を開く'],['守護獣の伝説装備試練を開く'],['装備セット試練を開く'],['閉じる']
- ]);
+ ].filter((_,i)=>i!==1||typeof hasFeature!=='function'||hasFeature('realms')));
  if(!p.isValid)return;
- if(pick===0)return details(p);
- if(pick===1)return legendGearTrialBoard(p);
- if(pick===2)return armorSetTrial(p);
+ // Without the realms there are no guardians, so the legend trial row is hidden.
+ const ix=pick!==undefined&&pick>=1&&typeof hasFeature==='function'&&!hasFeature('realms')?pick+1:pick;
+ if(ix===0)return details(p);
+ if(ix===1)return legendGearTrialBoard(p);
+ if(ix===2)return armorSetTrial(p);
 }
 
 const townCache=new Map(), workplaces=['','composter','barrel','loom','fletching_table','lectern','cartography_table','brewing_stand','blast_furnace','grindstone','smithing_table','smoker','cauldron','stonecutter_block',''];
@@ -5024,8 +5051,11 @@ function cultureTownForSite(d,site){
  try{if(d.getBlock({x:site.x+2,y:expandedY,z:site.z+11})?.typeId!==ns+'chronicle')return;}catch{return;}
  const t=townGet(d,{x:site.x,y:expandedY,z:site.z},true);if(t)t.lifeSiteId=site.id;return t;
 }
+// Village life runs at realm villages; editions without the realms use the
+// bells of ordinary overworld villages instead.
+function lifeDimension(id){return /^hakkai:realm_[0-7]$/.test(id)||(!hasFeature('realms')&&id==='minecraft:overworld');}
 function lifeTownForPlayer(p,site=currentPlace(p)){
- if(!/^hakkai:realm_[0-7]$/.test(p.dimension.id))return;
+ if(!lifeDimension(p.dimension.id))return;
  if(site?.kind==='culture')return cultureTownForSite(p.dimension,site);
  const t=townNear(p.dimension,p.location);
  return t&&lifeNear(p,t)?t:undefined;
@@ -5095,16 +5125,18 @@ function lifeTick(p,site,tick){
  }catch(err){report('村の暮らし',err);}
 }
 async function villageLifeMenu(p,t){
- if(!t||!lifeNear(p,t))return simple(p,'八界の村の暮らし','文化名所の記録石か、八界にある有効な集落鐘の近くで開いてください。');
+ if(!t||!lifeNear(p,t))return simple(p,'八界の村の暮らし',hasFeature('realms')?'文化名所の記録石か、八界にある有効な集落鐘の近くで開いてください。':'村の鐘の近くで開いてください。');
  const day=seasonDay(),realm=lifeRealm(t),data=townRecord(t),tier=villageTier(data,lifeBuildings(t)),season=seasonAt(day),fest=festivalAt(day,realm),q=requestStatus(data,day,realm);
  const crisis=data.lifeCrisis?.active?(data.lifeCrisis.type==='monster'?'魔物を警戒中':'嵐への備え'):'なし';
- const ix=await form(p,`${tier.name}｜八界の暮らし`,`${season.year}年目 ${season.name} ${season.dayInSeason}/4日目｜建築 ${tier.structures}/5
+ const lifeRows=[0,1,2,3,4,5,6,7].filter(i=>(i!==5||hasFeature('realms'))&&(i!==7||hasFeature('war')));
+ const picked=await form(p,`${tier.name}｜${hasFeature('realms')?'八界の暮らし':'村の暮らし'}`,`${season.year}年目 ${season.name} ${season.dayInSeason}/4日目｜建築 ${tier.structures}/5
 村の備蓄 ${data.goods}/200｜共同小麦 ${data.lifeFood??0}/64｜共同板材 ${data.lifeWood??0}/64
 ${fest.title}：${fest.open?'今日開催':'季節の2日目に開催'}　｜　警戒：${crisis}
 
 村の発展度 ${tier.points}。建物・持ち寄り・祭り・復興の実績で変わります。自然な見た目や住人の行動は実機未検証です。`,[
   ['みんなの季節のお願い'],['界の四季祭り'],['住人の仕事と共同備蓄'],['危機と復興'],['村の思い出掲示板'],['建築係の自動修理'],['閉じる'],['§6戦後の復興持ち寄り']
- ]);
+ ].filter((_,i)=>lifeRows.includes(i)));
+ const ix=picked===undefined?undefined:lifeRows[picked];
  if(ix===undefined||!lifeNear(p,t))return;
  if(ix===0)return villageSharedRequest(p,t);
  if(ix===1)return villageSeasonFestival(p,t);
@@ -5519,16 +5551,16 @@ async function townMenu(p,ref){
 守り ${score}/12　備蓄 ${info.goods}/200
 ${info.work+2400>world.getAbsoluteTime()?'工場出荷あり':'工場出荷が途絶えている'}　${festival?`${era()}の祭り開催中`:'祭りは守り4・備蓄6以上の季節2日目'}
 壁4個ごとに加点。鐘より3〜5ブロック高い標、足止め罠、加工機と出荷も加点されます。村人は日ごとに備蓄を消費します。`,[
-   ['季節の収穫市'],['備蓄から品物を交換する'],['祭りの記念章を受け取る'],['見回りを頼む'],['日替わりの納品依頼'],['集落の発展計画'],...(t.factoryVillage?[['風車村の暮らしと約束']]:[]),...(/^hakkai:realm_[0-7]$/.test(t.d.id)?[['八界の村の暮らし']]:[]),['§c村の戦争と復興'],['§6国の台帳']
+   ['季節の収穫市'],['備蓄から品物を交換する'],['祭りの記念章を受け取る'],['見回りを頼む'],['日替わりの納品依頼'],['集落の発展計画'],...(t.factoryVillage?[['風車村の暮らしと約束']]:[]),...(lifeDimension(t.d.id)?[[hasFeature('realms')?'八界の村の暮らし':'村の暮らしと掲示板']]:[]),...(hasFeature('war')?[['§c村の戦争と復興'],['§6国の台帳']]:[])
  ]);
  if(ix===undefined||!near())return;
  if(ix===0)return harvestMarket(p);
  if(ix===3)return villageWatch(p);
  if(ix===4)return townOrder(p,t);
  if(ix===5)return townDevelopment(p,t);
- if(ix===6+(t.factoryVillage?1:0)+(/^hakkai:realm_[0-7]$/.test(t.d.id)?1:0))return townWarMenu(p,t);
- if(ix===7+(t.factoryVillage?1:0)+(/^hakkai:realm_[0-7]$/.test(t.d.id)?1:0))return kingdomMenu(p,t,{world,form,nameInput:kingdomNameInput,near,townRecord,townScore,war:nineWorldWar,openDevelopment:townDevelopment,openRebuild:rebuildMenu,openWar:nineWorldWarMenu,openLife:villageLifeMenu,openPandemic:(p,t)=>villagePandemic.open(p,t),openMuseum:(p,t)=>kingdomMuseum.openAtBell(p,t),openMerchant:(p,t)=>merchantVisit.openAtBell(p,t),openManage:kingdomManageOpen,isMember:kingdomIsMember,trade:townTrade,notice,report});
- if(ix===(t.factoryVillage?7:6)&&/^hakkai:realm_[0-7]$/.test(t.d.id))return villageLifeMenu(p,t);
+ if(ix===6+(t.factoryVillage?1:0)+(lifeDimension(t.d.id)?1:0))return townWarMenu(p,t);
+ if(ix===7+(t.factoryVillage?1:0)+(lifeDimension(t.d.id)?1:0))return kingdomMenu(p,t,{world,form,nameInput:kingdomNameInput,near,townRecord,townScore,war:nineWorldWar,openDevelopment:townDevelopment,openRebuild:rebuildMenu,openWar:nineWorldWarMenu,openLife:villageLifeMenu,openPandemic:(p,t)=>villagePandemic.open(p,t),openMuseum:(p,t)=>kingdomMuseum.openAtBell(p,t),openMerchant:(p,t)=>merchantVisit.openAtBell(p,t),openManage:kingdomManageOpen,isMember:kingdomIsMember,trade:townTrade,notice,report});
+ if(ix===(t.factoryVillage?7:6)&&lifeDimension(t.d.id))return villageLifeMenu(p,t);
  if(ix===6&&t.factoryVillage)return simple(p,'風車村の暮らしと約束','風は皆で分けるもの。粉砕係と製材係は朝から工房へ向かい、畑守は作物へ、灯守は鐘の周りへ向かいます。\n\n朝〜昼の作業時間に、担当の大人が対応する機械から6ブロック以内にいて、実際の加工が成功すると、通常の生産分に加えて備蓄が1増えます。機械の材料は村人が運ぶわけではありません。備蓄は日々の暮らしや発展・祭りを支えます。');
  const data=townRecord(t),today=seasonDay(),seasonIndex=seasons.indexOf(era());
  if(ix===1){
@@ -5546,19 +5578,19 @@ function freshWarTown(t){
  if(!t)throw Error('village unavailable');const raw=world.getDynamicProperty(ns+t.key);if(raw===undefined)return townRecord(t);
  const data=JSON.parse(String(raw));if(!data||!Number.isFinite(data.goods))throw Error('invalid village ledger');t.data=data;const current=townCache.get(t.key);if(current)current.data=data;return data;
 }
-const villageWar=setupVillageWar({world,system,townRecord,townSave,safeNear,fortBonus:t=>{const s=kingdomStateNow();return s&&s.policy==='defense'&&memberOf(s,t.key)?1:0;},notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}});
-const villageOutpost=setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const villageFront=setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const villageTerritory=setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet});
-const warMech=setupWarMech({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report});
-const waterSkiff=setupWaterSkiff({system,state,notice,report});
-const nineWorldWar=setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report});
-const warSentry=setupWarSentry({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report});
-const warFirearms=setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report});
-const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report});
-const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
-const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible})});
+const villageWar=gate('war',()=>setupVillageWar({world,system,townRecord,townSave,safeNear,fortBonus:t=>{const s=kingdomStateNow();return s&&s.policy==='defense'&&memberOf(s,t.key)?1:0;},notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}}));
+const villageOutpost=gate('war',()=>setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
+const villageFront=gate('war',()=>setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
+const villageTerritory=gate('war',()=>setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet}));
+const warMech=gate('war',()=>setupWarMech({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report}));
+const waterSkiff=gate('town',()=>setupWaterSkiff({system,state,notice,report}));
+const nineWorldWar=gate('war',()=>setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report}));
+const warSentry=gate('war',()=>setupWarSentry({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report}));
+const warFirearms=gate('war',()=>setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report}));
+const villageCampaign=gate('war',()=>setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report}));
+const villagePandemic=gate('war',()=>setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
+const kingdomDepths=gate('war',()=>setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
+const darkDungeon=gate('realms',()=>setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible})}));
 // Personal travel records (and the country's museum/member counts) used by
 // the merchant's trade conditions and the museum's discovery exhibit.
 function travelRecords(p,charter){
@@ -5567,8 +5599,8 @@ function travelRecords(p,charter){
  return {discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths,depthFloors:[0,1,2].filter(i=>depths&(1<<i)).length,defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length,gates:passedCount(gateRecord(p)),relics:realmsCleared(readRelicPersonal(p.getDynamicProperty(ns+RELIC_PERSONAL_KEY))),members};
 }
 function museumIncome(amount){const s=kingdomStateNow();if(!s||!(amount>0))return false;const before=s.treasury;s.treasury=Math.min(TREASURY_MAX,s.treasury+amount);if(s.treasury===before)return false;kingdomSave(s);return true;}
-const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report,space,credit:museumIncome,records:p=>{try{return travelRecords(p,readKingdomCharter(world).raw);}catch(err){report('博物館の発見展示',err);}},realmNames:MONUMENT_REALMS});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:travelRecords,notice,report});
+const kingdomMuseum=gate('war',()=>setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report,space,credit:museumIncome,records:p=>{try{return travelRecords(p,readKingdomCharter(world).raw);}catch(err){report('博物館の発見展示',err);}},realmNames:MONUMENT_REALMS}));
+const merchantVisit=gate('war',()=>setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:travelRecords,notice,report}));
 const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
@@ -5917,7 +5949,7 @@ function use(e){
  }
 }
 system.runInterval(()=>{
- for(const id of ['minecraft:overworld','minecraft:nether','minecraft:the_end',...Array.from({length:8},(_,i)=>`hakkai:realm_${i}`)])try{cleanKineticVisuals(world.getDimension(id));}catch{}
+ for(const id of ['minecraft:overworld','minecraft:nether','minecraft:the_end',...(hasFeature('realms')?Array.from({length:8},(_,i)=>`hakkai:realm_${i}`):[])])try{cleanKineticVisuals(world.getDimension(id));}catch{}
 },100);
 function completeFocus({source:p,itemStack:item}){
  const g=gear.get(item?.typeId);
@@ -6814,7 +6846,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
    if(index>=0&&index<8)menu(p,async()=>realmNpcConversation(p,index));
    return;
  }
- if(p.isSneaking&&villagerJob(e.target,world)==='builder'){
+ if(hasFeature('town')&&p.isSneaking&&villagerJob(e.target,world)==='builder'){
    e.cancel=true;const worker=e.target;
    menu(p,async()=>{
      const near=()=>p.isValid&&worker.isValid&&p.dimension.id===worker.dimension.id&&dist(p.location,worker.location)<6&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode());
@@ -6828,7 +6860,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
    });
    return;
  }
- if(p.isSneaking&&villagerJob(e.target,world)){
+ if(hasFeature('town')&&p.isSneaking&&villagerJob(e.target,world)){
   e.cancel=true;const target=e.target,role=villagerJob(target,world);
   menu(p,async()=>{
    const near=()=>p.isValid&&target.isValid&&p.dimension.id===target.dimension.id&&dist(p.location,target.location)<6&&villagerJob(target,world)===role;
@@ -6881,7 +6913,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
    system.run(()=>{try{observe(p,target);}catch{}});
    return;
  }
- if(!p.isSneaking||!['minecraft:villager','minecraft:villager_v2'].includes(e.target.typeId))return;
+ if(!hasFeature('town')||!p.isSneaking||!['minecraft:villager','minecraft:villager_v2'].includes(e.target.typeId))return;
  e.cancel=true;
  const name=e.target.nameTag;
  const born=num(e.target,'town_born'),elder=born>0&&seasonDay()-born>=8;
@@ -6958,12 +6990,12 @@ function growAffinity(p,item,milestone,label){
  if(was<milestone*2){property(p,key,was+1);if((was+1)%milestone===0)notice(p,`§6${label}への愛着度が上がった`);}
  return Math.min(2,Math.floor((was+1)/milestone));
 }
-const shrineChiefs=setupShrineChiefs({world,report});
+const shrineChiefs=gate('realms',()=>setupShrineChiefs({world,report}));
 safeSub('world','after','entityLoad',({entity})=>{try{shrineChiefs.onLoad(entity);}finally{if(typeof merchantVisit!=='undefined')merchantVisit.onLoad(entity);if(!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(entity)&&!surfaceFrontierCache?.isEnemy(entity))kingdomDepths.onLoad(entity);darkDungeon.onLoad(entity);surfaceFrontierCache?.onLoad(entity);realmRelicsCache?.onLoad(entity);villageWar.onLoad(entity,villageOutpost.isSpawning()||villageOutpost.isEnemy(entity));villageOutpost.onLoad(entity);villageFront.onLoad(entity);villageTerritory.onLoad(entity);nineWorldWar.onLoad(entity);if(typeof waterSkiff!=='undefined')waterSkiff.onLoad(entity);if(typeof warMech!=='undefined')warMech.onLoad(entity);if(typeof warSentry!=='undefined')warSentry.onLoad(entity);}});
 safeSub('world','after','entityDie',({deadEntity})=>shrineChiefs.onDeath(deadEntity));
 safeSub('world','after','entityRemove',({removedEntityId})=>shrineChiefs.onRemove(removedEntityId));
-const fushiQuest=setupFushiQuest({claimReward:p=>progressReward(p,[],[[ns+'fushi_totem',1]],{fushi_quest_claimed:1},{space,ItemStack,ns,report}),notice,report});
-const moonBamboo=setupMoonBamboo({world,isMoonGrove:at=>Boolean(seededWorlds?.isGenerated(7,at)&&seededWorlds?.isMoonGrove(at)),report,onEligibleBreak:fushiQuest.progress});
+const fushiQuest=gate('realms',()=>setupFushiQuest({claimReward:p=>progressReward(p,[],[[ns+'fushi_totem',1]],{fushi_quest_claimed:1},{space,ItemStack,ns,report}),notice,report}));
+const moonBamboo=gate('realms',()=>setupMoonBamboo({world,isMoonGrove:at=>Boolean(seededWorlds?.isGenerated(7,at)&&seededWorlds?.isMoonGrove(at)),report,onEligibleBreak:fushiQuest.progress}));
 safeSub('world','after','playerBreakBlock',e=>moonBamboo.onBreak(e));
 safeSub('world','after','playerBreakBlock',({player,brokenBlockPermutation,itemStackBeforeBreak:item})=>{
  if(player.getGameMode()!==GameMode.Survival||!item?.typeId.startsWith('minecraft:'))return;
@@ -7002,7 +7034,7 @@ safeSub('world','after','playerInteractWithEntity',({player,target,beforeItemSta
  }catch(err){report('牧場の世話の報酬',err);}
 
 });
-const nativeMobStrikes=setupNativeMobStrikes(creatureVisualProfiles);
+const nativeMobStrikes=gate('realms',()=>setupNativeMobStrikes(creatureVisualProfiles));
 // Visual only: entity and block contacts of patrol archer's native arrows.
 safeSub('world','after','projectileHitEntity',patrolArrowImpact);
 safeSub('world','after','projectileHitBlock',patrolArrowImpact);
@@ -7057,7 +7089,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    if(!initialSpawn){combatResonance?.clear(p.id);s.s=100;s.m=100;persist(p,s);}
    if(!num(p,'onboard')||!initialSpawn){
      if(restore(p)){
-       if(!num(p,'onboard'))p.sendMessage('§6【8界風記】風記のガイド本を手に持って使い、旅の地図から風見台へ。');
+       if(!num(p,'onboard'))p.sendMessage(hasFeature('realms')?'§6【8界風記】風記のガイド本を手に持って使い、旅の地図から風見台へ。':`§6【${EDITION.name}】風記のガイド本を手に持って使うと、この版で遊べる内容を確認できます。`);
        property(p,'onboard',1);s.needsRestore=false;
      }else{s.needsRestore=true;p.sendMessage('§e風記の道具を受け取るには、持ち物に空きを作ってください。');}
    }
@@ -7105,7 +7137,7 @@ function hudLine(p,s,t){
  const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
  const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',typeof playerPoise!=='undefined'?playerPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
- if(hidden)return extra||undefined;
+ if(hidden||!hasFeature('combat'))return extra||undefined;
  if(mode===2){
    const line=`${pale?'§f':'§c'}スタミナ ${bar(st)} ${st}§r  ${pale?'§7':'§b'}魔力 ${bar(mana)} ${mana}§r`;
    return extra?`${line}\n${extra}`:line;
@@ -7239,7 +7271,7 @@ system.runInterval(()=>{
        s.lastMove=t;persist(p,s);soundtrack(p,site,s);
        if(site&&site.id!==0){try{updateWeather(site);}catch{}}
        climate(p,site,s);
-       const oldBell=parsePoint(p,'vanilla_bell');
+       const oldBell=hasFeature('town')?parsePoint(p,'vanilla_bell'):undefined;
        let activeBell=false;
        if(oldBell&&oldBell.id===p.dimension.id&&dist(p.location,oldBell)<39)try{
          const b=p.dimension.getBlock(oldBell);
@@ -7249,29 +7281,35 @@ system.runInterval(()=>{
            if(town&&t>=(town.bellTick??0)){town.vanilla=true;town.bellTick=t+37;gatherTown(town);townRoutine(town);}
          }
        }catch{}
-       if(!activeBell&&!s.busy)discoverTown(p,s);
+       if(hasFeature('town')&&!activeBell&&!s.busy)discoverTown(p,s);
      }
      if(t>=(s.natureAt??0)){
        s.natureAt=t+40;
        if(/^hakkai:realm_[0-7]$/.test(p.dimension.id)){
          const repeatFactory=seededWorlds?.repeatSiteAt(Number(p.dimension.id.slice((ns+'realm_').length)),p.location.x,p.location.z);
          const factorySite=repeatFactory?.id===59?repeatFactory:site?.id===59?site:undefined;
-         if(factorySite){
+         if(factorySite&&hasFeature('town')){
            const town={factoryVillage:true,d:p.dimension,l:{x:factorySite.x,y:expandedY,z:factorySite.z},repeatSiteKey:factorySite.repeatKey};
            foundFactoryResident({town,world,num,property,findFloor:safeNear,report});
            foundFriendlyResident({site:factorySite,world,dimension:p.dimension,num,property,findFloor:safeNear,report});
            foundBuilder({site:factorySite,world,dimension:p.dimension,num,property,findFloor:safeNear,report});
          }
+         if(hasFeature('town')){
          if(site?.kind==='culture')foundFriendlyResident({site,world,dimension:p.dimension,num,property,findFloor:safeNear,report});
          if(site?.kind==='culture'||site?.id===59)foundBuilder({site,world,dimension:p.dimension,num,property,findFloor:safeNear,report});
          builderWorkTick(p,t);
          lifeTick(p,site,t);
          villageCarryTick(p,site,t);
          villageGameTick(p,t);
+         }
+       }else if(hasFeature('town')&&lifeDimension(p.dimension.id)){
+         lifeTick(p,site,t);
+         villageCarryTick(p,site,t);
+         villageGameTick(p,t);
        }
-       villagerGuardTick(p,t);
-       if([GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))friendlySupportTick(p,s,t,e=>villagerJob(e,world));
-       try{survey(p);}catch{}
+       if(hasFeature('town')){villagerGuardTick(p,t);
+       if([GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))friendlySupportTick(p,s,t,e=>villagerJob(e,world));}
+       if(hasFeature('realms'))try{survey(p);}catch{}
      try{mobSystem?.tick(p,t);realmEnders?.tick(p,t);fushiSystem?.tick(p,t);}catch{}
      try{s.duelWanderAt??=t+1200;if(t>=s.duelWanderAt&&typeof warDuelists!=='undefined'){s.duelWanderAt=t+600;warDuelists?.wander(p,t);}}catch{}
      }
@@ -7285,6 +7323,7 @@ system.runInterval(()=>{
 // equipment or persistence error cannot suppress spawning for that player.
 let wildlifeScanParity=false;
 system.runInterval(()=>{
+ if(!hasFeature('realms'))return;
  const t=system.currentTick;wildlifeScanParity=!wildlifeScanParity;
  for(const p of world.getAllPlayers())try{
   if(!p.isValid||p.getGameMode()===GameMode.Spectator)continue;
@@ -7350,12 +7389,13 @@ system.runInterval(()=>{
 },1);
 
 // v5.2.0: integrate the non-combat frontier terrain and 72 expedition records.
-frontierWorlds=setupFrontierWorlds({ns,world,system,num,property,report});
-expeditionRecords=setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})});
+frontierWorlds=gate('realms',()=>setupFrontierWorlds({ns,world,system,num,property,report}));
+expeditionRecords=gate('realms',()=>setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})}));
 
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
 safeSub('world','after','worldLoad',()=>{
+ if(!hasFeature('realms'))return;
  try{
   const seed=world.seed;
   if(typeof seed!=='string')throw Error('ワールドシードを取得できません');
@@ -7374,22 +7414,22 @@ safeSub('world','after','worldLoad',()=>{
   system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(t%40<4)realmGuide.playerTick(p);if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
-combatRoll=setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state});
-airDash=setupAirDash({notice,onStart:p=>handTiming?.clear(p.id)});
-airStrike=setupAirStrike({notice,visibleFrom});
-fushiTotem=setupFushiTotem({system,notice,report});
-handTiming=setupHandcraftedTiming({system,selected,state,report});
-combatUltimate=setupCombatUltimate({system,notice,visibleFrom,selected,handTiming,onHandBegin:p=>actionCombat?.invalidate(p.id)});
-combatCharge=setupCombatCharge({system,gear,selected,state,cast,tapMode:true});
+combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));
+airDash=gate('combat',()=>setupAirDash({notice,onStart:p=>handTiming?.clear(p.id)}));
+airStrike=gate('combat',()=>setupAirStrike({notice,visibleFrom}));
+fushiTotem=gate('realms',()=>setupFushiTotem({system,notice,report}));
+handTiming=gate('combat',()=>setupHandcraftedTiming({system,selected,state,report}));
+combatUltimate=gate('combat',()=>setupCombatUltimate({system,notice,visibleFrom,selected,handTiming,onHandBegin:p=>actionCombat?.invalidate(p.id)}));
+combatCharge=gate('combat',()=>setupCombatCharge({system,gear,selected,state,cast,tapMode:true}));
 let weaponSwingAvailable=false;
 try{const signal=world.afterEvents.playerSwingStart;if(signal){signal.subscribe(e=>{if(staminaGate.blocked(e.player))return;if(e.swingSource==='Attack')handTiming?.clear(e.player.id);if(actionCombat?.controls(e.player))actionCombat.swing(e);else{weaponTrace?.swing(e);vanillaSwingMotion(e,selected,state);}});weaponSwingAvailable=true;}}catch(err){report('武器の振りイベント',err);}
-weaponTrace=setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,enabled:weaponSwingAvailable,report});
+weaponTrace=gate('combat',()=>setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,enabled:weaponSwingAvailable,report}));
 try{const signal=world.beforeEvents.entityHurt;if(signal){signal.subscribe(e=>actionCombat?.cancelNative(e));actionHurtAvailable=true;}}catch(err){report('試作戦闘のダメージイベント',err);}
-actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p),stunned:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,recentlyHurt:(p,t)=>typeof playerPoise!=='undefined'&&playerPoise?.recentlyHurt(p,t)===true,targetEvading:e=>typeof warDuelists!=='undefined'&&warDuelists?.evading(e)===true});
-bowTrail=setupBowTrail({system,gear,selected,state,airAttack:(p,s,g,t,options)=>airStrike?.beginSwing(p,s,g,t,options)??false});
+actionCombat=gate('combat',()=>setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p),stunned:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,recentlyHurt:(p,t)=>typeof playerPoise!=='undefined'&&playerPoise?.recentlyHurt(p,t)===true,targetEvading:e=>typeof warDuelists!=='undefined'&&warDuelists?.evading(e)===true}));
+bowTrail=gate('combat',()=>setupBowTrail({system,gear,selected,state,airAttack:(p,s,g,t,options)=>airStrike?.beginSwing(p,s,g,t,options)??false}));
 safeSub('world','after','entitySpawn',({entity})=>bowTrail?.spawned(entity));
-combatGuard=setupCombatGuard({notice,allowMotion:p=>!handTiming?.pending(p.id)});
-combatParry=setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})=>{
+combatGuard=gate('combat',()=>setupCombatGuard({notice,allowMotion:p=>!handTiming?.pending(p.id)}));
+combatParry=gate('combat',()=>setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})=>{
  ultimateParryHeal(p);
  try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,20);}catch{}
  if(typeof handTiming!=='undefined')handTiming?.clear(p.id);
@@ -7404,23 +7444,23 @@ combatParry=setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})
   // Ordinary engine AI is slowed; the hurt hook suppresses its melee hits.
   try{attacker.addEffect('slowness',40,{amplifier:4,showParticles:false});}catch{}
  }
-}});
+}}));
 const tryScriptParry=(p,attacker)=>{try{return combatParry?.tryHit(p,gear.get(selected(p)?.typeId),sessions.get(p.id),{cause:EntityDamageCause.entityAttack,damagingEntity:attacker},system.currentTick)??false;}catch{return false;}};
 const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUltimate?.active(p,system.currentTick)||actionCombat?.evading?.(p,system.currentTick));
 const isGuarding=p=>{try{if(typeof playerPoise!=='undefined'&&playerPoise?.broken(p))return false;return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
-mobSystem=setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1});
-realmEnders=setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry});
-var warDuelists;try{warDuelists=setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear,threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true,playerBroken:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true});}catch(err){report('武人',err);}
+mobSystem=gate('realms',()=>setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1}));
+realmEnders=gate('realms',()=>setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry}));
+var warDuelists;try{warDuelists=gate('war',()=>setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear,threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true,playerBroken:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true}));}catch(err){report('武人',err);}
 // 体幹（自分）：被弾で削れ、尽きると体勢崩れ。弾き・ジャスト回避で戻る（player_poise.js）。
-var playerPoise;try{playerPoise=setupPlayerPoise({system,notice,report,isGuarding:p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}}});}catch(err){report('体幹（自分）',err);}
+var playerPoise;try{playerPoise=gate('combat',()=>setupPlayerPoise({system,notice,report,isGuarding:p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}}}));}catch(err){report('体幹（自分）',err);}
 safeSub('world','after','entitySpawn',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
 safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
-fushiSystem=setupFushiSystem({world,system,report,isEvading,tryParry:tryScriptParry});
-wardenArena=setupWardenArena({world,system,num,property,notice,report,loaded,safe,safeNear,point,parsePoint,returnNatural,form,total,space,rush:()=>rushArena});
-rushArena=setupRushArena({world,system,safe,form,notice,report,musicMuted:p=>Boolean(num(p,'mute')),damageEventsAvailable:()=>rushHurtAvailable,cleanupBoss:e=>{if(e.typeId==='hakkai:time_warden')wardenBoss?.onDeath({deadEntity:e});},restoreResources:(p,n)=>{const s=state(p);if(Number.isFinite(s.s))s.s=bounds(s.s+n,0,100);if(Number.isFinite(s.m))s.m=bounds(s.m+n,0,100);},beforeMusic:p=>{wardenBoss?.clearMusic(p.id);const s=state(p);if(s.sound){try{s.sound.stop();}catch{}s.sound=undefined;}s.lastMusic=undefined;s.musicAt=0;}});
-wardenBoss=setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),musicMuted:p=>Boolean(num(p,'mute')),musicSuppressed:p=>Boolean(rushArena?.active()&&p.dimension.id===ns+'warden_arena'),healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1,isEvading,tryParry:tryScriptParry,spendParry:(p,cost)=>{const s=state(p);if(s.s<cost){notice(p,'§eパリィに必要なスタミナが足りない');return false;}s.s-=cost;return true;}});
+fushiSystem=gate('realms',()=>setupFushiSystem({world,system,report,isEvading,tryParry:tryScriptParry}));
+wardenArena=gate('realms',()=>setupWardenArena({world,system,num,property,notice,report,loaded,safe,safeNear,point,parsePoint,returnNatural,form,total,space,rush:()=>rushArena}));
+rushArena=gate('realms',()=>setupRushArena({world,system,safe,form,notice,report,musicMuted:p=>Boolean(num(p,'mute')),damageEventsAvailable:()=>rushHurtAvailable,cleanupBoss:e=>{if(e.typeId==='hakkai:time_warden')wardenBoss?.onDeath({deadEntity:e});},restoreResources:(p,n)=>{const s=state(p);if(Number.isFinite(s.s))s.s=bounds(s.s+n,0,100);if(Number.isFinite(s.m))s.m=bounds(s.m+n,0,100);},beforeMusic:p=>{wardenBoss?.clearMusic(p.id);const s=state(p);if(s.sound){try{s.sound.stop();}catch{}s.sound=undefined;}s.lastMusic=undefined;s.musicAt=0;}}));
+wardenBoss=gate('realms',()=>setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),musicMuted:p=>Boolean(num(p,'mute')),musicSuppressed:p=>Boolean(rushArena?.active()&&p.dimension.id===ns+'warden_arena'),healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1,isEvading,tryParry:tryScriptParry,spendParry:(p,cost)=>{const s=state(p);if(s.s<cost){notice(p,'§eパリィに必要なスタミナが足りない');return false;}s.s-=cost;return true;}}));
 // 体幹：攻撃で削れ、崩れると全系統の共通ひるみ（ボスも2秒）。次の一撃が致命の一撃。
-combatPoise=setupCombatPoise({system,report,stagger:(enemy,duration)=>{
+combatPoise=gate('combat',()=>setupCombatPoise({system,report,stagger:(enemy,duration)=>{
  const t=system.currentTick;
  try{combatParry?.staggerTarget(enemy,t,duration);}catch{}
  try{wardenBoss?.stagger(enemy,t);}catch{}
@@ -7428,8 +7468,8 @@ combatPoise=setupCombatPoise({system,report,stagger:(enemy,duration)=>{
  try{realmEnders?.stagger(enemy,t);}catch{}
  try{fushiSystem?.stagger(enemy,t);}catch{}
  try{enemy.addEffect('slowness',duration,{amplifier:6,showParticles:false});}catch{}
-}});
-combatResonance=setupCombatResonance({system,notice,attackMotionHandled:()=>weaponTrace?.enabled()??false});
+}}));
+combatResonance=gate('combat',()=>setupCombatResonance({system,notice,attackMotionHandled:()=>weaponTrace?.enabled()??false}));
 
 // Moving ships: restore interrupted voyages and route touches on a moving hull
 // to its stop menu (cancelling the touch also prevents seat switching).
@@ -7437,5 +7477,5 @@ safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===VESSEL
 safeSub('world','before','playerInteractWithEntity',e=>{try{if(e.target?.typeId!==VESSEL_ENTITY)return;e.cancel=true;const p=e.player,t=e.target;system.run(()=>{if(!p?.isValid)return;const v=vesselSystems().voyage.voyageOf(t),ship=vesselSystems().fleet.shipOfEntity(t);
  if(ship){if(![GameMode.Spectator,GameMode.Adventure].includes(p.getGameMode()))warShipTouch(p,ship,v?.parts.some(x=>x.id===ns+'vessel_helm'&&x.entityId===t.id));return;}
  menu(p,q=>vesselSystems().ui.voyageMenu(q,t));});}catch{}});
-system.runTimeout(()=>{try{vesselSystems();}catch(err){report('航行',err);}try{villageResettleSystem();}catch(err){report('村の再建',err);}try{kingdomSystem();}catch(err){report('国の経営',err);}try{surfaceFrontierSystem();}catch(err){report('三層探検',err);}},1);
+system.runTimeout(()=>{if(hasFeature('town')){try{vesselSystems();}catch(err){report('航行',err);}try{villageResettleSystem();}catch(err){report('村の再建',err);}}if(hasFeature('war'))try{kingdomSystem();}catch(err){report('国の経営',err);}if(hasFeature('realms'))try{surfaceFrontierSystem();}catch(err){report('三層探検',err);}},1);
 safeSub('world','before','playerBreakBlock',e=>{try{const fleet=vesselSystemsCache?.fleet,ship=fleet?.breakCheck(e.block.dimension,e.block);if(!ship)return;e.cancel=true;const p=e.player;system.run(()=>{try{if(fleet.strike(ship,p))notice(p,`§6${fleet.label(ship)}に打撃！`);else notice(p,'§e味方の軍船は壊せません');}catch{}});}catch{}});

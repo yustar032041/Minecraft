@@ -2,13 +2,13 @@
 // connected silhouette. The icon and item/recipe JSON remain untouched.
 // Generated sprites are prototypes, not individually sculpted authored models.
 import fs from 'node:fs';import {execFileSync} from 'node:child_process';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
 const kinds=['剣','斧','弓','杖','ハンマー','槍','盾','扇'];
 const all=[...catalog.filter(g=>kinds.includes(g.kind)),...ULTIMATE_WEAPONS];
 if(all.length!==97||new Set(all.map(x=>x.id)).size!==97)throw Error('unexpected weapon list');
 const helper=execFileSync('python3',['tools/weapon_icon_masks.py'],{input:JSON.stringify(all.map(x=>x.id)),encoding:'utf8',maxBuffer:5e6});
-const masks=JSON.parse(helper),root='Hakkai_v7.1.0/ResourcePack/';
+const masks=JSON.parse(helper),root='addons/hakkai/ResourcePack/';
 const atlas=JSON.parse(fs.readFileSync(root+'textures/item_texture.json','utf8')).texture_data;
 const template=JSON.parse(fs.readFileSync(root+'attachables/gear_008.json','utf8'));
 const geos=[];const files=new Map();
@@ -35,7 +35,7 @@ function bowFrame(model,id,frame){
  geo.bones.push({name:'bow_string',parent:'weapon',pivot:[0,24,0],cubes});return geo;
 }
 for(const g of all){
- const item=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/items/${g.id}.json`))['minecraft:item'];
+ const item=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/items/${g.id}.json`))['minecraft:item'];
  const icon=item.components['minecraft:icon'],key=typeof icon==='string'?icon:icon.textures?.default;
  const texture=atlas[key]?.textures;if(typeof texture!=='string'||!fs.existsSync(root+texture+'.png'))throw Error(`missing icon ${g.id}`);
  const rows=masks[g.id];if(!rows||rows.length!==32)throw Error(`missing mask ${g.id}`);

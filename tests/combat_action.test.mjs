@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
 import {EntityDamageCause,GameMode} from '@minecraft/server';
-import {AUTHORED_WEAPONS,authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
+import {AUTHORED_WEAPONS,authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
 
 function fixture(kind='剣',counter={hasCounter:()=>false,consumeCounter:()=>false}){
  const hits=[],animations=[],impulses=[],jobs=[],onHits=[];let enabled=true,item='hakkai:gear_008',input={x:0,y:0},visible=true,ray=[];
@@ -81,13 +81,13 @@ test('weapon class changes range and sweet spot',()=>{
  const f=fixture('槍');f.front.location.x=4.5;f.swing();f.advance(5);assert.deepEqual(f.hits,[['front',20]]);
 });
 test('seven action animation names and body-spin keyframes exist',()=>{
- const a=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_combat.animation.json','utf8')).animations;
+ const a=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_combat.animation.json','utf8')).animations;
  for(const name of ['cut_a','cut_b','lunge','retreat','sidestep_left','sidestep_right','spin'])assert.ok(a[`animation.hakkai.action_${name}`]);
  assert.deepEqual(a['animation.hakkai.action_spin'].bones.root.rotation['0.50'],[0,360,0]);
 });
 
 test('ten real weapons have three authored moves and referenced finishers',()=>{
- const finish=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_finishers.animation.json','utf8')).animations;
+ const finish=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_finishers.animation.json','utf8')).animations;
  const all=[...WARDEN_BLADES,...ULTIMATE_WEAPONS];
  assert.equal(AUTHORED_WEAPONS.length,10);
  for(const id of AUTHORED_WEAPONS){

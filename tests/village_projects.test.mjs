@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {blueprint,BLUEPRINTS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js';
-import {validPlot,repairPlotStep,validRoute,moveOne,readCarry,festivalGameStart,festivalGameAdvance,GAME_COURSES,GAME_CORNERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_projects.js';
+import {blueprint,BLUEPRINTS} from '../addons/hakkai/BehaviorPack/scripts/village_builders.js';
+import {validPlot,repairPlotStep,validRoute,moveOne,readCarry,festivalGameStart,festivalGameAdvance,GAME_COURSES,GAME_CORNERS} from '../addons/hakkai/BehaviorPack/scripts/village_projects.js';
 class Item {constructor(typeId,amount=1,tag=''){this.typeId=typeId;this.amount=amount;this.maxAmount=64;this.tag=tag;}clone(){return new Item(this.typeId,this.amount,this.tag);}isStackableWith(x){return this.typeId===x.typeId&&this.tag===x.tag;}}
 function inventory(items){return {items,size:items.length,getItem(i){return this.items[i]?.clone();},setItem(i,v){if(this.fail){this.fail=false;throw Error('failure');}this.items[i]=v?.clone();}};}
 const key=p=>`${p.x},${p.y},${p.z}`,site={id:61,dim:0,x:0,z:0};
@@ -39,14 +39,14 @@ const key=p=>`${p.x},${p.y},${p.z}`,site={id:61,dim:0,x:0,z:0};
  const g=festivalGameStart(1,0,plot,p);g.expires=100;assert.equal(festivalGameAdvance(g,p,2,50),'expired');assert.equal(festivalGameAdvance(g,p,1,101),'expired');
 }
 {
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/villageCarryTick\(p,site,t\)/);assert.match(main,/villageGameTick\(p,t\)/);assert.match(main,/builder_plot_\$\{home\}_\$\{j.stage\}_v1/);assert.equal(BLUEPRINTS[4].id,'festival');
 }
 console.log('Recorded-plot air-only repairs, barrel transfers and two timed physical festival courses OK (mocked)');
 // Exercise the actual menu-to-tick game path, shared rewards and per-course cap.
 {
- const vm=await import('node:vm');const life=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_life.js');
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const vm=await import('node:vm');const life=await import('../addons/hakkai/BehaviorPack/scripts/village_life.js');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('async function townMenu('));
  const plot={at:{x:0,y:88,z:0},stage:4,kind:'festival'},properties=new Map([['hakkai:builder_plot_59_4_v1',JSON.stringify(plot)]]),state={},messages=[];
  const d={id:'hakkai:realm_0',getBlock:at=>({typeId:at.y===89?'minecraft:gold_block':'hakkai:town_bell'})};
@@ -60,7 +60,7 @@ console.log('Recorded-plot air-only repairs, barrel transfers and two timed phys
 }
 // Two nearby players and two artisans must not create extra simultaneous jobs.
 {
- const vm=await import('node:vm');const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const vm=await import('node:vm');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('function villageCarryTick('),src.indexOf('async function villageSupplyMenu('));
  const town={key:'town',l:{x:0,y:88,z:0},data:{lifeRoute:{}}},a={id:'a',isValid:true},b={id:'b',isValid:true};let starts=0,calls=0;
  const ctx={lifeTownForPlayer:()=>town,lifeNear:()=>true,townRecord:t=>t.data,readCarry:e=>e.job,permit:()=>true,along:()=>{},report:()=>{},vanillaCarryStep:e=>{calls++;if(!e.job){starts++;e.job={townKey:'town'};}return 'walking';},villagerJob:()=> 'artisan',world:{},saveVillageLife:()=>{},addVillageMemory:()=>{},seasonDay:()=>0};
@@ -71,7 +71,7 @@ console.log('Recorded-plot air-only repairs, barrel transfers and two timed phys
 // Vanilla private inventories are never accessed: the actual item stays in
 // the input barrel until the worker arrives and both inventories can commit.
 {
- const {vanillaCarryStep}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_projects.js');
+ const {vanillaCarryStep}=await import('../addons/hakkai/BehaviorPack/scripts/village_projects.js');
  const source=inventory([new Item('minecraft:wheat',2,'named')]),destination=inventory([undefined]),props=new Map(),a={x:0,y:88,z:0},b={x:8,y:88,z:0};
  let loaded=true;const d={id:'hakkai:realm_0',isChunkLoaded:()=>loaded,getEntities:()=>[],getBlock:p=>({typeId:'minecraft:barrel',getComponent:()=>({container:p.x===0?source:destination})})};
  const t={d,l:a,key:'town'},route={input:a,output:b};const w={isValid:true,dimension:d,location:{...a},getComponent:()=>{throw Error('vanilla private inventory accessed')},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>v===undefined?props.delete(k):props.set(k,v)};

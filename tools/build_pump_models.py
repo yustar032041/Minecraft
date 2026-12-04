@@ -5,7 +5,7 @@ These are static visual meshes; the existing pump simulation is unchanged.
 import json
 from pathlib import Path
 from PIL import Image,ImageDraw
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 def put(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 colors=['#405761','#aa7d44','#263740','#9fbbb9'];im=Image.new('RGBA',(128,128),'#00000000');d=ImageDraw.Draw(im)
 for i,color in enumerate(colors):

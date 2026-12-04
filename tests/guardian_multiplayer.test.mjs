@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
-import {guardianChallengeHint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_challenge.js';
-import {playerAttacker} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
+import {guardianChallengeHint} from '../addons/hakkai/BehaviorPack/scripts/guardian_challenge.js';
+import {playerAttacker} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 function fixture(){
  const m=createGuardianMultiplayer({spectator:'spectator',resolveAttacker:playerAttacker}),props=new Map(),items=new Map(),drops=[],messages=[],handlers={},system={currentTick:100};
  const dim={id:'realm',spawnItem:(stack,loc)=>drops.push([stack.typeId,{...loc}]),spawnParticle:()=>{}};
@@ -85,12 +85,12 @@ test('archive rechecks current claim after overlapping forms resolve',async()=>{
  const first=ctx.open(p),second=ctx.open(p);pending[0](0);await first;pending[1](0);await second;assert.deepEqual(given,['hakkai:guardian_core_0']);assert.equal(props.get('guardian_core_claims'),1);
 });
 test('guardian participation credits projectile owner if damagingEntity is the projectile',async()=>{
- const {playerAttacker}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js');
+ const {playerAttacker}=await import('../addons/hakkai/BehaviorPack/scripts/friendly_fire.js');
  const m=createGuardianMultiplayer({spectator:'spectator',resolveAttacker:playerAttacker}),dim={id:'realm'},p={id:'archer',typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:0,y:0,z:0},getGameMode:()=> 'survival'},boss={id:'guard-projectile',typeId:'hakkai:guardian_1',dimension:dim,location:{x:0,y:0,z:0}},arrow={typeId:'minecraft:arrow',getComponent:()=>({owner:p})};
  m.record(boss,{damagingEntity:arrow},3,1);assert.deepEqual(m.participants(boss,{},2),[p]);
 });
 test('guardian shooter attribution isolates broken source fields and does not credit non-player owners',async()=>{
- const {playerAttacker}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js');const m=createGuardianMultiplayer({spectator:'spectator',resolveAttacker:playerAttacker}),dim={id:'realm'},p={id:'archer',typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:0,y:0,z:0},getGameMode:()=> 'survival'};
+ const {playerAttacker}=await import('../addons/hakkai/BehaviorPack/scripts/friendly_fire.js');const m=createGuardianMultiplayer({spectator:'spectator',resolveAttacker:playerAttacker}),dim={id:'realm'},p={id:'archer',typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:0,y:0,z:0},getGameMode:()=> 'survival'};
  const boss={id:'guard-owner',typeId:'hakkai:guardian_0',dimension:dim,location:{x:0,y:0,z:0}},source={get damagingEntity(){throw Error('unavailable')},damagingProjectile:{getComponent:()=>({owner:p})}};m.record(boss,source,2,1);assert.deepEqual(m.participants(boss,{},2),[p]);
  const other={...boss,id:'other-owner'};m.record(other,{damagingEntity:{getComponent:()=>({owner:{typeId:'minecraft:skeleton',isValid:true}})}},2,1);assert.deepEqual(m.participants(other,{},2),[]);
 });

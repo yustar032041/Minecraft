@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {caveInterval} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
+import {caveInterval} from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {setupAirDash} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_dash.js';
+import {setupAirDash} from '../addons/hakkai/BehaviorPack/scripts/combat_air_dash.js';
 import {EntityDamageCause as Cause} from '@minecraft/server';
 const {hash}=seedFunctions('731');let oldCount=0,newCount=0,maxHeight=0,minFloor=999,openings=0;
 for(let x=-256;x<256;x+=2)for(let z=-256;z<256;z+=2){
@@ -10,9 +10,9 @@ for(let x=-256;x<256;x+=2)for(let z=-256;z<256;z+=2){
  const near=caveInterval(5,x+1,z,76,0,hash);if(now&&near)assert.ok(Math.abs(now.lower-near.lower)<=1,'deep cave walkable slope');
 }
 assert.ok(newCount>oldCount*1.5,`${oldCount} ${newCount}`);assert.ok(maxHeight>=20);assert.ok(minFloor<40);assert.ok(openings>0);
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(source.includes("p.dimension.id===ns+'realm_5'?-52:40"),'deep realm rescue threshold');
-const terrain=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js','utf8');assert.ok(terrain.includes('sectorMin=realm===5?-48:MIN_Y'));assert.ok(terrain.includes('if(d.containsBlock(column'));assert.ok(terrain.includes('playersNear(d,{x:x+.5,y:at.y,z:z+.5},4)'));
+const terrain=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/seeded_worlds.js','utf8');assert.ok(terrain.includes('sectorMin=realm===5?-48:MIN_Y'));assert.ok(terrain.includes('if(d.containsBlock(column'));assert.ok(terrain.includes('playersNear(d,{x:x+.5,y:at.y,z:z+.5},4)'));
 // Real pre-damage subscription with a real dash controller, including
 // both engine orders (fall event before and after the ground tick).
 for(const groundFirst of [false,true]){

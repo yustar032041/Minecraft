@@ -50,7 +50,7 @@ for module,realm,index in cases:
   join(bones,'f4_6_electrode','f4_6_spinner')
   for i in (0,1,2,3):join(bones,f'f4_6_leg_tip_{i}',f'f4_6_leg_{i}')
 # Structural distinctions, beyond different texture names.
-def model(name):return json.loads((root/f'Hakkai_v7.1.0/ResourcePack/models/entity/{name}.geo.json').read_text())['minecraft:geometry'][0]
+def model(name):return json.loads((root/f'addons/hakkai/ResourcePack/models/entity/{name}.geo.json').read_text())['minecraft:geometry'][0]
 def bone(m,n):return next(b for b in m['bones'] if b['name']==n)
 moth=model('foe_1_1');bird=model('foe_1_9')
 assert bone(moth,'f1_1_wing_l')['cubes'][0]['size'][0]>bone(moth,'f1_1_wing_l')['cubes'][0]['size'][1]

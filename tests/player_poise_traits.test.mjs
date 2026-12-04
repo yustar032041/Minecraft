@@ -3,12 +3,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {setupPlayerPoise,playerPoiseDamage,playerPoiseRegen,PLAYER_POISE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/player_poise.js';
-import {setHint,peekHint,takeHint,hasTrait,clearHints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_hints.js';
-import {TRAITS,FOE_TRAITS,ART_TRAITS,KIND_POOL,moveTraits,traitDamageScale,traitPoiseScale,traitTargetBonus,traitLabel,traitGuideLines,foeTraitGuideLines} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {DUELIST_PATTERNS,GENERAL_PATTERNS,COMMON_PATTERNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_duelist.js';
+import {setupPlayerPoise,playerPoiseDamage,playerPoiseRegen,PLAYER_POISE} from '../addons/hakkai/BehaviorPack/scripts/player_poise.js';
+import {setHint,peekHint,takeHint,hasTrait,clearHints} from '../addons/hakkai/BehaviorPack/scripts/combat_hints.js';
+import {TRAITS,FOE_TRAITS,ART_TRAITS,KIND_POOL,moveTraits,traitDamageScale,traitPoiseScale,traitTargetBonus,traitLabel,traitGuideLines,foeTraitGuideLines} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {DUELIST_PATTERNS,GENERAL_PATTERNS,COMMON_PATTERNS} from '../addons/hakkai/BehaviorPack/scripts/war_duelist.js';
 
 function poiseFixture(){
  const queue=[],notes=[],system={currentTick:100,run:fn=>queue.push(fn)};let guarding=false,hp=20,mode=GameMode.Survival;
@@ -101,8 +101,8 @@ test('武人の技の段にはすべて敵の特徴が付く（危・偽り・�
 });
 
 test('main.js：体幹と武人の判定が被弾処理・HUD・行動制限につながっている',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- for(const s of ["import { setupPlayerPoise, PLAYER_POISE } from './player_poise.js';",'playerPoise=setupPlayerPoise(','playerPoise?.absorb(victim,rawDamage,',
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ for(const s of ["import { setupPlayerPoise, PLAYER_POISE } from './player_poise.js';","playerPoise=gate('combat',()=>setupPlayerPoise(",'playerPoise?.absorb(victim,rawDamage,',
   "playerPoise?.hud?.(p,t)",'warDuelists.evading(victim)','warDuelists.blocks(victim,e.damageSource)','warDuelists?.totem(victim,e.damage)','const attackHit=',
   "const guardless=hintHas('unblockable')||poiseBroken;",'!guardless&&customShield.blocks(','!guardless&&victim?.typeId===\'minecraft:player\'&&combatParry?.tryHit(',
   'stunned:p=>','recentlyHurt:(p,t)=>','targetEvading:e=>','threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true','playerBroken:p=>',

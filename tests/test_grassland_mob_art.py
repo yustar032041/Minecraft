@@ -3,7 +3,7 @@ import json, subprocess, sys
 from pathlib import Path
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
-RP=ROOT/'Hakkai_v7.1.0/ResourcePack'
+RP=ROOT/'addons/hakkai/ResourcePack'
 LEGACY=ROOT/'tools/art_templates/grassland_legacy'
 subprocess.run([sys.executable,str(ROOT/'tools/build_grassland_mob_art.py'),'--check'],check=True,cwd=ROOT)
 for species in ['wild_0_0','wild_0_1','wild_0_2']:

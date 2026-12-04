@@ -1,7 +1,7 @@
 """Hand-selected provisional hitboxes. Not a Bedrock hit or passage test."""
 import json
 from pathlib import Path
-bp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/entities'
+bp=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/entities'
 boxes={'foe_1_5':(.53,.70),'foe_1_6':(.84,.54),'foe_1_11':(.84,.55),
        'foe_2_6':(.86,.54),'foe_3_6':(.86,.57),'foe_4_6':(.86,.56),
        'foe_6_6':(.88,.55),'foe_7_6':(.88,.58)}

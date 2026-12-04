@@ -1,6 +1,6 @@
 // A deterministic tick scheduler and geometric dimension mock. Not Bedrock.
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupGuardianBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_boss.js';
+import {setupGuardianBoss} from '../addons/hakkai/BehaviorPack/scripts/guardian_boss.js';
 export function fixture({realm=0,special=false,evade=()=>false,parry=()=>false,reject=false}={}){
  let now=0,wall=Infinity,loaded=true;const queue=[],hits=[],effects=[],particles=[],animations=[],players=[];
  const system={currentTick:0,runTimeout(fn,delay){queue.push({at:this.currentTick+delay,fn});}};

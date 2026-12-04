@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {readRushRecords,saveRushResult,buildRushResult,describeRushRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js';
+import {readRushRecords,saveRushResult,buildRushResult,describeRushRecords} from '../addons/hakkai/BehaviorPack/scripts/rush_records.js';
 const player=(id,name,score)=>({id,name,score});
 function fixture(){let value;return {getDynamicProperty:()=>value,setDynamicProperty:(_k,v)=>value=v,get value(){return value;}};}
 test('individual personal bests and global team results survive reading again',()=>{
@@ -31,7 +31,7 @@ test('corrupt wave, identities and team sizes are rejected rather than silently 
  ])assert.throws(()=>readRushRecords({getDynamicProperty:()=>JSON.stringify(value)}));
 });
 test('paged records handle empty, long and legacy names while preserving ordering',async()=>{
- const {rushScorePage}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js');
+ const {rushScorePage}=await import('../addons/hakkai/BehaviorPack/scripts/rush_records.js');
  assert.match(rushScorePage({players:[],teams:[]},'players',20).body,/まだ記録/);
  const players=Array.from({length:8},(_,i)=>({id:String(i),name:`name${i}\n§c!`,score:100-i,cleared:i}));
  const records={players,teams:[{members:['A','B'],score:50,wave:7}]};

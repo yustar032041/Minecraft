@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {setupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 test('rush suppresses all warden phases without stopping its AI and scales healing back',()=>{
  const sound=[],props=new Map(),health={currentValue:4500,effectiveMax:5000,setCurrentValue(v){this.currentValue=v;}};
  const d={id:'hakkai:warden_arena',getEntities:q=>q.type==='hakkai:time_warden'?[boss]:[],getPlayers:()=>[p],spawnParticle(){}};

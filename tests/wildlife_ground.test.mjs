@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
-import {validWildlifeGround} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_ground.js';
-import {spawnWildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_spawn.js';
-import {wildlife} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-const root='Hakkai_v7.1.0/BehaviorPack/entities';
+import {validWildlifeGround} from '../addons/hakkai/BehaviorPack/scripts/wildlife_ground.js';
+import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
+import {wildlife} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+const root='addons/hakkai/BehaviorPack/entities';
 const at={x:-3.5,y:40,z:8.5};
 function world(){
  const floor={typeId:'minecraft:test_partial',isAir:false,isLiquid:false,isWaterlogged:false,location:{x:-4,y:39,z:8}};

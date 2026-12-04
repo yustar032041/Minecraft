@@ -3,7 +3,7 @@ import ast
 import json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-items=root/'Hakkai_v7.1.0/BehaviorPack/items'
+items=root/'addons/hakkai/BehaviorPack/items'
 by_slot={}
 for path in items.glob('*.json'):
  item=json.loads(path.read_text(encoding='utf8'))['minecraft:item']

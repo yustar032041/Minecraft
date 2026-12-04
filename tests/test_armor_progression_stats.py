@@ -1,7 +1,7 @@
 """Static armor policy, ID paths and values; not live Bedrock mitigation."""
 import json,re,subprocess,sys
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];bp=root/'Hakkai_v7.1.0/BehaviorPack'
+root=Path(__file__).resolve().parents[1];bp=root/'addons/hakkai/BehaviorPack'
 rows=json.loads((root/'tools/armor_progression_policy.json').read_text(encoding='utf8'))
 assert len(rows)==44 and len({r['id'] for r in rows})==44
 catalog=json.loads(re.search(r'^export const catalog=(\[.*\]);$',(bp/'scripts/data.js').read_text(encoding='utf8'),re.M)[1]);gear={g['id']:g for g in catalog}

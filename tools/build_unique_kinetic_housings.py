@@ -7,7 +7,7 @@ motion, gear ratio, clutch state and recipes are not modified.
 import argparse,io,json,math,random
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';RP=ROOT/'Hakkai_v7.1.0/ResourcePack';NAMES=('gear_up','gear_down','gear_up_y','gear_down_y','gear_up_z','gear_down_z','clutch','clutch_engaged')
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';RP=ROOT/'addons/hakkai/ResourcePack';NAMES=('gear_up','gear_down','gear_up_y','gear_down_y','gear_up_z','gear_down_z','clutch','clutch_engaged')
 
 def art(name):
  i=NAMES.index(name);up=name.startswith('gear_up');axis='y' if name.endswith('_y') else 'z' if name.endswith('_z') else 'x';clutch=name.startswith('clutch');active=name=='clutch_engaged'

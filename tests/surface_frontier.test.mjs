@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {REGION,SKY_MIN,SEA_LEVEL,DEEP_Y,FRONTIER_KINDS,regionCandidates,siteCode,cellAction,isNatural,skyPlan,seaPlan,deepPlan,sitePlan,FRONTIER_CHALLENGES,FRONTIER_FOES,boostAmp,waveHealth,hash32} from '../Hakkai_v7.1.0/BehaviorPack/scripts/surface_frontier_plan.js';
-import {createSurfaceFrontier,SITES_KEY,PERSONAL_KEY,FRONTIER_TAG,REWARDS,MILESTONE,KINGDOM_BONUS,readSites,readPersonal,direction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/surface_frontier.js';
+import {REGION,SKY_MIN,SEA_LEVEL,DEEP_Y,FRONTIER_KINDS,regionCandidates,siteCode,cellAction,isNatural,skyPlan,seaPlan,deepPlan,sitePlan,FRONTIER_CHALLENGES,FRONTIER_FOES,boostAmp,waveHealth,hash32} from '../addons/hakkai/BehaviorPack/scripts/surface_frontier_plan.js';
+import {createSurfaceFrontier,SITES_KEY,PERSONAL_KEY,FRONTIER_TAG,REWARDS,MILESTONE,KINGDOM_BONUS,readSites,readPersonal,direction} from '../addons/hakkai/BehaviorPack/scripts/surface_frontier.js';
 
 const SEED=hash32(12345);
 // Fake overworld: terrain(x,y,z) gives natural blocks; `set` overrides.
@@ -205,18 +205,18 @@ test('the journal lists nearby sites with direction, distance, state and persona
 });
 
 test('main wires the three-layer exploration into ticks, block use, spawn and load guards, deaths, the guide book and the kingdom',async()=>{
- const fs=await import('node:fs');const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const fs=await import('node:fs');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  for(const s of ['surfaceFrontierCache?.isAnchor(b.dimension.id,b.location)','surfaceFrontierCache.interact(p,at)','!surfaceFrontierCache?.isEnemy(e.entity)&&!darkDungeon.isSpawning()','!surfaceFrontierCache?.isEnemy(entity))kingdomDepths.onLoad(entity)','surfaceFrontierCache?.onLoad(entity)','surfaceFrontierCache?.onDeath(e.deadEntity)','surfaceFrontierSystem();','surfaceFrontierCache.journal(p)','§3地上の三層探検','kingdomReward:frontierReward','blockedNear:frontierBlocked','s.treasury=Math.min(TREASURY_MAX,s.treasury+KINGDOM_BONUS)'])assert.ok(src.includes(s),s);
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const g=VILLAGE_GUIDE_CHAPTERS.find(([t])=>t==='地上の三層探検');assert.ok(g&&g[1].length<500);
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js');const g=VILLAGE_GUIDE_CHAPTERS.find(([t])=>t==='地上の三層探検');assert.ok(g&&g[1].length<500);
 });
 
 test('the sky realm catches players who fall into the void and returns them to the last island they stood on',async()=>{
- const {createSkySafety,SKY_REALM,CATCH_Y}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/sky_realm_safety.js');
+ const {createSkySafety,SKY_REALM,CATCH_Y}=await import('../addons/hakkai/BehaviorPack/scripts/sky_realm_safety.js');
  const notes=[],s=createSkySafety({notice:(_p,m)=>notes.push(m)});
  const p={id:'a',dimension:{id:SKY_REALM},location:{x:5,y:90,z:5},isOnGround:true,effects:[],teleports:[],teleport(to){this.teleports.push(to);this.location={...to};},addEffect(id){this.effects.push(id);}};
  s.tick(p,10);p.isOnGround=false;p.location={x:20,y:60,z:5};s.tick(p,12);assert.equal(p.teleports.length,0,'island-to-island falls are free');
  p.location={x:20,y:CATCH_Y-1,z:5};s.tick(p,14);assert.deepEqual(p.teleports[0],{x:5,y:90.2,z:5});assert.ok(p.effects.includes('slow_falling'));assert.match(notes[0],/受け止め/);
  p.isOnGround=false;p.location={x:20,y:10,z:5};s.tick(p,20);assert.equal(p.teleports.length,1,'cooldown');
  const o={...p,id:'b',dimension:{id:'minecraft:overworld'},teleports:[]};o.teleport=p.teleport;o.location={x:0,y:-100,z:0};s.tick(o,30);assert.equal(o.teleports.length,0,'other dimensions untouched');
- const src=(await import('node:fs')).readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.ok(src.includes('else if(id===SKY_REALM)skySafety.tick(p,t)'));
+ const src=(await import('node:fs')).readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.ok(src.includes('else if(id===SKY_REALM)skySafety.tick(p,t)'));
 });

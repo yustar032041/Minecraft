@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import {places as data} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {seededSitePlans,initializeNaturalSitePlans,isNaturalSite,siteBounds,siteIntersects} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
+import {places as data} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {seededSitePlans,initializeNaturalSitePlans,isNaturalSite,siteBounds,siteIntersects} from '../addons/hakkai/BehaviorPack/scripts/natural_sites.js';
 const fresh=()=>data.map(s=>({...s}));
 for(const seed of ['0','123','-123','9223372036854775807','another seed']){
  const sites=fresh(),p=seededSitePlans(sites,seed);assert.equal(p.size,50);
@@ -21,7 +21,7 @@ const b=fresh();initializeNaturalSitePlans({places:b,seed:'different',world,num,
 props.set('hakkai:natural_site_plan_30_v2','broken');assert.throws(()=>initializeNaturalSitePlans({places:fresh(),seed:'42',world,num,property,ns:'hakkai:'}),/Invalid site plan/);
 console.log('seeded location determinism, realm spacing, saved plans and legacy sites (mocked)');
 
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const startup=main.slice(main.indexOf("safeSub('world','after','worldLoad'"));
 assert.ok(startup.indexOf('initializeNaturalSitePlans(')<startup.indexOf('setupSeededWorlds('));
 assert.ok(!main.includes('seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families});'),'no early-execution seeded startup');

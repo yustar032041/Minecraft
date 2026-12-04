@@ -8,7 +8,7 @@ catalog's skillDefense field. This does not prove Bedrock's armor cap or balance
 import argparse,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
+BP=ROOT/'addons/hakkai/BehaviorPack'
 POLICY=ROOT/'tools/armor_progression_policy.json'
 
 def changed_files():

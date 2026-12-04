@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {valleyProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_valleys.js';
+import {valleyProfile} from '../addons/hakkai/BehaviorPack/scripts/terrain_valleys.js';
 const noise=(x,z,scale,r,salt)=>Math.sin(x/scale+r*.4+salt*.013)*.7;
 for(const realm of [0,1,2,3,4,7]){
  let max=0,bed=0;

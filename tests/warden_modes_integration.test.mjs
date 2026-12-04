@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {setupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture(decision){
  let seq=0;const entities=[],messages=[],props=[],poses=[],parts=[],damage=[],worldProps=new Map(),entityProps=new Map(),dynamic=new Map();

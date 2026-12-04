@@ -1,8 +1,8 @@
 // Unit tests for the cosmetic source flash; no Bedrock rendering is simulated.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {talentTell} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_talent_effects.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
+import {talentTell} from '../addons/hakkai/BehaviorPack/scripts/mob_talent_effects.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
 
 function flash(profile,aim={x:10,y:80,z:0},style='forward'){
  const marks=[],entity={location:{x:0,y:80,z:0},dimension:{spawnParticle:(id,pos)=>marks.push({id,pos})}};

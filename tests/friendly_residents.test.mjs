@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {FRIENDLY_RESIDENTS,foundFriendlyResident,friendlySupportTick,friendlyTrade} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_residents.js';
-import {villagerJob} from '../Hakkai_v7.1.0/BehaviorPack/scripts/villager_jobs.js';
-import {CULTURE_SITES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
+import {FRIENDLY_RESIDENTS,foundFriendlyResident,friendlySupportTick,friendlyTrade} from '../addons/hakkai/BehaviorPack/scripts/friendly_residents.js';
+import {villagerJob} from '../addons/hakkai/BehaviorPack/scripts/villager_jobs.js';
+import {CULTURE_SITES} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
 assert.equal(FRIENDLY_RESIDENTS.length,32);
 for(let r=0;r<8;r++){
  const roles=FRIENDLY_RESIDENTS.filter(e=>e.realm===r);assert.deepEqual(roles.map(e=>e.role),['guide','healer','artisan','guard']);
@@ -40,7 +40,7 @@ const snap=c=>c.items.map(x=>x&&[x.typeId,x.amount]);
  const fail=inventory([new Item('minecraft:emerald',2),undefined],1),saved=snap(fail);assert.equal(friendlyTrade(fail,new Item('minecraft:bread',2)),false);assert.deepEqual(snap(fail),saved,'rollback');
  const missing=inventory([new Item('minecraft:diamond')]);assert.equal(friendlyTrade(missing,new Item('minecraft:bread')),false);
 }
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.match(main,/foundFriendlyResident\(\{site,world,dimension:p\.dimension/);assert.match(main,/friendlySupportTick\(p,s,t,e=>villagerJob\(e,world\)\)/);assert.match(main,/friendlyTrade\(space\(p\)/);
 assert.match(main,/const near=\(\)=>p\.isValid&&target\.isValid&&p\.dimension\.id===target\.dimension\.id&&dist\(p\.location,target\.location\)<6/);
 console.log('Vanilla villagers: independent one-time spawning, safe support cooldowns and planned trades (mocked)');

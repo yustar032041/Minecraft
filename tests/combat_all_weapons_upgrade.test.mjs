@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {isTraceWeapon,setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupAirStrike} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_strike.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {ultimateSignature,ultimateDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_signature.js';
-import {setupBowTrail} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_bow_trail.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {isTraceWeapon,setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupAirStrike} from '../addons/hakkai/BehaviorPack/scripts/combat_air_strike.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {ultimateSignature,ultimateDamage} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_signature.js';
+import {setupBowTrail} from '../addons/hakkai/BehaviorPack/scripts/combat_bow_trail.js';
 const weapons=[...catalog,...ULTIMATE_WEAPONS].filter(isTraceWeapon);assert.equal(weapons.length,97);
 const mkPlayer=(d)=>({id:'p',typeId:'minecraft:player',isValid:true,dimension:d,location:{x:0,y:0,z:0},selectedSlotIndex:0,isOnGround:true,isSneaking:false,getVelocity:()=>({x:0,y:-.2,z:0}),getGameMode:()=> 'survival',getComponent:()=>undefined,getHeadLocation:()=>({x:0,y:1,z:0}),getViewDirection:()=>({x:1,y:0,z:0}),playAnimation:()=>{},playSound:()=>{}});
 const enemy=(d,id,x,type='minecraft:zombie')=>({id,typeId:type,isValid:true,dimension:d,location:{x,y:0,z:0},getHeadLocation:()=>({x,y:1,z:0}),getComponent:()=>({hasTypeFamily:()=>type==='minecraft:zombie'}),applyDamage:()=>{},applyKnockback:()=>{},addEffect:()=>{},setOnFire:()=>{}});

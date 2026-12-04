@@ -7,7 +7,7 @@ review. Regenerate after asset changes; --check verifies freshness.
 """
 import argparse,collections,json,re
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';RP=ROOT/'Hakkai_v7.1.0/ResourcePack';OUT=ROOT/'アイテム参照棚卸し.md'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';RP=ROOT/'addons/hakkai/ResourcePack';OUT=ROOT/'docs/hakkai/アイテム参照棚卸し.md'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 def item_id(x):return x if isinstance(x,str) else x.get('item') if isinstance(x,dict) else None
 def render():

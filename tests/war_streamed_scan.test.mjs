@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createWarLandScanner} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_streamed_scan.js';
-import {createStreamedLand,streamSectorAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_streamed_land.js';
+import {createWarLandScanner} from '../addons/hakkai/BehaviorPack/scripts/war_streamed_scan.js';
+import {createStreamedLand,streamSectorAt} from '../addons/hakkai/BehaviorPack/scripts/war_streamed_land.js';
 const dims=Array.from({length:9},(_,i)=>`dimension_${i}`);
 function fixture(){const props=new Map(),players=[],calls=[],errors=[],world={getAllPlayers:()=>players,getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v)},land=createStreamedLand(world),dimension={id:dims[0],isChunkLoaded:at=>{calls.push(at);return true;}},p={id:'a',isValid:true,dimension,location:{x:10000,y:70,z:-10000}},atlas={id:1,enabled:true,worlds:dims.map((d,i)=>({dimension:d,bell:{x:0,z:0},seed:i+42}))},scanner=createWarLandScanner({world,land,dimensions:dims,report:(...e)=>errors.push(e)});players.push(p);return {props,players,calls,errors,world,land,dimension,p,atlas,scanner};}
 test('scanner examines only loaded chunks, within its budget, and discovers sectors beyond the fixed map',()=>{

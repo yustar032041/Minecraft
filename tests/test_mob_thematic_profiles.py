@@ -12,12 +12,12 @@ class ThematicProfiles(unittest.TestCase):
   subprocess.run(['node','--experimental-default-type=module','tools/sync_talent_attack_visuals.mjs','--check'],cwd=ROOT,check=True)
   subprocess.run([sys.executable,'tools/sync_desert_foe_visuals.py','--check'],cwd=ROOT,check=True)
  def test_all_curated_profiles_match_player_guide(self):
-  scripts=ROOT/'Hakkai_v7.1.0/BehaviorPack/scripts'
+  scripts=ROOT/'addons/hakkai/BehaviorPack/scripts'
   # Use JS itself to access the two runtime exports, preserving identifier
   # and signature fields instead of inventing a parallel JSON representation.
-  code="""import {mobContent} from './Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {wildlife} from './Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {hasTwinShot} from './Hakkai_v7.1.0/BehaviorPack/scripts/mob_shot_styles.js';
+  code="""import {mobContent} from './addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {wildlife} from './addons/hakkai/BehaviorPack/scripts/data.js';
+import {hasTwinShot} from './addons/hakkai/BehaviorPack/scripts/mob_shot_styles.js';
 console.log(JSON.stringify([...mobContent.values()].map(p=>[p,wildlife.find(w=>w.id===p.id),hasTwinShot(p)])));"""
   result=subprocess.run(['node','--experimental-default-type=module','-e',code],cwd=ROOT,check=True,capture_output=True,text=True)
   records={p['id']:(p,w,twin) for p,w,twin in json.loads(result.stdout) if p['id'] in sync.OVERRIDES}

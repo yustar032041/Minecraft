@@ -1,6 +1,6 @@
-import {isRecoveryFood} from '../Hakkai_v7.1.0/BehaviorPack/scripts/food_recovery.js';
+import {isRecoveryFood} from '../addons/hakkai/BehaviorPack/scripts/food_recovery.js';
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {useDefenseScroll,useWarHorn} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_aids.js';
+import {useDefenseScroll,useWarHorn} from '../addons/hakkai/BehaviorPack/scripts/combat_aids.js';
 function fixture(id,count=2){
  const stack=(id,n)=>({typeId:id,get amount(){return n},set amount(v){if(v<1)throw Error();n=v},clone(){return stack(this.typeId,this.amount)}});
  let item=stack(id,count),effect,fail=false,restoreFail=false;const applied=[];
@@ -26,7 +26,7 @@ test('horn is reusable, personal, and has a 20-second cooldown only after succes
  bad.p.selectedSlotIndex=1;assert.equal(useWarHorn(bad.p,newCd,50),'changed');bad.p.isValid=false;assert.equal(useWarHorn(bad.p,newCd,50),'invalid');
 });
 test('real item use handler dispatches both aids and respects spectator, repeat debounce and session cooldown',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('function use(e){'),b=src.indexOf('system.runInterval(()=>{',a);assert.ok(a>0&&b>a);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const a=src.indexOf('function use(e){'),b=src.indexOf('system.runInterval(()=>{',a);assert.ok(a>0&&b>a);
  const st={useTick:-10,cd:new Map()},notices=[],system={currentTick:10},ctx={ns:'hakkai:',gear:new Map(),GameMode:{Spectator:9},state:()=>st,system,useDefenseScroll,useWarHorn,isCreative:()=>false,notice:(_p,text)=>notices.push(text),report:()=>{}};ctx.isRecoveryFood=isRecoveryFood;vm.createContext(ctx);vm.runInContext(src.slice(a,b)+';this.use=use;',ctx);
  const f=fixture('hakkai:taunt_scroll');ctx.use({source:f.p,itemStack:{typeId:'hakkai:taunt_scroll'}});assert.equal(f.item.amount,1);assert.ok(notices.at(-1).includes('耐性I'));ctx.use({source:f.p,itemStack:{typeId:'hakkai:taunt_scroll'}});assert.equal(f.item.amount,1);
  const h=fixture('hakkai:war_horn',1);system.currentTick=20;ctx.use({source:h.p,itemStack:{typeId:'hakkai:war_horn'}});assert.ok(notices.at(-1).includes('攻撃力上昇I'));system.currentTick=28;ctx.use({source:h.p,itemStack:{typeId:'hakkai:war_horn'}});assert.ok(notices.at(-1).includes('再使用'));h.p.getGameMode=()=>9;system.currentTick=500;ctx.use({source:h.p,itemStack:{typeId:'hakkai:war_horn'}});assert.equal(h.applied.length,1);

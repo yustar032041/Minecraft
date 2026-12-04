@@ -8,7 +8,7 @@ from pathlib import Path
 import json
 from PIL import Image, ImageDraw
 
-r = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0'
+r = Path(__file__).resolve().parents[1] / 'addons/hakkai'
 bp = r / 'BehaviorPack'
 rp = r / 'ResourcePack'
 

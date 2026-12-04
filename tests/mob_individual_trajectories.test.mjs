@@ -1,10 +1,10 @@
 // Geometry and collision simulations, not a Bedrock rendering/network test.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {isMovingProjectileTalent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/attack_warning.js';
-import {CREATURE_PATHS,TRAVELER_PATHS,attackPathOffset} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_attack_paths.js';
-import {startMobProjectile,advanceMobProjectile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_projectile.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {isMovingProjectileTalent} from '../addons/hakkai/BehaviorPack/scripts/attack_warning.js';
+import {CREATURE_PATHS,TRAVELER_PATHS,attackPathOffset} from '../addons/hakkai/BehaviorPack/scripts/mob_attack_paths.js';
+import {startMobProjectile,advanceMobProjectile} from '../addons/hakkai/BehaviorPack/scripts/mob_projectile.js';
 const profiles=mobContentList.filter(p=>p.temper==='hostile'&&isMovingProjectileTalent(p.talent));
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 function dimension({blockAt,entityAt}={}){

@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-const rp='Hakkai_v7.1.0/ResourcePack/',bp='Hakkai_v7.1.0/BehaviorPack/';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+const rp='addons/hakkai/ResourcePack/',bp='addons/hakkai/BehaviorPack/';
 const ordinary=[...catalog.filter(g=>['剣','斧','弓','杖','ハンマー','槍','盾','扇'].includes(g.kind)),...ULTIMATE_WEAPONS];
 const geometry=JSON.parse(fs.readFileSync(rp+'models/entity/weapon_3d.geo.json','utf8'));
 const models=new Map(geometry['minecraft:geometry'].map(g=>[g.description.identifier,g]));

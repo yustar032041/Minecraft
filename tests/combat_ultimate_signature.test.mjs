@@ -1,16 +1,16 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {isTraceWeapon} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {ultimateSignature,ultimateDamage,ultimateShow} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_signature.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {isTraceWeapon} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {ultimateSignature,ultimateDamage,ultimateShow} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_signature.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 const weapons=[...catalog,...ULTIMATE_WEAPONS,...WARDEN_BLADES].filter(isTraceWeapon);
 test('105 unique deterministic signatures, valid particles and damage independent of normal attack value',()=>{
  assert.equal(weapons.length,105);const serials=new Set(),forms=new Set(),pictures=new Set();
  for(const g of weapons){
   const profile=ultimateSignature(g);assert.deepEqual(ultimateSignature({...g,damage:9999}),profile,g.id);serials.add(profile.serial);forms.add(profile.form);
-  assert.ok(profile.damage>=20&&profile.damage<=40);assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/particles/${profile.particle.split(':')[1]}.json`));
+  assert.ok(profile.damage>=20&&profile.damage<=40);assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/particles/${profile.particle.split(':')[1]}.json`));
   const out=[],p={location:{x:0,y:0,z:0},getViewDirection:()=>({x:1,y:0,z:0}),dimension:{spawnParticle:(id,pos)=>out.push([id,pos])}};ultimateShow(p,profile);
   assert.equal(out.length,48);assert.ok(out.every(([id,pos])=>id.startsWith('hakkai:')&&Object.values(pos).every(Number.isFinite)));pictures.add(JSON.stringify(out));
  }

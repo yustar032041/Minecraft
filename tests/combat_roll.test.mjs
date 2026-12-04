@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
 function fixture(onStart=()=>{}){
  const moves=[],animations=[],particles=[],notes=[],checks=[];let input={x:0,y:0};

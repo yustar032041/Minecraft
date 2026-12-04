@@ -1,7 +1,7 @@
 """Detect direct overrides only; this cannot validate the engine's atlas rendering."""
 import json
 from pathlib import Path
-rp=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+rp=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 atlas=json.loads((rp/'textures/item_texture.json').read_text())['texture_data']
 for key in ('clock_item','compass_item','lodestonecompass_item','recovery_compass'):
     assert key not in atlas, f'vanilla atlas key overridden: {key}'

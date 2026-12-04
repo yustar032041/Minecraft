@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {PAYLOAD} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_motion.js';
-import {gantryStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
-import {bearingStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_bearing.js';
+import {PAYLOAD} from '../addons/hakkai/BehaviorPack/scripts/factory_motion.js';
+import {gantryStep} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
+import {bearingStep} from '../addons/hakkai/BehaviorPack/scripts/factory_bearing.js';
 const names=['gallery_floor','gallery_wall','gallery_ceiling','display_column','display_frame','display_tile','display_lamp',...['meadow','mist','dune','frost','thunder','garden','cloud','time'].map(x=>'realm_gallery_'+x),...['windstone','mossstone','sandstone','iceglass','thunderstone','moonstone','cloudstone','clockstone'].map(x=>'ruin_'+x)];
 const P=(x,y,z)=>({x,y,z}),key=p=>`${p.x},${p.y},${p.z}`,perm=(id,s={})=>({typeId:id,type:{id},getAllStates:()=>({...s}),getState:k=>s[k],withState:(k,v)=>perm(id,{...s,[k]:v})});
 function fixture(type){
@@ -9,7 +9,7 @@ function fixture(type){
  const put=(p,id,s={})=>cells.set(key(p),perm(id,s));const ctrl=P(0,20,0);put(ctrl,'hakkai:'+type,type==='gantry'?{'hakkai:offset':0,'hakkai:motion':0}:{'hakkai:angle':0,'hakkai:motion':0});return {d,put,ctrl,get:p=>d.getBlock(p),net:()=>({status:'running',rpm:16})};
 }
 test('newly movable blocks have no block states, inventory, ticking or custom component',()=>{
- for(const n of names){assert.ok(PAYLOAD.has('hakkai:'+n));const b=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${n}.json`))['minecraft:block'];assert.deepEqual(b.description.states??{},{});assert.ok(!b.components['minecraft:tick']);assert.ok(!Object.keys(b.components).some(k=>k.startsWith('hakkai:')));}
+ for(const n of names){assert.ok(PAYLOAD.has('hakkai:'+n));const b=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/blocks/${n}.json`))['minecraft:block'];assert.deepEqual(b.description.states??{},{});assert.ok(!b.components['minecraft:tick']);assert.ok(!Object.keys(b.components).some(k=>k.startsWith('hakkai:')));}
  for(const id of ['hakkai:memory_pedestal','hakkai:gallery_monument','minecraft:chest'])assert.ok(!PAYLOAD.has(id));
 });
 test('each inert gallery decoration can move one step and return, without changing type or leaving copies',()=>{

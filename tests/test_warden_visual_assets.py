@@ -1,7 +1,7 @@
 """Static visual asset linkage; actual appearance must be checked in Bedrock."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack';bp=root/'BehaviorPack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 animations=load(rp/'animations/time_warden.animation.json')['animations']

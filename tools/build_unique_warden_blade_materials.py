@@ -7,7 +7,7 @@ art, held geometry, behavior, boss mechanics and item icons are not touched.
 import argparse,io,json,math,random
 from pathlib import Path
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';RP=ROOT/'ResourcePack'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai';RP=ROOT/'ResourcePack'
 PALETTES=[((27,75,77),(94,190,162),(213,248,225)),((51,42,79),(121,111,167),(218,204,239)),((95,56,35),(192,137,70),(248,218,157)),((41,76,102),(104,176,209),(222,248,250)),((62,54,98),(133,127,192),(253,228,157)),((46,29,70),(119,74,142),(216,170,225)),((59,99,125),(150,204,218),(235,250,244)),((74,54,62),(180,136,84),(251,226,170))]
 
 def art(i,style):

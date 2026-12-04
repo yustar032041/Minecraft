@@ -7,7 +7,7 @@ The native timer is a fallback for unload/restart, not verified Bedrock physics.
 """
 import argparse,json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');a=p.parse_args()
 for realm in range(8):
  for pack,folder in [('BehaviorPack','entities'),('ResourcePack','entity')]:

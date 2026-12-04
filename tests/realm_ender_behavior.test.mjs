@@ -1,7 +1,7 @@
 // Simulated APIs: these checks do not verify Bedrock rendering or AI.
 import assert from 'node:assert/strict';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {makeEnderFootprint,enderWarningMarkers} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender_patterns.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {makeEnderFootprint,enderWarningMarkers} from '../addons/hakkai/BehaviorPack/scripts/realm_ender_patterns.js';
 import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
 function fixture(){
  let helmet,blocked=false,allowed=true,occupied=false,loaded=true,upperAir=true;

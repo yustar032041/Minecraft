@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
-import {createLandscapeField} from '../Hakkai_v7.1.0/BehaviorPack/scripts/landscape_regions.js';
+import {createLandscapeField} from '../addons/hakkai/BehaviorPack/scripts/landscape_regions.js';
 function make(seed){
  let sh=2166136261;for(const c of String(seed))sh=Math.imul(sh^c.charCodeAt(0),16777619)>>>0;
  const hash=(x,z,r,salt=0)=>{let h=(sh^Math.imul(x|0,0x9e3779b1)^Math.imul(z|0,0x85ebca6b)^Math.imul(r+1,0xc2b2ae35)^salt)>>>0;h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;h=Math.imul(h^(h>>>15),0x846ca68b)>>>0;return ((h^(h>>>16))>>>0)/4294967295;};

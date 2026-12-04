@@ -4,11 +4,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {GATE_CELL,GATE_EDGE,GATE_SPACING,GATE_PAD,RELIC_PAD,gateNext} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
-import {ROAD_REACH,NODE_CLEAR} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
-import {createRealmGates} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js';
-import {createRealmGuide,relativeDirection,compassDirection,guideText,readGuideMode,GUIDE_KEY,GUIDE_MODES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_guide.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {GATE_CELL,GATE_EDGE,GATE_SPACING,GATE_PAD,RELIC_PAD,gateNext} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
+import {ROAD_REACH,NODE_CLEAR} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
+import {createRealmGates} from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
+import {createRealmGuide,relativeDirection,compassDirection,guideText,readGuideMode,GUIDE_KEY,GUIDE_MODES} from '../addons/hakkai/BehaviorPack/scripts/realm_guide.js';
 import {generatorFor,GATE_FAR} from '../tools/audit_realm_reachability.mjs';
 
 const W=seedFunctions('731',places);

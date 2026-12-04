@@ -1,8 +1,8 @@
 // Synchronize only two client animation aliases, never textures or geometry.
 import fs from 'node:fs';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {creatureVisualStyle,creatureVisualAnimation} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_visual_styles.js';
-const base='Hakkai_v7.1.0/ResourcePack/entity';let count=0,changed=0;
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {creatureVisualStyle,creatureVisualAnimation} from '../addons/hakkai/BehaviorPack/scripts/mob_visual_styles.js';
+const base='addons/hakkai/ResourcePack/entity';let count=0,changed=0;
 for(const [id,profile] of mobContent){
  if(!creatureVisualStyle(profile))continue;
  const file=`${base}/${id.slice('hakkai:'.length)}.entity.json`,raw=fs.readFileSync(file,'utf8'),parsed=JSON.parse(raw);

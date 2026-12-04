@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {setupAirDash} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_air_dash.js';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupAirDash} from '../addons/hakkai/BehaviorPack/scripts/combat_air_dash.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {GameMode} from '@minecraft/server';
 function fixture(onStart=()=>{}){
  let mv={x:0,y:0};const impulses=[],notices=[],particles=[],animations=[],checks=[];

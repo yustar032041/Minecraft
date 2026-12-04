@@ -73,7 +73,7 @@ with tempfile.TemporaryDirectory() as directory:
   r,g,b,a=texture.getpixel((x,92));assert b>180 and b>r*3 and a==255
  # Chest level badges live in the lower-right corner of some inventory icons.
  # Changing that badge must not paint a numeral onto the worn breastplate.
- original=Image.open(root/'Hakkai_v7.1.0/ResourcePack/textures/items/hakkai_gear_196.png').convert('RGBA')
+ original=Image.open(root/'addons/hakkai/ResourcePack/textures/items/hakkai_gear_196.png').convert('RGBA')
  source=Path(directory)/'chest.png';original.save(source)
  front=render_texture(source,'chest',128).crop((0,0,32,48))
  ImageDraw.Draw(original).rectangle((92,102,127,127),fill=(255,0,255,255));original.save(source)

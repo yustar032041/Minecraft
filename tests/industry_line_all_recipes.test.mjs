@@ -1,15 +1,15 @@
 // Real transfer path with mock world/barrels. Does not emulate Bedrock crafting,
 // item components, chunk lifecycle, networking or actual player inventory.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {pipeEndpoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transport.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
-import {LINE_RECIPES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_line_recipes.js';
-import {findLineRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_lines.js';
-import {INDUSTRY_CHAPTERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/industry_guide.js';
+import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {pipeEndpoints} from '../addons/hakkai/BehaviorPack/scripts/factory_transport.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
+import {LINE_RECIPES} from '../addons/hakkai/BehaviorPack/scripts/factory_line_recipes.js';
+import {findLineRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_lines.js';
+import {INDUSTRY_CHAPTERS} from '../addons/hakkai/BehaviorPack/scripts/industry_guide.js';
 class ItemStack{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new ItemStack(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 class Container{constructor(items){this.items=items;this.size=items.length}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone()}}
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),start=source.indexOf('function transfer(b){'),end=source.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),start=source.indexOf('function transfer(b){'),end=source.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
 function fixture(kind,recipe,{noPower=false,full=false,canProduce}={}){
  const blocks=new Map(),reports=[],system={currentTick:100},key=(x,y,z)=>`${x},${y},${z}`;
  const dim={id:'test:world',isChunkLoaded:()=>true,getBlockFromRay:()=>noPower?{}:undefined,getBlock:({x,y,z})=>blocks.get(key(x,y,z))??{typeId:'minecraft:air'}};

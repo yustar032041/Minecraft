@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {WARDEN_EXTRA_PATTERNS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_extra_patterns.js';
-import {WARDEN_ADVANCED} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_advanced_attacks.js';
-import {WARDEN_MOVING,startMoving,advanceMoving} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_moving_attacks.js';
-import {WARDEN_PHASES,WARDEN_ALTERNATES,WARDEN_EXTRA,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
+import {WARDEN_EXTRA_PATTERNS} from '../addons/hakkai/BehaviorPack/scripts/warden_extra_patterns.js';
+import {WARDEN_ADVANCED} from '../addons/hakkai/BehaviorPack/scripts/warden_advanced_attacks.js';
+import {WARDEN_MOVING,startMoving,advanceMoving} from '../addons/hakkai/BehaviorPack/scripts/warden_moving_attacks.js';
+import {WARDEN_PHASES,WARDEN_ALTERNATES,WARDEN_EXTRA,inWardenWarning,setupWardenBoss as realSetupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
 import {legacyWardenDecision} from './warden_legacy_decision.mjs';
 const setupWardenBoss=options=>realSetupWardenBoss({...options,decision:legacyWardenDecision()});
 import {Difficulty,GameMode} from '@minecraft/server';

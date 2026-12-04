@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, skyRoute, pondPlan, moonGroveAt, bambooCandidates } from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_features.js';
+import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, skyRoute, pondPlan, moonGroveAt, bambooCandidates } from '../addons/hakkai/BehaviorPack/scripts/terrain_features.js';
 const hash=(x,z,r,salt=0)=>{
  let h=(2166136261^Math.imul(x,0x9e3779b1)^Math.imul(z,0x85ebca6b)^Math.imul(r+1,0xc2b2ae35)^salt)>>>0;
  h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;h=Math.imul(h^(h>>>15),0x846ca68b)>>>0;
@@ -32,7 +32,7 @@ for(let r=0;r<8;r++){
   assert.deepEqual(plan,scenicPlan(r,cx,cz,90,hash));
   for(const at of plan){
    assert.ok(at.x>=cx*16&&at.x<cx*16+16&&at.z>=cz*16&&at.z<cz*16+16&&at.y>90&&at.y<=99);
-   if(at.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${at.type.slice(7)}.json`),at.type);
+   if(at.type.startsWith('hakkai:'))assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${at.type.slice(7)}.json`),at.type);
   }
  }
  assert.ok(sceneShapes.size>=5,`realm ${r} landmark variety`);

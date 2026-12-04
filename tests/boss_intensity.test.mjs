@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 import {GameMode,Difficulty} from '@minecraft/server';
 function fixture(type){
  let now=0;const hits=[],messages=[];

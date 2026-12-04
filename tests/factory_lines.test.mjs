@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {LINE_RECIPES,RECYCLE_DROPS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_line_recipes.js';
-import {findLineRecipe,filteredDestination,recycleProduct} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_lines.js';
+import {LINE_RECIPES,RECYCLE_DROPS} from '../addons/hakkai/BehaviorPack/scripts/factory_line_recipes.js';
+import {findLineRecipe,filteredDestination,recycleProduct} from '../addons/hakkai/BehaviorPack/scripts/factory_lines.js';
 const inventory=items=>({size:items.length,getItem:i=>items[i]});
 const total=(c,id)=>c.items?.filter(x=>x.typeId===id).reduce((n,x)=>n+x.amount,0)??0;
 for(const [kind,recipes] of Object.entries(LINE_RECIPES)){

@@ -12,7 +12,7 @@ import import_item_art
 
 ROOT=Path(__file__).resolve().parents[1]
 SOURCES=ROOT/'art_sources/mob_drop_elements'
-ITEMS=ROOT/'Hakkai_v7.1.0/ResourcePack/textures/items'
+ITEMS=ROOT/'addons/hakkai/ResourcePack/textures/items'
 SIZE=512
 
 def render(source):

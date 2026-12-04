@@ -6,7 +6,7 @@ Repair amounts are updated separately by sync_equipment_repairs.py.
 """
 import argparse,json,re
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1];ITEMS=ROOT/'Hakkai_v7.1.0/BehaviorPack/items';POLICY=ROOT/'tools/equipment_durability_policy.json'
+ROOT=Path(__file__).resolve().parents[1];ITEMS=ROOT/'addons/hakkai/BehaviorPack/items';POLICY=ROOT/'tools/equipment_durability_policy.json'
 def main():
  ap=argparse.ArgumentParser();g=ap.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');a=ap.parse_args()
  rows=json.loads(POLICY.read_text());assert len(rows)==250 and len({x['id'] for x in rows})==250

@@ -1,8 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {weaponChoreography} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_choreography.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {weaponChoreography} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_choreography.js';
 const weapons=[...catalog.filter(g=>['剣','斧','槍','扇','ハンマー'].includes(g.kind)),...WARDEN_BLADES,...ULTIMATE_WEAPONS];
 test('69 melee weapons each have three bounded choreography steps',()=>{
  assert.equal(weapons.length,69);for(const g of weapons){

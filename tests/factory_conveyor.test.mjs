@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {conveyorDirection,turnConveyor,conveyorStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_conveyor.js';
-import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
+import {conveyorDirection,turnConveyor,conveyorStep} from '../addons/hakkai/BehaviorPack/scripts/factory_conveyor.js';
+import {kineticNetwork} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
 const key=p=>`${p.x},${p.y},${p.z}`;
 function fixture(){
  const blocks=new Map(),entities=[],p={x:1,y:80,z:0},d={isChunkLoaded:()=>true,getBlock:p=>blocks.get(key(p))??{typeId:'minecraft:air'},getBlockFromRay:()=>undefined,getEntities:()=>entities};
@@ -22,5 +22,5 @@ test('unrelated entities, items outside the block or high above it are ignored',
  const f=fixture(),a=f.item({x:2.1,y:81,z:.5}),b=f.item({x:1.5,y:83,z:.5}),c=f.item();c.typeId='minecraft:player';assert.equal(f.run(),0);assert.equal(a.last,undefined);assert.equal(b.last,undefined);assert.equal(c.last,undefined);
 });
 test('production wiring and direction state are present',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),block=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/blocks/conveyor.json','utf8'));assert.ok(main.includes('conveyorStep(b,{kineticNetwork,report})'));assert.ok(main.includes('turnConveyor(block)'));assert.deepEqual(block['minecraft:block'].description.states['hakkai:direction'],[0,1,2,3]);
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),block=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/conveyor.json','utf8'));assert.ok(main.includes('conveyorStep(b,{kineticNetwork,report})'));assert.ok(main.includes('turnConveyor(block)'));assert.deepEqual(block['minecraft:block'].description.states['hakkai:direction'],[0,1,2,3]);
 });

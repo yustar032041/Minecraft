@@ -1,9 +1,9 @@
-import {protectsPlayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
+import {protectsPlayer} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
 // Exercises the registered melee event handler with fake Bedrock entities.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=source.slice(source.indexOf("safeSub('world','after','entityHitEntity'"),source.indexOf("safeSub('world','after','playerSpawn'"));
 assert.ok(code.startsWith("safeSub('world','after','entityHitEntity'"));
 const g={id:'gear_001',kind:'剣'},s={s:50,useTick:0,cd:new Map()},casts=[];

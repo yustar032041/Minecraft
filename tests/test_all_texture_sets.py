@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 from PIL import Image
 
-rp = Path(__file__).resolve().parents[1] / 'Hakkai_v7.1.0/ResourcePack'
+rp = Path(__file__).resolve().parents[1] / 'addons/hakkai/ResourcePack'
 paths = sorted(rp.rglob('*.texture_set.json'))
 assert paths
 for path in paths:

@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupFushiSystem,CHIEF_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/fushi_system.js';
+import {setupFushiSystem,CHIEF_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/fushi_system.js';
 function fixture({evade=false,parry=false,accepted=true,failEffect='',failParticle=false,onParry}={}){
  let now=0;const effects=[],damage=[],messages=[],particles=[];
  const d={id:'realm',getEntities:()=>[mob],spawnParticle(id,pos){if(failParticle&&id==='hakkai:mob_shadow')throw Error('visual');particles.push([now,id,pos]);}};

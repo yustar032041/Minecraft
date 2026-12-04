@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {repeatSitePlan,placeRepeatSite} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
-import {setupSeededWorlds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js';
-import {foundFactoryResident} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_village.js';
-import {foundFriendlyResident} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_residents.js';
-import {villagerJob} from '../Hakkai_v7.1.0/BehaviorPack/scripts/villager_jobs.js';
-import {foundBuilder,builderHome,autoBuilderPlan,readBuilderProject} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_builders.js';
-import {residentSpot} from '../Hakkai_v7.1.0/BehaviorPack/scripts/resident_spawn.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {repeatSitePlan,placeRepeatSite} from '../addons/hakkai/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {setupSeededWorlds} from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
+import {foundFactoryResident} from '../addons/hakkai/BehaviorPack/scripts/factory_village.js';
+import {foundFriendlyResident} from '../addons/hakkai/BehaviorPack/scripts/friendly_residents.js';
+import {villagerJob} from '../addons/hakkai/BehaviorPack/scripts/villager_jobs.js';
+import {foundBuilder,builderHome,autoBuilderPlan,readBuilderProject} from '../addons/hakkai/BehaviorPack/scripts/village_builders.js';
+import {residentSpot} from '../addons/hakkai/BehaviorPack/scripts/resident_spawn.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {BlockVolume} from '@minecraft/server';
+import {withEditionDefaults} from './edition_ctx.mjs';
 const seed='731',hash=seedFunctions(seed).hash,copies=[];
 for(let x=-20;x<20;x++)for(let z=-20;z<20;z++){
  const s=repeatSitePlan(places,0,x,z,hash);if(s?.id===59)copies.push(s);
@@ -35,7 +36,7 @@ marks.set(other.repeatKey,2);assert.equal(gen.repeatSiteByKey(other.repeatKey),u
  const d={...dimension,containsBlock:()=>false};
  assert.equal(await placeRepeatSite({site:selected,world:w,dimension:d,num:n,property:p,loaded:async(_d,_a,_b,cb)=>cb(),BlockVolume}),'built');
  assert.equal(called[0],`hakkai:site_59_village_${selected.factoryVariant}`);
- assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/structures/hakkai/site_59_village_${selected.factoryVariant}.mcstructure`));
+ assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/structures/hakkai/site_59_village_${selected.factoryVariant}.mcstructure`));
 }
 // Alternate candidates are tried if a player occupies the first spot.
 {
@@ -69,13 +70,13 @@ assert.equal(foundBuilder({site:newSite,world,dimension,num,property,findFloor,r
 console.log('Factory copies: four seeded structures, safe slots, persistent residents, independent builders and projects (mocked)');
 // Execute the actual main-loop founding branch for a previously built copy.
 {
- const vm=await import('node:vm');const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
- const start=source.indexOf('const repeatFactory=seededWorlds?.repeatSiteAt('),end=source.indexOf("if(site?.kind==='culture')foundFriendlyResident",start);
+ const vm=await import('node:vm');const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ const start=source.indexOf('const repeatFactory=seededWorlds?.repeatSiteAt('),end=source.indexOf("if(hasFeature('town')){",start);
  assert.ok(start>0&&end>start);
  const seen=[],m=new Map([[selected.repeatKey,1]]),w={gameRules:{doMobSpawning:true}};
  const d={...dimension,spawnEntity:(type,at,opts)=>{seen.push([type,opts]);const props=new Map();return {typeId:type,location:at,dimension:d,isValid:true,getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v)};}};
  const context={seededWorlds:{repeatSiteAt:()=>selected},p:{dimension:d,location:{x:selected.x,y:88,z:selected.z}},site:undefined,ns:'hakkai:',expandedY:88,world:w,num:(_e,k)=>m.get(k)??0,property:(_e,k,v)=>m.set(k,v),findFloor,report,safeNear:findFloor,foundFactoryResident,foundFriendlyResident,foundBuilder};
- vm.createContext(context);const run=vm.runInContext(`(function(){${source.slice(start,end)}})`,context);
+ vm.createContext(withEditionDefaults(context));const run=vm.runInContext(`(function(){${source.slice(start,end)}})`,context);
  for(let i=0;i<24;i++)run();
  assert.equal(seen.filter(([id])=>id==='minecraft:villager_v2').length,29);
  assert.ok(seen.every(([,opts])=>opts.initialPersistence===true));
@@ -83,9 +84,9 @@ console.log('Factory copies: four seeded structures, safe slots, persistent resi
 // The real town registry recognises a copied bell and routes village-stage
 // lookups to the copy instead of the original factory's singleton ID.
 {
- const vm=await import('node:vm'),src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const vm=await import('node:vm'),src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const ctx={world,system,seededWorlds:gen,travelSites:new Map([[59,unique]]),FACTORY_VILLAGE_ID:59,ns:'hakkai:',dimID:r=>`hakkai:realm_${r}`,expandedY:88,num,places,villageIdentity:s=>s.repeatKey??s.id};
- vm.createContext(ctx);
+ vm.createContext(withEditionDefaults(ctx));
  vm.runInContext(src.slice(src.indexOf('const townCache='),src.indexOf('function discoverTown(')),ctx);
  vm.runInContext(src.slice(src.indexOf('function cultureTownForSite('),src.indexOf('function saveVillageLife(')),ctx);
  const a=ctx.townGet(dimension,{x:selected.x,y:88,z:selected.z},true),b=ctx.townGet(dimension,{x:other.x,y:88,z:other.z},true);

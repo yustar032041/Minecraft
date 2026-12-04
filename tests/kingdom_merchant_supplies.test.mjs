@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
+import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant_supplies.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
  const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7,dark:8,frontier:3,landmarks:7,gates:8,relics:8},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
@@ -39,12 +39,12 @@ test('partial container write exception attempts to restore payment and product 
  const f=fixture(),before=snapshot(f),set=f.inventory.setItem;let writes=0;f.inventory.setItem=(i,item)=>{set(i,item);if(++writes===3)throw Error('partial write')};await f.run();assert.deepEqual(snapshot(f),before);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);
 });
 test('guide describes both record conditions and the limits of the museum metric',async()=>{
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='旅商人の探索取引');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/本人の八界巡礼帳/);assert.match(page[1],/生存や読込の保証ではありません/);assert.match(page[1],/実機未検証/);
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='旅商人の探索取引');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/本人の八界巡礼帳/);assert.match(page[1],/生存や読込の保証ではありません/);assert.match(page[1],/実機未検証/);
 });
 test('real expedition and museum records drive the museum offer, including live removal while confirming',async()=>{
- const {setupExpeditionRecords}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js');
- const {setupKingdomMuseum,MUSEUM_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_museum.js');
- const {KINGDOM_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js');
+ const {setupExpeditionRecords}=await import('../addons/hakkai/BehaviorPack/scripts/expedition_records.js');
+ const {setupKingdomMuseum,MUSEUM_KEY}=await import('../addons/hakkai/BehaviorPack/scripts/kingdom_museum.js');
+ const {KINGDOM_KEY}=await import('../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js');
  for(const remove of [false,true]){
   const f=fixture();f.p.records={discoveries:7,frontier_discoveries:0,deep_discoveries:0};const places=Array.from({length:9},(_,i)=>({name:`界${i}`}));
   const expedition=setupExpeditionRecords({ns:'hakkai:',places,num:(p,k)=>p.records[k]??0,notice:()=>{},paged:()=>{},simple:()=>{}});
@@ -64,7 +64,7 @@ test('new offer rechecks the traveler and progress, and rolls back on write fail
 test('seasonal farm seeds connect exploration to planting, with separate daily stock',async()=>{
  const f=fixture(),o=SUPPLY_OFFERS[4],before=snapshot(f);assert.equal(o.label,'季節農園の種');f.props.set(SUPPLY_STOCK_KEY,JSON.stringify({v:1,charter:'nation',day:2,sold:15}));f.progress({discoveries:2,species:0});f.answers([4,0]);await f.run();assert.deepEqual(snapshot(f),before);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,15);
  f.progress({discoveries:3,species:0});f.answers([4,0]);await f.run();assert.deepEqual(f.slots.slice(2,4).map(x=>[x.typeId,x.amount]),[['hakkai:summer_corn_seed',4],['hakkai:autumn_squash_seed',4]]);assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,31);
- const {farmSeed,farmCrop}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js');for(const [id] of o.products){const crop=farmSeed(id);assert.ok(crop);assert.ok(farmCrop(crop));}
+ const {farmSeed,farmCrop}=await import('../addons/hakkai/BehaviorPack/scripts/factory_farm.js');for(const [id] of o.products){const crop=farmSeed(id);assert.ok(crop);assert.ok(farmCrop(crop));}
  const after=snapshot(f);f.answers([4,0]);await f.run();assert.deepEqual(snapshot(f),after);f.clock(3*24000);f.answers([4,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,16);
 });
 test('seasonal seeds recheck eligibility and roll back on stock write failure',async()=>{
@@ -88,7 +88,7 @@ test('new trade offers recheck progress and roll back a failed stock write',asyn
  for(const index of [5,6])for(const why of ['progress','absent','write']){const f=fixture(),before=snapshot(f);f.answers([index,0]);if(why==='write')f.fail();else f.onForm(n=>{if(n===2){if(why==='progress')f.progress({discoveries:5,species:0});else f.valid(false)}});await f.run();assert.deepEqual(snapshot(f),before,`${index}:${why}`);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);}
 });
 test('new supplies correspond to actual museum and duct block IDs',async()=>{
- const fs=await import('node:fs');for(const id of ['display_column','display_frame','item_duct']){const b=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/blocks/${id}.json`,'utf8'))['minecraft:block'];assert.equal(b.description.identifier,`hakkai:${id}`);}const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([n])=>n==='展示と搬送の交換');assert.ok(page&&page[1].length<500);assert.match(page[1],/生存は保証しません/);assert.match(page[1],/実機未検証/);
+ const fs=await import('node:fs');for(const id of ['display_column','display_frame','item_duct']){const b=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/blocks/${id}.json`,'utf8'))['minecraft:block'];assert.equal(b.description.identifier,`hakkai:${id}`);}const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([n])=>n==='展示と搬送の交換');assert.ok(page&&page[1].length<500);assert.match(page[1],/生存は保証しません/);assert.match(page[1],/実機未検証/);
 });
 test('stock rollback never overwrites a concurrent stock update during a failed write',async()=>{
  for(const throws of [false,true]){const f=fixture(),before=snapshot(f),set=f.world.setDynamicProperty.bind(f.world),other=JSON.stringify({v:1,charter:'nation',day:2,sold:2});let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(k===SUPPLY_STOCK_KEY&&!once){once=true;f.props.set(k,other);if(throws)throw Error('after another stock write')}};await f.run();assert.deepEqual(snapshot(f),before);assert.equal(f.props.get(SUPPLY_STOCK_KEY),other);assert.ok(!f.notes.some(n=>n.includes('交換しました')));}
@@ -105,7 +105,7 @@ test('three depth research trades require the specific buyer record and preserve
  }
 });
 test('real personal depths property controls offers and invalid data never gives a trade',async()=>{
- const {readDepthsPersonal,DEPTHS_PERSONAL_KEY}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:0,species:0,depths:readDepthsPersonal(p)});f.answers([7,0]);await f.run();assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);personal.set(DEPTHS_PERSONAL_KEY,1);f.answers([7,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:stone_bricks');
+ const {readDepthsPersonal,DEPTHS_PERSONAL_KEY}=await import('../addons/hakkai/BehaviorPack/scripts/depths_discoveries.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:0,species:0,depths:readDepthsPersonal(p)});f.answers([7,0]);await f.run();assert.equal(f.props.has(SUPPLY_STOCK_KEY),false);personal.set(DEPTHS_PERSONAL_KEY,1);f.answers([7,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:stone_bricks');
  for(const value of ['1',null,8,-1,NaN]){const g=fixture(),before=snapshot(g);g.progress({discoveries:0,species:0,depths:value});g.answers([7,0]);await g.run();assert.deepEqual(snapshot(g),before);assert.equal(g.props.size,0);}
 });
 test('depth progress and visitor eligibility are rechecked through forms and inventory writes',async()=>{
@@ -119,10 +119,10 @@ test('depth progress and visitor eligibility are rechecked through forms and inv
  }
 });
 test('main wires the actual personal property into merchant progress',async()=>{
- const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/depths=depthsForTrading\(p,report\)/);assert.match(main,/getProgress:travelRecords/);assert.match(main,/from '\.\/depths_discoveries\.js'/);
+ const fs=await import('node:fs');const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(main,/depths=depthsForTrading\(p,report\)/);assert.match(main,/getProgress:travelRecords/);assert.match(main,/from '\.\/depths_discoveries\.js'/);
 });
 test('corrupt personal depths data blocks only depth-specific offers, not existing trades',async()=>{
- const {depthsForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();f.p.getDynamicProperty=()=>{throw Error('unavailable')};f.deps.getProgress=p=>({discoveries:9,species:2,depths:depthsForTrading(p,(...a)=>f.reports.push(a))});f.answers([7,0]);await f.run();assert.equal(f.props.size,0);assert.ok(f.reports.length);f.answers([0,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:iron_ingot');
+ const {depthsForTrading}=await import('../addons/hakkai/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();f.p.getDynamicProperty=()=>{throw Error('unavailable')};f.deps.getProgress=p=>({discoveries:9,species:2,depths:depthsForTrading(p,(...a)=>f.reports.push(a))});f.answers([7,0]);await f.run();assert.equal(f.props.size,0);assert.ok(f.reports.length);f.answers([0,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:iron_ingot');
 });
 
 test('three defense offers use the buyer\u0027s corresponding history and preserve old stock bits',async()=>{
@@ -133,7 +133,7 @@ test('defense trades fail closed if history, eligibility, day or stock changes d
  for(const index of [10,11,12])for(const stage of ['form','inventory','stock','write']){const f=fixture(),before=snapshot(f);let progress={discoveries:0,species:0,depths:0,defense:7};f.deps.getProgress=()=>({...progress});f.answers([index,0]);if(stage==='form')f.onForm(n=>{if(n===2)progress.defense=0});if(stage==='write')f.fail();if(stage==='inventory'){const set=f.inventory.setItem.bind(f.inventory);let once=false;f.inventory.setItem=(i,v)=>{set(i,v);if(!once){once=true;progress.defense=0}};}if(stage==='stock'){const set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(!once){once=true;progress.defense=0}};}await f.run();assert.deepEqual(snapshot(f),before,`${index}:${stage}`);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false,`${index}:${stage}`);}
 });
 test('real defense record and corruption fallback do not disable existing unrelated offers',async()=>{
- const {DEFENSE_PERSONAL_KEY,defenseForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_defense_records.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:9,species:2,depths:0,defense:defenseForTrading(p,(...args)=>f.reports.push(args))});f.answers([10,0]);await f.run();assert.equal(f.props.size,0);personal.set(DEFENSE_PERSONAL_KEY,1);f.answers([10,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:oak_planks');personal.set(DEFENSE_PERSONAL_KEY,'broken');f.slots.push(undefined);f.inventory.size=6;f.answers([0,0]);await f.run();assert.ok(f.reports.length);assert.ok(f.slots.some(x=>x?.typeId==='minecraft:iron_ingot'));
+ const {DEFENSE_PERSONAL_KEY,defenseForTrading}=await import('../addons/hakkai/BehaviorPack/scripts/village_defense_records.js');const f=fixture(),personal=new Map();f.p.getDynamicProperty=k=>personal.get(k);f.deps.getProgress=p=>({discoveries:9,species:2,depths:0,defense:defenseForTrading(p,(...args)=>f.reports.push(args))});f.answers([10,0]);await f.run();assert.equal(f.props.size,0);personal.set(DEFENSE_PERSONAL_KEY,1);f.answers([10,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:oak_planks');personal.set(DEFENSE_PERSONAL_KEY,'broken');f.slots.push(undefined);f.inventory.size=6;f.answers([0,0]);await f.run();assert.ok(f.reports.length);assert.ok(f.slots.some(x=>x?.typeId==='minecraft:iron_ingot'));
 });
 test('dark dungeon offers use their own personal reward depth and preserve earlier stock bits',async()=>{
  for(const [index,depth] of [[13,3],[14,8]]){

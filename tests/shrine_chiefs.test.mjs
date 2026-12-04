@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupShrineChiefs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/shrine_chiefs.js';
+import {setupShrineChiefs} from '../addons/hakkai/BehaviorPack/scripts/shrine_chiefs.js';
 const home={cx:3,cz:-2,y:80},stateKey='hakkai:shrine_chief_v1_3_-2';
 function fixture(){
  const data=new Map(),reports=[],spawned=[],players=[];let now=100,loaded=true,blocked=false,existing=[],failSpawn=false,seq=0;

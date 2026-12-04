@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {isNaturalSite} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {isNaturalSite} from '../addons/hakkai/BehaviorPack/scripts/natural_sites.js';
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 // Visits are recorded only for already built locations; placement is driven
 // by the seeded chunk scanner rather than a separate proximity loop.
 const records=main.slice(main.indexOf('function naturalSiteTick('),main.indexOf('// Only untouched chunks'));

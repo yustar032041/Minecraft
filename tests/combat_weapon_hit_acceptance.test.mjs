@@ -1,12 +1,12 @@
 // All 97 equipped weapon profiles use the actual skill cast and shared hit.
 // Mock damage results are not proof of Bedrock PvP/immunity or balance.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {isTraceWeapon} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {applyCombatHit,combatEffectAllowed} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {isTraceWeapon} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {applyCombatHit,combatEffectAllowed} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
 const weapons=[...catalog,...ULTIMATE_WEAPONS].filter(isTraceWeapon);assert.equal(weapons.length,97);
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));assert.ok(code.startsWith('function cast('));
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));assert.ok(code.startsWith('function cast('));
 function fixture(outcome){
  const calls=[],targetEffects=[],system={currentTick:100,runTimeout:()=>{}},s={m:1000,s:1000,cd:new Map()};
  const d={id:'hakkai:realm_0',spawnParticle:()=>{},getPlayers:()=>[]};

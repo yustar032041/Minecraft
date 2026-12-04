@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {darkDungeonColumn, DARK_DUNGEON_FLOOR, DARK_DUNGEON_CEILING} from '../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js';
+import {darkDungeonColumn, DARK_DUNGEON_FLOOR, DARK_DUNGEON_CEILING} from '../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js';
 
 const hash=(x,z,r,salt)=>{let h=(Math.imul(x,0x9e3779b1)^Math.imul(z,0x85ebca6b)^salt)>>>0;h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;return h/4294967295;};
 test('a broad continuous cavern spans the spaces that used to be solid walls, across chunk and sector boundaries',()=>{
@@ -28,7 +28,7 @@ test('seeded formations, lighting and undulating roofs are deterministic, varied
  assert.equal(darkDungeonColumn(4,4,hash).floor,'hakkai:glow_moss');assert.equal(darkDungeonColumn(NaN,0,hash),undefined);
 });
 test('three distinct seeded landmarks keep their central marker and walkable approach',async()=>{
- const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {DARK_LANDMARK_TYPES}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');
  for(let v=0;v<3;v++){
   const h=()=>v/3+.01,center=darkDungeonColumn(18,18,h);assert.equal(center.landmark,true);assert.equal(center.floor,DARK_LANDMARK_TYPES[v]);assert.equal(center.formationHeight,0);
   for(let x=15;x<=21;x++)for(let z=15;z<=21;z++)assert.equal(darkDungeonColumn(x,z,h).formationHeight,0);
@@ -37,7 +37,7 @@ test('three distinct seeded landmarks keep their central marker and walkable app
  }
 });
 test('surface switchbacks cross chunk seams and descend one block at a time into the cavern',async()=>{
- const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');assert.ok(DARK_ENTRANCE_PATH.length>200);
+ const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');assert.ok(DARK_ENTRANCE_PATH.length>200);
  for(const [ox,oz] of [[0,0],[-64,128],[1600,1600]])for(const top of [48,76,145]){
   let previous;
   for(const [i,cell] of DARK_ENTRANCE_PATH.entries()){

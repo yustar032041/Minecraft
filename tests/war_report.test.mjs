@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {initialWorldTheater,WORLD_WAR_DIMENSIONS,WORLD_WAR_NAMES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/nine_world_war.js';
-import {warReportMenu} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_report.js';
+import {initialWorldTheater,WORLD_WAR_DIMENSIONS,WORLD_WAR_NAMES} from '../addons/hakkai/BehaviorPack/scripts/nine_world_war.js';
+import {warReportMenu} from '../addons/hakkai/BehaviorPack/scripts/war_report.js';
 function fixture(){
  const worlds=WORLD_WAR_DIMENSIONS.map((d,i)=>initialWorldTheater(100+i,d,{x:0,y:80,z:0}));worlds[1].history=[{mode:'sim',index:1,attacker:'alliance',defender:'raiders',winner:'alliance'},{mode:'real',index:2,attacker:'undead',defender:'alliance',winner:'undead'}];
  let atlas={id:1,enabled:true,phase:'ready',worlds,industry:{alliance:8,raiders:25}},held='hakkai:war_report',choices=[1,0],onForm=()=>{};const outputs=[],notes=[],errors=[];const p={isValid:true};
@@ -17,7 +17,7 @@ test('missing, corrupt, changed war or item swap fail closed',async()=>{
  f=fixture();f.onForm(()=>f.setAtlas({...f.deps.load(),id:2}));await warReportMenu(f.p,f.deps);assert.match(f.notes[0],/変更/);assert.equal(f.outputs.length,1);
 });
 test('report item, recipe, atlas and actual use dispatch are connected',()=>{
- const b='Hakkai_v7.1.0/BehaviorPack/',r='Hakkai_v7.1.0/ResourcePack/';const item=JSON.parse(fs.readFileSync(b+'items/war_report.json'))['minecraft:item'],recipe=JSON.parse(fs.readFileSync(b+'recipes/war_report.json'))['minecraft:recipe_shapeless'],atlas=JSON.parse(fs.readFileSync(r+'textures/item_texture.json')).texture_data;
+ const b='addons/hakkai/BehaviorPack/',r='addons/hakkai/ResourcePack/';const item=JSON.parse(fs.readFileSync(b+'items/war_report.json'))['minecraft:item'],recipe=JSON.parse(fs.readFileSync(b+'recipes/war_report.json'))['minecraft:recipe_shapeless'],atlas=JSON.parse(fs.readFileSync(r+'textures/item_texture.json')).texture_data;
  assert.equal(item.description.identifier,'hakkai:war_report');assert.ok(item.components['hakkai:use']);assert.equal(recipe.result.item,item.description.identifier);assert.ok(fs.existsSync(r+atlas.hakkai_war_report.textures+'.png'));
  const src=fs.readFileSync(b+'scripts/main.js','utf8'),begin=src.indexOf('function use(e){'),end=src.indexOf(" if(id===ns+'warden_sigil')",begin);let called=false;const p={isValid:true,typeId:'minecraft:player',getGameMode:()=> 'survival'};const ctx={GameMode:{Spectator:'spectator'},ns:'hakkai:',isRecoveryFood:()=>false,state:()=>({useTick:0}),system:{currentTick:100},gear:new Map(),menu:(_,fn)=>fn(p),warReportMenu:()=>{called=true},nineWorldWar:{load:()=>{}},form:()=>{},simple:()=>{},notice:()=>{},report:()=>{},selected:()=>{}};vm.createContext(ctx);vm.runInContext(src.slice(begin,end)+'\n}',ctx);ctx.use({source:p,itemStack:{typeId:'hakkai:war_report'}});assert.equal(called,true);
 });
@@ -30,7 +30,7 @@ test('closing or changing the war before the local-map choice never reads the ma
 });
 
 test('cardinal front summary distinguishes same, different, unknown, and unknown center without changing state',async()=>{
- const {localFrontSummary}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/war_report.js'),cells=Array.from({length:5},()=>Array(5));cells[2][2]='alliance';cells[1][2]='alliance';cells[2][3]='raiders';cells[3][2]='undead';const map={factions:['alliance','raiders','undead'],cells},snapshot=JSON.stringify(map),text=localFrontSummary(map);assert.match(text,/北:同軍/);assert.match(text,/東:異軍/);assert.match(text,/南:異軍/);assert.match(text,/西:未発見/);assert.equal(JSON.stringify(map),snapshot);cells[2][2]=undefined;assert.match(localFrontSummary(map),/北:比較不可/);assert.match(localFrontSummary(map),/東:比較不可/);cells[2][3]='not-a-faction';assert.match(localFrontSummary(map),/東:未発見/);assert.throws(()=>localFrontSummary({cells:[[]],factions:[]}));
+ const {localFrontSummary}=await import('../addons/hakkai/BehaviorPack/scripts/war_report.js'),cells=Array.from({length:5},()=>Array(5));cells[2][2]='alliance';cells[1][2]='alliance';cells[2][3]='raiders';cells[3][2]='undead';const map={factions:['alliance','raiders','undead'],cells},snapshot=JSON.stringify(map),text=localFrontSummary(map);assert.match(text,/北:同軍/);assert.match(text,/東:異軍/);assert.match(text,/南:異軍/);assert.match(text,/西:未発見/);assert.equal(JSON.stringify(map),snapshot);cells[2][2]=undefined;assert.match(localFrontSummary(map),/北:比較不可/);assert.match(localFrontSummary(map),/東:比較不可/);cells[2][3]='not-a-faction';assert.match(localFrontSummary(map),/東:未発見/);assert.throws(()=>localFrontSummary({cells:[[]],factions:[]}));
 });
 test('actual local report includes cardinal comparison and clarifies it is not a battle warning',async()=>{
  const f=fixture();f.setChoices([9]);const cells=Array.from({length:5},()=>Array(5));cells[2][2]='alliance';cells[2][3]='raiders';f.deps.localMap=(_p,id)=>({id,x:0,z:0,factions:['alliance','raiders'],cells});await warReportMenu(f.p,f.deps);assert.match(f.outputs[1].body,/隣接：北:未発見 \/ 東:異軍/);assert.match(f.outputs[1].body,/開戦予告ではありません/);
@@ -48,7 +48,7 @@ test('scrolling is bounded per session and cannot turn an invalid selection into
 });
 
 test('local area statistics count only visible known cells and each distinct internal border once',async()=>{
- const {localAreaSummary}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/war_report.js');const cells=Array.from({length:5},()=>Array(5).fill(undefined));cells[0][0]='alliance';cells[0][1]='raiders';cells[1][0]='raiders';cells[1][1]='undead';cells[4][4]='unknown';const map={factions:['alliance','raiders','undead'],cells},before=JSON.stringify(map),text=localAreaSummary(map);assert.match(text,/表示内 4\/25区画/);assert.match(text,/未発見・範囲外 21/);assert.match(text,/異軍の接する辺 4/);assert.match(text,/侵略者.*2/);assert.equal(JSON.stringify(map),before);assert.throws(()=>localAreaSummary({factions:[],cells:[]}));
+ const {localAreaSummary}=await import('../addons/hakkai/BehaviorPack/scripts/war_report.js');const cells=Array.from({length:5},()=>Array(5).fill(undefined));cells[0][0]='alliance';cells[0][1]='raiders';cells[1][0]='raiders';cells[1][1]='undead';cells[4][4]='unknown';const map={factions:['alliance','raiders','undead'],cells},before=JSON.stringify(map),text=localAreaSummary(map);assert.match(text,/表示内 4\/25区画/);assert.match(text,/未発見・範囲外 21/);assert.match(text,/異軍の接する辺 4/);assert.match(text,/侵略者.*2/);assert.equal(JSON.stringify(map),before);assert.throws(()=>localAreaSummary({factions:[],cells:[]}));
 });
 test('area summary in the actual map describes only the displayed window',async()=>{
  const f=fixture();f.setChoices([9]);const cells=Array.from({length:5},()=>Array(5).fill(undefined));cells[2][2]='alliance';cells[2][3]='raiders';f.deps.localMap=(_p,id)=>({id,x:0,z:0,factions:['alliance','raiders'],cells});await warReportMenu(f.p,f.deps);assert.match(f.outputs[1].body,/表示内 2\/25区画.*未発見・範囲外 23.*異軍の接する辺 1/);

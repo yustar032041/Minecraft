@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {setupExpeditionRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js';
-import {progressReward} from '../Hakkai_v7.1.0/BehaviorPack/scripts/inventory_exchange.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {setupExpeditionRecords} from '../addons/hakkai/BehaviorPack/scripts/expedition_records.js';
+import {progressReward} from '../addons/hakkai/BehaviorPack/scripts/inventory_exchange.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
  const notices=[],reports=[],properties=new Map(),inv={size:1,items:[new Item('minecraft:stone',64)],getItem(i){return this.items[i]?.clone()},setItem(i,v){this.items[i]=v?.clone();if(this.fail){this.fail=false;throw Error('after write')}}};
@@ -23,7 +23,7 @@ test('failed inventory or record write restores state and permits retry',()=>{
  }
 });
 test('production passes the real transactional progressReward and guide states the retry policy',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(src,/claimDiscovery:\(p,id,key,value\)=>progressReward\(p,\[\],\[\[id,1\]\],\{\[key\]:value\},\{space,ItemStack,ns,report\}\)/);
- const guide=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js','utf8');assert.match(guide,/持ち物が満杯なら空きを作り/);
+ const guide=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/expedition_records.js','utf8');assert.match(guide,/持ち物が満杯なら空きを作り/);
 });

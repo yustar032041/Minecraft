@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {ARTS,ART_SLOTS,artCooldown,chooseArtSlot,artCooldownText,artGuideLines} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_arts.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {ARTS,ART_SLOTS,artCooldown,chooseArtSlot,artCooldownText,artGuideLines} from '../addons/hakkai/BehaviorPack/scripts/combat_arts.js';
 import {GameMode} from '@minecraft/server';
 import fs from 'node:fs';
 
@@ -25,7 +25,7 @@ test('every action weapon class has three input arts, each with a distinct follo
  for(const kind of ['剣','斧','槍','ハンマー','扇']){
   const names=new Set();
   for(const slot of ART_SLOTS){const a=ARTS[kind][slot];assert.ok(a.name&&a.follow?.name,kind+slot);assert.ok(a.cooldown>=60&&a.cost>0);names.add(a.name);names.add(a.follow.name);
-   const anim=fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_arts.animation.json','utf8')+fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_combat.animation.json','utf8');
+   const anim=fs.readFileSync('addons/hakkai/ResourcePack/animations/action_arts.animation.json','utf8')+fs.readFileSync('addons/hakkai/ResourcePack/animations/action_combat.animation.json','utf8');
    for(const m of [a,a.follow])assert.ok(anim.includes(`animation.hakkai.${m.handAnimation}"`),m.handAnimation);}
   assert.equal(names.size,6,kind);
  }

@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 load=lambda p:json.loads(p.read_text(encoding='utf8'))
 b=load(bp/'blocks/geothermal_engine.json')['minecraft:block'];assert b['description']['identifier']=='hakkai:geothermal_engine';assert 'hakkai:factory' in b['components'];assert b['components']['minecraft:geometry']=='geometry.hakkai.geothermal_engine';assert 'minecraft:tick' not in b['components']
 model=load(rp/'models/blocks/geothermal_engine.geo.json')['minecraft:geometry'][0];assert model['description']['identifier']==b['components']['minecraft:geometry'];assert len(model['bones'][0]['cubes'])>1

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupCombatCharge} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_charge.js';
+import {setupCombatCharge} from '../addons/hakkai/BehaviorPack/scripts/combat_charge.js';
 const system={currentTick:0,queue:[],run(fn){this.queue.push(fn);}},casts=[];
 const gs=[{kind:'剣',id:'s'},{kind:'斧',id:'a'},{kind:'槍',id:'l'},{kind:'弓',id:'b'},{kind:'盾',id:'d'}];
 const gear=new Map(gs.map(g=>[g.id,g])),s={useTick:-100},p={id:'p',isValid:true,isSneaking:true,selectedSlotIndex:0,dimension:{id:'d'},getGameMode:()=> 'survival'};let held='s';

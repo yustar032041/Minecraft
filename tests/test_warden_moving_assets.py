@@ -1,7 +1,7 @@
 """Static linkage checks; particles, blocks and timing require Bedrock testing."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack';bp=root/'BehaviorPack'
 def load(p):return json.loads(p.read_text(encoding='utf8'))
 for name in ('time','sky','earth','thunder','moon'):

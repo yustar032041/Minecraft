@@ -7,7 +7,7 @@ stats; --check verifies the catalog, item data and every previous-rank link.
 import argparse,json,re
 from pathlib import Path
 from organize_weapons import KINDS
-ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'Hakkai_v7.1.0/BehaviorPack';POLICY=ROOT/'tools/weapon_progression_policy.json'
+ROOT=Path(__file__).resolve().parents[1];BP=ROOT/'addons/hakkai/BehaviorPack';POLICY=ROOT/'tools/weapon_progression_policy.json'
 def main():
  p=argparse.ArgumentParser();g=p.add_mutually_exclusive_group(required=True);g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');a=p.parse_args()
  path=BP/'scripts/data.js';raw=path.read_bytes().decode();m=re.search(r'^export const catalog=(\[.*\]);\r?$',raw,re.M);assert m

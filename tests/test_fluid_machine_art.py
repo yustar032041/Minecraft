@@ -7,7 +7,7 @@ from build_fluid_machine_art import NAMES,RP,build
 from audit_visible_texture_reuse import report
 
 def test_fluid_machine_art():
- bp=ROOT/'Hakkai_v7.1.0/BehaviorPack';atlas=json.loads((RP/'textures/terrain_texture.json').read_text())['texture_data'];hashes=set()
+ bp=ROOT/'addons/hakkai/BehaviorPack';atlas=json.loads((RP/'textures/terrain_texture.json').read_text())['texture_data'];hashes=set()
  for n in NAMES:
   key='hakkai_'+n;block=json.loads((bp/f'blocks/{n}.json').read_text())['minecraft:block']
   assert atlas[key]['textures']==f'textures/blocks/{key}'

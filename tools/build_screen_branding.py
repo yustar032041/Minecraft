@@ -12,7 +12,7 @@ from scipy.ndimage import binary_propagation
 from PIL import Image,ImageFilter
 root=Path(__file__).resolve().parents[1]
 art=root/'art_sources/title'
-dest=root/'Hakkai_v7.1.0/ResourcePack/textures/ui'
+dest=root/'addons/hakkai/ResourcePack/textures/ui'
 
 def files():
  im=Image.open(art/'eight_realms_logo.png').convert('RGB')

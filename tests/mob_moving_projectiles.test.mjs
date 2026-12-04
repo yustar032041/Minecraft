@@ -3,10 +3,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {setupRealmEnders,ENDER_ABILITIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {isMovingProjectileTalent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/attack_warning.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {setupRealmEnders,ENDER_ABILITIES} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {isMovingProjectileTalent} from '../addons/hakkai/BehaviorPack/scripts/attack_warning.js';
 const profiles=mobContentList.filter(p=>p.temper==='hostile'&&isMovingProjectileTalent(p.talent));
 assert.equal(profiles.length,65);
 import {fixture,start} from './moving_attack_fixture.mjs';

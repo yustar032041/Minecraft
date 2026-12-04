@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from build_unique_armor_art import PARTS as UNIQUE_ARMOR
 from PIL import Image
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 model=json.loads((rp/'models/entity/hakkai_icon_armor.geo.json').read_text())['minecraft:geometry'];assert len(model)==4
 for g in model:
  assert g['description']['texture_width']==g['description']['texture_height']==64

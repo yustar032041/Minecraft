@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode} from '@minecraft/server';
-import {setupRecoveryBuild,recoveryBlueprint} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_build.js';
-import {openFacilityRepair} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_upkeep.js';
-import {openFacilityRepairBatch} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_upkeep_batch.js';
+import {setupRecoveryBuild,recoveryBlueprint} from '../addons/hakkai/BehaviorPack/scripts/village_recovery_build.js';
+import {openFacilityRepair} from '../addons/hakkai/BehaviorPack/scripts/village_recovery_upkeep.js';
+import {openFacilityRepairBatch} from '../addons/hakkai/BehaviorPack/scripts/village_recovery_upkeep_batch.js';
 const at={x:8,y:79,z:0},spawnAt={x:16,y:79,z:0},bell={x:0,y:80,z:0};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function fixture(kind='shelter',losses=4){
@@ -55,7 +55,7 @@ test('interference during reservation stops placement or spawning without overwr
  const g=fixture('farm',1);g.register();finish(g);g.p.location={x:16,y:80,z:-4};g.onSave(()=>{g.onSave(()=>{});g.others([{location:{x:16.5,y:80,z:.5},isValid:true}])});assert.equal(g.api.spawn(g.p,g.t,spawnAt,g.raw()),'spent');assert.equal(g.api.status(g.t).residentUsed,1);
 });
 test('integration keeps construction ticking without citizens and exposes recovery through recorded vanilla bell',async()=>{
- const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const fs=await import('node:fs');const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/recoveryBuild\.tick\(t\)[\s\S]{0,120}if\(!citizens\.length\)return/);assert.match(main,/if\(!villagerNear\(p,23\)\)[\s\S]{0,400}warLast/);assert.match(main,/choice===15\)return recoveryBuildMenu/);assert.match(main,/pick\.kind==='recoveryBuild'\|\|pick\.kind==='recoveryResident'/);
 });
 test('stale management screens and persisted interrupted wars cannot alter a build',()=>{
@@ -117,7 +117,7 @@ test('legacy pending intent reconciles the original block, not the new light sou
  assert.equal(f.api.inspect(f.t).state,'pending');assert.equal(f.api.resume(f.p,f.t,f.raw()),'ok');assert.equal(f.api.tick(f.t),'complete');assert.equal(f.blocks.get(targetKey),'minecraft:glass');
 });
 test('inspection screen is connected with a non-mutating read and legacy-aware progress',async()=>{
- const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===6\)return recoveryBuildInspection/);assert.match(main,/recoveryBuild\.inspect\(t\)/);assert.match(main,/recoveryBlueprint\(s.kind,s.v\)/);
+ const fs=await import('node:fs');const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===6\)return recoveryBuildInspection/);assert.match(main,/recoveryBuild\.inspect\(t\)/);assert.match(main,/recoveryBlueprint\(s.kind,s.v\)/);
 });
 function damage(f,index=0){const s=f.api.status(f.t),b=recoveryBlueprint(s.kind,s.v)[index],pos={x:s.at.x+b.x,y:s.at.y+b.y,z:s.at.z+b.z};f.blocks.set(f.key(pos),'minecraft:air');return {index,pos,b};}
 test('completed facility upkeep repairs exactly one missing blueprint block for one shared supply',()=>{
@@ -148,7 +148,7 @@ test('unfinished upkeep blocks new residents and replacing the facility until re
 });
 test('invalid repair intents are never used and upkeep UI routes to confirmation',async()=>{
  const f=fixture('farm');f.register();finish(f);f.t.data.lifeRecoveryBuild.repair={index:999};assert.equal(f.api.repairSurvey(f.t).state,'error');assert.throws(()=>f.api.status(f.t));
- const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===7\)return openFacilityRepair/);const ui=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_upkeep.js','utf8');assert.match(ui,/recoveryBuild\.startRepair\(p,t,a.index,expected\)/);assert.match(ui,/recoveryBuild\.finishRepair\(p,t,expected\)/);
+ const fs=await import('node:fs');const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===7\)return openFacilityRepair/);const ui=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/village_recovery_upkeep.js','utf8');assert.match(ui,/recoveryBuild\.startRepair\(p,t,a.index,expected\)/);assert.match(ui,/recoveryBuild\.finishRepair\(p,t,expected\)/);
 });
 test('world placement followed by failed ledger completion is reconciled with no second charge',()=>{
  const f=fixture('shelter');f.register();finish(f);const {pos}=damage(f),goods=f.t.data.goods;
@@ -209,7 +209,7 @@ test('two simultaneous confirmations against the same snapshot cannot spend twic
  const f=fixture();f.register();finish(f);for(let i=0;i<3;i++)damage(f,i);let wait=0,release;const gate=new Promise(r=>release=r),u=batchFixture(f);u.ctx.form=async(_p,title)=>{if(title.includes('建材'))return 0;if(title.includes('件数'))return 1;wait++;await gate;return 0};const a=u.run(),b=u.run();await new Promise(r=>setImmediate(r));assert.equal(wait,2);release();await Promise.all([a,b]);assert.equal(f.t.data.goods,27);assert.equal(f.api.repairSurvey(f.t).candidates.length,0);assert.equal(u.notices.filter(x=>x.includes('箇所の完了を確認しました')).length,1);
 });
 test('batch entry is separate and retains the existing one-cell and reservation controls',async()=>{
- const fs=await import('node:fs'),main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===7\)return openFacilityRepair\(/);assert.match(main,/choice===8\)return openFacilityRepairBatch\(/);assert.match(main,/完成施設のまとめ手入れ/);
+ const fs=await import('node:fs'),main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(main,/choice===7\)return openFacilityRepair\(/);assert.match(main,/choice===8\)return openFacilityRepairBatch\(/);assert.match(main,/完成施設のまとめ手入れ/);
 });
 test('invalid survey data and thrown forms or reads fail closed before any write',async()=>{
  for(const why of ['duplicate','type','count','form','read']){const f=fixture();f.register();finish(f);damage(f);const u=batchFixture(f),old=f.raw(),repair=f.api;let calls=0;
@@ -227,7 +227,7 @@ test('old blueprint versions use their original repair cell types without changi
  for(const version of [1,2]){const f=fixture('lighting');f.register();if(version===1)f.save({...f.t.data,lifeRecoveryBuild:{...f.t.data.lifeRecoveryBuild,v:1}});finish(f);const blue=recoveryBlueprint('lighting',version),idx=blue.length-1,a=damage(f,idx),u=batchFixture(f,[0,0,0]);await u.run();assert.equal(f.blocks.get(f.key(a.pos)),version===1?'minecraft:glass':'minecraft:glowstone');assert.equal(f.api.status(f.t).v,version);assert.equal(f.t.data.goods,29);}
 });
 test('facility menu opens batch with the same bell, fresh ledger and repair engine',async()=>{
- const fs=await import('node:fs'),vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const code=src.slice(src.indexOf('async function recoveryBuildMenu('),src.indexOf('async function townWarMenu('));const f=fixture(),calls=[];const c={freshWarTown:t=>t.data,recoveryBuild:f.api,world:{getDynamicProperty:()=>f.raw()},ns:'hakkai:',form:async()=>8,notice:()=>{},report:()=>{},openFacilityRepairBatch:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);const near=()=>true;await c.recoveryBuildMenu(f.p,f.t,near);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,c.freshWarTown);assert.equal(calls[0].ctx.recoveryBuild,f.api);assert.equal(calls[0].ctx.near,near);
+ const fs=await import('node:fs'),vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const code=src.slice(src.indexOf('async function recoveryBuildMenu('),src.indexOf('async function townWarMenu('));const f=fixture(),calls=[];const c={freshWarTown:t=>t.data,recoveryBuild:f.api,world:{getDynamicProperty:()=>f.raw()},ns:'hakkai:',form:async()=>8,notice:()=>{},report:()=>{},openFacilityRepairBatch:(p,t,ctx)=>calls.push({p,t,ctx})};vm.createContext(c);vm.runInContext(code,c);const near=()=>true;await c.recoveryBuildMenu(f.p,f.t,near);assert.equal(calls.length,1);assert.equal(calls[0].p,f.p);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,c.freshWarTown);assert.equal(calls[0].ctx.recoveryBuild,f.api);assert.equal(calls[0].ctx.near,near);
 });
 test('conflicting edits after reservation remain untouched and leave paid reservation for single-cell management',async()=>{
  const f=fixture();f.register();finish(f);for(let i=0;i<3;i++)damage(f,i);f.onSave(()=>{f.onSave(()=>{});f.blocks.set(f.key({x:8,y:80,z:0}),'minecraft:chest')});const u=batchFixture(f);await u.run();assert.equal(f.t.data.goods,29);assert.equal(f.api.status(f.t).repair.index,0);assert.equal(f.blocks.get(f.key({x:8,y:80,z:0})),'minecraft:chest');assert.equal(f.blocks.get(f.key({x:8,y:80,z:1})),'minecraft:air');assert.match(u.notices.at(-1),/完了確認0箇所/);assert.equal(f.api.abandonRepair(f.p,f.t,f.raw()),true);assert.equal(f.t.data.goods,29);

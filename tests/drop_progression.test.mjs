@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { wildlife, home, biomes, families } from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import { mobContent } from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import { recycledAttribute } from '../Hakkai_v7.1.0/BehaviorPack/scripts/drop_recycling.js';
-import { pickRealmWildlife } from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_selection.js';
-const bp='Hakkai_v7.1.0/BehaviorPack';
+import { wildlife, home, biomes, families } from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import { mobContent } from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import { recycledAttribute } from '../addons/hakkai/BehaviorPack/scripts/drop_recycling.js';
+import { pickRealmWildlife } from '../addons/hakkai/BehaviorPack/scripts/wildlife_selection.js';
+const bp='addons/hakkai/BehaviorPack';
 const read=path=>JSON.parse(fs.readFileSync(`${bp}/${path}`,'utf8'));
 const recipe=name=>read(`recipes/${name}.json`)['minecraft:recipe_shapeless'];
 const attributes=new Set();

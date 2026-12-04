@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
 import {GameMode} from '@minecraft/server';
 const events=[];
 const p=(id)=>({id,typeId:'minecraft:player',isValid:true,location:{x:2,y:80,z:0},getGameMode:()=>GameMode.Survival,sendMessage:()=>{},applyDamage:()=>{events.push(id+':damage');return true;},applyImpulse:()=>events.push(id+':push'),addEffect:()=>events.push(id+':effect')});

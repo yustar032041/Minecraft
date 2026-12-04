@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {readKingdomState,writeKingdomState,STATE_KEY,addMember,removeMember,memberOf,makeCensus,production,settleDays,transfer,kingdomIndustryTier,preferredRole,recordCensus,censusText,economyText,jobGroup,memberKey,MEMBER_MAX,TREASURY_MAX,POLICIES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_state.js';
+import {readKingdomState,writeKingdomState,STATE_KEY,addMember,removeMember,memberOf,makeCensus,production,settleDays,transfer,kingdomIndustryTier,preferredRole,recordCensus,censusText,economyText,jobGroup,memberKey,MEMBER_MAX,TREASURY_MAX,POLICIES} from '../addons/hakkai/BehaviorPack/scripts/kingdom_state.js';
 
 const charter={v:1,name:'風見の国',owner:'founder',dimension:'minecraft:overworld',bell:{x:0,y:80,z:0}};
 function world(){const props=new Map();return {props,getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>v===undefined?props.delete(k):props.set(k,v)};}

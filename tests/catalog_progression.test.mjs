@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 const by=new Map(catalog.map(g=>[g.id,g]));
-const item=id=>JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/items/${id}.json`,'utf8'))['minecraft:item'].components;
+const item=id=>JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/items/${id}.json`,'utf8'))['minecraft:item'].components;
 
 test('装備図鑑の系列は II・III で攻撃・防御・魔力が前段階より下がらない',()=>{
  for(const g of catalog){const p=by.get(g.prev);if(!p)continue;

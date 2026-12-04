@@ -1,22 +1,22 @@
 // Exercising scripts with a deterministic mock scheduler, not a Bedrock client.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {authoredUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
-import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
+import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {authoredUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {setupHandcraftedTiming} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {moveTraits,traitTargetBonus} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
 const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
 const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
-import {tuneStage,tuneTraits,actionStageCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
-const weapons=[...WARDEN_BLADES,...ULTIMATE_WEAPONS],animations=JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
+import {tuneStage,tuneTraits,actionStageCost} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
+const weapons=[...WARDEN_BLADES,...ULTIMATE_WEAPONS],animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
 function fixture(g){
  const jobs=[],hits=[],played=[],impulses=[],effects=[],s={s:100,m:100,cd:new Map()},system={currentTick:0,runTimeout:(f,n)=>jobs.push({f,at:system.currentTick+n})};let held='hakkai:'+g.id;
  const d={id:'world',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}}),getEntitiesFromRay:()=>[],spawnParticle(){}};
@@ -49,7 +49,7 @@ test('all ten execute paid combo impacts and cancel on interrupted later hit',()
  }
 });
 test('all ten normal and crouched skills commit costs, play unique clips and recheck friend at impact',()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('function cast(p,g,charged=false){'),src.indexOf('function castElement('));
  for(const g of weapons)for(const charged of [false,true])for(const mode of ['hit','swap','friend']){
   const f=fixture(g),h=handcraftedCombat(g),hits=[];
   const ctx={handcraftedCombat,handTiming:f.timing,actionCombat:f.action,catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill,wardenBladeOnCast,wardenBladeOnHit,system:f.system,state:()=>f.s,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[f.enemy],visibleFrom:()=>true,hit:()=>{hits.push(f.system.currentTick);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){}};

@@ -4,7 +4,7 @@ No signature ids, effects, abilities, or neutral/passive guides are changed.
 """
 import argparse,json,re
 from pathlib import Path
-FILE=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js'
+FILE=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/scripts/mob_content.js'
 # signatureEcho in mob_system.js; applied to the primary target only after an
 # accepted hit at range < 12, not a second attack and not a persistent hazard.
 EFFECTS=(

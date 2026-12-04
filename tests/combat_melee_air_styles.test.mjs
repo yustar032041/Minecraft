@@ -1,21 +1,21 @@
 // Exercises real action-combat scheduling and profiles with mocked Bedrock APIs.
 // Animation existence/timing is checked; rendering and balance are not.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {meleeAirStyle} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_melee_air_styles.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {meleeAirStyle} from '../addons/hakkai/BehaviorPack/scripts/combat_melee_air_styles.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {moveTraits,traitTargetBonus} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
 const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
 const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
-import {tuneStage,tuneTraits,actionStageCost,weaponBaseDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
-import {actionManaCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
+import {tuneStage,tuneTraits,actionStageCost,weaponBaseDamage} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {actionManaCost} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_mana.js';
 const melee=catalog.filter(g=>['剣','斧','槍','ハンマー','扇'].includes(g.kind)),weapons=[...melee,...WARDEN_BLADES,...ULTIMATE_WEAPONS];
-const clips=Object.assign({},...['action_handcrafted.animation.json','action_handcrafted_series.animation.json','action_handcrafted_special.animation.json'].map(n=>JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/'+n)).animations));
+const clips=Object.assign({},...['action_handcrafted.animation.json','action_handcrafted_series.animation.json','action_handcrafted_special.animation.json'].map(n=>JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/'+n)).animations));
 function fixture(g){
  const jobs=[],hits=[],effects=[],pushes=[],animations=[],notes=[],s={s:100,m:100},system={currentTick:10,runTimeout:(fn,n)=>jobs.push({fn,at:system.currentTick+n})};let held=`hakkai:${g.id}`,visible=true,loaded=true,friend=false,health=20;
  const d={id:'world',isChunkLoaded:()=>loaded,getEntitiesFromRay:()=>friend?[{entity:{id:'cow',typeId:'minecraft:cow',isValid:true,getComponent:()=>({hasTypeFamily:()=>false})},distance:.5}]:[],spawnParticle(){}};
@@ -98,8 +98,8 @@ test('third accepted hit grants a single bounded follow-up even on a killing blo
 });
 
 test('real skill cast spends follow-up only after successful scheduling and boosts delayed impact once',async()=>{
- const vm=(await import('node:vm')).default,{setupHandcraftedTiming}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js');
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
+ const vm=(await import('node:vm')).default,{setupHandcraftedTiming}=await import('../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
  const g=melee.find(x=>x.id==='gear_016');
  function setup(){const f=fixture(g),skillHits=[],messages=[];f.s.cd=new Map();f.p.addEffect=()=>{};const enemy=f.target('front',2);
   f.setTargets([enemy]);const handTiming=setupHandcraftedTiming({system:f.system,selected:()=>({typeId:`hakkai:${g.id}`}),state:()=>f.s});
@@ -117,8 +117,8 @@ test('all 69 melee weapons apply stage bonuses to actual hits without changing m
 });
 
 test('all 69 handcrafted normal skills gain bounded attack-stat power on their real delayed cast',async()=>{
- const vm=(await import('node:vm')).default,{setupHandcraftedTiming}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js');
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
+ const vm=(await import('node:vm')).default,{setupHandcraftedTiming}=await import('../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js');
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
  for(const g of weapons){const f=fixture(g),hits=[],enemy=f.target('front',2);f.s.cd=new Map();f.p.addEffect=()=>{};const handTiming=setupHandcraftedTiming({system:f.system,selected:()=>({typeId:`hakkai:${g.id}`}),state:()=>f.s});
  const c={system:f.system,state:()=>f.s,notice:()=>{},isCreative:()=>false,handcraftedCombat,handTiming,actionCombat:undefined,isTraceWeapon:()=>true,weaponTrace:undefined,combatResonance:undefined,num:()=>0,property:()=>{},home:[],aspect:()=>0,currentPlace:()=>undefined,world:{getTimeOfDay:()=>6000},enemies:()=>[enemy],visibleFrom:()=>true,hit:(_p,_e,str)=>{hits.push(str);return true;},signatureSkillContains:()=>true,signatureSkillLineClear:()=>true,combatEffectAllowed:()=>true,wardenBladeOnHit:()=>{},wardenBladeOnCast:()=>{},effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along:()=>{}};
  vm.createContext(c);vm.runInContext(code,c);c.cast(f.p,g);assert.equal(f.s.s,95,g.id);assert.equal(f.s.m,100-g.cost,g.id);assert.equal(hits.length,0);f.advance(10+handcraftedCombat(g).skillImpact);const str=Math.round(3+g.damage*.28+g.power*.05+1.4+(g.a===4?3:0)+Math.ceil(Math.min(40,g.damage)*.6));assert.deepEqual(hits,[g.kind==='扇'?Math.max(2,str-2):str],g.id);

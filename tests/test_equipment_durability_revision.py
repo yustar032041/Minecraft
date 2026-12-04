@@ -5,7 +5,7 @@ from PIL import Image
 root=Path(__file__).resolve().parents[1]
 rows=json.loads((root/'tools/equipment_durability_policy.json').read_text())
 assert len(rows)==250 and len({r['id'] for r in rows})==250
-bp=root/'Hakkai_v7.1.0/BehaviorPack/items'
+bp=root/'addons/hakkai/BehaviorPack/items'
 actual={p.stem for p in bp.glob('*.json') if 'minecraft:durability' in json.loads(p.read_bytes())['minecraft:item']['components']}
 assert actual=={r['id'] for r in rows}|{f'warden_blade_{i}' for i in range(8)}
 for i in range(8):
@@ -17,7 +17,7 @@ for row in rows:
  assert c['minecraft:repairable']['repair_items'][0]['repair_amount']==(row['new']+3)//4
 for tool in ['sync_equipment_durability.py','sync_equipment_repairs.py','sync_weapon_progression.py','sync_armor_progression.py']:
  subprocess.run([sys.executable,str(root/'tools'/tool),'--check'],check=True)
-rp=root/'Hakkai_v7.1.0/ResourcePack/textures/items';base='hakkai_ult_pickaxe'
+rp=root/'addons/hakkai/ResourcePack/textures/items';base='hakkai_ult_pickaxe'
 icons=[Image.open(rp/(base+s+'.png')).convert('RGBA') for s in ('','_normal','_mer')]
 assert all(i.size==(128,128) for i in icons)
 assert icons[0].getpixel((0,0))[3]==0

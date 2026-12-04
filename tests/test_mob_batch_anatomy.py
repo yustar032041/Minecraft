@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'))
 from refine_mob_anatomy import refine_baked, refine_model
 from preview_mob_geometry import collect
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 
 def bones(name):
     model=json.loads((rp/f'models/entity/{name}.geo.json').read_text())['minecraft:geometry'][0]

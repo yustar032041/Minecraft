@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {GameMode} from '@minecraft/server';
-import {rushEligibility,rushPartyEligibility} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_eligibility.js';
-import {WARDEN_DIMENSION} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_arena.js';
+import {rushEligibility,rushPartyEligibility} from '../addons/hakkai/BehaviorPack/scripts/rush_eligibility.js';
+import {WARDEN_DIMENSION} from '../addons/hakkai/BehaviorPack/scripts/warden_arena.js';
 const p=(id,flag=1)=>({id,typeId:'minecraft:player',isValid:true,dimension:{id:WARDEN_DIMENSION},location:{x:0,y:80,z:0},getGameMode:()=>GameMode.Survival,getDynamicProperty:k=>k==='hakkai:time_warden_clear'?flag:undefined});
 test('each party member must be alive, survival, inside the actual arena, and have a personal warden clear',()=>{
  const a=p('a'),b=p('b');assert.equal(rushPartyEligibility([a,b]).ok,true);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {tomeRealm,recordTomeRealm,hasTomeRealm,tomeSpells,tomeUnlocked} from '../Hakkai_v7.1.0/BehaviorPack/scripts/spell_tome.js';
-import {attrs,home,pairs} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import {tomeRealm,recordTomeRealm,hasTomeRealm,tomeSpells,tomeUnlocked} from '../addons/hakkai/BehaviorPack/scripts/spell_tome.js';
+import {attrs,home,pairs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 const props=new Map(),p={dimension:{id:'minecraft:overworld'},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v)};
 assert.equal(tomeRealm('hakkai:warden_arena'),-1);assert.equal(tomeRealm('hakkai:realm_8'),-1);assert.equal(recordTomeRealm(p),false);
 for(let r=0;r<8;r++){

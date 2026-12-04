@@ -2,7 +2,7 @@
 import json, subprocess, sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-particles=root/'Hakkai_v7.1.0/ResourcePack/particles'
+particles=root/'addons/hakkai/ResourcePack/particles'
 subprocess.run([sys.executable,str(root/'tools/build_mob_tell_particles.py'),'--check'],check=True)
 for color in ('impact','spore','frost','spark','shadow','sand','wind','time','ward'):
  tell=json.loads((particles/f'tell_{color}.json').read_text())['particle_effect']

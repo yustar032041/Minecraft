@@ -1,6 +1,6 @@
 """New worlds no longer ship the old separate resident IDs or assets."""
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 for r in range(8):
  for i in range(4):
   ident=f'resident_{r}_{i}'

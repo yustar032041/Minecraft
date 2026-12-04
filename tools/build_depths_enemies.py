@@ -8,7 +8,7 @@ turnarounds. The model is deliberately a simple prototype, not a voxelization.
 from pathlib import Path
 import json
 
-ROOT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+ROOT=Path(__file__).resolve().parents[1]/'addons/hakkai'
 BP=ROOT/'BehaviorPack'/'entities'
 RP=ROOT/'ResourcePack'
 SPECS={

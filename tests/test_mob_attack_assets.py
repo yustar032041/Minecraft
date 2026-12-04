@@ -1,7 +1,7 @@
 """Static check of client animation/geometry coverage, not a Bedrock rendering test."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai'
 rp=root/'ResourcePack'
 names=[f'wild_{r}_{v}' for r in range(8) for v in range(3)]+[f'foe_{r}_{v}' for r in range(8) for v in range(12)]+[f'guardian_{r}' for r in range(8)]+[f'ender_{r}' for r in range(8)]+['fushi_chief','eclipse_colossus']
 anims=json.loads((rp/'animations/creature_attacks.animation.json').read_text())['animations']

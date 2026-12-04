@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {setupWardenBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_boss.js';
-import {chooseWardenTarget} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_ai.js';
+import {setupWardenBoss} from '../addons/hakkai/BehaviorPack/scripts/warden_boss.js';
+import {chooseWardenTarget} from '../addons/hakkai/BehaviorPack/scripts/warden_ai.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 test('actual boss hurt event changes target priority and expires after loading gap',()=>{
  const chosen=[],seen=[];let players;

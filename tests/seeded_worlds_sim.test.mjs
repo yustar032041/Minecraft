@@ -2,10 +2,10 @@
 // This simulates the minimal block API, not Bedrock import, rendering or physics.
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {extraBiomeAt,newerBiomeAt} from '../Hakkai_v7.1.0/BehaviorPack/scripts/extra_biomes.js';
-import {streamPlan} from '../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_streams.js';
-import {biomes,families} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import { setupSeededWorlds } from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js';
+import {extraBiomeAt,newerBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {streamPlan} from '../addons/hakkai/BehaviorPack/scripts/terrain_streams.js';
+import {biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import { setupSeededWorlds } from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
 const key=(x,y,z)=>`${x},${y},${z}`;
 class FakeDimension{
  constructor(realm,cx,cz){this.id=`hakkai:realm_${realm}`;this.cx=cx;this.cz=cz;this.blocks=new Map();this.writes=[];this.inventories=new Map();this.spawned=[];}
@@ -299,7 +299,7 @@ console.log('New seeded building placement and late player block protection (moc
 // Exercise the actual generator, not just the mathematical valley profile.
 // Find a desert chunk whose central columns lie in the seed-dependent channel.
 {
- const {valleyProfile}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/terrain_valleys.js');
+ const {valleyProfile}=await import('../addons/hakkai/BehaviorPack/scripts/terrain_valleys.js');
  let seedHash=2166136261;for(const c of '731')seedHash=Math.imul(seedHash^c.charCodeAt(0),16777619)>>>0;
  const hash=(x,z,r,salt=0)=>{let h=(seedHash^Math.imul(x|0,0x9e3779b1)^Math.imul(z|0,0x85ebca6b)^Math.imul(r+1,0xc2b2ae35)^salt)>>>0;h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;h=Math.imul(h^(h>>>15),0x846ca68b)>>>0;return ((h^(h>>>16))>>>0)/4294967295;};
  const noise=(x,z,scale,r,salt)=>{const fx=x/scale,fz=z/scale,x0=Math.floor(fx),z0=Math.floor(fz),s=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,tx=s(fx-x0),tz=s(fz-z0);return lerp(lerp(hash(x0,z0,r,salt)*2-1,hash(x0+1,z0,r,salt)*2-1,tx),lerp(hash(x0,z0+1,r,salt)*2-1,hash(x0+1,z0+1,r,salt)*2-1,tx),tz);};
@@ -371,8 +371,8 @@ console.log('New seeded building placement and late player block protection (moc
 // Exercise the actual new large landmark placement on finished terrain in all
 // eight realms, not just the pure plans. Try representative seeded candidates.
 {
- const {spectaclePlan}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');
- const {darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {spectaclePlan}=await import('../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js');
+ const {darkEntranceColumn}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');
  const {hash,height,noise}=seedFunctions('731');let meadowExample,skyExample;
  for(let realm=0;realm<8;realm++){
   let success,attempts=0;
@@ -398,7 +398,7 @@ console.log('New seeded building placement and late player block protection (moc
  }
  assert.ok(deepest>8,`deeper floating-island underside ${deepest}`);
  // Find a real suspended cavern formation with an intact roof and clear air.
- const {cavernHangingPlan}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');let hanging=false;
+ const {cavernHangingPlan}=await import('../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js');let hanging=false;
  for(let cx=100;cx<110&&!hanging;cx++)for(let cz=100;cz<110&&!hanging;cz++){
   const cavern=fixture(5,cx,cz);cavern.dimension.noSolid=true;cavern.generator.tick(cavern.player,20);cavern.run();
   for(const p of cavernHangingPlan(cx,cz,hash)){
@@ -433,7 +433,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // Execute an actual fresh grand-ruin tile, then verify that an existing block
 // in the same selected tile causes whole-sector refusal before any writes.
 {
- const {grandStructureTile}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');const {hash}=seedFunctions('731');let placed;
+ const {grandStructureTile}=await import('../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js');const {hash}=seedFunctions('731');let placed;
  for(let cx=100;cx<112&&!placed;cx++)for(let cz=100;cz<112&&!placed;cz++){
   if(!grandStructureTile(0,cx,cz,hash).length)continue;
   const f=fixture(0,cx,cz);f.generator.tick(f.player,20);f.run();
@@ -447,7 +447,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // A player near an actually planned landmark postpones it without deleting the
 // candidate. On departure, only that freshly generated tile is retried.
 {
- const {spectaclePlan}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_spectacles.js');
+ const {spectaclePlan}=await import('../addons/hakkai/BehaviorPack/scripts/realm_spectacles.js');
  const {hash,height}=seedFunctions('731');let sample;
  for(let cx=100;cx<130&&!sample;cx++)for(let cz=100;cz<130&&!sample;cz++){
   const f=fixture(0,cx,cz);f.generator.tick(f.player,20);f.run();
@@ -495,7 +495,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  const at=(x,y,z)=>f.dimension.getBlock({x,y,z}).typeId;
  assert.equal(at(1600,-48,1600),'minecraft:deepslate');
  assert.equal(at(1600,-36,1600),'minecraft:lodestone');
- const {darkDungeonColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {darkDungeonColumn}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');
  const roof=darkDungeonColumn(1600,1600).ceilingY;
  for(let y=-35;y<roof;y++)assert.equal(at(1600,y,1600),'minecraft:air');
  assert.equal(at(1600,roof,1600),'minecraft:deepslate');
@@ -508,7 +508,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // Exercise the actual generated marker through the real dungeon entry logic,
 // not just an independently mocked marker plan.
 {
- const {setupDarkDungeon}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const {setupDarkDungeon}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon.js');
  const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
  const personal=new Map(),p=f.player;p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';
  p.getDynamicProperty=k=>personal.get(k);p.setDynamicProperty=(k,v)=>v===undefined?personal.delete(k):personal.set(k,v);
@@ -529,7 +529,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  assert.equal(f.dimension.getBlock(at).typeId,'minecraft:lodestone');assert.equal(f.reports.length,0);
 }
 {
- const {setupDarkDungeon}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const {setupDarkDungeon}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon.js');
  const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();
  const marker=f.dimension.writes.find(w=>w.x===1600&&w.z===1600&&w.y>=0&&w.type==='minecraft:lodestone');assert.ok(marker);
  const p=f.player,personal=new Map();p.typeId='minecraft:player';p.isValid=true;p.location={x:1600.5,y:marker.y+1,z:1600.5};p.getGameMode=()=> 'survival';
@@ -542,9 +542,9 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // The real generation path creates a landmark in the open cavern. Its actual
 // floor block can be investigated by the real exploration and reward code.
 {
- const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
- const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
- const {claimDarkDiscovery,readDarkFinds}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_progress.js');
+ const {setupDarkDungeon,DARK_SESSION}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon.js');
+ const {DARK_LANDMARK_TYPES}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {claimDarkDiscovery,readDarkFinds}=await import('../addons/hakkai/BehaviorPack/scripts/dark_progress.js');
  const f=fixture(5,101,101),at={x:1618,y:-36,z:1618};f.generator.tick(f.player,20);f.run();const type=DARK_LANDMARK_TYPES.indexOf(f.dimension.getBlock(at).typeId);assert.ok(type>=0);assert.equal(f.dimension.getBlock({x:1618,y:-35,z:1618}).isAir,true);assert.equal(f.dimension.getBlock({x:1622,y:-35,z:1622}).isAir,false);
  const p=f.player,data=new Map(),slots=Array(4);p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';p.location={x:1618.5,y:-35,z:1618.5};p.getDynamicProperty=k=>data.get(k);p.setDynamicProperty=(k,v)=>v===undefined?data.delete(k):data.set(k,v);
  data.set(DARK_SESSION,JSON.stringify({v:1,x:1600,z:1600,origin:[1600,1600],depth:1,return:{id:f.dimension.id,x:1600,y:75,z:1600}}));
@@ -557,9 +557,9 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // The route objective is generated in the intended neighbouring sector and
 // the actual marker can advance the shared route through its real puzzle.
 {
- const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
- const {DARK_LANDMARK_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');
- const {readDarkRoute,routePuzzle}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_expedition.js');
+ const {setupDarkDungeon,DARK_SESSION}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon.js');
+ const {DARK_LANDMARK_TYPES}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');
+ const {readDarkRoute,routePuzzle}=await import('../addons/hakkai/BehaviorPack/scripts/dark_expedition.js');
  const f=fixture(5,105,101),at={x:1682,y:-36,z:1618};f.generator.tick(f.player,20);f.run();const type=DARK_LANDMARK_TYPES.indexOf(f.dimension.getBlock(at).typeId);assert.ok(type>=0);
  const p=f.player,data=new Map(),answers=[1,routePuzzle(type,0).correct];p.typeId='minecraft:player';p.isValid=true;p.getGameMode=()=> 'survival';p.location={x:1682.5,y:-35,z:1618.5};p.getDynamicProperty=k=>data.get(k);p.setDynamicProperty=(k,v)=>v===undefined?data.delete(k):data.set(k,v);
  data.set(DARK_SESSION,JSON.stringify({v:1,x:1600,z:1600,origin:[1600,1600],depth:1,return:{id:f.dimension.id,x:1600,y:75,z:1600}}));f.world.setDynamicProperty=(k,v)=>v===undefined?f.props.delete(k.replace(/^hakkai:/,'')):f.props.set(k.replace(/^hakkai:/,''),v);
@@ -570,7 +570,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
 // Generate every chunk touched by a surface switchback with the real terrain
 // generator, and check the full centreline's floor, headroom and grade.
 {
- const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon_plan.js');const ox=1600,oz=1600,dimensions=new Map();
+ const {DARK_ENTRANCE_PATH,darkEntranceColumn}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon_plan.js');const ox=1600,oz=1600,dimensions=new Map();
  for(const cx of [100,101])for(const cz of [98,99,100]){const f=fixture(5,cx,cz);f.generator.tick(f.player,20);f.run();assert.equal(f.props.get(`seed_land_5_${cx}_${cz}_v1`),1);assert.equal(f.reports.length,0);dimensions.set(`${cx},${cz}`,f.dimension);}
  const dim=(x,z)=>dimensions.get(`${Math.floor(x/16)},${Math.floor(z/16)}`),start=dim(ox+2,oz-29);const mouth=start.writes.filter(w=>w.x===ox+2&&w.z===oz-29&&w.type==='hakkai:glow_moss'&&w.y>=48).at(-1);assert.ok(mouth,'surface mouth');const top=mouth.y;let last;
  for(const [i,cell] of DARK_ENTRANCE_PATH.entries()){
@@ -582,7 +582,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  assert.equal(last,-36);
  // Register at the real surface marker, walk the actual generated centreline,
  // reach the underground marker without teleporting, then use normal return.
- const {setupDarkDungeon,DARK_SESSION}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/dark_dungeon.js');
+ const {setupDarkDungeon,DARK_SESSION}=await import('../addons/hakkai/BehaviorPack/scripts/dark_dungeon.js');
  const d={id:'hakkai:realm_5',isChunkLoaded:p=>Boolean(dim(p.x,p.z)),getBlock:p=>dim(p.x,p.z)?.getBlock(p),getPlayers:()=>[]};
  const markerDim=dim(ox,oz),marker=markerDim.writes.find(w=>w.x===ox&&w.z===oz&&w.type==='minecraft:lodestone'&&w.y>=0);assert.ok(marker);
  const data=new Map(),answers=[2,4,3,0],p={id:'walker',isValid:true,typeId:'minecraft:player',dimension:d,location:{x:ox+.5,y:marker.y+1,z:oz+.5},getGameMode:()=> 'survival',getDynamicProperty:k=>data.get(k),setDynamicProperty(k,v){if(v===undefined)data.delete(k);else data.set(k,v)},tryTeleport(at){this.location={...at};this.teleports=(this.teleports??0)+1;return true}};

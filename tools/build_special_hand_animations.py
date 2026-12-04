@@ -130,7 +130,7 @@ def build():
    frames.append((end,[[0,0,0]]*6));assert all(frames[i][0]<frames[i+1][0] for i in range(len(frames)-1))
    clips[f'animation.hakkai.hand_special_{key}_{label}']={'loop':False,'animation_length':end/20,'bones':{bone:{'rotation':{time(t):v[i] for t,v in frames}} for i,bone in enumerate(bones)}}
  return json.dumps({'format_version':'1.8.0','animations':clips},ensure_ascii=False,indent=2)+'\n'
-out=Path('Hakkai_v7.1.0/ResourcePack/animations/action_handcrafted_special.animation.json');text=build()
+out=Path('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json');text=build()
 if sys.argv[1:]==['--write']:out.write_text(text,encoding='utf8')
 elif sys.argv[1:]==['--check']:assert out.read_text(encoding='utf8')==text
 else:raise SystemExit('Use --write or --check')

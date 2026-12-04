@@ -6,7 +6,7 @@ Keyframe/render semantics require Bedrock testing; idle blending is unknown.
 """
 import argparse,json
 from pathlib import Path
-RP=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+RP=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 OUT=RP/'animations/fushi_chief_attacks.animation.json'
 CLIENT=RP/'entity/fushi_chief.entity.json'
 # Crown is parented to the head: rotate it only via the head to avoid doubling the motion.

@@ -1,9 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {createVoyageSystem,VESSEL_ENTITY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_voyage.js';
-import {HELM,CANNON,PROPELLER,BALLOON,collectVessel,analyzeVessel} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';
-import {kineticNetwork} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {createCannons} from '../Hakkai_v7.1.0/BehaviorPack/scripts/vessel_cannon.js';
-import {createWarFleet,shipBlueprint,placeBlueprint,deckCells,decideCommand,FLEET_KEY,SHIP_HP,ENGAGE,SHIP_STYLES,CAPTURE_TICKS,shipName} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_fleet.js';
+import {createVoyageSystem,VESSEL_ENTITY} from '../addons/hakkai/BehaviorPack/scripts/vessel_voyage.js';
+import {HELM,CANNON,PROPELLER,BALLOON,collectVessel,analyzeVessel} from '../addons/hakkai/BehaviorPack/scripts/vessel.js';
+import {kineticNetwork} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {createCannons} from '../addons/hakkai/BehaviorPack/scripts/vessel_cannon.js';
+import {createWarFleet,shipBlueprint,placeBlueprint,deckCells,decideCommand,FLEET_KEY,SHIP_HP,ENGAGE,SHIP_STYLES,CAPTURE_TICKS,shipName} from '../addons/hakkai/BehaviorPack/scripts/war_fleet.js';
 
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z});
 const perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});

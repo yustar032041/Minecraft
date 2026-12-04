@@ -1,7 +1,7 @@
-import {isRecoveryFood} from '../Hakkai_v7.1.0/BehaviorPack/scripts/food_recovery.js';
+import {isRecoveryFood} from '../addons/hakkai/BehaviorPack/scripts/food_recovery.js';
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {useKeepsake} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_aids.js';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {useKeepsake} from '../addons/hakkai/BehaviorPack/scripts/combat_aids.js';
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 function fixture(id){
  let held={typeId:id,amount:1},effect;const applied=[];
  const p={isValid:true,typeId:'minecraft:player',selectedSlotIndex:0,getGameMode:()=>0,getComponent:()=>({container:{getItem:()=>held}}),getEffect:()=>effect,addEffect:(...args)=>{applied.push(args);return {}}};

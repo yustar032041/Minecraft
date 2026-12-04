@@ -2,11 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {armorRecipe,armorEffectName,armorPieceLines,armorSeriesSummary,ultimateArmorSummary,ULTIMATE_ARMOR_IDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/armor_guide.js';
-import {RECIPE_INDEX} from '../Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js';
+import {armorRecipe,armorEffectName,armorPieceLines,armorSeriesSummary,ultimateArmorSummary,ULTIMATE_ARMOR_IDS} from '../addons/hakkai/BehaviorPack/scripts/armor_guide.js';
+import {RECIPE_INDEX} from '../addons/hakkai/BehaviorPack/scripts/recipe_index.js';
 
 test('all armor series recipes and effect labels are connected to actual pack data',()=>{
- const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const part=main.slice(main.indexOf('const armorSetDefs='),main.indexOf('function equippedSetParts('));
  const ctx={};vm.createContext(ctx);vm.runInContext(part+'\nthis.sets=armorSetDefs;this.bonuses=armorSetBonusDefs;',ctx);
  assert.equal(ctx.sets.length,11);assert.equal(ctx.bonuses.length,11);
@@ -27,7 +27,7 @@ test('all armor series recipes and effect labels are connected to actual pack da
 });
 
 test('real armor forms show each recipe, return to its list, and close safely',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const defs=src.slice(src.indexOf('const armorSetDefs='),src.indexOf('function equippedSetParts('));
  const page=src.slice(src.indexOf('async function armorCollectionArchive('),src.indexOf('async function armorSetTrial('));
  let responses=[0,3,4,5,0,4,15,0,4,16],calls=[];

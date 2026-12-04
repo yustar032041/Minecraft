@@ -5,7 +5,7 @@ from PIL import Image
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from build_guardian_appearances import DESIGNS
 root=Path(__file__).resolve().parents[1]
-rp=root/'Hakkai_v7.1.0/ResourcePack'
+rp=root/'addons/hakkai/ResourcePack'
 subprocess.run([sys.executable,str(root/'tools/build_guardian_appearances.py'),'--check'],cwd=root,check=True)
 subprocess.run([sys.executable,str(root/'tools/sync_guardian_detail_animations.py'),'--check'],cwd=root,check=True)
 animations=json.loads((rp/'animations/guardian_details.animation.json').read_text())['animations']
@@ -113,7 +113,7 @@ print('Guardian visuals: 8 distinct atlases, per-face UV, gutters, maps, skeleto
 import tempfile, shutil
 with tempfile.TemporaryDirectory() as tmp:
  fake=Path(tmp);(fake/'tools').mkdir();shutil.copy(root/'tools/setup_mob_attack_animation.py',fake/'tools/setup_mob_attack_animation.py')
- dst=fake/'Hakkai_v7.1.0/ResourcePack';(dst/'entity').mkdir(parents=True);(dst/'animations').mkdir()
+ dst=fake/'addons/hakkai/ResourcePack';(dst/'entity').mkdir(parents=True);(dst/'animations').mkdir()
  names=[f'wild_{r}_{v}' for r in range(8) for v in range(3)]+[f'foe_{r}_{v}' for r in range(8) for v in range(12)]+[f'guardian_{r}' for r in range(8)]+[f'ender_{r}' for r in range(8)]+['fushi_chief','eclipse_colossus']
  for n in names:(dst/'entity'/f'{n}.entity.json').write_text(json.dumps({'minecraft:client_entity':{'description':{'animations':{}}}}))
  subprocess.run([sys.executable,str(fake/'tools/setup_mob_attack_animation.py')],check=True,stdout=subprocess.DEVNULL)

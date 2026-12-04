@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 subprocess.run([sys.executable,str(root/'tools/build_grassland_foe_art.py'),'--check'],cwd=root,check=True)
 subprocess.run([sys.executable,str(root/'tools/sync_grassland_foe_visuals.py'),'--check'],cwd=root,check=True)
 anims=json.loads((rp/'animations/grassland_foe_individual.animation.json').read_text())['animations'];assert len(anims)==48

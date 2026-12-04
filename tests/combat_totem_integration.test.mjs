@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {setupFushiTotem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_totem.js';
+import {setupFushiTotem} from '../addons/hakkai/BehaviorPack/scripts/combat_totem.js';
 import {EntityDamageCause as Cause} from '@minecraft/server';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
 let handler;const queue=[],s={s:30},h={currentValue:5,setCurrentValue(v){this.currentValue=v}},items={Mainhand:{typeId:'hakkai:fushi_totem',clone(){return {...this}}},Offhand:undefined};
 const inventory={getItem:()=>items.Mainhand,setItem:(_,x)=>items.Mainhand=x};

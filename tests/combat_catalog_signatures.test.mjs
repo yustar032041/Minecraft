@@ -1,19 +1,19 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
-import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
-import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
+import {setupHandcraftedTiming} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted_timing.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {setupActionCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_action.js';
+import {moveTraits,traitTargetBonus} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
 const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
 const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
-import {tuneStage,tuneTraits,actionStageCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
-import {actionManaCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {weaponChoreography} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_choreography.js';
-import {authoredUltimate,ultimateContains} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
-import {CATALOG_SIGNATURE_IDS,catalogSignatureSkill,signatureSkillContains,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
+import {tuneStage,tuneTraits,actionStageCost} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {actionManaCost} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_mana.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {weaponChoreography} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_choreography.js';
+import {authoredUltimate,ultimateContains} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
+import {CATALOG_SIGNATURE_IDS,catalogSignatureSkill,signatureSkillContains,showSignatureSkill} from '../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js';
 const byId=new Map(catalog.map(g=>[g.id,g])),origin={x:0,y:80,z:0},view={x:1,y:0,z:0};
 test('59 explicit weapons have individual named combos, skills, ultimates and movement',()=>{
  assert.equal(CATALOG_SIGNATURE_IDS.length,59);
@@ -29,7 +29,7 @@ test('59 explicit weapons have individual named combos, skills, ultimates and mo
  assert.equal(ultimateContains(authoredUltimate(byId.get('gear_165')),origin,view,{x:-3,y:80,z:0}),false);
 });
 test('real skill cast uses each signature geometry, line of sight, costs and target cap',()=>{
- const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
+ const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=source.slice(source.indexOf('function cast(p,g,charged=false){'),source.indexOf('function castElement('));
  for(const id of CATALOG_SIGNATURE_IDS){
   const g=byId.get(id),hits=[],notices=[],particles=[],state={m:200,s:100,cd:new Map()},d={id:'world',spawnParticle:(...v)=>particles.push(v)};
   const p={id:'p',isValid:true,dimension:d,location:origin,getViewDirection:()=>view,playAnimation(){},playSound(){},addEffect(){}};
@@ -43,12 +43,12 @@ test('real skill cast uses each signature geometry, line of sight, costs and tar
  }
 });
 test('signature particle outlines follow each bounded skill area',async()=>{
- const {showSignatureSkill}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js');
+ const {showSignatureSkill}=await import('../addons/hakkai/BehaviorPack/scripts/combat_catalog_signatures.js');
  for(const id of CATALOG_SIGNATURE_IDS){
   const g=byId.get(id),spec=catalogSignatureSkill(g),particles=[],p={location:origin,dimension:{spawnParticle:(type,pos)=>particles.push({type,pos})}};
   showSignatureSkill(p,spec,view);assert.ok(particles.length>=18&&particles.length<=36,id);
   for(const {type,pos} of particles){
-   assert.ok(['hakkai:wind_burst',spec.particle].includes(type));assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/particles/${type.slice(7)}.json`));
+   assert.ok(['hakkai:wind_burst',spec.particle].includes(type));assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/particles/${type.slice(7)}.json`));
    const r=Math.hypot(pos.x-origin.x,pos.z-origin.z);assert.ok(r<=spec.range+1e-8,id);
    assert.ok(signatureSkillContains(spec,origin,view,pos)||Math.abs(r-(spec.inner??-1))<1e-8,`${id}: outline outside targeting area`);
   }

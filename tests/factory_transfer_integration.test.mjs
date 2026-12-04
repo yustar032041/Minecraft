@@ -1,18 +1,18 @@
 import {test} from "node:test";
-import {factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
+import {factoryResidentBonus} from '../addons/hakkai/BehaviorPack/scripts/realm_culture.js';
 // Runs the actual transfer function with simulated Minecraft objects.
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {findLineRecipe,filteredDestination} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_lines.js';
-import {pipeEndpoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transport.js';
-import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,adjacentWaterTank,tankState,consumeTankWater,prepareTankChange} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_fluids.js';
-import {farmStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_farm.js';
-import {itemDuctStep} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_ducts.js';
-import {MINER_DEPTH,miningPassable,miningResult} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_mining.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {kineticNetwork,hasAdjacentWater,factoryRecipe} from '../addons/hakkai/BehaviorPack/scripts/factory_network.js';
+import {findLineRecipe,filteredDestination} from '../addons/hakkai/BehaviorPack/scripts/factory_lines.js';
+import {pipeEndpoints} from '../addons/hakkai/BehaviorPack/scripts/factory_transport.js';
+import {fluidPumpStep,fluidBasinStep,fluidLoaderStep,adjacentWaterTank,tankState,consumeTankWater,prepareTankChange} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
+import {farmStep} from '../addons/hakkai/BehaviorPack/scripts/factory_farm.js';
+import {itemDuctStep} from '../addons/hakkai/BehaviorPack/scripts/factory_ducts.js';
+import {MINER_DEPTH,miningPassable,miningResult} from '../addons/hakkai/BehaviorPack/scripts/factory_mining.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class ItemStack {constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64});}clone(){const c=new ItemStack(this.typeId,this.amount);c.nameTag=this.nameTag;return c;}isStackableWith(x){return this.typeId===x.typeId&&this.nameTag===x.nameTag;}}
 class Container {constructor(items){this.items=items;this.size=items.length;this.failOnce=false;}getItem(i){return this.items[i]?.clone();}setItem(i,v){this.items[i]=v?.clone();if(this.failOnce){this.failOnce=false;throw Error('write failed');}}}
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('function transfer(b){'),end=src.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const start=src.indexOf('function transfer(b){'),end=src.indexOf("safeSub('system','before','startup'",start);assert.ok(start>=0&&end>start);
 function fixture(kind,inputs,outputs=[undefined,undefined]){
  const from=new Container(inputs),to=new Container(outputs),reports=[],produced=[];
  const ore={typeId:'hakkai:ore_3',permutation:{id:'ore'},setType(id){this.typeId=id;if(this.failOnce){this.failOnce=false;throw Error('block failed');}},setPermutation(p){this.typeId=p.id==='ore'?'hakkai:ore_3':p.id;}};
@@ -445,7 +445,7 @@ for(const fault of ['machine','machine_unloaded','path_blocked','nearer_ore','pa
 // Run the actual miner transaction for every documented ore at every
 // supported depth. The guide and runtime share only the mapping, so this
 // separately verifies the path scan, inventory and world writes.
-for(const {block,out} of (await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_mining.js')).miningGuideTargets(20))for(let depth=1;depth<=6;depth++){
+for(const {block,out} of (await import('../addons/hakkai/BehaviorPack/scripts/factory_mining.js')).miningGuideTargets(20))for(let depth=1;depth<=6;depth++){
  const f=fixture('miner',[item('minecraft:coal')]),get=f.b.dimension.getBlock;f.ore.typeId=block;
  f.b.dimension.getBlock=p=>p.x===0&&p.z===0&&p.y<80?(p.y===80-depth?f.ore:{typeId:'minecraft:stone'}):get(p);
  f.run();assert.equal(f.ore.typeId,'minecraft:air',`${block} depth ${depth}`);assert.deepEqual(snap(f.to),[[out,1],undefined],`${block} depth ${depth}`);assert.equal(f.from.getItem(0),undefined);

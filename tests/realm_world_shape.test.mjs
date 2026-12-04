@@ -3,16 +3,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WATER_LEVEL,createHydrology,protectList,waterPass,shoreSurface} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_hydrology.js';
-import {roadNetwork,gradeProfile,GRADE,ROAD_REALMS,createRoads,detour} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
-import {GATE_MIN,GATE_MAX,GATE_HALF,RELIC_KINDS,SEAL_UNLIT,ROAD_CLEAR,gateCrossed,gateNext,REALM_NAMES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
-import {createRealmGates,readGates,realmOpen,passedCount,GATE_KEY,GATE_REWARD,ROUND_REWARD} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js';
-import {createRealmRelics,relicWave,relicWaveHealth,RELIC_WORLD_KEY,RELIC_PERSONAL_KEY,RELIC_MILESTONES,readRelicPersonal,realmsCleared} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_relics.js';
-import {rollLoot,barrelSlots,lootIds,LOOT_GRADES,REALM_ATTRS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_loot.js';
-import {FRONTIER_CHALLENGES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/surface_frontier_plan.js';
+import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {WATER_LEVEL,createHydrology,protectList,waterPass,shoreSurface} from '../addons/hakkai/BehaviorPack/scripts/realm_hydrology.js';
+import {roadNetwork,gradeProfile,GRADE,ROAD_REALMS,createRoads,detour} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
+import {GATE_MIN,GATE_MAX,GATE_HALF,RELIC_KINDS,SEAL_UNLIT,ROAD_CLEAR,gateCrossed,gateNext,REALM_NAMES} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
+import {createRealmGates,readGates,realmOpen,passedCount,GATE_KEY,GATE_REWARD,ROUND_REWARD} from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
+import {createRealmRelics,relicWave,relicWaveHealth,RELIC_WORLD_KEY,RELIC_PERSONAL_KEY,RELIC_MILESTONES,readRelicPersonal,realmsCleared} from '../addons/hakkai/BehaviorPack/scripts/realm_relics.js';
+import {rollLoot,barrelSlots,lootIds,LOOT_GRADES,REALM_ATTRS} from '../addons/hakkai/BehaviorPack/scripts/realm_loot.js';
+import {FRONTIER_CHALLENGES} from '../addons/hakkai/BehaviorPack/scripts/surface_frontier_plan.js';
 import {readdirSync,readFileSync} from 'node:fs';
-import {recordPoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_world_shape.js';
+import {recordPoints} from '../addons/hakkai/BehaviorPack/scripts/realm_world_shape.js';
 import {auditSeed,generatorFor} from '../tools/audit_realm_reachability.mjs';
 
 test('water levels: one per realm, none in the sky realm; protected points stay dry',()=>{
@@ -115,7 +115,7 @@ test('roads detour around monuments and end in front of them',()=>{
 
 test('realm loot: grades, realm attributes, valid item ids, barrel slots',()=>{
  let seed=7;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const items=new Set();for(const f of readdirSync(new URL('../Hakkai_v7.1.0/BehaviorPack/items/',import.meta.url),{recursive:true}))if(String(f).endsWith('.json')){const j=JSON.parse(readFileSync(new URL(`../Hakkai_v7.1.0/BehaviorPack/items/${f}`,import.meta.url),'utf8'));const id=j['minecraft:item']?.description?.identifier;if(id)items.add(id);}
+ const items=new Set();for(const f of readdirSync(new URL('../addons/hakkai/BehaviorPack/items/',import.meta.url),{recursive:true}))if(String(f).endsWith('.json')){const j=JSON.parse(readFileSync(new URL(`../addons/hakkai/BehaviorPack/items/${f}`,import.meta.url),'utf8'));const id=j['minecraft:item']?.description?.identifier;if(id)items.add(id);}
  for(const id of lootIds())if(id.startsWith('hakkai:'))assert.ok(items.has(id),id);
  for(let r=0;r<8;r++)for(const grade of Object.keys(LOOT_GRADES)){
   const l=rollLoot(r,grade,rand);assert.ok(l.length>=3);
@@ -238,8 +238,8 @@ test('survival audit: 72 records and all places on dry reachable ground; roads m
 });
 
 // Minimal block world for real terrain jobs (one loaded chunk).
-import {setupSeededWorlds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js';
-import {LAYER_LIGHT,LAYER_REALMS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_layers.js';
+import {setupSeededWorlds} from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
+import {LAYER_LIGHT,LAYER_REALMS} from '../addons/hakkai/BehaviorPack/scripts/realm_layers.js';
 function chunkJob(realm,cx,cz){
  const blocks=new Map(),cols=new Map(),inv=new Map(),perms=[],k=(x,y,z)=>`${x},${y},${z}`;
  const d={id:`hakkai:realm_${realm}`,getEntities:()=>[],getPlayers:()=>[],spawnEntity(){},
@@ -292,8 +292,8 @@ test('three layers: sky islets with vine strands and supply barrels, spiral sink
  for(let y=pit.floor+1;y<=pit.top;y++)assert.equal(job.at(pit.x,y,pit.z),'minecraft:air','open shaft');
 });
 
-import {LANDMARKS,MAZE_N,MAZE_STEP,MAZE_HALF} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_landmarks.js';
-import {createLandmarkDiscovery,LANDMARK_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_landmark_discovery.js';
+import {LANDMARKS,MAZE_N,MAZE_STEP,MAZE_HALF} from '../addons/hakkai/BehaviorPack/scripts/realm_landmarks.js';
+import {createLandmarkDiscovery,LANDMARK_KEY} from '../addons/hakkai/BehaviorPack/scripts/realm_landmark_discovery.js';
 test('large landmarks: one kind per ground realm, solvable maze, climbable tower and tree, real chunk writes',()=>{
  const {height,shape}=seedFunctions('731',places);height(0,0,0);
  const all={};

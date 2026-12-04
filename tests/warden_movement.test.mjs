@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {steerWarden} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_movement.js';
-import {updateWardenAppearance} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_appearance.js';
+import {steerWarden} from '../addons/hakkai/BehaviorPack/scripts/warden_movement.js';
+import {updateWardenAppearance} from '../addons/hakkai/BehaviorPack/scripts/warden_appearance.js';
 function fixture(){
  const impulses=[],effects=[],removed=[],solid={typeId:'hakkai:clockstone',isAir:false,isLiquid:false,isWaterlogged:false},air={typeId:'minecraft:air',isAir:true,isLiquid:false,isWaterlogged:false};
  const p={id:'p',typeId:'minecraft:player',isValid:true,location:{x:0,y:80,z:8}};

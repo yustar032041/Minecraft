@@ -2,7 +2,7 @@
 """Generate eight differentiated player casting motions. No gameplay changes."""
 import argparse,json
 from pathlib import Path
-OUT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/animations/element_cast.animation.json'
+OUT=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/animations/element_cast.animation.json'
 POSES=[([-65,0,38],[-28,0,-30],[0,-18,0]),([-50,20,30],[-68,-20,-30],[-8,0,0]),([-105,0,18],[-30,0,-20],[5,14,0]),([-48,0,68],[-48,0,-68],[12,0,0]),([-115,-15,8],[-25,0,-18],[0,-20,0]),([-78,0,42],[-78,0,-42],[-8,0,0]),([-70,-28,18],[-45,25,-18],[0,22,0]),([-82,20,30],[-55,-20,-36],[0,-12,0])]
 def data():
  anim={}

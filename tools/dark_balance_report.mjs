@@ -1,8 +1,8 @@
 // Reproducible, deliberately simplified design model; not an engine simulator.
 // Run: node --experimental-default-type=module tools/dark_balance_report.mjs
 import fs from 'node:fs';
-import {darkBattleProfile} from '../Hakkai_v7.1.0/BehaviorPack/scripts/dark_challenge.js';
-const base='Hakkai_v7.1.0/BehaviorPack',items=[];
+import {darkBattleProfile} from '../addons/hakkai/BehaviorPack/scripts/dark_challenge.js';
+const base='addons/hakkai/BehaviorPack',items=[];
 for(const name of fs.readdirSync(`${base}/items`).filter(n=>n.endsWith('.json'))){
  const data=JSON.parse(fs.readFileSync(`${base}/items/${name}`,'utf8').replace(/^\uFEFF/,''))['minecraft:item'];if(!data)continue;
  const c=data.components??{};items.push({id:data.description.identifier,damage:c['minecraft:damage'],slot:c['minecraft:wearable']?.slot,protection:c['minecraft:wearable']?.protection});

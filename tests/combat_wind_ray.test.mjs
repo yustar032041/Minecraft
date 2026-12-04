@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {prepareWindRay,renderWindRay} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_wind_ray.js';
+import {prepareWindRay,renderWindRay} from '../addons/hakkai/BehaviorPack/scripts/combat_wind_ray.js';
 const gear={kind:'剣'};
 function fixture(){
  const particles=[],queries=[];

@@ -5,7 +5,7 @@ import subprocess
 import sys
 from PIL import Image
 root=Path(__file__).resolve().parents[1]
-rp=root/'Hakkai_v7.1.0/ResourcePack/textures'
+rp=root/'addons/hakkai/ResourcePack/textures'
 subprocess.run([sys.executable,str(root/'tools/build_guide_screen_art.py'),'--check'],check=True)
 for name in ('industrial_guide','return_stone'):
     path=rp/'items'/f'hakkai_{name}.png'

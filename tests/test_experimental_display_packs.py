@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import build_japanese_font_experiment as fb
 font=ROOT/'experimental_packs/Hakkai_Japanese_Font_Test'
-main=ROOT/'Hakkai_v7.1.0/ResourcePack'
+main=ROOT/'addons/hakkai/ResourcePack'
 assert hashlib.sha256(fb.SOURCE.read_bytes()).hexdigest()==fb.HASH
 assert (font/'OFL.txt').read_bytes()==(ROOT/'art_sources/fonts/OFL.txt').read_bytes()
 assert 'Copyright 2014-2021 Adobe' in (font/'NOTICE.txt').read_text(encoding='utf8')
@@ -21,7 +21,7 @@ for path in (font/'font').glob('*.png'):
 # All Japanese/Latin characters in overridden pages that appear in local pack
 # strings are present in the source font. This is not a game renderer test.
 chars=set()
-for p in [*(main/'texts').glob('*.lang'),*(ROOT/'Hakkai_v7.1.0/BehaviorPack/scripts').glob('*.js')]:
+for p in [*(main/'texts').glob('*.lang'),*(ROOT/'addons/hakkai/BehaviorPack/scripts').glob('*.js')]:
  chars.update(ord(c) for c in p.read_text(encoding='utf8') if ord(c)>=128 and ord(c)//256 in fb.PAGES)
 cmap=TTFont(fb.SOURCE).getBestCmap();assert chars<=cmap.keys()
 # Verify each visible character used by the local add-on has pixels in the

@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {KINGDOM_KEY} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
-import {DEPTHS_KEY,DEPTHS_TAG,depthLevel,setupKingdomDepths} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js';
+import {KINGDOM_KEY} from '../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js';
+import {DEPTHS_KEY,DEPTHS_TAG,depthLevel,setupKingdomDepths} from '../addons/hakkai/BehaviorPack/scripts/kingdom_depths.js';
 function fixture(){
  const props=new Map(),system={currentTick:0},enemies=[],players=[],villagers=[],messages=[],reports=[],forms=[],locations=new Set();let counter=0,difficulty=Difficulty.Normal,busy=false,failTown=false;
  const key=p=>`${Math.floor(p.x)},${Math.floor(p.y)},${Math.floor(p.z)}`,floors=[{x:80,y:70,z:0},{x:80,y:60,z:0},{x:80,y:50,z:0}],bell={x:0,y:80,z:0};floors.forEach(p=>locations.add(key(p)));
@@ -42,7 +42,7 @@ test('changed charter after a fight ends prevents reward and releases the active
  const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=500;t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}if(f.enemies.length===3&&!f.enemies.some(e=>e.isValid)){f.tick(t+10);f.props.delete(KINGDOM_KEY);f.tick(t+20);break;}}assert.equal(f.town.data.goods,50);assert.equal(f.dungeon.load().cleared,0);assert.equal(f.dungeon.active(),false);
 });
 test('real entry points wire lodestone, explicit compass, exclusivity and lifecycle',()=>{
- const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');for(const text of ["b.typeId==='minecraft:lodestone'","e.itemStack?.typeId===ns+'relic_key'",'kingdomDepths.open(p,at)','kingdomDepths.isSpawning()','kingdomDepths.onDeath(e)','kingdomDepths.onLoad(entity)','kingdomDepths.tick(t)','!kingdomDepths.active()'])assert.ok(s.includes(text),text);
+ const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const text of ["b.typeId==='minecraft:lodestone'","e.itemStack?.typeId===ns+'relic_key'",'kingdomDepths.open(p,at)','kingdomDepths.isSpawning()','kingdomDepths.onDeath(e)','kingdomDepths.onLoad(entity)','kingdomDepths.tick(t)','!kingdomDepths.active()'])assert.ok(s.includes(text),text);
 });
 
 test('founder can cancel a partially registered dungeon; a visitor cannot',async()=>{
@@ -66,7 +66,7 @@ test('completed expedition can be repeated with a new run id; founder alone can 
  const f=fixture();f.registerAll();for(let i=0;i<3;i++)completeFloor(f,i);const old=f.dungeon.load().id;f.p.id='visitor';f.answer([2,0]);await f.dungeon.open(f.p,f.floors[2]);assert.equal(f.dungeon.load().id,old);f.p.id='owner';f.answer([2,0]);await f.dungeon.open(f.p,f.floors[2]);assert.ok(f.dungeon.load().id>old);assert.equal(f.dungeon.load().cleared,0);completeFloor(f,0);assert.equal(f.town.data.goods,71);
 });
 test('documentation identifies user-built rooms, ordering, safety and unfinished natural structures',async()=>{
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='自分たちの地下遠征');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/自動生成しません/);assert.match(page[1],/未検証/);
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js'),page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='自分たちの地下遠征');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/自動生成しません/);assert.match(page[1],/未検証/);
 });
 
 test('already committed progress is recognized even if the write throws and the country disappears',()=>{
@@ -114,7 +114,7 @@ test('party member can complete a floor even if starter leaves, without extra pe
  assert.equal(f.dungeon.load().cleared,1);assert.equal(f.town.data.goods,53);
 });
 test('party is ephemeral after restart and real lifecycle removes players on leave',()=>{
- const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);const restored=setupKingdomDepths(f.args);restored.tick(10);assert.equal(restored.changeParty(f.p,f.floors[0],true),'invalid');assert.equal(restored.load().phase,'ready');const s=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(s,/playerLeave',\(\{playerId\}\)=>\{kingdomDepths\.leave\(playerId\)/);
+ const f=fixture();f.registerAll();f.move(0);f.dungeon.start(f.p,f.floors[0]);const restored=setupKingdomDepths(f.args);restored.tick(10);assert.equal(restored.changeParty(f.p,f.floors[0],true),'invalid');assert.equal(restored.load().phase,'ready');const s=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(s,/playerLeave',\(\{playerId\}\)=>\{kingdomDepths\.leave\(playerId\)/);
 });
 test('bystander present at the last enemy death cannot earn a victory after all participants leave',()=>{
  const f=fixture();f.registerAll();f.move(0);companion(f,'bystander');f.dungeon.start(f.p,f.floors[0]);for(let t=10;t<=160;t+=10){f.tick(t);if(f.enemies.length<3)for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}
@@ -122,7 +122,7 @@ test('bystander present at the last enemy death cannot earn a victory after all 
 });
 
 test('each floor spawns its own exclusive enemy, and late untagged instances are removed',async()=>{
- const {DEPTHS_ENEMY_TYPES}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js');const f=fixture();f.registerAll();for(let i=0;i<3;i++){const before=f.enemies.length;completeFloor(f,i);assert.ok(f.enemies.slice(before).every(e=>e.typeId===DEPTHS_ENEMY_TYPES[i]));}
+ const {DEPTHS_ENEMY_TYPES}=await import('../addons/hakkai/BehaviorPack/scripts/kingdom_depths.js');const f=fixture();f.registerAll();for(let i=0;i<3;i++){const before=f.enemies.length;completeFloor(f,i);assert.ok(f.enemies.slice(before).every(e=>e.typeId===DEPTHS_ENEMY_TYPES[i]));}
  for(const typeId of DEPTHS_ENEMY_TYPES){const stray={typeId,id:'orphan',isValid:true,hasTag:()=>false,remove(){this.isValid=false}};f.dungeon.onLoad(stray);assert.equal(stray.isValid,false);}
 });
 test('failed enemy initialization is removed or retried, with no progress or repeated spawns while cleanup fails',()=>{
@@ -132,7 +132,7 @@ test('untagged orphan cleanup retries after load without touching unrelated enti
  const f=fixture();let calls=0;const e={typeId:'hakkai:depths_entrance_warden',id:'orphan',isValid:true,hasTag:()=>false,remove(){if(++calls<2)throw Error('not yet');this.isValid=false;}};f.dungeon.onLoad(e);assert.equal(e.isValid,true);f.tick(10);assert.equal(e.isValid,false);assert.equal(calls,2);
 });
 
-async function recordKey(){return (await import('../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths.js')).DEPTHS_PERSONAL_KEY;}
+async function recordKey(){return (await import('../addons/hakkai/BehaviorPack/scripts/kingdom_depths.js')).DEPTHS_PERSONAL_KEY;}
 function beatStartedFloor(f){const limit=f.system.currentTick+3000;for(let t=f.system.currentTick+10;t<limit&&f.dungeon.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.dungeon.onDeath({deadEntity:e});e.isValid=false;}}}
 test('personal record goes only to present voluntary survivors, is additive, and grants no items',async()=>{
  const key=await recordKey(),f=fixture();f.registerAll();f.move(0);const friend=companion(f,'friend'),bystander=companion(f,'bystander'),left=companion(f,'left'),distant=companion(f,'distant');

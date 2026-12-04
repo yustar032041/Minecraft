@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {STREAM_PAGE_SIDE,STREAM_SECTOR_SIZE,streamSectorAt,streamPageAddress,streamInitialOwner,createStreamedLand,createStreamedLandPurge} from '../Hakkai_v7.1.0/BehaviorPack/scripts/war_streamed_land.js';
+import {STREAM_PAGE_SIDE,STREAM_SECTOR_SIZE,streamSectorAt,streamPageAddress,streamInitialOwner,createStreamedLand,createStreamedLandPurge} from '../addons/hakkai/BehaviorPack/scripts/war_streamed_land.js';
 function fixture(){const props=new Map(),world={getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v)};return {props,world,land:createStreamedLand(world)};}
 test('addresses span distant coordinates and negative page boundaries without collisions',()=>{
  const seen=new Set();for(const x of [-625000,-100000,-33,-32,-31,-1,0,1,31,32,33,100000,625000])for(const z of [-625000,-33,-32,-1,0,31,32,625000]){const a=streamPageAddress(4,3,x,z),sig=`${a.key}:${a.index}`;assert.ok(a.index>=0&&a.index<STREAM_PAGE_SIDE**2);assert.ok(!seen.has(sig));seen.add(sig);assert.equal(a.px*32+a.index%32,x);assert.equal(a.pz*32+Math.floor(a.index/32),z);}

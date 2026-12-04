@@ -2,7 +2,7 @@
 // Mock scheduler and rays; not proof of live rendering or multiplayer behavior.
 import assert from 'node:assert/strict';
 import {fixture} from './guardian_wave_fixture.mjs';
-import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_attacks.js';
+import {GUARDIAN_REALM_ATTACKS,KING_GUARDIAN_REALM_ATTACKS} from '../addons/hakkai/BehaviorPack/scripts/guardian_attacks.js';
 for(let realm=0;realm<8;realm++)for(const special of [false,true]){
  const f=fixture({realm,special});f.primary.location.x=1;f.advance(30);
  // Position at launch, not at the start of the windup.

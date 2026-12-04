@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {createGuardianMultiplayer} from '../Hakkai_v7.1.0/BehaviorPack/scripts/guardian_multiplayer.js';
-import {COOP_BOSS_REWARDS,awardCoopBoss} from '../Hakkai_v7.1.0/BehaviorPack/scripts/boss_rewards.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {createGuardianMultiplayer} from '../addons/hakkai/BehaviorPack/scripts/guardian_multiplayer.js';
+import {COOP_BOSS_REWARDS,awardCoopBoss} from '../addons/hakkai/BehaviorPack/scripts/boss_rewards.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 function fixture(){
  const props=new Map(),items=new Map(),messages=[],drops=[],reports=[],handlers={},system={currentTick:100};
  const dim={id:'realm',spawnItem:(item,loc)=>{if(dim.failDrop)throw Error('no drop');drops.push([item.typeId,item.amount,{...loc}])},spawnParticle:()=>{}};
@@ -35,10 +35,10 @@ test('late hurt after death cannot recreate credit; environmental kills need act
  const nobody=f.boss('hakkai:time_warden','id2');f.kill(nobody,{damagingEntity:{typeId:'minecraft:zombie'}});assert.equal(f.items.get('a:hakkai:warden_core'),1);
 });
 test('bosses do not also have shared loot tables',()=>{
- for(const type of ['time_warden','eclipse_colossus']){const obj=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/${type}.json`));assert.equal(obj['minecraft:entity'].components['minecraft:loot'],undefined);assert.equal(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/loot_tables/hakkai/entities/${type}.json`),false)}
+ for(const type of ['time_warden','eclipse_colossus']){const obj=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/${type}.json`));assert.equal(obj['minecraft:entity'].components['minecraft:loot'],undefined);assert.equal(fs.existsSync(`addons/hakkai/BehaviorPack/loot_tables/hakkai/entities/${type}.json`),false)}
 });
 test('colossus actual summoning blocks overlap, allows rematches and protects bystanders',async()=>{
- const {setupMobSystem}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js');
+ const {setupMobSystem}=await import('../addons/hakkai/BehaviorPack/scripts/mob_system.js');
  const props=new Map(),spawned=[],messages=[];let now=1000,peaceful=false,blocked=false;
  const dim={id:'hakkai:realm_7',getEntities:()=>[],getPlayers:()=>blocked?[{}]:[],isChunkLoaded:()=>true,getBlock:pos=>pos.y===79?{typeId:'hakkai:clockstone',isAir:false,isLiquid:false,isWaterlogged:false}:{isAir:true},spawnParticle:()=>{},spawnEntity:(type,location)=>{const e={id:'boss'+spawned.length,isValid:true,typeId:type,dimension:dim,location};spawned.push(e);return e}};
  const p=id=>({id,isValid:true,dimension:dim,location:{x:0,y:80,z:0},getViewDirection:()=>({x:1,z:0}),getGameMode:()=> 'survival',sendMessage:m=>messages.push([id,m])}),a=p('a'),b=p('b');
@@ -83,8 +83,8 @@ test('chief and realm ender reward failure is isolated, and nobody involved mean
 });
 test('progression encounters have no duplicate shared loot in entity files or generator tools',()=>{
  for(const name of ['fushi_chief',...Array.from({length:8},(_,i)=>`ender_${i}`)]){
-  assert.equal(JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/${name}.json`))['minecraft:entity'].components['minecraft:loot'],undefined);
-  assert.equal(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/loot_tables/hakkai/entities/${name}.json`),false);
+  assert.equal(JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/${name}.json`))['minecraft:entity'].components['minecraft:loot'],undefined);
+  assert.equal(fs.existsSync(`addons/hakkai/BehaviorPack/loot_tables/hakkai/entities/${name}.json`),false);
  }
  for(const path of ['tools/create_fushi_content.py','tools/create_realm_endermen.py'])assert.ok(!fs.readFileSync(path,'utf8').includes("'minecraft:loot'"));
 });

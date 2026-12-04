@@ -4,7 +4,7 @@ import hashlib
 from collections import Counter
 import nbtlib
 root=Path(__file__).resolve().parents[1]
-folder=root/'Hakkai_v7.1.0/BehaviorPack/structures/hakkai'
+folder=root/'addons/hakkai/BehaviorPack/structures/hakkai'
 hashes=[]
 for v in range(4):
  path=folder/f'site_59_village_{v}.mcstructure';hashes.append(hashlib.sha256(path.read_bytes()).hexdigest())

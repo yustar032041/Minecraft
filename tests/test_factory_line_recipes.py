@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/BehaviorPack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack'
 source=(r/'scripts/factory_line_recipes.js').read_text(encoding='utf8').splitlines()
 lines=json.loads(source[1].removeprefix('export const LINE_RECIPES=').removesuffix(';'))
 recycle=json.loads(source[2].removeprefix('export const RECYCLE_DROPS=').removesuffix(';'))
-war=json.loads((r.parents[1]/'tools/war_machine_recipes.json').read_text(encoding='utf8'))
+war=json.loads((r.parents[2]/'tools/war_machine_recipes.json').read_text(encoding='utf8'))
 assert [x for x in lines['assembler'] if x.get('industryTier')]==war
 craft_outputs=[]
 for p in (r/'recipes').glob('*.json'):

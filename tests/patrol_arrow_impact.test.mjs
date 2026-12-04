@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {patrolArrowImpact} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_attack_visuals.js';
+import {patrolArrowImpact} from '../addons/hakkai/BehaviorPack/scripts/mob_attack_visuals.js';
 let marks=[];
 const dimension={spawnParticle:(...args)=>marks.push(args)};
 const arrow={typeId:'minecraft:arrow',location:{x:7,y:8,z:9},dimension};
@@ -14,7 +14,7 @@ marks=[];for(const event of [null,{projectile:arrow},{projectile:arrow,source:{t
 assert.equal(marks.length,0);
 assert.equal(patrolArrowImpact({projectile:{...arrow,dimension:{spawnParticle(){throw Error('not loaded')}}},source}),false);
 assert.equal(patrolArrowImpact({projectile:arrow,source,getEntityHit(){throw Error('no entity')}}),true,'entity lookup errors fall back to the projectile position');
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.match(main,/safeSub\('world','after','projectileHitEntity',patrolArrowImpact\)/);
 assert.match(main,/safeSub\('world','after','projectileHitBlock',patrolArrowImpact\)/);
 assert.match(main,/projectileHitEntity',e=>\{/,'existing bow affinity callback is retained');

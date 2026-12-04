@@ -1,5 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {GameMode} from '@minecraft/server';
-import {KINGDOM_KEY,kingdomName,kingdomOverview,kingdomMenu} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_charter.js';
+import {KINGDOM_KEY,kingdomName,kingdomOverview,kingdomMenu} from '../addons/hakkai/BehaviorPack/scripts/kingdom_charter.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 function fixture(){
  const properties=new Map(),outputs=[],notes=[],errors=[],writes=[],loc={x:0,y:80,z:0},d={id:'minecraft:overworld',getEntities:()=>[]};let can=true,choices=[0,0],name='風見の国',onForm=()=>{},onName=()=>{},fail=false,atlas;
  const world={getDynamicProperty:k=>properties.get(k),setDynamicProperty(k,v){writes.push([k,v]);if(fail)throw Error('save failed');if(v===undefined)properties.delete(k);else properties.set(k,v)}};
@@ -35,15 +36,15 @@ test('corrupt or unavailable charter fails closed and a different bell cannot ma
  let opened;g.deps.openManage=(_p,t,c)=>{opened=[t.l.x,c.name];};g.deps.isMember=()=>true;g.setChoices([0]);await kingdomMenu(g.p,g.town,g.deps);assert.deepEqual(opened,[42,'風見の国']);assert.match(g.outputs.at(-1).body,/加盟村です/);
 });
 test('real village menu routes nation and war correctly for every optional village row',async()=>{
- const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),start=src.indexOf('async function townMenu('),end=src.indexOf('function freshWarTown(',start);assert.ok(start>0&&end>start);assert.match(src,/import \{ kingdomMenu \}/);
+ const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),start=src.indexOf('async function townMenu('),end=src.indexOf('function freshWarTown(',start);assert.ok(start>0&&end>start);assert.match(src,/import \{ kingdomMenu \}/);
  for(const [dim,factory] of [['minecraft:overworld',false],['minecraft:overworld',true],['hakkai:realm_0',false],['hakkai:realm_0',true]]){
-  let chosen=0,called='',rows=[];const d={id:dim,getBlock:()=>({typeId:'minecraft:bell'})},t={d,l:{x:0,y:80,z:0},factoryVillage:factory},p={isValid:true,dimension:d,location:t.l};const ctx={ns:'hakkai:',townNear:()=>t,townScore:()=>0,townRecord:()=>({goods:0,work:0}),seasonDay:()=>0,seasons:[],era:()=>'',townFestival:()=>false,world:{getAbsoluteTime:()=>0},dist:()=>0,refreshTown:()=>true,form:async(_p,_t,_b,r)=>{rows=r;return chosen},townWarMenu:()=>{called='war'},kingdomMenu:()=>{called='kingdom'},kingdomManageOpen:()=>{},kingdomIsMember:()=>false,kingdomNameInput:()=>{},townDevelopment:()=>{},rebuildMenu:()=>{},nineWorldWarMenu:()=>{},villageLifeMenu:()=>{},townTrade:()=>{},space:()=>{},nineWorldWar:{},notice:()=>{},report:()=>{}};vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
+  let chosen=0,called='',rows=[];const d={id:dim,getBlock:()=>({typeId:'minecraft:bell'})},t={d,l:{x:0,y:80,z:0},factoryVillage:factory},p={isValid:true,dimension:d,location:t.l};const ctx={ns:'hakkai:',townNear:()=>t,townScore:()=>0,townRecord:()=>({goods:0,work:0}),seasonDay:()=>0,seasons:[],era:()=>'',townFestival:()=>false,world:{getAbsoluteTime:()=>0},dist:()=>0,refreshTown:()=>true,form:async(_p,_t,_b,r)=>{rows=r;return chosen},townWarMenu:()=>{called='war'},kingdomMenu:()=>{called='kingdom'},kingdomManageOpen:()=>{},kingdomIsMember:()=>false,kingdomNameInput:()=>{},townDevelopment:()=>{},rebuildMenu:()=>{},nineWorldWarMenu:()=>{},villageLifeMenu:()=>{},townTrade:()=>{},space:()=>{},nineWorldWar:{},notice:()=>{},report:()=>{}};vm.createContext(withEditionDefaults(ctx));vm.runInContext(src.slice(start,end),ctx);
   chosen=7+(factory?1:0)+(dim.startsWith('hakkai:realm_')?1:0);await ctx.townMenu(p,t);assert.equal(called,'kingdom');assert.match(rows[chosen][0],/国の台帳/);called='';chosen--;await ctx.townMenu(p,t);assert.equal(called,'war');assert.match(rows[chosen][0],/戦争と復興/);
  }
 });
 
 test('village guide explains how to found the shared charter without overstating protection or population',async()=>{
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='国の台帳');assert.ok(page);assert.match(page[1],/ワールドで1つ/);assert.match(page[1],/未読込/);assert.match(page[1],/土地保護/);assert.match(page[1],/戦争は始まりません/);assert.ok(page[1].length<500);
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../addons/hakkai/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='国の台帳');assert.ok(page);assert.match(page[1],/ワールドで1つ/);assert.match(page[1],/未読込/);assert.match(page[1],/土地保護/);assert.match(page[1],/戦争は始まりません/);assert.ok(page[1].length<500);
 });
 
 test('charter directly opens the existing development, rebuilding, war and realm-village menus',async()=>{

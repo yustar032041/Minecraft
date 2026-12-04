@@ -1,11 +1,11 @@
 // Combat functions exercised with synchronous mock entities. These tests do
 // not prove Bedrock event ordering, immunity, particle visibility or balance.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {applyCombatHit,combatEffectAllowed} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
-import {configureFriendlyFire,setFriendlyFire} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
-import {castNewMagic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_magic.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {applyCombatHit,combatEffectAllowed} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
+import {configureFriendlyFire,setFriendlyFire} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
+import {castNewMagic} from '../addons/hakkai/BehaviorPack/scripts/combat_magic.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 function fixture(){
  const hits=[],effects=[],pushes=[],fires=[],particles=[],queue=[],marks=[];
  const d={id:'hakkai:realm_0',isChunkLoaded:()=>true,getBlockFromRay:()=>undefined,getEntitiesFromRay:()=>[],getEntities:()=>[],getPlayers:()=>[],spawnParticle:(...x)=>particles.push(x)};

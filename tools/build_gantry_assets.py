@@ -3,7 +3,7 @@
 from pathlib import Path
 import json
 from PIL import Image,ImageDraw
-r=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=r/'BehaviorPack';rp=r/'ResourcePack'
+r=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=r/'BehaviorPack';rp=r/'ResourcePack'
 def read(p):return json.loads(p.read_text(encoding='utf8'))
 def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 atlaspath=rp/'textures/terrain_texture.json';atlas=read(atlaspath)

@@ -1,6 +1,6 @@
 // Simulated containers; no promise of rollback after native invalidation.
 import assert from 'node:assert/strict';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item {
  constructor(typeId,amount=1,meta='',maxAmount=64){Object.assign(this,{typeId,amount,meta,maxAmount});}
  clone(){return new Item(this.typeId,this.amount,this.meta,this.maxAmount);}

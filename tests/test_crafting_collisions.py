@@ -44,7 +44,7 @@ for i, name in enumerate(realm):
     for other in realm[:i]:
         assert tuple(recipe(other)['pattern']) not in orbit(r['pattern']), (name, other)
 
-index_text = (ROOT / 'Hakkai_v7.1.0/BehaviorPack/scripts/recipe_index.js').read_text(encoding='utf8')
+index_text = (ROOT / 'addons/hakkai/BehaviorPack/scripts/recipe_index.js').read_text(encoding='utf8')
 index = json.loads(index_text.split('export const RECIPE_INDEX=', 1)[1].split(';\n', 1)[0])
 for name in wall + realm:
     r = recipe(name)

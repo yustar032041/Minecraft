@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
-import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
 import {GameMode,EntityDamageCause as Cause} from '@minecraft/server';
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
 const dim={id:'realm',spawnParticle:()=>{}},g={id:'gear_1',kind:'剣'},s={s:40},system={currentTick:0},callbacks=[];
 const p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:true,isSwimming:false,selectedSlotIndex:0,dimension:dim,location:{x:0,y:80,z:0},getGameMode:()=>GameMode.Survival,getViewDirection:()=>({x:1,y:0,z:0}),playAnimation:()=>{},playSound:()=>{}};

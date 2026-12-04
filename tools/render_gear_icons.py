@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageOps
 from import_item_art import save_with_maps
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / 'Hakkai_v7.1.0'
+PACK = ROOT / 'addons/hakkai'
 ITEMS = PACK / 'ResourcePack/textures/items'
 TEMPLATES = ROOT / 'tools/art_templates'
 KINDS = {'剣':'sword','斧':'axe','弓':'bow','杖':'staff','ハンマー':'hammer',

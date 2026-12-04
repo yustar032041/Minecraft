@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {actionEnchantmentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action_enchantments.js';
+import {actionEnchantmentBonus} from '../addons/hakkai/BehaviorPack/scripts/combat_action_enchantments.js';
 const item=levels=>({getComponent:()=>({getEnchantment:id=>levels[id]===undefined?undefined:{level:levels[id]}})});
 const target=(...types)=>({getComponent:()=>({hasTypeFamily:id=>types.includes(id)})});
 test('sharpness and type bonuses are bounded and command-made combinations do not stack',()=>{

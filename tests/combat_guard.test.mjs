@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
+import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
 import {GameMode,EntityDamageCause} from '@minecraft/server';
 function fixture(){
  const particles=[],notices=[],sounds=[],animations=[];

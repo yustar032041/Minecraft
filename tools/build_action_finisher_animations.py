@@ -2,7 +2,7 @@
 """Build ten explicitly choreographed finisher poses (not a client rendering test)."""
 import argparse,json
 from pathlib import Path
-OUT=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack/animations/action_finishers.animation.json'
+OUT=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack/animations/action_finishers.animation.json'
 # For each weapon: windup/impact/recovery angles for root, torso, both arms
 # and both legs. No weapon-ID hash or random parameters are used.
 POSES={

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const source = readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js', 'utf8');
+const source = readFileSync('addons/hakkai/BehaviorPack/scripts/main.js', 'utf8');
 const blocks = [
   ['async function realmAdventureRequestBoard(', 'async function realmAdventureHistory('],
   ['async function realmGuideConversationBoard(', 'async function realmRankDestinationBoard('],

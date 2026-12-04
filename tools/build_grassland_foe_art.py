@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image,ImageChops,ImageDraw,ImageEnhance,ImageFilter
 from build_guardian_appearances import face_sizes,fits,paste_with_gutter,bytes_png
 from refine_mob_anatomy import refine_model
-ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'Hakkai_v7.1.0/ResourcePack';BASE=ROOT/'tools/art_templates/mob_baselines';MAT=ROOT/'tools/art_templates/guardian_materials';SIZE=1024
+ROOT=Path(__file__).resolve().parents[1];RP=ROOT/'addons/hakkai/ResourcePack';BASE=ROOT/'tools/art_templates/mob_baselines';MAT=ROOT/'tools/art_templates/guardian_materials';SIZE=1024
 
 def c(o,s):return {'origin':o,'size':s}
 # Character-specific silhouettes, material selections and accent colors.

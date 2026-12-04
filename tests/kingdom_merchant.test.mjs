@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {kingdomMerchant,MERCHANT_KEY,MERCHANT_OFFERS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant.js';
+import {kingdomMerchant,MERCHANT_KEY,MERCHANT_OFFERS} from '../addons/hakkai/BehaviorPack/scripts/kingdom_merchant.js';
 class Item{
  constructor(typeId,amount=1,enchant){Object.assign(this,{typeId,amount,maxAmount:typeId==='minecraft:enchanted_book'?1:64,enchant})}
  clone(){return new Item(this.typeId,this.amount,this.enchant)}
@@ -17,7 +17,7 @@ function fixture(){
  return {world,props,messages,reports,slots,container,deps,run:()=>kingdomMerchant({},deps),answers:a=>answers=a,hook:f=>hook=f,valid:v=>valid=v,loot:f=>loot=f,clock:v=>t=v,fail:()=>fail=true};
 }
 test('loot tables encode vanilla book loot with exactly the requested enchantment',()=>{
- for(const x of MERCHANT_OFFERS){const path=`Hakkai_v7.1.0/BehaviorPack/loot_tables/hakkai/merchant/${x.id}.json`,entry=JSON.parse(fs.readFileSync(path)).pools[0].entries[0];assert.equal(entry.name,'minecraft:book');assert.deepEqual(entry.functions,[{function:'specific_enchants',enchants:[{id:x.id,level:x.level}]}]);}
+ for(const x of MERCHANT_OFFERS){const path=`addons/hakkai/BehaviorPack/loot_tables/hakkai/merchant/${x.id}.json`,entry=JSON.parse(fs.readFileSync(path)).pools[0].entries[0];assert.equal(entry.name,'minecraft:book');assert.deepEqual(entry.functions,[{function:'specific_enchants',enchants:[{id:x.id,level:x.level}]}]);}
 });
 test('actual verified loot output is exchanged and stock shared for the day',async()=>{
  const f=fixture();await f.run();assert.equal(f.slots[0].amount,24);assert.equal(f.slots[1].amount,1);assert.equal(f.slots[2].typeId,'minecraft:enchanted_book');assert.equal(JSON.parse(f.props.get(MERCHANT_KEY)).sold,1);assert.match(f.messages.at(-1),/交換しました/);

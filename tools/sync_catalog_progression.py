@@ -10,7 +10,7 @@ tools/catalog_progression_policy.json の値だけを使う（上げるだけで
 import argparse,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-BP=ROOT/'Hakkai_v7.1.0/BehaviorPack'
+BP=ROOT/'addons/hakkai/BehaviorPack'
 POLICY=ROOT/'tools/catalog_progression_policy.json'
 
 def pending_files():

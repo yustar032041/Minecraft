@@ -1,7 +1,7 @@
 """Check direct overrides; cannot reproduce Bedrock's runtime atlas bugs."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai/ResourcePack'
 atlas=json.loads((root/'textures/terrain_texture.json').read_text())['texture_data']
 animated=('fire_0','fire_1','soul_fire_0','soul_fire_1','still_lava','flowing_lava','magma','sea_lantern','still_water','flowing_water')
 assert not (set(animated)&set(atlas))

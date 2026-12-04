@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mobContent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {WILDLIFE_STYLES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/wildlife_styles.js';
+import {mobContent} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {WILDLIFE_STYLES} from '../addons/hakkai/BehaviorPack/scripts/wildlife_styles.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 function fixture(realm,index){
  const effects=[],impulses=[],hits=[],markers=[];

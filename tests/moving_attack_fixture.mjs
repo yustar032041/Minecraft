@@ -1,7 +1,7 @@
 // Shared simulated clock, raycasts and entities for moving attack tests.
 import {Difficulty,GameMode} from '@minecraft/server';
-import {setupMobSystem} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_system.js';
-import {setupRealmEnders} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_ender.js';
+import {setupMobSystem} from '../addons/hakkai/BehaviorPack/scripts/mob_system.js';
+import {setupRealmEnders} from '../addons/hakkai/BehaviorPack/scripts/realm_ender.js';
 export function fixture(profile,{ender=false,onParry=()=>{},reject=false}={}){
  let now=0,wall=Infinity,loaded=true,particlesFail=false,other=[],difficulty=Difficulty.Normal;
  const queue=[],hits=[],effects=[],selfEffects=[],heals=[],impulses=[],particles=[],messages=[],anim=[];

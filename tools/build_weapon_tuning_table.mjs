@@ -1,14 +1,14 @@
-// 武器ごとの個別調整（combat_weapon_tuning.js）から一覧表 `武器ごとの個別調整表.md` を作る。
+// 武器ごとの個別調整（combat_weapon_tuning.js）から一覧表 `docs/hakkai/武器ごとの個別調整表.md` を作る。
 // 使い方：node --experimental-loader ./tests/minecraft_stub_loader.mjs tools/build_weapon_tuning_table.mjs --write|--check
 import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
-import {WEAPON_TUNING,tuneStage,weaponBaseDamage,actionStageCost,weaponSpeedLabel} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
-import {artMove,artCooldown,ART_SLOT_NAMES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_arts.js';
-import {TRAITS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
-import {WARDEN_BLADES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/warden_blades.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-const OUT=new URL('../武器ごとの個別調整表.md',import.meta.url);
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {WEAPON_TUNING,tuneStage,weaponBaseDamage,actionStageCost,weaponSpeedLabel} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_tuning.js';
+import {artMove,artCooldown,ART_SLOT_NAMES} from '../addons/hakkai/BehaviorPack/scripts/combat_arts.js';
+import {TRAITS} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
+import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+const OUT=new URL('../docs/hakkai/武器ごとの個別調整表.md',import.meta.url);
 const list=v=>Array.isArray(v)?v:Object.values(v??{});
 const special=[...list(WARDEN_BLADES),...list(ULTIMATE_WEAPONS)].filter(g=>g&&WEAPON_TUNING[g.id]);
 const weapons=[...catalog.filter(g=>WEAPON_TUNING[g.id]),...special];

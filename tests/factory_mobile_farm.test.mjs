@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {gantryStep,gantryAutoTick,gantryState,setGantryMode,armGantry,startGantryTarget} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_gantry.js';
-import {factoryTransaction} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_transaction.js';
+import {gantryStep,gantryAutoTick,gantryState,setGantryMode,armGantry,startGantryTarget} from '../addons/hakkai/BehaviorPack/scripts/factory_gantry.js';
+import {factoryTransaction} from '../addons/hakkai/BehaviorPack/scripts/factory_transaction.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64});}clone(){return new Item(this.typeId,this.amount)}isStackableWith(x){return this.typeId===x.typeId}}
 class Container{constructor(items){this.items=items;this.size=items.length;}getItem(i){return this.items[i]?.clone()}setItem(i,v){this.items[i]=v?.clone();if(this.onWrite)this.onWrite(i,v);if(this.fail){this.fail=false;throw Error('after write')}}}
 const key=p=>`${p.x},${p.y},${p.z}`,P=(x,y,z)=>({x,y,z}),perm=(typeId,states={})=>({typeId,type:{id:typeId},states,getAllStates:()=>({...states}),getState:k=>states[k],withState:(k,v)=>perm(typeId,{...states,[k]:v})});
@@ -117,7 +117,7 @@ for(const [id,state,max] of [['minecraft:wheat','growth',7],['minecraft:carrots'
  gantryAutoTick(f.get(f.ctrl),{...f.opts,cycleAt,tick:80});assert.deepEqual(gantryState(f.get(f.ctrl)),{offset:1,mode:0});assert.equal(f.get(P(2,79,0)).permutation.getState('growth'),7);assert.equal(f.out.getItem(0),undefined);
 }
 {
- const {kineticNetwork}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js');
+ const {kineticNetwork}=await import('../addons/hakkai/BehaviorPack/scripts/factory_network.js');
  const f=fixture();f.put(P(1,80,0),'hakkai:gantry_harvester');f.put(P(0,80,-1),'hakkai:water_wheel');f.put(P(0,79,-1),'minecraft:water');f.crop(2,0);f.opts.kineticNetwork=kineticNetwork;
  assert.equal(kineticNetwork(f.d,f.ctrl).status,'running');assert.equal(kineticNetwork(f.d,f.ctrl).demand,32);assert.ok(f.step(1).ok);assert.equal(f.out.getItem(0).typeId,'minecraft:wheat');
 }

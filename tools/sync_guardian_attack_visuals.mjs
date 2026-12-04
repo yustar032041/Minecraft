@@ -1,6 +1,6 @@
 // Update guardian client animation references only, preserving model/texture data.
 import fs from 'node:fs';
-const rp='Hakkai_v7.1.0/ResourcePack',base=`${rp}/entity`;let changed=0;
+const rp='addons/hakkai/ResourcePack',base=`${rp}/entity`;let changed=0;
 for(let realm=0;realm<8;realm++){
  const file=`${base}/guardian_${realm}.entity.json`,raw=fs.readFileSync(file,'utf8'),obj=JSON.parse(raw),desc=obj['minecraft:client_entity'].description;
  const model=JSON.parse(fs.readFileSync(`${rp}/models/entity/guardian_${realm}.geo.json`,'utf8'))['minecraft:geometry'].find(g=>g.description.identifier===desc.geometry.default);

@@ -3,7 +3,7 @@
 import argparse,io,json
 from pathlib import Path
 from PIL import Image,ImageDraw
-R=Path(__file__).resolve().parents[1];B=R/'Hakkai_v7.1.0/BehaviorPack';P=R/'Hakkai_v7.1.0/ResourcePack'
+R=Path(__file__).resolve().parents[1];B=R/'addons/hakkai/BehaviorPack';P=R/'addons/hakkai/ResourcePack'
 ap=argparse.ArgumentParser();g=ap.add_mutually_exclusive_group();g.add_argument('--write',action='store_true');g.add_argument('--check',action='store_true');args=ap.parse_args();out={}
 def put(p,v):out[p]=(json.dumps(v,ensure_ascii=False,indent=2)+'\n').encode('utf8')
 def png(p,im):buf=io.BytesIO();im.save(buf,format='PNG');out[p]=buf.getvalue()

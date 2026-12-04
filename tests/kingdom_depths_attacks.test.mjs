@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {GameMode,EntityDamageCause} from '@minecraft/server';
-import {DEPTHS_ATTACKS,tickDepthsAttack} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_depths_attacks.js';
+import {DEPTHS_ATTACKS,tickDepthsAttack} from '../addons/hakkai/BehaviorPack/scripts/kingdom_depths_attacks.js';
 
 function fixture(floor=0){
  const particles=[],hits=[],messages=[],reports=[];let wall,loaded=true,particleFails=false,rayFails=false,allowed=true,mode=GameMode.Survival,rayHook=()=>{};

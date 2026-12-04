@@ -1,10 +1,10 @@
 // Moving ranged contact checks: simulated server APIs, not Bedrock physics.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mobContentList} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_content.js';
-import {scaledMobDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_balance.js';
-import {isMovingProjectileTalent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/attack_warning.js';
-import {talentContact} from '../Hakkai_v7.1.0/BehaviorPack/scripts/mob_talent_effects.js';
+import {mobContentList} from '../addons/hakkai/BehaviorPack/scripts/mob_content.js';
+import {scaledMobDamage} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
+import {isMovingProjectileTalent} from '../addons/hakkai/BehaviorPack/scripts/attack_warning.js';
+import {talentContact} from '../addons/hakkai/BehaviorPack/scripts/mob_talent_effects.js';
 import {start,fixture} from './moving_attack_fixture.mjs';
 const profiles=mobContentList.filter(p=>p.temper==='hostile'&&isMovingProjectileTalent(p.talent)&&p.talent!=='leech');assert.equal(profiles.length,57);
 const maximum={thorns:8,web:11,spore:12,frost:11,shock:13,time:14,gust:14,mark:16};

@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {KINETIC_VISUAL_TYPES,syncKineticVisual} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_visual.js';
+import {KINETIC_VISUAL_TYPES,syncKineticVisual} from '../addons/hakkai/BehaviorPack/scripts/factory_visual.js';
 test('all machine blocks select unique stable texture indices and an existing overlay is resynchronized',()=>{
  assert.equal(KINETIC_VISUAL_TYPES.length,20);assert.equal(new Set(KINETIC_VISUAL_TYPES).size,20);
  const props=new Map(),visual={location:{x:.5,y:30.01,z:.5},setRotation(){},remove(){},getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)},d={getEntities:()=>[visual],spawnEntity:()=>{throw Error('existing overlay must be reused')}};
@@ -7,7 +7,7 @@ test('all machine blocks select unique stable texture indices and an existing ov
  syncKineticVisual({typeId:'hakkai:shaft',dimension:d,x:0,y:30,z:0},{status:'overload',rpm:20});assert.equal(props.get('hakkai:visual_variant'),0);assert.equal(props.get('hakkai:rpm'),0);
 });
 test('client property, render array and UV images are indexed exactly like the runtime list',()=>{
- const bp='Hakkai_v7.1.0/BehaviorPack/',rp='Hakkai_v7.1.0/ResourcePack/';const load=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+ const bp='addons/hakkai/BehaviorPack/',rp='addons/hakkai/ResourcePack/';const load=p=>JSON.parse(fs.readFileSync(p,'utf8'));
  const prop=load(bp+'entities/kinetic_visual.json')['minecraft:entity'].description.properties['hakkai:visual_variant'];assert.deepEqual(prop,{type:'int',range:[0,KINETIC_VISUAL_TYPES.length-1],default:0,client_sync:true});
  const textures=load(rp+'entity/kinetic_visual.entity.json')['minecraft:client_entity'].description.textures,controller=load(rp+'render_controllers/kinetic.render_controllers.json').render_controllers['controller.render.hakkai.kinetic'];
  const arr=controller.arrays.textures['Array.machine'];assert.equal(arr.length,KINETIC_VISUAL_TYPES.length);assert.deepEqual(controller.textures,["Array.machine[query.property('hakkai:visual_variant')]"]);

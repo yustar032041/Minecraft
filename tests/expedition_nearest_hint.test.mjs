@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {setupExpeditionRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/expedition_records.js';
+import {setupExpeditionRecords} from '../addons/hakkai/BehaviorPack/scripts/expedition_records.js';
 const places=Array.from({length:9},(_,i)=>({name:`界${i}`,x:100*i,z:0}));
 function fixture(){
  const data=new Map(),pages=[],simple=[];let chosen;

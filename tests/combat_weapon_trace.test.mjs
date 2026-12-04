@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {setupWeaponTrace,isTraceWeapon} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
+import {catalog} from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {setupWeaponTrace,isTraceWeapon} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
 const weapons=[...catalog,...ULTIMATE_WEAPONS].filter(isTraceWeapon);assert.equal(weapons.length,97);
 for(const g of weapons){
- const item=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/items/${g.id}.json`));assert.equal(item['minecraft:item'].components['minecraft:damage'],g.damage,g.id);
- assert.ok(fs.existsSync(`Hakkai_v7.1.0/ResourcePack/particles/${g.visualId??g.id}.json`),g.id);
+ const item=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/items/${g.id}.json`));assert.equal(item['minecraft:item'].components['minecraft:damage'],g.damage,g.id);
+ assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/particles/${g.visualId??g.id}.json`),g.id);
 }
 function fixture(g=weapons[0]){
  const hits=[],particles=[],jobs=[],s={s:50},system={currentTick:100,runTimeout:(fn,delay)=>jobs.push([fn,delay])};let held='hakkai:'+g.id;

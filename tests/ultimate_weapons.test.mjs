@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';import vm from 'node:vm';
 import {GameMode} from '@minecraft/server';
-import {ULTIMATE_WEAPONS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/ultimate_weapons.js';
-import {setupCombatCharge} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_charge.js';
-import {setupCombatResonance} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {setupCombatCharge} from '../addons/hakkai/BehaviorPack/scripts/combat_charge.js';
+import {setupCombatResonance} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(main.includes('[...catalog,...ULTIMATE_WEAPONS,...WARDEN_BLADES].map'));
 assert.ok(main.includes('const g=gear.get(id);if(g){'));assert.ok(main.includes('cast(p,g);'));assert.ok(main.includes('combatUltimate?.cast(p,s,g)'));
 const code=main.slice(main.indexOf('function cast(p,g,charged=false){'),main.indexOf('function castElement('));
@@ -16,7 +16,7 @@ const notice=(_,text)=>notices.push(text),combatResonance=setupCombatResonance({
 const ctx={system,combatResonance,notice,prepareWindRay:()=>undefined,renderWindRay:()=>{},state:()=>s,isCreative:()=>false,num:()=>0,property:()=>{},home:[],aspect:()=>0,currentPlace:()=>undefined,world:{getTimeOfDay:()=>6000},enemies:()=>[enemy],visibleFrom:()=>true,hit:(...v)=>damage.push(v),effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along:()=>{}};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 const gear=new Map(ULTIMATE_WEAPONS.map(g=>['hakkai:'+g.id,g]));let held;
-for(const g of ULTIMATE_WEAPONS){const item=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/items/${g.id}.json`))['minecraft:item'];assert.equal(item.components['minecraft:damage'],g.damage);}
+for(const g of ULTIMATE_WEAPONS){const item=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/items/${g.id}.json`))['minecraft:item'];assert.equal(item.components['minecraft:damage'],g.damage);}
 const charge=setupCombatCharge({system,gear,selected:()=>({typeId:held}),state:()=>s,cast:(p,g,c)=>ctx.cast(p,g,c)});
 for(const [i,g] of ULTIMATE_WEAPONS.entries()){
  held='hakkai:'+g.id;system.currentTick=i*500+100;s.s=100;s.m=100;s.cd.clear();s.useTick=-100;p.isSneaking=false;

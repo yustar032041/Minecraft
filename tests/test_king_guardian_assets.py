@@ -2,7 +2,7 @@
 import json, subprocess, sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-pack=root/'Hakkai_v7.1.0';bp=pack/'BehaviorPack/entities';rp=pack/'ResourcePack/entity'
+pack=root/'addons/hakkai';bp=pack/'BehaviorPack/entities';rp=pack/'ResourcePack/entity'
 subprocess.run([sys.executable,str(root/'tools/build_king_guardian_assets.py'),'--check'],check=True)
 anims={}
 for file in (pack/'ResourcePack/animations').glob('*.json'):

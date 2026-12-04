@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {SURPLUS_GUIDE} from '../Hakkai_v7.1.0/BehaviorPack/scripts/surplus_guide.js';
-const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+import {SURPLUS_GUIDE} from '../addons/hakkai/BehaviorPack/scripts/surplus_guide.js';
+const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 test('surplus guide describes all material families and irreversible choices',()=>{
  assert.equal(SURPLUS_GUIDE.length,4);
  const text=SURPLUS_GUIDE.map(x=>x.body).join('\n');

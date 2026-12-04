@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {rushWavePlan,setupRushSession} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_session.js';
-import {saveRushResult,readRushRecords} from '../Hakkai_v7.1.0/BehaviorPack/scripts/rush_records.js';
+import {rushWavePlan,setupRushSession} from '../addons/hakkai/BehaviorPack/scripts/rush_session.js';
+import {saveRushResult,readRushRecords} from '../addons/hakkai/BehaviorPack/scripts/rush_records.js';
 test('wave difficulty grows and milestone waves include the guardian, king or warden',()=>{
  let hp=0,damage=0,guardianDamage=0,bossDamage=0;for(let i=1;i<=100;i++){
   const p=rushWavePlan(i);assert.ok(p.healthMultiplier>hp&&p.mobDamageMultiplier>=damage&&p.guardianDamageMultiplier>=guardianDamage&&p.bossDamageMultiplier>=bossDamage);hp=p.healthMultiplier;damage=p.mobDamageMultiplier;guardianDamage=p.guardianDamageMultiplier;bossDamage=p.bossDamageMultiplier;
@@ -8,7 +8,7 @@ test('wave difficulty grows and milestone waves include the guardian, king or wa
   if(i%20===0)assert.equal(p.enemies.at(-1).type,'hakkai:time_warden');
   else if(i%10===0)assert.equal(p.enemies.at(-1).type,'hakkai:eclipse_colossus');
   else if(i%5===0)assert.match(p.enemies.at(-1).type,/guardian_/);
-  for(const e of p.enemies)assert.ok(fs.existsSync(`Hakkai_v7.1.0/BehaviorPack/entities/${e.type.slice(7)}.json`));
+  for(const e of p.enemies)assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/entities/${e.type.slice(7)}.json`));
  }
 });
 test('separate gradual damage curves reach their explicit caps, and defense is ten percent stronger',()=>{

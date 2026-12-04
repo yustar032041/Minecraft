@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const start=source.indexOf('// Terrain queue pump:'), end=source.indexOf('// Fast input sampling',start);
 assert.ok(start>=0&&end>start);
 let interval;const calls=[], errors=[];const p1={id:'1'},p2={id:'2'};

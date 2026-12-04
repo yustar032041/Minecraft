@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {setupCombatRoll} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_roll.js';
+import {setupCombatRoll} from '../addons/hakkai/BehaviorPack/scripts/combat_roll.js';
 import {GameMode} from '@minecraft/server';
-const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const floorCode=source.slice(source.indexOf('function safeFloor('),source.indexOf('function campfireNearby('));
 const safeCode=source.slice(source.indexOf('function safe(d,l){'),source.indexOf('function safeNear('));
 const context={LiquidType:{Water:'water'}};vm.createContext(context);vm.runInContext(floorCode+'\n'+safeCode,context);

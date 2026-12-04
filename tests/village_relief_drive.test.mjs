@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode} from '@minecraft/server';
-import {openReliefDrive,readReliefDrive,RELIEF_DRIVE_ITEMS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_relief_drive.js';
+import {openReliefDrive,readReliefDrive,RELIEF_DRIVE_ITEMS} from '../addons/hakkai/BehaviorPack/scripts/village_relief_drive.js';
 class Item{constructor(typeId,amount){this.typeId=typeId;this.amount=amount}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return o.typeId===this.typeId}}
 function fixture(initial={goods:20,warFood:2,warLast:{id:1,outcome:'victory'}}){
  const props=new Map(),pages=[],notices=[],reports=[];let answers=[],formHook=()=>{},writeHook=()=>{},saveHook=()=>{},fail='',busy=false,loaded=true,near=true,now=3;
@@ -60,7 +60,7 @@ test('bounded memories, independent village stock and no mutation of older recov
  const history=Array.from({length:20},(_,day)=>({day,text:'記録',who:''})),project={v:1,battleId:1,outcome:'victory',kind:'farm',state:'active',counts:[2,0,0]},f=fixture({goods:20,warFood:0,warLast:{id:1,outcome:'victory'},lifeHistory:history,lifeRecoveryProject:project}),other=fixture();
  await start(f);for(const [i,n] of [[0,4],[0,2],[1,4],[1,2]])await give(f,f.p,i,n);assert.equal(f.t.data.lifeHistory.length,20);assert.equal(f.t.data.lifeHistory[0].day,1);assert.deepEqual(f.t.data.lifeRecoveryProject,project);assert.equal(other.t.data.warFood,2);assert.equal(state(other),undefined);
 });
-test('UI exposes a separate relief drive without changing the existing relief and project buttons',()=>{const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(src,/choice===17\)return openReliefDrive/);assert.match(src,/choice===16\)return openVillageRelief/);assert.match(src,/choice===14\)return openRecoveryProject/);});
+test('UI exposes a separate relief drive without changing the existing relief and project buttons',()=>{const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');assert.match(src,/choice===17\)return openReliefDrive/);assert.match(src,/choice===16\)return openVillageRelief/);assert.match(src,/choice===14\)return openRecoveryProject/);});
 test('simultaneous volunteers cannot spend twice against the same progress snapshot',async()=>{
  const f=fixture();await start(f);let entered=0,release;const gate=new Promise(r=>release=r);
  f.ctx.form=async(_p,title)=>{if(title==='§b戦後の救護物資持ち寄り')return 1;if(title==='§b持ち寄る食料')return 0;if(title==='§b持ち寄る数')return 1;if(title==='§b食料寄付の確認'){entered++;await gate;return 0}throw Error('unexpected')};
@@ -73,7 +73,7 @@ test('multiple stacks are consumed exactly and partial native failure rolls back
  for(const fail of [false,true]){const f=fixture();await start(f);f.p.inv.items[0]=new Item('minecraft:bread',2);f.p.inv.items.push(new Item('minecraft:bread',2));let writes=0;if(fail)f.onWrite(()=>{if(++writes===2)throw Error('after second slot')});await give(f,f.p,0,4);if(fail){assert.equal(f.p.inv.items[0].amount,2);assert.equal(f.p.inv.items.at(-1).amount,2);assert.deepEqual(state(f).counts,[0,0]);}else{assert.equal(f.p.inv.items[0],undefined);assert.equal(f.p.inv.items.at(-1),undefined);assert.deepEqual(state(f).counts,[4,0]);}}
 });
 test('actual war menu routes the drive to the same shared town',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),f=fixture(),calls=[];
  const code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));const c={world:f.world,villageWar:{recover:()=>true,status:()=>undefined,damageCount:()=>0},townRecord:f.ctx.read,freshWarTown:f.ctx.read,townSave:f.ctx.save,space:f.ctx.space,seasonDay:f.ctx.day,notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,form:async()=>17,openReliefDrive:(_p,t,ctx)=>calls.push({t,ctx})};vm.createContext(c);vm.runInContext(code,c);await c.townWarMenu(f.p,f.t);assert.equal(calls.length,1);assert.equal(calls[0].t,f.t);assert.equal(calls[0].ctx.read,f.ctx.read);
 });
 async function giveBoth(f,p=f.p){f.answers([4,0]);await f.run(p)}
@@ -97,7 +97,7 @@ test('two simultaneous mixed relief confirmations can commit only once',async()=
  const f=fixture();await start(f);let waiting=0,release;const gate=new Promise(r=>release=r);f.ctx.form=async(_p,title)=>{if(title==='§b戦後の救護物資持ち寄り')return 4;if(title.includes('必要な食料を2個ずつ寄付')){waiting++;await gate;return 0}throw Error('unexpected form')};const a=f.run(f.p),b=f.run(f.friend);await new Promise(r=>setImmediate(r));assert.equal(waiting,2);release();await Promise.all([a,b]);assert.deepEqual(state(f).counts,[2,2]);assert.equal(f.p.inv.items[0].amount+f.friend.inv.items[0].amount,22);assert.equal(f.p.inv.items[1].amount+f.friend.inv.items[1].amount,22);assert.equal(f.t.data.warFood,2);
 });
 test('simultaneous recovery and relief sets share the ledger and do not double-spend overlapping bread',async()=>{
- const {openRecoveryProject}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_recovery_project.js');const f=fixture();await start(f);f.save({...f.t.data,lifeRecoveryProject:{v:1,battleId:1,outcome:'victory',kind:'shelter',state:'active',counts:[8,8,2]}});
+ const {openRecoveryProject}=await import('../addons/hakkai/BehaviorPack/scripts/village_recovery_project.js');const f=fixture();await start(f);f.save({...f.t.data,lifeRecoveryProject:{v:1,battleId:1,outcome:'victory',kind:'shelter',state:'active',counts:[8,8,2]}});
  let waiting=0,release;const gate=new Promise(r=>release=r);const form=async(_p,title)=>{if(title==='§6村の復興持ち寄り'||title==='§b戦後の救護物資持ち寄り')return 4;if(title.includes('2個ずつ寄付')){waiting++;await gate;return 0}throw Error('unexpected form '+title)};
  const recovery={world:f.world,war:{active:()=>false},form,near:f.ctx.near,townRecord:f.ctx.read,townSave:f.ctx.save,space:f.ctx.space,seasonDay:f.ctx.day,notice:f.ctx.notice,report:f.ctx.report},relief={...f.ctx,form};
  const a=openRecoveryProject(f.p,f.t,recovery),b=openReliefDrive(f.friend,f.t,relief);await new Promise(r=>setImmediate(r));assert.equal(waiting,2);release();await Promise.all([a,b]);

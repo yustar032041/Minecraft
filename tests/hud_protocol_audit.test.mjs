@@ -5,10 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { hudTokens } from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
+import { hudTokens } from '../addons/hakkai/BehaviorPack/scripts/data.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 
-const source = fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js', 'utf8');
-const ui = JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/ui/hud_screen.json', 'utf8'));
+const source = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js', 'utf8');
+const ui = JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/ui/hud_screen.json', 'utf8'));
 
 // Grammar deliberately accepts only operators used by the current expressions.
 function evaluate(expression, message) {
@@ -58,7 +59,7 @@ function renderLine(options) {
     combatUltimate: undefined, combatParry: undefined, combatRoll: undefined,
     airDash: undefined,
   };
-  vm.createContext(ctx);
+  vm.createContext(withEditionDefaults(ctx));
   const from = source.indexOf("const bar=n=>"), end = source.indexOf('let cooldownSweep=', from);
   assert.ok(from >= 0 && end > from);
   vm.runInContext(source.slice(from, end), ctx);

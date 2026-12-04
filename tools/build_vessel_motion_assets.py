@@ -18,7 +18,7 @@ import subprocess
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-r = ROOT / 'Hakkai_v7.1.0'
+r = ROOT / 'addons/hakkai'
 bp = r / 'BehaviorPack'
 rp = r / 'ResourcePack'
 FACES = ['up', 'down', 'north', 'south', 'east', 'west']
@@ -38,7 +38,7 @@ def write(p, v):
 
 
 def hull_ids():
-    script = "import {HULL} from './Hakkai_v7.1.0/BehaviorPack/scripts/vessel.js';console.log(JSON.stringify([...HULL].sort()));"
+    script = "import {HULL} from './addons/hakkai/BehaviorPack/scripts/vessel.js';console.log(JSON.stringify([...HULL].sort()));"
     out = subprocess.run(['node', '--no-warnings', '--experimental-loader', './tests/minecraft_stub_loader.mjs',
                           '--experimental-default-type=module', '--input-type=module', '-e', script],
                          cwd=ROOT, capture_output=True, text=True, check=True)

@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {GameMode,Difficulty} from '@minecraft/server';
-import {setupFrontline} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_frontline.js';
-import {setupVillageCampaign} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_campaign.js';
+import {setupFrontline} from '../addons/hakkai/BehaviorPack/scripts/village_frontline.js';
+import {setupVillageCampaign} from '../addons/hakkai/BehaviorPack/scripts/village_campaign.js';
 
 function fixture(){
  const props=new Map(),entities=[],players=[],messages=[],errors=[],system={currentTick:0};let abs=0,seq=0,loaded=true,other=false,spawnFails=false;
@@ -18,7 +18,7 @@ function fixture(){
 function startFight(f){assert.equal(f.front.register(f.p,f.town,'realm_0','realm_1',{x:70,y:80,z:0}),true);f.setAbs(6000);for(let t=0;t<=1200;t+=10)f.tick(t);}
 test('eight realm squads have opt-in rival targeting without changing their normal or siege AI',()=>{
  for(let r=0;r<8;r++)for(let i=0;i<3;i++){
-  const e=JSON.parse(fs.readFileSync(`Hakkai_v7.1.0/BehaviorPack/entities/foe_${r}_${i}.json`))['minecraft:entity'];
+  const e=JSON.parse(fs.readFileSync(`addons/hakkai/BehaviorPack/entities/foe_${r}_${i}.json`))['minecraft:entity'];
   assert.ok(!e.components['minecraft:type_family'].family.includes(`hakkai_front_${r}`));assert.deepEqual(e.components['minecraft:behavior.nearest_attackable_target'].entity_types.map(x=>x.filters.value),['player']);
   const g=e.component_groups['hakkai:frontline'];assert.ok(g['minecraft:type_family'].family.includes(`hakkai_front_${r}`));const target=g['minecraft:behavior.nearest_attackable_target'].entity_types.map(x=>x.filters.value);assert.equal(target.length,8);assert.ok(target.includes('player'));assert.ok(!target.includes(`hakkai_front_${r}`));for(let j=0;j<8;j++)if(j!==r)assert.ok(target.includes(`hakkai_front_${j}`));
   assert.deepEqual(e.events['hakkai:frontline'].add.component_groups,['hakkai:frontline']);assert.ok(e.events['hakkai:village_war']);
@@ -61,7 +61,7 @@ test('changing the controller during a village warning restarts the warning for 
  for(let t=675;t<=1275;t+=75){f.system.currentTick=t;c.tick(f.town);}assert.equal(starts.length,0);for(let t=1350;t<=1875;t+=75){f.system.currentTick=t;c.tick(f.town);}assert.equal(starts.length,1);assert.equal(starts[0].faction,'realm_1');
 });
 test('frontline menu records explicit user approval and selected distinct armies',async()=>{
- const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function chooseCampaignFaction('),src.indexOf('async function townWarMenu('));
+ const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function chooseCampaignFaction('),src.indexOf('async function townWarMenu('));
  for(const accepted of [true,false]){
   const t={key:'town',d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:80,z:0}},p={isValid:true,dimension:t.d,location:{...t.l}},session={};let forms=0;
   const ctx={WAR_REALMS:[{id:'realm_0',name:'草原'},{id:'realm_1',name:'霧'}],WAR_FACTIONS:{},villageFront:{load:()=>undefined},state:()=>session,system:{currentTick:20},refreshTown:()=>true,ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),notice:()=>{},report:()=>{},form:async(_p,_title,body)=>{forms++;if(forms===1)return 0;if(forms===2)return 0;if(forms===3)return 1;assert.match(body,/最大6体/);return accepted?0:1;}};

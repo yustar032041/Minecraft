@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,isPlayerOpponent} from '../Hakkai_v7.1.0/BehaviorPack/scripts/friendly_fire.js';
-import {combatEnemies,applyCombatHit} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_resonance.js';
-import {prepareWindRay} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_wind_ray.js';
-import {setupWeaponTrace} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_trace.js';
-import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
-import {ultimateSignature,ultimateDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_signature.js';
-import {castNewMagic} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_magic.js';
+import {configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,isPlayerOpponent} from '../addons/hakkai/BehaviorPack/scripts/friendly_fire.js';
+import {combatEnemies,applyCombatHit} from '../addons/hakkai/BehaviorPack/scripts/combat_resonance.js';
+import {prepareWindRay} from '../addons/hakkai/BehaviorPack/scripts/combat_wind_ray.js';
+import {setupWeaponTrace} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_trace.js';
+import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
+import {ultimateSignature,ultimateDamage} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_signature.js';
+import {castNewMagic} from '../addons/hakkai/BehaviorPack/scripts/combat_magic.js';
+import {withEditionDefaults} from './edition_ctx.mjs';
 const properties=new Map(),world={getDynamicProperty:k=>properties.get(k),setDynamicProperty:(k,v)=>properties.set(k,v)};
 configureFriendlyFire(world);assert.equal(friendlyFireEnabled(),false);
 const hits=[],effects=[],jobs=[];
@@ -46,16 +47,16 @@ q.getGameMode=()=> 'creative';assert.equal(isPlayerOpponent(p,q),false);q.getGam
 configureFriendlyFire({getDynamicProperty(){throw Error('read');},setDynamicProperty(){throw Error('write');}});assert.equal(friendlyFireEnabled(),false);assert.equal(protectsPlayer(q,{damagingEntity:p}),true);assert.equal(setFriendlyFire(true),false);configureFriendlyFire(world);setFriendlyFire(false);
 // Execute the actual before-hurt handler: an incoming allied hit is cancelled
 // before guard, totem, knockback-affecting handlers or damage scaling.
-const src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
+const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const before=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
-let handler;const ctx={protectsPlayer,safeSub:(_a,_b,_c,fn)=>handler=fn};vm.createContext(ctx);vm.runInContext(before,ctx);
+let handler;const ctx={protectsPlayer,safeSub:(_a,_b,_c,fn)=>handler=fn};vm.createContext(withEditionDefaults(ctx));vm.runInContext(before,ctx);
 const event={hurtEntity:q,damage:10,cancel:false,damageSource:{damagingEntity:p,cause:'entityAttack'}};handler(event);assert.equal(event.cancel,true);
 // Run the real guide settings route and verify confirmation, persistence,
 // cancellation and notification of the other player.
 const code=src.slice(src.indexOf('async function settings(p){'),src.indexOf('function castMagic(p,kind)'));
 let selections=[9,0],sent=[];p.sendMessage=m=>sent.push(m);q.sendMessage=m=>sent.push(m);world.getAllPlayers=()=>[p,q];
 const ui={form:async()=>selections.shift(),num:()=>0,property:()=>{},friendlyFireEnabled,setFriendlyFire,world,notice:()=>assert.fail('unexpected failure')};
-vm.createContext(ui);vm.runInContext(code,ui);await ui.settings(p);assert.equal(friendlyFireEnabled(),true);assert.equal(sent.length,2);assert.ok(sent[1].includes('ON'));
+vm.createContext(withEditionDefaults(ui));vm.runInContext(code,ui);await ui.settings(p);assert.equal(friendlyFireEnabled(),true);assert.equal(sent.length,2);assert.ok(sent[1].includes('ON'));
 selections=[9,1];await ui.settings(p);assert.equal(friendlyFireEnabled(),true,'confirmation cancel preserves state');
 selections=[9,0];await ui.settings(p);assert.equal(friendlyFireEnabled(),false);assert.equal(sent.length,4);
 console.log('Friendly fire: global default, guide confirmation, native damage, arrows, skill targeting, delayed traces and status safety (mocked)');

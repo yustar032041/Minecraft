@@ -2,7 +2,7 @@
 import hashlib,json,subprocess,sys
 from pathlib import Path
 from PIL import Image
-root=Path(__file__).resolve().parents[1];rp=root/'Hakkai_v7.1.0/ResourcePack'
+root=Path(__file__).resolve().parents[1];rp=root/'addons/hakkai/ResourcePack'
 subprocess.run([sys.executable,str(root/'tools/build_patrol_individual_art.py'),'--check'],cwd=root,check=True)
 patrol=json.loads((rp/'animations/patrol_attacks.animation.json').read_text())['animations']
 walk=json.loads((rp/'animations/wild.animation.json').read_text())['animations']['animation.hakkai.brute.stride']

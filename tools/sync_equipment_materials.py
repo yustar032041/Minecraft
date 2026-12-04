@@ -5,7 +5,7 @@ from pathlib import Path
 from material_progression import with_tier_material
 
 ROOT = Path(__file__).resolve().parents[1]
-BP = ROOT/'Hakkai_v7.1.0/BehaviorPack'
+BP = ROOT/'addons/hakkai/BehaviorPack'
 KINDS={'剣','斧','弓','杖','ハンマー','槍','盾','扇','指輪','首飾り','本','石'}
 BASE={'剣':['minecraft:iron_sword'],'斧':['minecraft:iron_axe'],'弓':['minecraft:bow'],'杖':['minecraft:stick'],'ハンマー':['minecraft:iron_pickaxe'],'槍':['minecraft:stick','minecraft:flint'],'盾':['minecraft:shield'],'扇':['minecraft:feather'],'指輪':['minecraft:gold_nugget'],'首飾り':['minecraft:string'],'本':['minecraft:book'],'石':['minecraft:stone']}
 

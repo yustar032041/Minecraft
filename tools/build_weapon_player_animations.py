@@ -3,8 +3,8 @@
 import argparse,hashlib,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/animations/weapon_player.animation.json'
-UNIQUE_OUT=ROOT/'Hakkai_v7.1.0/ResourcePack/animations/weapon_individual.animation.json'
+OUT=ROOT/'addons/hakkai/ResourcePack/animations/weapon_player.animation.json'
+UNIQUE_OUT=ROOT/'addons/hakkai/ResourcePack/animations/weapon_individual.animation.json'
 KIND_IDS={'剣':'sword','斧':'axe','弓':'bow','杖':'staff','ハンマー':'hammer','槍':'spear','盾':'shield','扇':'fan'}
 # right arm, left arm, torso, right leg, left leg; windup then impact.
 # Separate stances intentionally reflect each weapon's handling, not damage.
@@ -46,7 +46,7 @@ def generate():
   animations[f'animation.hakkai.warden_blade_skill_{i}']={'loop':False,'animation_length':duration,'bones':bones}
  return (json.dumps({'format_version':'1.8.0','animations':animations},indent=2)+'\n').encode()
 def unique():
- source=(ROOT/'Hakkai_v7.1.0/BehaviorPack/scripts/data.js').read_text(encoding='utf8')
+ source=(ROOT/'addons/hakkai/BehaviorPack/scripts/data.js').read_text(encoding='utf8')
  rows=json.loads(re.search(r'^export const catalog=(\[.*\]);$',source,re.M)[1])
  rows=[(x['id'],KIND_IDS[x['kind']]) for x in rows if x['kind'] in KIND_IDS]
  rows += [('ult_sword','sword'),('ult_axe','axe')]+[(f'warden_blade_{i}','sword') for i in range(8)]

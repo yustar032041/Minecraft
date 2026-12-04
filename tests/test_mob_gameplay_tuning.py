@@ -1,7 +1,7 @@
 """Curated initial tuning regressions. Not a substitute for Bedrock testing."""
 import json
 from pathlib import Path
-root=Path(__file__).resolve().parents[1]/'Hakkai_v7.1.0';bp=root/'BehaviorPack';rp=root/'ResourcePack'
+root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
 settings={
  'foe_2_0':(.72,.53,.18,.9),'foe_6_8':(.68,.98,.24,1.0),
  'foe_7_0':(.55,.76,.28,1.1),'foe_7_1':(.66,.96,.24,1.0),
