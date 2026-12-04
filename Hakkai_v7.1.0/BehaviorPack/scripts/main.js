@@ -45,7 +45,7 @@ import { readKingdomCharter } from './kingdom_charter.js';
 import { readKingdomState, writeKingdomState, recordCensus, makeCensus, settleDays, memberOf, kingdomIndustryTier, preferredRole, TREASURY_MAX } from './kingdom_state.js';
 import { createKingdomWorks } from './kingdom_works.js';
 import { kingdomManage } from './kingdom_manage.js';
-import { createSurfaceFrontier, KINGDOM_BONUS } from './surface_frontier.js';
+import { createSurfaceFrontier, KINGDOM_BONUS, PERSONAL_KEY as FRONTIER_PERSONAL_KEY, readPersonal as readFrontierPersonal, clearedKinds as frontierClearedKinds } from './surface_frontier.js';
 import { hash32 } from './surface_frontier_plan.js';
 import { createSkySafety, SKY_REALM } from './sky_realm_safety.js';
 import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, bossCleared, industryTier } from './nine_world_war.js';
@@ -137,6 +137,8 @@ import { places, atlas, linkedRealms, attrs, home, pairs, guardians, catalog, an
 import { setupFrontierWorlds } from './frontier_worlds.js';
 import { isNaturalSite, initializeNaturalSitePlans, siteBounds, inSite } from './natural_sites.js';
 import { setupSeededWorlds } from './seeded_worlds.js';
+import { createRealmBorders, borderTheme } from './realm_borders.js';
+import { createLandmarkDiscovery, readFound as readLandmarksFound, LANDMARK_KEY } from './realm_landmark_discovery.js';
 import { pickRealmWildlife, pickTimedRealmWildlife } from './wildlife_selection.js';
 import { spawnWildlife } from './wildlife_spawn.js';
 import { validWildlifeGround, possibleWildlifeSite } from './wildlife_ground.js';
@@ -5522,7 +5524,7 @@ const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible})});
 const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report)}),notice,report});
+const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length}),notice,report});
 const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
@@ -6315,6 +6317,7 @@ function kingdomManageOpen(p,t,charter){
 // ---------- Overworld three-layer exploration (surface_frontier.js) ----------
 let surfaceFrontierCache,surfaceFrontierStarted=false;
 let skySafety;
+let realmBorders,landmarkFinds;
 function frontierBlocked(d,c,r){
  for(const t of townCache.values())if(t.d.id===d.id&&Math.hypot(t.l.x-c.x,t.l.z-c.z)<r)return true;
  try{const s=kingdomStateNow();if(s&&s.members.some(m=>m.dim===d.id&&Math.hypot(m.x-c.x,m.z-c.z)<r))return true;}catch{}
@@ -6732,7 +6735,7 @@ safeSub('world','after','entityDie',e=>{surfaceFrontierCache?.onDeath(e.deadEnti
 // check in the controller still protects older API versions.
 try{world.afterEvents.playerHotbarSelectedSlotChange?.subscribe(({player})=>{handTiming?.clear(player.id);combatResonance?.clear(player.id);combatGuard?.invalidate(player.id);combatParry?.clear(player.id);combatCharge?.clear(player.id);weaponTrace?.clear(player.id);actionCombat?.invalidate(player.id);});}catch{}
 try{world.afterEvents.playerDimensionChange?.subscribe(({player})=>{handTiming?.clear(player.id);combatResonance?.clear(player.id);combatGuard?.invalidate(player.id);combatRoll?.clear(player.id);combatParry?.clear(player.id);airDash?.clear(player.id);airStrike?.clear(player.id);combatUltimate?.invalidate(player.id);combatCharge?.clear(player.id);weaponTrace?.clear(player.id);bowTrail?.clear(player.id);actionCombat?.invalidate(player.id);});}catch{}
-safeSub('world','after','entityDie',({deadEntity})=>{if(deadEntity?.typeId==='minecraft:player'){if(typeof warFirearms!=='undefined')warFirearms.clear(deadEntity);handTiming?.clear(deadEntity.id);customShield.clear(deadEntity.id);wardenBoss?.clearMusic(deadEntity.id);combatResonance?.clear(deadEntity.id);combatGuard?.clear(deadEntity.id);combatRoll?.clear(deadEntity.id);combatParry?.clear(deadEntity.id);airDash?.clear(deadEntity.id);airStrike?.clear(deadEntity.id);combatUltimate?.clear(deadEntity.id);combatCharge?.clear(deadEntity.id);weaponTrace?.clear(deadEntity.id);bowTrail?.clear(deadEntity.id);actionCombat?.clear(deadEntity.id);}});
+safeSub('world','after','entityDie',({deadEntity})=>{if(deadEntity?.typeId==='minecraft:player'){realmBorders?.clear(deadEntity.id);if(typeof warFirearms!=='undefined')warFirearms.clear(deadEntity);handTiming?.clear(deadEntity.id);customShield.clear(deadEntity.id);wardenBoss?.clearMusic(deadEntity.id);combatResonance?.clear(deadEntity.id);combatGuard?.clear(deadEntity.id);combatRoll?.clear(deadEntity.id);combatParry?.clear(deadEntity.id);airDash?.clear(deadEntity.id);airStrike?.clear(deadEntity.id);combatUltimate?.clear(deadEntity.id);combatCharge?.clear(deadEntity.id);weaponTrace?.clear(deadEntity.id);bowTrail?.clear(deadEntity.id);actionCombat?.clear(deadEntity.id);}});
 safeSub('world','before','playerInteractWithEntity',e=>{
  const p=e.player;
  if(typeof VISIT_TYPE!=='undefined'&&e.target.typeId===VISIT_TYPE){e.cancel=true;if(p.isSneaking&&e.itemStack?.typeId===ns+'relic_key'&&typeof merchantVisit!=='undefined'&&merchantVisit.canInteract(p,e.target)){const target=e.target;menu(p,p=>merchantVisit.trade(p,target));}return;}
@@ -6977,7 +6980,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);realmBorders?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 const bar=n=>'■'.repeat(Math.floor(n/20))+'□'.repeat(5-Math.floor(n/20));
 // Keep HUD control codes out of the extra player-facing text. Consecutive
 // reset+color pairs are redundant; a full base marker ends in reset. Replacing
@@ -7044,7 +7047,9 @@ system.runInterval(()=>{
        s.ambienceAt=t+40;
        try{
          const spectator=p.getGameMode()===GameMode.Spectator, site=spectator?undefined:currentPlace(p);
-         const theme=spectator?undefined:realmTheme(p.dimension.id,site);
+         let theme=spectator?undefined:realmTheme(p.dimension.id,site);
+         // Realm borders: the neighbour's fog and particles in the outer band (realm_borders.js).
+         if(theme!==undefined&&!site&&p.dimension.id===dimID(theme))theme=borderTheme(theme,p.location.x).fog;
          let b;try{if(theme!==undefined)b=biomeAt(p);}catch{}
          let phase;try{phase=timePhase(world.getTimeOfDay());}catch{}
          updateRealmAmbience(p,s,{theme,phase,biomeId:b?.id,site,quiet:Boolean(num(p,'quiet_climate')),tick:t});
@@ -7270,6 +7275,10 @@ safeSub('world','after','worldLoad',()=>{
   if(typeof seed!=='string')throw Error('ワールドシードを取得できません');
   initializeNaturalSitePlans({places,seed,world,num,property,ns});
   seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created});
+  // Walkable realm borders: east of X=3200 continues in the next realm.
+  realmBorders=createRealmBorders({world,ns,notice,report,heightAt:(r,x,z)=>seededWorlds.surfaceHeight(r,x,z),ready:(r,x,z)=>seededWorlds.isGenerated(r,{x,z}),canGenerate:(r,x,z)=>seededWorlds.canGenerate(r,x,z)});
+  landmarkFinds=createLandmarkDiscovery({near:(r,x,z)=>seededWorlds.landmarkNear(r,x,z),notice:(p,m)=>notice(p,m,120),report});
+  system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_')){realmBorders.playerTick(p,t);if(t%40<4)landmarkFinds.playerTick(p);}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=setupCombatRoll({notice,safe,suppressed:isHoldingWarGun,onStart:p=>handTiming?.clear(p.id)});

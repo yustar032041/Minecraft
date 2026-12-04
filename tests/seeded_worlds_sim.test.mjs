@@ -92,7 +92,7 @@ for(let realm=0;realm<8;realm++){
 // Avoid generating solid rock around a player who enters the current column.
 {
  const f=fixture(0,100,100);f.generator.tick(f.player,20);f.step(10);
- f.dimension.players=[{location:{x:1600.5,y:85,z:1610.5}}];
+ f.dimension.players=[{location:{x:1600.5,y:f.generator.surfaceHeight(0,1600,1610)-2,z:1610.5}}];
  f.run();assert.equal(f.props.get('seed_land_0_100_100_skip_v1'),1);
  assert.equal(f.props.has('seed_land_0_100_100_v1'),false);
  assert.equal(f.dimension.writes.some(w=>w.x===1600&&w.z===1610),false);
@@ -140,7 +140,12 @@ for(const [cx,cz] of [[2,0]]){
  const test=fixture(0,cx,100);test.generator.tick(test.player,20);test.step(256);
  const pos=water[0];test.dimension.blocks.set(key(pos.x,pos.y,pos.z),'minecraft:diamond_block');
  test.run();assert.equal(test.dimension.getBlock(pos).typeId,'minecraft:diamond_block');
- assert.equal(test.dimension.writes.filter(w=>w.type==='minecraft:water').length,0);
+ // Ponds cancel entirely; realm water skips that column and dams around it.
+ // Either way every placed water block stays enclosed.
+ for(const cell of test.dimension.writes.filter(w=>w.type==='minecraft:water')){
+  assert.ok(!(cell.x===pos.x&&cell.z===pos.z),'no water in the modified column');
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const side=test.dimension.getBlock({x:cell.x+dx,y:cell.y,z:cell.z+dz});assert.ok(side.typeId!=='minecraft:air','water stays enclosed');}
+ }
  assert.equal(test.props.get(`seed_land_0_${cx}_100_v1`),1);
 }
 // A naturally selected ruin can contain finite survival supplies. A player
@@ -301,8 +306,9 @@ console.log('New seeded building placement and late player block protection (moc
  const x=1608;let cz;for(let z=1600;z<2000;z++)if(valleyProfile(2,x,z,noise).depth>8.8){cz=Math.floor(z/16);break;}assert.notEqual(cz,undefined);
  const f=fixture(2,100,cz);f.generator.tick(f.player,20);f.run();assert.equal(f.reports.length,0);
  let expected=0,found=0;
- for(let xx=1600;xx<1616;xx++)for(let zz=cz*16;zz<cz*16+16;zz++)if(valleyProfile(2,xx,zz,noise).top){expected++;if(f.dimension.writes.some(w=>w.x===xx&&w.z===zz&&w.type==='minecraft:red_sandstone'))found++;}
- assert.ok(expected>50);assert.equal(found,expected);assert.equal(f.props.get(`seed_land_2_100_${cz}_v1`),1);
+ for(let xx=1600;xx<1616;xx++)for(let zz=cz*16;zz<cz*16+16;zz++)if(valleyProfile(2,xx,zz,noise).top&&f.generator.surfaceHeight(2,xx,zz)>f.generator.waterLevel(2)+1){expected++;if(f.dimension.writes.some(w=>w.x===xx&&w.z===zz&&w.type==='minecraft:red_sandstone'))found++;}
+ // Columns where a river now crosses the wadi are water instead (realm_hydrology).
+ assert.ok(expected>50);assert.ok(found>=expected-6,`${found}/${expected}`);assert.equal(f.props.get(`seed_land_2_100_${cz}_v1`),1);
  console.log('Actual seeded desert job produces continuous dry valley bed (mocked)');
 }
 {

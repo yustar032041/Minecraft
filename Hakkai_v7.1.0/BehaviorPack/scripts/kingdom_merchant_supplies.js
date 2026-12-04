@@ -23,7 +23,13 @@ export const SUPPLY_OFFERS=Object.freeze([
  // Append-only stock bits: the new automatically generated dark dungeon has
  // its own personal record, independent from the old three-room expedition.
  Object.freeze({label:'闇迷宮の調査用品',discoveries:0,species:0,darkDepth:3,emeralds:5,fragments:1,products:Object.freeze([['minecraft:torch',24],['minecraft:bread',8]])}),
- Object.freeze({label:'闇迷宮の工業資材',discoveries:0,species:0,darkDepth:8,emeralds:8,fragments:2,products:Object.freeze([['minecraft:iron_ingot',12],['minecraft:redstone',16]])})
+ Object.freeze({label:'闇迷宮の工業資材',discoveries:0,species:0,darkDepth:8,emeralds:8,fragments:2,products:Object.freeze([['minecraft:iron_ingot',12],['minecraft:redstone',16]])}),
+ // Append-only: exploration of the world itself. frontier = kinds of the
+ // overworld three-layer sites (sky/sea/deep) the buyer has cleared;
+ // landmarks = large realm landmarks the buyer has found.
+ Object.freeze({label:'上空探査の足場資材',discoveries:0,species:0,frontier:1,emeralds:4,fragments:1,products:Object.freeze([['minecraft:scaffolding',16],['minecraft:ladder',16]])}),
+ Object.freeze({label:'名所巡りの携行品',discoveries:0,species:0,landmarks:3,emeralds:4,fragments:1,products:Object.freeze([['minecraft:cooked_beef',8],['minecraft:lantern',4]])}),
+ Object.freeze({label:'三層踏破の工業資材',discoveries:0,species:0,frontier:3,landmarks:5,emeralds:8,fragments:2,products:Object.freeze([['minecraft:gold_ingot',8],['minecraft:copper_ingot',16]])})
 ]);
 function readStock(world,charter){
  const raw=world.getDynamicProperty(SUPPLY_STOCK_KEY),time=world.getAbsoluteTime();
@@ -37,16 +43,19 @@ function readProgress(getProgress,p,charter){
  const r=getProgress(p,charter);if(!r||!Number.isInteger(r.discoveries)||r.discoveries<0||r.discoveries>72||!Number.isInteger(r.species)||r.species<0||r.species>24)throw Error('invalid expedition or museum record');
  const depths=r.depths===undefined?0:r.depths;if(!Number.isInteger(depths)||depths<0||depths>7)throw Error('invalid depths record');
  const defense=r.defense===undefined?0:r.defense;if(!Number.isInteger(defense)||defense<0||defense>7)throw Error('invalid defense record');
- const dark=r.dark===undefined?0:r.dark;if(!Number.isSafeInteger(dark)||dark<0)throw Error('invalid dark dungeon record');return {...r,depths,defense,dark};
+ const dark=r.dark===undefined?0:r.dark;if(!Number.isSafeInteger(dark)||dark<0)throw Error('invalid dark dungeon record');
+ const frontier=r.frontier===undefined?0:r.frontier;if(!Number.isInteger(frontier)||frontier<0||frontier>3)throw Error('invalid frontier record');
+ const landmarks=r.landmarks===undefined?0:r.landmarks;if(!Number.isSafeInteger(landmarks)||landmarks<0)throw Error('invalid landmark record');
+ return {...r,depths,defense,dark,frontier,landmarks};
 }
-const unlocked=(o,p)=>p.discoveries>=o.discoveries&&p.species>=o.species&&(!o.depthMask||(p.depths&o.depthMask)===o.depthMask)&&(!o.defenseMask||(p.defense&o.defenseMask)===o.defenseMask)&&(!o.darkDepth||p.dark>=o.darkDepth);
-const NAMES={'minecraft:oak_planks':'オークの板材','minecraft:cobblestone':'丸石','hakkai:bandage':'包帯','minecraft:stone_bricks':'石レンガ','minecraft:lantern':'ランタン','minecraft:amethyst_shard':'アメジストの欠片','minecraft:glass':'ガラス','minecraft:iron_ingot':'鉄インゴット','minecraft:copper_ingot':'銅インゴット','minecraft:redstone':'レッドストーン','hakkai:display_lamp':'八界の光彩ランプ','minecraft:bread':'パン','minecraft:torch':'たいまつ','hakkai:summer_corn_seed':'夏陽トウモロコシの種','hakkai:autumn_squash_seed':'紅葉カボチャの種','hakkai:display_column':'八界の展示柱','hakkai:display_frame':'八界の展示フレーム','hakkai:item_duct':'アイテム搬送ダクト','minecraft:hopper':'ホッパー'};
+const unlocked=(o,p)=>p.discoveries>=o.discoveries&&p.species>=o.species&&(!o.depthMask||(p.depths&o.depthMask)===o.depthMask)&&(!o.defenseMask||(p.defense&o.defenseMask)===o.defenseMask)&&(!o.darkDepth||p.dark>=o.darkDepth)&&(!o.frontier||p.frontier>=o.frontier)&&(!o.landmarks||p.landmarks>=o.landmarks);
+const NAMES={'minecraft:scaffolding':'足場','minecraft:ladder':'はしご','minecraft:cooked_beef':'ステーキ','minecraft:gold_ingot':'金インゴット','minecraft:oak_planks':'オークの板材','minecraft:cobblestone':'丸石','hakkai:bandage':'包帯','minecraft:stone_bricks':'石レンガ','minecraft:lantern':'ランタン','minecraft:amethyst_shard':'アメジストの欠片','minecraft:glass':'ガラス','minecraft:iron_ingot':'鉄インゴット','minecraft:copper_ingot':'銅インゴット','minecraft:redstone':'レッドストーン','hakkai:display_lamp':'八界の光彩ランプ','minecraft:bread':'パン','minecraft:torch':'たいまつ','hakkai:summer_corn_seed':'夏陽トウモロコシの種','hakkai:autumn_squash_seed':'紅葉カボチャの種','hakkai:display_column':'八界の展示柱','hakkai:display_frame':'八界の展示フレーム','hakkai:item_duct':'アイテム搬送ダクト','minecraft:hopper':'ホッパー'};
 const items=o=>o.products.map(([id,n])=>`${NAMES[id]??id} ×${n}`).join(' + ');
 export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,space,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
  try{
   if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
-  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
-   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}｜本人の三層探検 ${progress.frontier}/3種｜八界の名所 ${progress.landmarks}件。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.frontier||o.landmarks?[o.frontier?`三層探検 ${o.frontier}種踏破`:'',o.landmarks?`八界の名所 ${o.landmarks}件`:''].filter(Boolean).join('・'):o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
   const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
   if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征・防衛記録・闇迷宮記録または国の展示登録が足りません');

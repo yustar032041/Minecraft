@@ -10,6 +10,11 @@ import { valleyProfile } from './terrain_valleys.js';
 import { extraBiomeAt, newerBiomeAt } from './extra_biomes.js';
 import { streamPlan } from './terrain_streams.js';
 import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan } from './realm_spectacles.js';
+import { createWorldShape } from './realm_world_shape.js';
+import { WATER_LEVEL, FROZEN_REALM, FROZEN_TOP, waterPass } from './realm_hydrology.js';
+import { borderBlend, roofOpening } from './realm_borders.js';
+import { ROAD_TOP, ROAD_DECK, ROAD_POST, ROAD_LIGHT } from './realm_roads.js';
+import { LAYER_LIGHT } from './realm_layers.js';
 import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, skyRoute, skySiteRoute, pondPlan, moonGroveAt, bambooCandidates } from './terrain_features.js';
 
 // 8界の現在地を中心に、4チャンク先までの見える範囲を先行生成する。
@@ -44,6 +49,7 @@ export function setupSeededWorlds(ctx){
  const propKey=(r,cx,cz)=>`seed_land_${r}_${cx}_${cz}_v1`;
  const skipKey=(r,cx,cz)=>`seed_land_${r}_${cx}_${cz}_skip_v1`;
  const decorKey=(r,cx,cz)=>`seed_decor_wait_${r}_${cx}_${cz}_v1`;
+ const waterKey=(r,cx,cz)=>`seed_water_wait_${r}_${cx}_${cz}_v1`;
  function hash(x,z,r,salt=0){
   let h=(seedHash ^ Math.imul((x|0),0x9e3779b1) ^ Math.imul((z|0),0x85ebca6b) ^ Math.imul(r+1,0xc2b2ae35) ^ salt)>>>0;
   h=Math.imul(h^(h>>>16),0x7feb352d)>>>0;
@@ -60,6 +66,9 @@ export function setupSeededWorlds(ctx){
   return lerp(lerp(a,b,tx),lerp(c,d,tx),tz);
  }
  const landscape=createLandscapeField(hash,noise);
+ // Built natural sites level the ground (blendSiteHeight) inside the shape
+ // pipeline, so roads and water meet them; the sky realm blends in heightFor.
+ const shapeWorld=createWorldShape({noise,hash,places,site:(r,x,z,h)=>blendSiteHeight(h,x,z,naturalSites[r])});
  const TOPS=[
   ['minecraft:grass_block','minecraft:podzol','minecraft:grass_block','minecraft:moss_block','minecraft:gravel','minecraft:tuff','hakkai:windworn_sandstone','minecraft:calcite','hakkai:glow_moss','minecraft:coarse_dirt','minecraft:clay','hakkai:ruin_windstone'],
   ['minecraft:moss_block','minecraft:podzol','hakkai:canopy_0','minecraft:rooted_dirt','minecraft:mud','minecraft:gravel','minecraft:coarse_dirt','hakkai:glow_moss','minecraft:mycelium','minecraft:clay','minecraft:podzol','hakkai:ruin_mossstone'],
@@ -95,7 +104,10 @@ export function setupSeededWorlds(ctx){
   // Preserve the established moon-bamboo grove and its recognition semantics.
   return r===7&&moonGroveAt(x,z,noise)?undefined:(newer?newerBiomeAt:extraBiomeAt)(r,x,z,noise);
  }
- function heightAt(r,x,z,style=biomeIndexAt(r,x,z)){
+ function heightAt(r,x,z,style){
+  return shapeWorld.finish(r,x,z,(rr,xx,zz)=>rawHeight(rr,xx,zz,rr===r&&xx===x&&zz===z?style:undefined));
+ }
+ function rawHeight(r,x,z,style=biomeIndexAt(r,x,z)){
   const base=[88,87,85,91,88,76,94,84][r];
   const continental=noise(x+19*r,z-41*r,390,r,11)*17;
   const broad=noise(x+17*r,z-23*r,142,r,13)*13;
@@ -106,11 +118,16 @@ export function setupSeededWorlds(ctx){
   relief-=valleyProfile(r,x,z,noise).depth;
   const extra=newBiomeAt(r,x,z);if(extra)relief+=extra.weight*(1.5+noise(x,z,120,r,1637)*2);
   if(r===5)relief=relief*.62+noise(x,z,33,r,47)*7;
-  if(r===6){const shape=noise(x+41,z-27,26,r,151)*.82+noise(x-9,z+63,11,r,157)*.38;if(shape<.22)return -1;relief=relief*.38+Math.max(0,shape-.22)*11;}
+  if(r===6){const shape=noise(x+41,z-27,26,r,151)*.82+noise(x-9,z+63,11,r,157)*.38;if(shape<.22-shapeWorld.skyBias(x,z))return -1;relief=relief*.38+Math.max(0,shape-.22)*11;}
   relief+=realmPanorama(r,x,z,noise);
   return Math.round(Math.max(48,Math.min(145,base+relief)));
  }
- function surfaceFor(r,x,z,y,style=biomeIndexAt(r,x,z)){
+ function surfaceFor(r,x,z,y,style,noBorder){
+  // Toward a realm border, more and more columns take the neighbour's ground.
+  if(!noBorder){const b=borderBlend(r,x);if(b&&hash(x,z,r,8801)<b.w)return surfaceFor(b.other,b.mapX,z,y,undefined,true);}
+  if(style===undefined)style=biomeIndexAt(r,x,z);
+  const shore=shapeWorld.shore(r,x,z,y,hash(x,z,r,8803));
+  if(shore)return {top:shore.top,sub:shore.sub,rock:style===11?TOPS[r][11]:ROCKS[r],patch:noise(x,z,21,r,91)};
   const grain=hash(Math.floor(x/3),Math.floor(z/3),r,103),patch=noise(x,z,21,r,91),top=TOPS[r][style];
   const wetTop=style===3&&grain>.55?'minecraft:mud':style===4?'minecraft:gravel':top;
   const layered=style===1&&grain>.65?TOPS[r][(style+2)%12]:style===8&&grain>.72?TOPS[r][7]:wetTop;
@@ -154,7 +171,7 @@ export function setupSeededWorlds(ctx){
    const shape=noise(x+41,z-27,26,r,151)*.82+noise(x-9,z+63,11,r,157)*.38;
    if(siteRoute)return siteRoute.height;
    if(route.distance<=2.5)base=route.height;
-   else if(shape<.22)base=-1;
+   else if(shape<.22-shapeWorld.skyBias(x,z))base=-1;
    else{
     const island=Math.max(80,Math.min(140,Math.round(heightAt(r,x,z,style)+noise(x,z,17,r,163)*5+Math.max(0,shape-.22)*9)));
     const blend=Math.max(0,Math.min(1,(route.distance-2.5)/12));
@@ -162,7 +179,9 @@ export function setupSeededWorlds(ctx){
    }
   }else base=heightAt(r,x,z,style);
   const repeat=repeatAt(r,x,z);
-  return blendSiteHeight(base,x,z,repeat&&num(world,repeat.repeatKey)===1?[...naturalSites[r],repeat]:naturalSites[r]);
+  const active=repeat&&num(world,repeat.repeatKey)===1;
+  if(r!==6)return active?blendSiteHeight(base,x,z,[repeat]):base;
+  return blendSiteHeight(base,x,z,active?[...naturalSites[r],repeat]:naturalSites[r]);
  }
  function playersNear(d,location,radius){
   // If the query fails, skip decorations rather than risk trapping a player.
@@ -391,6 +410,39 @@ export function setupSeededWorlds(ctx){
   for(const cell of plan.cells)for(let y=plan.floor+1;y<=plan.level;y++)
    d.setBlockType({x:cell.x,y,z:cell.z},plan.frozen&&y===plan.level?'minecraft:packed_ice':'minecraft:water');
  }
+ // Fill this chunk's rivers, lakes and seas, and open dams left at the edge
+ // of neighbouring chunks that were generated before this one. Water goes
+ // only where every side is solid ground or water (waterPass); edges facing
+ // ungenerated or protected ground get a stone dam instead. No yield between
+ // checking and writing. Returns false (retry later) if a player stands
+ // where a dam would go.
+ function hydroPass(d,realm,cx,cz,topAt){
+  const W=WATER_LEVEL[realm];if(W==null)return true;
+  const x0=cx*CHUNK,z0=cz*CHUNK,frozen=realm===FROZEN_REALM,dam=ROCKS[realm];
+  const kind=(x,y,z)=>{try{const b=d.getBlock({x,y,z});if(!b)return 'other';if(b.typeId==='minecraft:water'||b.typeId==='minecraft:flowing_water')return 'water';return b.isAir===false&&b.isLiquid===false&&b.isLiquidBlocking(LiquidType.Water)===true?'solid':'other';}catch{return 'other';}};
+  const own=[],foreign=[];
+  for(let x=x0;x<x0+CHUNK;x++)for(let z=z0;z<z0+CHUNK;z++){
+   if(siteAt(realm,x,z))continue;const t=topAt(x,z);if(!(t>=0&&t<W)||kind(x,t,z)!=='solid')continue;
+   let clear=true;for(let y=t+1;y<=W;y++){const id=d.getBlock({x,y,z})?.typeId;if(id!=='minecraft:air'&&id!=='minecraft:water'){clear=false;break;}}
+   if(clear)own.push({x,z,bed:t});
+  }
+  const edge=[];for(let i=0;i<CHUNK;i++)edge.push([x0-1,z0+i],[x0+CHUNK,z0+i],[x0+i,z0-1],[x0+i,z0+CHUNK]);
+  for(const [x,z] of edge){
+   const ncx=Math.floor(x/CHUNK),ncz=Math.floor(z/CHUNK);
+   if(!num(world,propKey(realm,ncx,ncz))||num(world,skipKey(realm,ncx,ncz))||!chunkLoaded(d,ncx,ncz)||siteAt(realm,x,z))continue;
+   const t=topAt(x,z);if(!(t>=0&&t<W))continue;
+   let all=true;for(let y=t+1;y<=W;y++)if(d.getBlock({x,y,z})?.typeId!==dam){all=false;break;}
+   if(all)foreign.push({x,z,bed:t});
+  }
+  const res=waterPass({own,foreign,level:W,kind});
+  for(const c of res.dam)if(playerIntersectsColumn(d,c.x,c.z,c.bed+1,W))return false;
+  for(const c of [...res.water,...res.open]){
+   if(frozen){if(W-1>=c.bed+1)d.fillBlocks(new BlockVolume({x:c.x,y:c.bed+1,z:c.z},{x:c.x,y:W-1,z:c.z}),'minecraft:water');d.setBlockType({x:c.x,y:W,z:c.z},FROZEN_TOP);}
+   else d.fillBlocks(new BlockVolume({x:c.x,y:c.bed+1,z:c.z},{x:c.x,y:W,z:c.z}),'minecraft:water');
+  }
+  for(const c of res.dam)d.fillBlocks(new BlockVolume({x:c.x,y:c.bed+1,z:c.z},{x:c.x,y:W,z:c.z}),dam);
+  return true;
+ }
  function* buildSector(task){
   const {realm,cx,cz,key}=task,d=task.dimension,sectorMin=realm===5?-48:MIN_Y;
   if(!chunkLoaded(d,cx,cz))return;
@@ -417,7 +469,13 @@ export function setupSeededWorlds(ctx){
   // Every independently generated chunk makes the same decision.
   const entranceHeights=new Map(),entranceTop=(x,z)=>{const k=`${x},${z}`;if(!entranceHeights.has(k))entranceHeights.set(k,heightFor(5,x,z));return entranceHeights.get(k);};
   const entranceChunk=realm===5&&!sites.length&&Array.from({length:256},(_,i)=>darkEntranceColumn(x0+Math.floor(i/16),z0+i%16,entranceTop)).some(Boolean);
-  const pond=sites.length||entranceChunk?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
+  // Realm water systems: one level per realm (rivers, lakes and seas). The
+  // small stream/pond plans are kept for chunks without that water.
+  const W=WATER_LEVEL[realm]??null,tops=new Map();
+  const topAt=(x,z)=>{const k=`${x},${z}`;let v=tops.get(k);if(v===undefined){v=heightFor(realm,x,z);tops.set(k,v);}return v;};
+  let hydroChunk=false;
+  if(W!==null)for(let x=x0;x<=x1&&!hydroChunk;x++)for(let z=z0;z<=z1;z++){const t=topAt(x,z);if(t>=0&&t<W&&!siteAt(realm,x,z)){hydroChunk=true;break;}}
+  const pond=sites.length||entranceChunk||hydroChunk?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
   const pondCells=new Set(pond?.cells.map(({x,z})=>`${x},${z}`)??[]);
   const pondRim=new Set(pond?.rim.map(({x,z})=>`${x},${z}`)??[]);
   let wroteTerrain=false,hasSkyRoad=false;
@@ -435,8 +493,10 @@ export function setupSeededWorlds(ctx){
      property(world,skipKey(realm,cx,cz),1);return;
     }
     if(realm===6&&(skyRoute(x,z,noise).distance<=3||skySiteRoute(x,z,naturalSites[realm],noise)))hasSkyRoad=true;
-    const naturalTop=heightFor(realm,x,z);
-    const inPond=pondCells.has(`${x},${z}`),nearPond=Boolean(site)||inPond||pondRim.has(`${x},${z}`);
+    const naturalTop=topAt(x,z);
+    // No caves under or beside water: every bank must stay solid.
+    const nearWater=W!==null&&naturalTop>=0&&(naturalTop<W||[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>{const t=topAt(x+dx,z+dz);return t>=0&&t<W;}));
+    const inPond=pondCells.has(`${x},${z}`),nearPond=Boolean(site)||inPond||pondRim.has(`${x},${z}`)||nearWater;
     const top=inPond?pond.floor:naturalTop;
     if(top<0){yield;continue;}
     // Avoid creating solid terrain in an occupied player body. If generation
@@ -467,10 +527,85 @@ export function setupSeededWorlds(ctx){
      if(!cave||top<cave.lower||top>cave.upper)d.setBlockType({x,y:top,z},mat.top);
      if(realm===5&&!site){
       const roofY=124+Math.round(noise(x,z,23,realm,269)*4);
-      if(roofY>top+4&&noise(x,z,17,realm,271)>-.48){
+      if(roofY>top+4&&noise(x,z,17,realm,271)>-.48+roofOpening(x)){
        d.fillBlocks(new BlockVolume({x,y:roofY-2,z},{x,y:roofY,z}),'minecraft:deepslate');
        if(hash(x,z,realm,277)>.94)d.setBlockType({x,y:roofY-1,z},'minecraft:glow_lichen');
       }
+     }
+    }
+    // The three layers: a sinkhole's glowing floor, sky islets above the
+    // ground and the vine strand that climbs to them (realm_layers.js).
+    if(!site&&realm!==5&&realm!==6){
+     const pit=shapeWorld.layers.pit(realm,x,z);
+     if(pit?.centre&&LAYER_LIGHT[realm]&&top===pit.h&&d.getBlock({x,y:top,z})?.typeId===mat.top)d.setBlockType({x,y:top,z},LAYER_LIGHT[realm]);
+     const il=shapeWorld.layers.islet(realm,x,z);
+     if(il?.vine&&(W===null||top>=W+1)&&il.top>top+1&&!playerIntersectsColumn(d,x,z,top+1,il.top)){
+      d.fillBlocks(new BlockVolume({x,y:top+1,z},{x,y:il.top,z}),'minecraft:twisting_vines');
+     }else if(il&&!il.vine){
+      const low=Math.max(il.bottom,top+6);
+      if(low<=il.top-2&&!playerIntersectsColumn(d,x,z,low,il.top+2)){
+       const im=surfaceFor(realm,x,z,il.top,undefined,true);
+       d.fillBlocks(new BlockVolume({x,y:low,z},{x,y:il.top-2,z}),im.rock);
+       d.setBlockType({x,y:il.top-1,z},im.sub);d.setBlockType({x,y:il.top,z},im.top);
+       if(il.centre&&il.top+2<=MAX_Y){
+        d.setBlockType({x,y:il.top+1,z},'minecraft:barrel');d.setBlockType({x,y:il.top+2,z},ROAD_LIGHT[realm]??'minecraft:lantern');
+        try{
+         const c=d.getBlock({x,y:il.top+1,z})?.getComponent('minecraft:inventory')?.container;
+         if(c){
+          const attrs=[[0,3,18],[10,13,16],[2,12],[1,11,19],[4,17],[6,14],[5,8,15],[7,9]][realm];
+          c.setItem(0,new ItemStack(ns+`shard_${attrs[Math.min(attrs.length-1,Math.floor(hash(x,z,realm,9441)*attrs.length))]}`,3+Math.floor(hash(x,z,realm,9443)*3)));
+          c.setItem(1,new ItemStack('minecraft:experience_bottle',3));
+         }
+        }catch(err){report('浮き小島の物資',err);}
+       }
+      }
+     }
+    }
+    // Large landmarks (realm_landmarks.js): this column's own part only.
+    const lm=site?undefined:shapeWorld.landmarks.column(realm,x,z);
+    if(lm){
+     const high=Math.max(lm.barrel??0,...lm.parts.map(p=>p[1]));
+     if(!playerIntersectsColumn(d,x,z,top+1,Math.min(MAX_Y,high+2))){
+      for(const [y0,y1,type] of lm.parts){
+       const a=y0===top&&y1===top?top:Math.max(y0,top+1),b=Math.min(y1,MAX_Y);if(a>b)continue;
+       if(type.endsWith('_leaves')){let perm;try{perm=BlockPermutation.resolve(type,{persistent_bit:true,update_bit:false});}catch{continue;}for(let y=a;y<=b;y++)d.setBlockPermutation({x,y,z},perm);}
+       else d.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
+      }
+      if(lm.barrel!==undefined){
+       const y=Math.max(lm.barrel,top+1);
+       if(y+1<=MAX_Y){
+        d.setBlockType({x,y,z},'minecraft:barrel');d.setBlockType({x,y:y+1,z},realm===5?'minecraft:soul_lantern':'minecraft:lantern');
+        try{
+         const c=d.getBlock({x,y,z})?.getComponent('minecraft:inventory')?.container;
+         if(c){
+          const attrs=[[0,3,18],[10,13,16],[2,12],[1,11,19],[4,17],[6,14],[5,8,15],[7,9]][realm];
+          attrs.forEach((a,i)=>c.setItem(i,new ItemStack(ns+`shard_${a}`,4+Math.floor(hash(x,z,realm,9521+i)*3))));
+          c.setItem(attrs.length,new ItemStack('minecraft:experience_bottle',6));
+          c.setItem(attrs.length+1,new ItemStack('minecraft:diamond',1));
+         }
+        }catch(err){report('名所の物資',err);}
+       }
+      }
+     }
+    }
+    // Roads: surface, bridge deck over water, lantern posts beside the road.
+    if(!site&&realm!==6){
+     const rc=shapeWorld.roads.column(realm,x,z);
+     const deckY=rc&&W!==null&&top<W?Math.min(MAX_Y-2,shapeWorld.deck(realm,x,z,rawHeight)??W+1):undefined;
+     if(rc?.surface){
+      if(deckY!==undefined){
+       if(d.getBlock({x,y:deckY,z})?.isAir)d.setBlockType({x,y:deckY,z},ROAD_DECK[realm]);
+       // Piers stand in the water under a tall bridge; hydroPass leaves
+       // these columns solid and fills water around them.
+       if(rc.pier&&deckY>W+2&&top+1<=deckY-1)d.fillBlocks(new BlockVolume({x,y:top+1,z},{x,y:deckY-1,z}),ROAD_DECK[realm]);
+      }
+      else if(d.getBlock({x,y:top,z})?.typeId===mat.top)d.setBlockType({x,y:top,z},ROAD_TOP[realm]);
+     }else if(rc?.rail&&deckY!==undefined&&deckY>W+2){
+      // Rails along a tall bridge: the deck edge and a fence.
+      if(d.getBlock({x,y:deckY,z})?.isAir)d.setBlockType({x,y:deckY,z},ROAD_DECK[realm]);
+      if(d.getBlock({x,y:deckY+1,z})?.isAir)d.setBlockType({x,y:deckY+1,z},rc.post?ROAD_LIGHT[realm]:ROAD_POST[realm]);
+     }else if(rc?.post&&(W===null||top>=W)&&top+3<=MAX_Y&&d.getBlock({x,y:top,z})?.typeId===mat.top&&[1,2,3].every(i=>d.getBlock({x,y:top+i,z})?.isAir)){
+      d.setBlockType({x,y:top+1,z},ROAD_POST[realm]);d.setBlockType({x,y:top+2,z},ROAD_POST[realm]);d.setBlockType({x,y:top+3,z},ROAD_LIGHT[realm]);
      }
     }
     // この区画は生成前に空であることを確認済み。既存区画には追加しない。
@@ -523,6 +658,7 @@ export function setupSeededWorlds(ctx){
     yield;
    }
   }
+  if(W!==null&&!hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),1);
   if(sites.length){property(world,key,1);return;}
   placePond(d,pond);
   const shrine=realm===7&&placeMoonShrine({dimension:d,cx,cz,hash,heightFor,isGrove:(x,z)=>moonGroveAt(x,z,noise),playersNear,spawnChief:Boolean(world.gameRules?.doMobSpawning),onChief:onShrineChief,report});
@@ -572,7 +708,8 @@ export function setupSeededWorlds(ctx){
   if(moonGrove)property(world,`seed_moon_grove_${cx}_${cz}_v1`,1);
  }
  function pendingDecor(realm,cx,cz){
-  try{const v=world.getDynamicProperty(ns+decorKey(realm,cx,cz));return v==='grand'||v==='spectacle'?v:undefined;}catch{return undefined;}
+  try{const v=world.getDynamicProperty(ns+decorKey(realm,cx,cz));if(v==='grand'||v==='spectacle')return v;}catch{return undefined;}
+  return num(world,waterKey(realm,cx,cz))?'water':undefined;
  }
  function enqueue(realm,cx,cz,d,dist){
   const key=propKey(realm,cx,cz);
@@ -592,7 +729,12 @@ export function setupSeededWorlds(ctx){
    running=true;
    const job=(function*(){
     try{
-     if(task.decoration){
+     if(task.decoration==='water'){
+      const {realm,cx,cz,dimension:d}=task;
+      if(!chunkLoaded(d,cx,cz)){retryAt.set(task.key,system.currentTick+100);return;}
+      const tops=new Map(),topAt=(x,z)=>{const k=`${x},${z}`;if(!tops.has(k))tops.set(k,heightFor(realm,x,z));return tops.get(k);};
+      if(hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),undefined);else retryAt.set(task.key,system.currentTick+100);
+     }else if(task.decoration){
       const {realm,cx,cz,dimension:d,decoration}=task;
       if(!chunkLoaded(d,cx,cz)||isReserved(realm,cx*16,cz*16,cx*16+15,cz*16+15)){retryAt.set(task.key,system.currentTick+100);return;}
       const plan=decoration==='grand'?grandStructureTile(realm,cx,cz,hash):spectaclePlan(realm,cx,cz,hash);
@@ -677,5 +819,7 @@ export function setupSeededWorlds(ctx){
  const repeatSiteByKey=key=>{const m=/^seed_repeat_([0-7])_(-?\d+)_(-?\d+)_v1$/.exec(key??'');if(!m)return undefined;
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
- return {tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
+ const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
+ return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
+  tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
 }

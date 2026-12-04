@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
- const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7,dark:8},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
+ const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7,dark:8,frontier:3,landmarks:7},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
  const world={getAbsoluteTime:()=>time,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(writeError){writeError=false;throw Error('failed')}if(v===undefined)props.delete(k);else props.set(k,v)}};
  const inventory={size:slots.length,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
  const p={id:'traveler'},deps={world,charter:'nation',eligible:()=>valid,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});onForm(forms.length);return answers.shift()},space:()=>inventory,ItemStack:Item,getProgress:()=>({...progress}),notice:(_p,s)=>notes.push(s),report:(...a)=>reports.push(a)};
@@ -149,4 +149,12 @@ test('dark dungeon trade rechecks reward depth on confirmation and during paymen
   if(stage==='stock'){const set=f.world.setDynamicProperty.bind(f.world);let once=false;f.world.setDynamicProperty=(k,v)=>{set(k,v);if(!once){once=true;depth=0}};}
   await f.run();assert.deepEqual(snapshot(f),before,stage);assert.equal(f.props.has(SUPPLY_STOCK_KEY),false,stage);
  }
+});
+test('world exploration unlocks: overworld three-layer kinds and realm landmarks',async()=>{
+ const i=SUPPLY_OFFERS.findIndex(o=>o.label==='三層踏破の工業資材');assert.ok(i>=15);
+ let f=fixture();f.progress({discoveries:72,species:24,frontier:2,landmarks:9});f.answers([i,0]);await f.run();assert.equal(f.props.size,0);assert.match(f.notes.at(-1),/足りません/);
+ f=fixture();f.progress({discoveries:0,species:0,frontier:3,landmarks:5});f.answers([i,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<i);
+ assert.match(f.forms[0].body,/三層探検 3\/3種｜八界の名所 5件/);
+ f=fixture();f.progress({discoveries:0,species:0,frontier:4});await f.run();assert.equal(f.reports.length,1);
+ assert.ok(SUPPLY_OFFERS.length<31,'stock bits fit');
 });
