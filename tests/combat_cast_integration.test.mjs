@@ -88,7 +88,7 @@ console.log('Combat integration: real cast resource/cooldown checks, charge spen
 // its active skill's resistance duration or granting an extra effect.
 {
  const {catalog}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/data.js');
- const affected=catalog.filter(item=>Object.hasOwn(item,'skillDefense'));assert.equal(affected.length,14);
+ const affected=catalog.filter(item=>Object.hasOwn(item,'skillDefense'));assert.equal(affected.length,15,'通常防具14点＋夜渡り装・終章の鎧');
  let tick=1000;
  for(const item of affected){
   const applied=[];p.addEffect=(...args)=>applied.push(args);p.playAnimation=()=>{};

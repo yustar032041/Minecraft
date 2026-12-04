@@ -6,7 +6,9 @@ import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_
 import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
 import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
-const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&moveTraits(authoredMove(g,st),g,st).includes('refund')).length*4;
+const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
+const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
+import {tuneStage,tuneTraits,actionStageCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
 import {actionManaCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
 import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
 import {weaponChoreography} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_choreography.js';
@@ -66,13 +68,13 @@ test('all 59 signature combos execute three paid stages with their generated ani
   const advance=t=>{while(true){jobs.sort((a,b)=>a.at-b.at);if(!jobs.length||jobs[0].at>t)break;const j=jobs.shift();system.currentTick=j.at;j.fn();}system.currentTick=t;};
   let expectedMana=100;
   for(let stage=1;stage<=3;stage++){
-   const m=authoredMove(g,stage),start=system.currentTick,first=m.windup??windups[g.kind],pulses=m.pulses??[0],recovery=Math.max(m.recovery??(recoveries[g.kind]+(stage===3?5:0)),first+Math.max(...pulses)+1),oldHits=hits.length;
+   const m=tuneStage(g,stage,authoredMove(g,stage)),start=system.currentTick,first=m.windup??windups[g.kind],pulses=m.pulses??[0],recovery=Math.max(m.recovery??(recoveries[g.kind]+(stage===3?5:0)),first+Math.max(...pulses)+1),oldHits=hits.length;
    assert.equal(ctrl.swing({player:p,heldItemStack:{typeId:item},swingSource:'Attack'}),true,`${id}/${stage}`);
    expectedMana-=actionManaCost(g,stage);assert.equal(state.m,expectedMana);assert.equal(animations.at(-1),`animation.hakkai.${m.handAnimation??m.individualAnimation}`);
    advance(start+recovery);const stageHits=hits.slice(oldHits);assert.ok(stageHits.some(x=>x[1]==='front'),`${id}/${stage} hits front`);
    assert.equal(stageHits.some(x=>x[1]==='back'),[m.shape,...(m.pulseGeometry??[]).map(x=>x.shape)].some(shape=>['ring','spin'].includes(shape)),`${id}/${stage} real target shape`);
   }
-  assert.ok(particles.includes(catalogSignatureSkill(g).particle),`${id} uses its attribute visual`);assert.equal(state.s,74+refundGain(g));assert.equal(impulses.length,3,`${id} performs its three supported steps`);
+  assert.ok(particles.includes(catalogSignatureSkill(g).particle),`${id} uses its attribute visual`);assert.equal(state.s,100-stageCosts(g)+refundGain(g));assert.equal(impulses.length,3,`${id} performs its three supported steps`);
  }
 });
 test('signature mana weapons refuse the first combo stage without mana',()=>{

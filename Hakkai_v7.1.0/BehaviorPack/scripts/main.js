@@ -125,6 +125,8 @@ import { setupCombatRoll } from './combat_roll.js';
 import { setupActionCombat } from './combat_action.js';
 import { setupStaminaGate } from './combat_stamina_gate.js';
 import { actionManaDescription } from './combat_weapon_mana.js';
+import { weaponDetailLines } from './combat_weapon_tuning.js';
+import { weaponArtLines } from './combat_arts.js';
 import { setupAirDash } from './combat_air_dash.js';
 import { setupAirStrike } from './combat_air_strike.js';
 import { prepareWindRay, renderWindRay } from './combat_wind_ray.js';
@@ -3249,8 +3251,9 @@ async function details(p){
  const rec=normalRecipe?`作業台レシピ：\n${normalRecipe[2]}`:'作業台レシピ：一覧に登録されていません。';
  const handUse=['指輪','首飾り','本','石'].includes(g.kind)?'\n魔環・魔飾・魔術書・魔石は、手に持って使うと技が発動します。装着する装飾品ではありません。\n':'';
  const other=gearTrialNote(g.id);
+ const weaponPerformance=x=>{try{const a=typeof weaponDetailLines!=='undefined'?weaponDetailLines(x):[],b=a.length&&typeof weaponArtLines!=='undefined'?weaponArtLines(x):[];return a.length?`\n\n§6武器の性能§r\n${a.join('\n')}${b.length?`\n§6武器技§r\n${b.join('\n')}`:''}`:'';}catch{return '';}};
  const repair=g.rank===1?'鉄インゴット':g.rank===2?'ダイヤモンド':'ネザライトの欠片';
- const body=`${g.stars}\n攻撃力 ${g.damage}　防御力 ${g.defense}　魔力 ${g.power}\n${(typeof catalogSignatureDescription!=='undefined'?catalogSignatureDescription(g):undefined)??g.skill}\n魔力消費 ${g.cost}　再使用 ${g.seconds}秒${actionManaDescription(g)?`\n${actionManaDescription(g)}`:''}${typeof handcraftedCombat!=='undefined'&&handcraftedCombat(g)?.guide?`\n${handcraftedCombat(g).guide}`:''}${handUse}\n\n${rec}\n\n装備の属性：${attrs[g.a]}・${attrs[g.modifier]}${other?'\n'+other:''}\n金床の修理素材：${repair}（1個あたり最大耐久の約4分の1）。\n作業台レシピは通常の作業台画面から作成できます。材料にする装備の耐久・エンチャントなどは引き継がれません。`;
+ const body=`${g.stars}\n攻撃力 ${g.damage}　防御力 ${g.defense}　魔力 ${g.power}\n${(typeof catalogSignatureDescription!=='undefined'?catalogSignatureDescription(g):undefined)??g.skill}\n魔力消費 ${g.cost}　再使用 ${g.seconds}秒${actionManaDescription(g)?`\n${actionManaDescription(g)}`:''}${typeof handcraftedCombat!=='undefined'&&handcraftedCombat(g)?.guide?`\n${handcraftedCombat(g).guide}`:''}${weaponPerformance(g)}${handUse}\n\n${rec}\n\n装備の属性：${attrs[g.a]}・${attrs[g.modifier]}${other?'\n'+other:''}\n金床の修理素材：${repair}（1個あたり最大耐久の約4分の1）。\n作業台レシピは通常の作業台画面から作成できます。材料にする装備の耐久・エンチャントなどは引き継がれません。`;
  return simple(p,g.label,body);
 }
 function unlocked(p,site){

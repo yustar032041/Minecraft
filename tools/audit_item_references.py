@@ -49,16 +49,26 @@ def render():
   if p.stem in skip:continue
   for word in set(word_re.findall(p.read_text(encoding='utf8'))):
    if word in by_short:mentioned[by_short[word]].add(p.stem)
+ # 動的に組み立てる ID（`crushed_${x}`、'ore_'+n など）の接頭辞。生成された図鑑類も含めて
+ # 探すが、あくまで「この接頭辞の ID を組み立てるコードがある」という候補にすぎない。
+ dyn_re=re.compile(r"(?:hakkai:)?([a-z][a-z0-9_]*_)\$\{|['\"](?:hakkai:)?([a-z][a-z0-9_]*_)['\"]\s*\+")
+ dynamic=collections.defaultdict(set)
+ for p in sorted((BP/'scripts').glob('*.js')):
+  prefixes={a or b for a,b in dyn_re.findall(p.read_text(encoding='utf8'))}
+  for short,ident in by_short.items():
+   if ident in mentioned and mentioned[ident]:continue
+   for pre in prefixes:
+    if len(pre)>=4 and short.startswith(pre):dynamic[ident].add(f'{p.stem}:{pre}*')
  def fmt(seq):
   seq=sorted(seq)
   return ', '.join('`'+x+'`' for x in seq) if seq else '—'
  lines=['# 追加アイテム・ブロックの参照棚卸し（静的・自動生成）','',
  '実機での入手・用途を保証する監査ではありません。レシピはJSONの完成品／材料、ルートはlootテーブル中のitem参照、JSは単語の完全一致です。JS参照は図鑑・テキスト・処理以外も含み、使用や入手の証拠とは限りません。テンプレート文字列などの動的ID、生成・報酬・村・ブロック設置やプレイヤー操作は漏れるため「—」は未使用・入手不能を意味しません。クリエイティブ／コマンド限定の区別も未検査。','',
  f'対象：定義されたアイテムとブロック {len(declared)} ID。再生成：`python3 tools/audit_item_references.py`。個別の進行条件・用途・実機を別途点検すること。','',
- '| ID | 名前 | 種別 | JSON完成品 | JSON材料 | loot候補 | JS完全一致候補 |','|---|---|---|---|---|---|---|']
+ '| ID | 名前 | 種別 | JSON完成品 | JSON材料 | loot候補 | JS完全一致候補 | JS動的ID候補 |','|---|---|---|---|---|---|---|---|']
  for ident in sorted(declared):
   name=names.get(ident,'（未登録）').replace('|','\\|').replace('\n',' ')
-  lines.append(f'| `{ident}` | {name} | {fmt(declared[ident])} | {fmt(produced[ident])} | {fmt(used[ident])} | {fmt(drops[ident])} | {fmt(mentioned[ident])} |')
+  lines.append(f'| `{ident}` | {name} | {fmt(declared[ident])} | {fmt(produced[ident])} | {fmt(used[ident])} | {fmt(drops[ident])} | {fmt(mentioned[ident])} | {fmt(dynamic[ident])} |')
  return '\n'.join(lines)+'\n'
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--check',action='store_true');args=ap.parse_args();text=render()

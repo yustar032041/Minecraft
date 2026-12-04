@@ -1,3 +1,4 @@
+import {tuneArt} from './combat_weapon_tuning.js';
 // 武器技（Epic Fight 風の入力派生）。
 // ・ダッシュ中に攻撃 → 突進技（dash）
 // ・構え（しゃがみ）中に攻撃 → 構え技（low）
@@ -57,11 +58,12 @@ export const ARTS=F({
 });
 // 位階の高い武器ほど技の回転が速い（位階2で1割、3で2割短縮）。
 export function artCooldown(g,slot){
- const a=ARTS[g?.kind]?.[slot];if(!a)return 0;
+ const a=artMove(g,slot);if(!a)return 0;
  const rank=Number.isFinite(g?.rank)?Math.max(1,Math.min(3,Math.floor(g.rank))):1;
  return Math.round(a.cooldown*(1-(rank-1)*.1));
 }
-export const artMove=(g,slot)=>ARTS[g?.kind]?.[slot];
+// 武器ごとの個別調整（得意技・苦手技）を通した技。
+export const artMove=(g,slot)=>tuneArt(g,slot,ARTS[g?.kind]?.[slot]);
 // 入力状態から技の種類を選ぶ。純関数（テスト用）。
 export function chooseArtSlot({onGround,sprinting,sneaking,velocityY,aerial,hoppingChain}){
  if(aerial||hoppingChain)return undefined;
@@ -85,4 +87,11 @@ export function artGuideLines(){
   for(const slot of ART_SLOTS){const a=set[slot];lines.push(` ${ART_SLOT_NAMES[slot]}「${a.name}」→ 派生「${a.follow.name}」 §7(再使用${(a.cooldown/20).toFixed(1)}秒・スタミナ${a.cost})§r`);}
  }
  return lines;
+}
+// 装備の詳細画面：この武器で出せる3つの技（得意技は速く重い・苦手技は少し重い）。
+export function weaponArtLines(g){
+ if(!ARTS[g?.kind])return [];
+ return ART_SLOTS.map(slot=>{const a=artMove(g,slot);if(!a)return '';
+  const tag=a.favored?'§a得意§r ':a.weak?'§7苦手§r ':'';
+  return `${tag}${ART_SLOT_NAMES[slot]}「${a.name}」威力${(a.power??0)>=0?'+':''}${a.power??0}・構え${(a.windup/20).toFixed(2)}秒・再使用${(artCooldown(g,slot)/20).toFixed(1)}秒・スタミナ${a.cost} → 派生「${a.follow?.name??'—'}」`;}).filter(Boolean);
 }

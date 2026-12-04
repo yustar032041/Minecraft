@@ -12,6 +12,7 @@ import {meleeAirStyle} from './combat_melee_air_styles.js';
 import {artMove,artCooldown,chooseArtSlot,artCooldownText,ART_SLOT_NAMES} from './combat_arts.js';
 import {moveTraits,traitLabel,traitTiming,traitDamageScale,traitPoiseScale,traitTargetBonus} from './combat_traits.js';
 import {setHint} from './combat_hints.js';
+import {tuneStage,tuneTraits,weaponImpact,actionStageCost,weaponBaseDamage} from './combat_weapon_tuning.js';
 
 // Experimental replacement combat for five add-on melee classes.
 // No animation is assumed to have rendered merely because playAnimation returned.
@@ -83,11 +84,11 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
     if(candidate&&t>=(artReady.get(p.id)?.[slot]??0)&&(slot!=='rise'||airborne.get(p.id)===false)){art=candidate;artSlot=slot;}
    }
    const stage=art?art.stage:aerial?1:old?.identity===identity&&!old.mashed&&old.stage<3&&t>=old.ready&&t<=old.ready+10?old.stage+1:1;
-   const profile=PROFILE[g.kind],move=art??(aerial?(meleeAirStyle(g)??{name:'空中衝撃',shape:'spin',reach:3.5,windup:4,recovery:15,power:2}):authoredMove(g,stage));
+   const profile=PROFILE[g.kind],move=art??(aerial?(meleeAirStyle(g)??{name:'空中衝撃',shape:'spin',reach:3.5,windup:4,recovery:15,power:2}):tuneStage(g,stage,authoredMove(g,stage)));
    // 技ごとの特徴（combat_traits.js）：迅速・重撃は構えと隙を変える。
-   const traits=moveTraits(move,g,stage,!!art);
+   const traits=tuneTraits(g,stage,moveTraits(move,g,stage,!!art),!!art);
    const timed=traitTiming({windup:move?.windup??profile.windup,recovery:move?.recovery??(profile.recovery+(stage===3?5:0))},traits),windup=timed.windup;
-   const recovery=Math.max(timed.recovery,windup+Math.max(...(move?.pulses??[0]))+1),cost=art?art.cost:aerial?9:[0,6,8,12][stage];
+   const recovery=Math.max(timed.recovery,windup+Math.max(...(move?.pulses??[0]))+1),cost=art?art.cost:aerial?9:actionStageCost(g,stage);
    if(!Number.isFinite(s.s)||s.s<cost)return false;
    const mana=actionManaCost(g,stage);
    if(mana&&(!Number.isFinite(s.m)||s.m<mana)){try{notice(p,`§eこの武器の連撃にはマナ${mana}が必要`);}catch{}return false;}
@@ -161,7 +162,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
       const dx=target.location.x-center.x,dz=target.location.z-center.z,r=Math.hypot(dx,dz);
       // Honor each weapon's listed attack stat rather than flattening all
       // weapons of one class/rank. Unknown metadata uses the older fallback.
-      const listed=Number.isFinite(g.damage)&&g.damage>0?Math.min(40,g.damage):profile.damage+rank*3;
+      const tunedDamage=weaponBaseDamage(g),listed=Number.isFinite(tunedDamage)?tunedDamage:Number.isFinite(g.damage)&&g.damage>0?Math.min(40,g.damage):profile.damage+rank*3;
       const base=Math.max(1,listed+(stage-1)*3+(move?.power??0));
       const sweet=g.kind==='剣'?r>=1.6&&r<=3:['斧','ハンマー'].includes(g.kind)?r>=.8&&r<=2.2:g.kind==='槍'?r>=3.2&&r<=5:r>=2.5&&r<=4.3;
       // Deep Shadow rewards positioning behind an opponent, not just weapon
@@ -183,7 +184,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
       try{hurtRecently=recentlyHurt(p,hitTick)===true;}catch{}
       const bonus=traitDamageScale(traits,{hpRatio,airborne:targetAirborne,staggered,recentlyHurt:hurtRecently,sundered:(sundered.get(target.id)??0)>hitTick});
       const damage=Math.max(1,Math.round(raw*bonus.scale));
-      try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit',poiseScale:traitPoiseScale(traits),traits});}catch{}
+      try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit',poiseScale:traitPoiseScale(traits)*weaponImpact(g),traits});}catch{}
       setHint(target.id,{attackerId:p.id,traits,source:'player'},hitTick);
       try{if(target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p})){
        if(counter)try{consumeCounter(p,hitTick);}catch{}
@@ -263,7 +264,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    if(e.art?.follow&&!e.mashed&&t<=e.ready+10)return `§a今 攻撃 → 派生「${e.art.follow.name}」`;
    if(e.mashed||e.stage>=3||t>e.ready+10)return '';
    if(!p.isOnGround&&!p.isSneaking&&!e.allowAirChain&&airborne.get(p.id)===false&&p.getVelocity().y<-.08&&s.s>=9)return '§e落下攻撃が優先';
-   const stage=e.stage+1,cost=[0,6,8,12][stage],mana=actionManaCost(g,stage),need=`スタミナ${cost}${mana?`・魔力${mana}`:''}`;
+   const stage=e.stage+1,cost=actionStageCost(g,stage),mana=actionManaCost(g,stage),need=`スタミナ${cost}${mana?`・魔力${mana}`:''}`;
    if(!Number.isFinite(s.s)||s.s<cost||mana&&(!Number.isFinite(s.m)||s.m<mana))return `§c${stage}段目：不足（${need}）`;
    return `§a今 攻撃 → ${stage}段目（${need}）`;
   }catch{return '';}

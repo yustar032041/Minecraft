@@ -10,7 +10,9 @@ import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/comb
 import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
 import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
-const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&moveTraits(authoredMove(g,st),g,st).includes('refund')).length*4;
+const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
+const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
+import {tuneStage,tuneTraits,actionStageCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
 import {setupCombatUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate.js';
 import {setupCombatGuard} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guard.js';
 import {setupCombatParry} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_parry.js';
@@ -42,7 +44,7 @@ test('all ten execute paid combo impacts and cancel on interrupted later hit',()
   const m=authoredMove(g,stage),t=f.system.currentTick,before=f.hits.length;assert.equal(f.swing(),true,g.id+'/'+stage);assert.equal(f.played.at(-1),'animation.hakkai.'+m.handAnimation);
   f.advance(t+m.windup-1);assert.equal(f.hits.length,before);f.advance(t+m.windup);assert.equal(f.hits.length,before+1,g.id+'/'+stage);
   for(const [i,pulse] of m.pulses.slice(1).entries()){f.advance(t+m.windup+pulse);assert.equal(f.hits.length,before+i+2,g.id+'/'+stage);}f.advance(t+m.recovery);
- }assert.equal(f.s.s,74+refundGain(g));assert.equal(f.s.m,g.id==='ult_axe'?100:90);assert.equal(f.impulses.length,3);
+ }assert.equal(f.s.s,100-stageCosts(g)+refundGain(g));assert.equal(f.s.m,g.id==='ult_axe'?100:90);assert.equal(f.impulses.length,3);
   const m=authoredMove(g,3);if(m.pulses.length>1){const x=fixture(g);for(let stage=1;stage<=2;stage++){x.swing();x.advance(x.system.currentTick+authoredMove(g,stage).recovery);}const t=x.system.currentTick;x.swing();x.advance(t+m.windup);const n=x.hits.length;x.swap();x.advance(t+m.windup+m.pulses[1]);assert.equal(x.hits.length,n,g.id);}
  }
 });

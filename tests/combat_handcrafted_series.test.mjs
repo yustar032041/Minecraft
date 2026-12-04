@@ -7,6 +7,8 @@ import vm from 'node:vm';
 import {catalog} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
 import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted.js';
 import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
+import {tuneStage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
+const tunedMove=(g,s)=>tuneStage(g,s,authoredMove(g,s));
 import {authoredUltimate} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ultimate_authored.js';
 import {catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_catalog_signatures.js';
 import {setupHandcraftedTiming} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_handcrafted_timing.js';
@@ -45,7 +47,7 @@ test('all tiers execute their three combos at the authored pulses',()=>{
  for(const g of pairs.flat()){
   const f=fixture(g);
   for(let stage=1;stage<=3;stage++){
-   const m=authoredMove(g,stage),t=f.system.currentTick,before=f.hits.length;assert.equal(f.swing(),true,g.id+'/'+stage);assert.equal(f.played.at(-1),'animation.hakkai.'+m.handAnimation);
+   const m=tunedMove(g,stage),t=f.system.currentTick,before=f.hits.length;assert.equal(f.swing(),true,g.id+'/'+stage);assert.equal(f.played.at(-1),'animation.hakkai.'+m.handAnimation);
    f.advance(t+m.windup-1);assert.equal(f.hits.length,before);f.advance(t+m.windup);assert.equal(f.hits.length,before+1,g.id+'/'+stage);
    for(const [i,pulse] of m.pulses.slice(1).entries()){f.advance(t+m.windup+pulse);assert.equal(f.hits.length,before+i+2,g.id+'/'+stage+'/pulse');}
    f.advance(t+m.recovery);
@@ -80,7 +82,7 @@ test('later pulses and airborne impacts cannot survive a weapon swap',()=>{
  for(const g of pairs.flat()){
   const f=fixture(g);f.action.tick(f.p);f.p.isOnGround=false;f.p.getVelocity=()=>({y:-.3});assert.equal(f.swing(),true,g.id);assert.equal(f.played[0],`animation.hakkai.${handcraftedCombat(g).airAnimation}`);f.swap();f.advance(4);assert.equal(f.hits.length,0,g.id+' air');
   const two=authoredMove(g,3);if(two.pulses.length<2)continue;
-  const k=fixture(g);for(let stage=1;stage<=2;stage++){const m=authoredMove(g,stage);assert.equal(k.swing(),true);k.advance(k.system.currentTick+m.recovery);}
+  const k=fixture(g);for(let stage=1;stage<=2;stage++){const m=tunedMove(g,stage);assert.equal(k.swing(),true);k.advance(k.system.currentTick+m.recovery);}
   const start=k.system.currentTick;assert.equal(k.swing(),true);k.advance(start+two.windup);const before=k.hits.length;k.swap();k.advance(start+two.windup+two.pulses[1]);assert.equal(k.hits.length,before,g.id+' second pulse');
  }
 });
@@ -116,7 +118,7 @@ test('new series use deliberate three-step paths identically on both tiers',()=>
   const g=catalog.find(x=>x.id==='gear_'+id),f=fixture(g),impulses=[];f.p.applyImpulse=v=>impulses.push(v);
   f.d.getBlockFromRay=({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}});
   for(let stage=1;stage<=3;stage++){
-   const m=authoredMove(g,stage);assert.equal(m.stepDirection,dirs[stage-1]);assert.equal(f.swing(),true,`${id}/${stage}`);const v=impulses.at(-1),[dx,dz]=unit[dirs[stage-1]];
+   const m=tunedMove(g,stage);assert.equal(m.stepDirection,dirs[stage-1]);assert.equal(f.swing(),true,`${id}/${stage}`);const v=impulses.at(-1),[dx,dz]=unit[dirs[stage-1]];
    assert.ok(Math.abs(v.x-dx*m.move)<1e-9);assert.ok(Math.abs(v.z-dz*m.move)<1e-9);assert.equal(v.y,m.hop??0);f.advance(f.system.currentTick+m.recovery);
   }
  }
@@ -141,17 +143,17 @@ test('new series attacks fail closed when the path becomes unloaded or a friend 
 test('launched combo hops keep their next stages while falling; a blocked hop does not',()=>{
  for(const id of ['036','116','064','144']){
   const g=catalog.find(x=>x.id==='gear_'+id),f=fixture(g),impulses=[];f.p.applyImpulse=v=>impulses.push(v);f.d.getBlockFromRay=({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}});f.action.tick(f.p);
-  assert.equal(f.swing(),true,id);assert.ok(impulses[0].y>0);f.advance(authoredMove(g,1).recovery);f.p.isOnGround=false;f.p.getVelocity=()=>({y:-.1});
-  assert.equal(f.swing(),true,id);assert.equal(f.played.at(-1),`animation.hakkai.${authoredMove(g,2).handAnimation}`);f.advance(f.system.currentTick+authoredMove(g,2).recovery);
+  assert.equal(f.swing(),true,id);assert.ok(impulses[0].y>0);f.advance(tunedMove(g,1).recovery);f.p.isOnGround=false;f.p.getVelocity=()=>({y:-.1});
+  assert.equal(f.swing(),true,id);assert.equal(f.played.at(-1),`animation.hakkai.${authoredMove(g,2).handAnimation}`);f.advance(f.system.currentTick+tunedMove(g,2).recovery);
   assert.equal(f.swing(),true,id);assert.equal(f.played.at(-1),`animation.hakkai.${authoredMove(g,3).handAnimation}`);
-  const blocked=fixture(g);blocked.action.tick(blocked.p);blocked.d.isChunkLoaded=()=>false;assert.equal(blocked.swing(),true);blocked.advance(authoredMove(g,1).recovery);blocked.p.isOnGround=false;blocked.p.getVelocity=()=>({y:-.1});assert.equal(blocked.swing(),true);assert.equal(blocked.played.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`,id+' blocked hop uses ordinary aerial');
+  const blocked=fixture(g);blocked.action.tick(blocked.p);blocked.d.isChunkLoaded=()=>false;assert.equal(blocked.swing(),true);blocked.advance(tunedMove(g,1).recovery);blocked.p.isOnGround=false;blocked.p.getVelocity=()=>({y:-.1});assert.equal(blocked.swing(),true);assert.equal(blocked.played.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`,id+' blocked hop uses ordinary aerial');
  }
 });
 test('hopping chain requires the same weapon and does not survive invalidation',()=>{
  for(const interrupt of ['swap','invalidate','late']){
   const g=catalog.find(x=>x.id==='gear_036'),f=fixture(g);f.d.getBlockFromRay=({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}});f.action.tick(f.p);assert.equal(f.swing(),true);
   if(interrupt==='invalidate')f.action.invalidate(f.p.id);
-  f.advance(authoredMove(g,1).recovery+(interrupt==='late'?11:0));f.p.isOnGround=false;f.p.getVelocity=()=>({y:-.1});
+  f.advance(tunedMove(g,1).recovery+(interrupt==='late'?11:0));f.p.isOnGround=false;f.p.getVelocity=()=>({y:-.1});
   if(interrupt==='swap'){f.swap();assert.equal(f.swing(),false);continue;}
   assert.equal(f.swing(),true);const expected=interrupt==='invalidate'?authoredMove(g,1).handAnimation:handcraftedCombat(g).airAnimation;assert.equal(f.played.at(-1),`animation.hakkai.${expected}`,interrupt);
  }
@@ -159,7 +161,7 @@ test('hopping chain requires the same weapon and does not survive invalidation',
 test('a thrust-to-ring or thrust-to-cleave finisher changes the actual hit region on its second impact',()=>{
  for(const [id,lastShape] of [['053','ring'],['133','ring'],['055','ring'],['135','ring'],['065','cleave'],['145','cleave'],['068','ring'],['148','ring'],['069','cleave'],['149','cleave']])for(const blocked of [false,true]){
   const g=catalog.find(x=>x.id==='gear_'+id),f=fixture(g),hits=[];
-  f.d.getEntities=()=>[];for(let stage=1;stage<=2;stage++){assert.equal(f.swing(),true);f.advance(f.system.currentTick+authoredMove(g,stage).recovery);}
+  f.d.getEntities=()=>[];for(let stage=1;stage<=2;stage++){assert.equal(f.swing(),true);f.advance(f.system.currentTick+tunedMove(g,stage).recovery);}
   const make=(id,x,z)=>({id,typeId:'minecraft:zombie',isValid:true,dimension:f.d,location:{x,y:80,z},getHeadLocation(){return {...this.location,y:81}},getComponent:()=>({hasTypeFamily:()=>true}),applyDamage:()=>{hits.push(id);return true;},getEffect:()=>undefined,addEffect(){},applyKnockback(){}});
   const front=make('front',4,0),back=make('back',-3,0),inside=make('inside',.5,0),side=make('side',0,-3);f.d.getEntities=()=>[front,back,inside,side];
   const m=authoredMove(g,3),t=f.system.currentTick;assert.deepEqual(m.pulseGeometry.map(x=>x.shape),['thrust',lastShape]);assert.equal(f.swing(),true);f.advance(t+m.windup);
@@ -173,7 +175,7 @@ test('a thrust-to-ring or thrust-to-cleave finisher changes the actual hit regio
 test('snow fan switches from an outer circle to a directional close sweep',()=>{
  for(const id of ['071','151'])for(const blocked of [false,true]){
   const g=catalog.find(x=>x.id==='gear_'+id),f=fixture(g),hits=[];f.d.getEntities=()=>[];
-  for(let stage=1;stage<=2;stage++){assert.equal(f.swing(),true);f.advance(f.system.currentTick+authoredMove(g,stage).recovery);}
+  for(let stage=1;stage<=2;stage++){assert.equal(f.swing(),true);f.advance(f.system.currentTick+tunedMove(g,stage).recovery);}
   const make=(id,x,z)=>({id,typeId:'minecraft:zombie',isValid:true,dimension:f.d,location:{x,y:80,z},getHeadLocation(){return {...this.location,y:81}},getComponent:()=>({hasTypeFamily:()=>true}),applyDamage:()=>{hits.push(id);return true;},getEffect:()=>undefined,addEffect(){},applyKnockback(){}});
   f.d.getEntities=()=>[make('front',3,0),make('back',-3,0),make('inner',.5,0),make('right',0,3),make('left',0,-3)];const m=authoredMove(g,3),t=f.system.currentTick;
   assert.equal(f.swing(),true);f.advance(t+m.windup);assert.ok(hits.includes('back'));assert.ok(hits.includes('right'));assert.ok(!hits.includes('inner'));hits.length=0;

@@ -1,0 +1,538 @@
+{
+ "description": "装備図鑑（catalog）の系列進化で、II・III が前段階より下がっていた値を引き上げる方針。上げるだけで、下げない。",
+ "catalog": [
+  {
+   "id": "gear_084",
+   "kind": "ハンマー",
+   "rank": 2,
+   "prev": "gear_004",
+   "field": "defense",
+   "old": 0,
+   "new": 6
+  },
+  {
+   "id": "gear_085",
+   "kind": "槍",
+   "rank": 2,
+   "prev": "gear_005",
+   "field": "defense",
+   "old": 1,
+   "new": 7
+  },
+  {
+   "id": "gear_086",
+   "kind": "盾",
+   "rank": 2,
+   "prev": "gear_006",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_087",
+   "kind": "扇",
+   "rank": 2,
+   "prev": "gear_007",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_088",
+   "kind": "指輪",
+   "rank": 2,
+   "prev": "gear_008",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_089",
+   "kind": "首飾り",
+   "rank": 2,
+   "prev": "gear_009",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_096",
+   "kind": "剣",
+   "rank": 2,
+   "prev": "gear_016",
+   "field": "defense",
+   "old": 0,
+   "new": 6
+  },
+  {
+   "id": "gear_097",
+   "kind": "斧",
+   "rank": 2,
+   "prev": "gear_017",
+   "field": "defense",
+   "old": 1,
+   "new": 7
+  },
+  {
+   "id": "gear_098",
+   "kind": "弓",
+   "rank": 2,
+   "prev": "gear_018",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_099",
+   "kind": "杖",
+   "rank": 2,
+   "prev": "gear_019",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_100",
+   "kind": "ハンマー",
+   "rank": 2,
+   "prev": "gear_020",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_101",
+   "kind": "槍",
+   "rank": 2,
+   "prev": "gear_021",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_102",
+   "kind": "盾",
+   "rank": 2,
+   "prev": "gear_022",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_103",
+   "kind": "扇",
+   "rank": 2,
+   "prev": "gear_023",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_110",
+   "kind": "本",
+   "rank": 2,
+   "prev": "gear_030",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_111",
+   "kind": "石",
+   "rank": 2,
+   "prev": "gear_031",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_112",
+   "kind": "剣",
+   "rank": 2,
+   "prev": "gear_032",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_113",
+   "kind": "斧",
+   "rank": 2,
+   "prev": "gear_033",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_114",
+   "kind": "弓",
+   "rank": 2,
+   "prev": "gear_034",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_115",
+   "kind": "杖",
+   "rank": 2,
+   "prev": "gear_035",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_120",
+   "kind": "指輪",
+   "rank": 2,
+   "prev": "gear_040",
+   "field": "defense",
+   "old": 0,
+   "new": 6
+  },
+  {
+   "id": "gear_121",
+   "kind": "首飾り",
+   "rank": 2,
+   "prev": "gear_041",
+   "field": "defense",
+   "old": 1,
+   "new": 7
+  },
+  {
+   "id": "gear_126",
+   "kind": "本",
+   "rank": 2,
+   "prev": "gear_046",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_127",
+   "kind": "石",
+   "rank": 2,
+   "prev": "gear_047",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_132",
+   "kind": "ハンマー",
+   "rank": 2,
+   "prev": "gear_052",
+   "field": "defense",
+   "old": 0,
+   "new": 6
+  },
+  {
+   "id": "gear_133",
+   "kind": "槍",
+   "rank": 2,
+   "prev": "gear_053",
+   "field": "defense",
+   "old": 1,
+   "new": 7
+  },
+  {
+   "id": "gear_134",
+   "kind": "盾",
+   "rank": 2,
+   "prev": "gear_054",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_135",
+   "kind": "扇",
+   "rank": 2,
+   "prev": "gear_055",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_136",
+   "kind": "指輪",
+   "rank": 2,
+   "prev": "gear_056",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_137",
+   "kind": "首飾り",
+   "rank": 2,
+   "prev": "gear_057",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_144",
+   "kind": "剣",
+   "rank": 2,
+   "prev": "gear_064",
+   "field": "defense",
+   "old": 0,
+   "new": 6
+  },
+  {
+   "id": "gear_145",
+   "kind": "斧",
+   "rank": 2,
+   "prev": "gear_065",
+   "field": "defense",
+   "old": 1,
+   "new": 7
+  },
+  {
+   "id": "gear_146",
+   "kind": "弓",
+   "rank": 2,
+   "prev": "gear_066",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_147",
+   "kind": "杖",
+   "rank": 2,
+   "prev": "gear_067",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_148",
+   "kind": "ハンマー",
+   "rank": 2,
+   "prev": "gear_068",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_149",
+   "kind": "槍",
+   "rank": 2,
+   "prev": "gear_069",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_150",
+   "kind": "盾",
+   "rank": 2,
+   "prev": "gear_070",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_151",
+   "kind": "扇",
+   "rank": 2,
+   "prev": "gear_071",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_158",
+   "kind": "本",
+   "rank": 2,
+   "prev": "gear_078",
+   "field": "defense",
+   "old": 2,
+   "new": 8
+  },
+  {
+   "id": "gear_159",
+   "kind": "石",
+   "rank": 2,
+   "prev": "gear_079",
+   "field": "defense",
+   "old": 3,
+   "new": 9
+  },
+  {
+   "id": "gear_160",
+   "kind": "剣",
+   "rank": 2,
+   "prev": "gear_080",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_161",
+   "kind": "斧",
+   "rank": 3,
+   "prev": "gear_081",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_162",
+   "kind": "弓",
+   "rank": 3,
+   "prev": "gear_082",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_163",
+   "kind": "杖",
+   "rank": 3,
+   "prev": "gear_083",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_168",
+   "kind": "指輪",
+   "rank": 3,
+   "prev": "gear_088",
+   "field": "defense",
+   "old": 0,
+   "new": 12
+  },
+  {
+   "id": "gear_169",
+   "kind": "首飾り",
+   "rank": 3,
+   "prev": "gear_089",
+   "field": "defense",
+   "old": 1,
+   "new": 13
+  },
+  {
+   "id": "gear_174",
+   "kind": "本",
+   "rank": 3,
+   "prev": "gear_094",
+   "field": "defense",
+   "old": 6,
+   "new": 12
+  },
+  {
+   "id": "gear_175",
+   "kind": "石",
+   "rank": 3,
+   "prev": "gear_095",
+   "field": "defense",
+   "old": 7,
+   "new": 13
+  },
+  {
+   "id": "gear_180",
+   "kind": "ハンマー",
+   "rank": 3,
+   "prev": "gear_100",
+   "field": "defense",
+   "old": 0,
+   "new": 12
+  },
+  {
+   "id": "gear_181",
+   "kind": "槍",
+   "rank": 3,
+   "prev": "gear_101",
+   "field": "defense",
+   "old": 1,
+   "new": 13
+  },
+  {
+   "id": "gear_182",
+   "kind": "盾",
+   "rank": 3,
+   "prev": "gear_102",
+   "field": "defense",
+   "old": 2,
+   "new": 14
+  },
+  {
+   "id": "gear_183",
+   "kind": "扇",
+   "rank": 3,
+   "prev": "gear_103",
+   "field": "defense",
+   "old": 3,
+   "new": 15
+  },
+  {
+   "id": "gear_184",
+   "kind": "指輪",
+   "rank": 3,
+   "prev": "gear_104",
+   "field": "defense",
+   "old": 4,
+   "new": 10
+  },
+  {
+   "id": "gear_185",
+   "kind": "首飾り",
+   "rank": 3,
+   "prev": "gear_105",
+   "field": "defense",
+   "old": 5,
+   "new": 11
+  },
+  {
+   "id": "gear_154",
+   "kind": "鎧",
+   "rank": 2,
+   "prev": "gear_074",
+   "field": "damage",
+   "old": 9,
+   "new": 31,
+   "note": "技の攻撃値。前段階29より下がっていた"
+  },
+  {
+   "id": "gear_186",
+   "kind": "鎧",
+   "rank": 3,
+   "prev": "gear_106",
+   "field": "defense",
+   "old": 6,
+   "new": 10,
+   "keepSkillDefense": 6,
+   "item": {
+    "protection": [
+     6,
+     10
+    ],
+    "durability": [
+     728,
+     728
+    ]
+   },
+   "note": "夜渡り装・終章の胴。守りを前段階（深影装II 胴10）以上にする。耐久は全装備の耐久方針（equipment_durability_policy.json：旧値の2倍）に従い728のまま"
+  }
+ ],
+ "items": [
+  {
+   "id": "gear_187",
+   "item": {
+    "protection": [
+     9,
+     11
+    ],
+    "durability": [
+     1440,
+     1440
+    ]
+   },
+   "note": "夜渡り装の覚醒胴。終章（10）より上を保つ"
+  }
+ ]
+}

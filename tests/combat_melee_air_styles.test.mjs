@@ -10,7 +10,9 @@ import {meleeAirStyle} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_melee_
 import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
 import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
 // 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
-const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&moveTraits(authoredMove(g,st),g,st).includes('refund')).length*4;
+const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('refund')).length*4;
+const stageCosts=(g,upto=3)=>[1,2,3].filter(st=>st<=upto).reduce((a,st)=>a+actionStageCost(g,st),0);
+import {tuneStage,tuneTraits,actionStageCost,weaponBaseDamage} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_tuning.js';
 import {actionManaCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
 const melee=catalog.filter(g=>['剣','斧','槍','ハンマー','扇'].includes(g.kind)),weapons=[...melee,...WARDEN_BLADES,...ULTIMATE_WEAPONS];
 const clips=Object.assign({},...['action_handcrafted.animation.json','action_handcrafted_series.animation.json','action_handcrafted_special.animation.json'].map(n=>JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/'+n)).animations));
@@ -44,8 +46,8 @@ test('every air style has its actual shape and range on the delayed four-tick st
  }
 });
 test('air stamina, mana, recovery, landing reset and airborne-load rules remain intact',()=>{
- for(const g of weapons){const f=fixture(g),a=meleeAirStyle(g);f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true);const mana=actionManaCost(g,1);assert.equal(f.s.s,91);assert.equal(f.s.m,100-mana);f.advance(14);assert.equal(f.hits.length,1);f.advance(24);assert.equal(f.swing(),false,'recovery');f.advance(25);assert.equal(f.swing(),true);assert.equal(f.s.s,85,'without landing it is a normal attack');assert.notEqual(f.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);f.advance(80);f.p.isOnGround=true;f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true);assert.equal(f.s.s,76);assert.equal(f.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);
-  const x=fixture(g);x.p.isOnGround=false;x.action.tick(x.p);assert.equal(x.swing(),true);assert.notEqual(x.animations[0],`animation.hakkai.${handcraftedCombat(g).airAnimation}`);assert.equal(x.s.s,94);
+ for(const g of weapons){const f=fixture(g),a=meleeAirStyle(g);f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true);const mana=actionManaCost(g,1);assert.equal(f.s.s,91);assert.equal(f.s.m,100-mana);f.advance(14);assert.equal(f.hits.length,1);f.advance(24);assert.equal(f.swing(),false,'recovery');f.advance(25);assert.equal(f.swing(),true);assert.equal(f.s.s,91-actionStageCost(g,1),'without landing it is a normal attack');assert.notEqual(f.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);f.advance(80);f.p.isOnGround=true;f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true);assert.equal(f.s.s,82-actionStageCost(g,1));assert.equal(f.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);
+  const x=fixture(g);x.p.isOnGround=false;x.action.tick(x.p);assert.equal(x.swing(),true);assert.notEqual(x.animations[0],`animation.hakkai.${handcraftedCombat(g).airAnimation}`);assert.equal(x.s.s,100-actionStageCost(g,1));
  }
 });
 test('pending impacts cancel on identity, movement, mode, health, menu or line-of-sight changes',()=>{
@@ -67,7 +69,7 @@ test('style-specific range, back bonus and target caps affect actual accepted da
 });
 test('insufficient mana or stamina never incorrectly reserves a paid air strike',()=>{
  for(const g of weapons){const mana=actionManaCost(g,1);if(mana){const f=fixture(g);f.action.tick(f.p);f.p.isOnGround=false;f.s.m=mana-1;assert.equal(f.swing(),false,g.id);assert.equal(f.s.s,100);assert.deepEqual(f.animations,[]);f.s.m=mana;assert.equal(f.swing(),true,g.id);assert.equal(f.s.s,91);assert.equal(f.s.m,0);f.advance(14);assert.equal(f.hits.length,1);}
-  const low=fixture(g);low.action.tick(low.p);low.p.isOnGround=false;low.s.s=8;assert.equal(low.swing(),true,g.id);assert.equal(low.s.s,2);assert.notEqual(low.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);
+  const low=fixture(g);low.action.tick(low.p);low.p.isOnGround=false;low.s.s=8;assert.equal(low.swing(),true,g.id);assert.equal(low.s.s,8-actionStageCost(g,1));assert.notEqual(low.animations.at(-1),`animation.hakkai.${handcraftedCombat(g).airAnimation}`);
  }
 });
 
@@ -111,7 +113,7 @@ test('real skill cast spends follow-up only after successful scheduling and boos
 });
 
 test('all 69 melee weapons apply stage bonuses to actual hits without changing mana and stamina costs',()=>{
- for(const g of weapons){const f=fixture(g);f.action.tick(f.p);let t=10,totalMana=0;for(let stage=1;stage<=3;stage++){const m=authoredMove(g,stage),before=f.hits.length;assert.ok(m,g.id);assert.equal(f.swing(),true,g.id+'/'+stage);totalMana+=actionManaCost(g,stage);assert.equal(f.s.m,100-totalMana,g.id);assert.equal(f.s.s,100-[0,6,14,26][stage]+refundGain(g,stage-1),g.id);f.advance(t+m.windup);assert.ok(f.hits.length>before,g.id+'/'+stage);const base=Math.max(1,Math.min(40,g.damage)+(stage-1)*3+(m.power??0));const sweet=['剣','斧','ハンマー'].includes(g.kind);const expected=base+(stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0)+(sweet?Math.ceil(base*.25):0);const sundered=[1,2].some(st=>st<stage&&moveTraits(authoredMove(g,st),g,st).includes('sunder'));assert.equal(f.hits[before][1],sundered?Math.max(1,Math.round(expected*1.15)):expected,g.id+'/'+stage);const recovery=Math.max(m.recovery,m.windup+Math.max(...(m.pulses??[0]))+1);t+=recovery;f.advance(t);}}
+ for(const g of weapons){const f=fixture(g);f.action.tick(f.p);let t=10,totalMana=0;for(let stage=1;stage<=3;stage++){const m=tuneStage(g,stage,authoredMove(g,stage)),before=f.hits.length;assert.ok(m,g.id);assert.equal(f.swing(),true,g.id+'/'+stage);totalMana+=actionManaCost(g,stage);assert.equal(f.s.m,100-totalMana,g.id);assert.equal(f.s.s,100-stageCosts(g,stage)+refundGain(g,stage-1),g.id);f.advance(t+m.windup);assert.ok(f.hits.length>before,g.id+'/'+stage);const base=Math.max(1,(weaponBaseDamage(g)??Math.min(40,g.damage))+(stage-1)*3+(m.power??0));const sweet=['剣','斧','ハンマー'].includes(g.kind);const expected=base+(stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0)+(sweet?Math.ceil(base*.25):0);const sundered=[1,2].some(st=>st<stage&&tuneTraits(g,st,moveTraits(tuneStage(g,st,authoredMove(g,st)),g,st)).includes('sunder'));assert.equal(f.hits[before][1],sundered?Math.max(1,Math.round(expected*1.15)):expected,g.id+'/'+stage);const recovery=Math.max(m.recovery,m.windup+Math.max(...(m.pulses??[0]))+1);t+=recovery;f.advance(t);}}
 });
 
 test('all 69 handcrafted normal skills gain bounded attack-stat power on their real delayed cast',async()=>{

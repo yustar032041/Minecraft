@@ -190,9 +190,9 @@ test('weapon choreography moves from neutral only with a checked level path and 
 test('mana weapons charge each executed stage once, not at delayed impact',()=>{
  const f=fixture();Object.assign(f.g,{id:'warden_blade_4',wardenBlade:4,rank:3,damage:27});
  f.s.m=1;assert.equal(f.swing(),false);assert.equal(f.s.s,100);assert.equal(f.s.m,1);assert.deepEqual(f.animations,[]);
- f.s.m=2;assert.equal(f.swing(),true);assert.equal(f.s.s,94);assert.equal(f.s.m,0);f.advance(3);assert.equal(f.hits.length,1,'paid strike lands even if payment exhausted mana');
- f.advance(10);assert.equal(f.swing(),false);assert.equal(f.s.s,94,'insufficient mana never charges stamina');
- f.s.m=3;assert.equal(f.swing(),true);assert.equal(f.s.m,0);assert.equal(f.s.s,86);f.advance(13);assert.equal(f.hits.length,2);
+ f.s.m=2;assert.equal(f.swing(),true);assert.equal(f.s.s,95,'雷迅は軽い武器なので連撃のスタミナ-1');assert.equal(f.s.m,0);f.advance(3);assert.equal(f.hits.length,1,'paid strike lands even if payment exhausted mana');
+ f.advance(10);assert.equal(f.swing(),false);assert.equal(f.s.s,95,'insufficient mana never charges stamina');
+ f.s.m=3;assert.equal(f.swing(),true);assert.equal(f.s.m,0);assert.equal(f.s.s,88);f.advance(13);assert.equal(f.hits.length,2);
  const normal=fixture();Object.assign(normal.g,{id:'gear_001',kind:'斧',a:1,rank:1});normal.s.m=0;assert.equal(normal.swing(),true);assert.equal(normal.s.m,0,'physical attack has no extra mana charge');
  for(const bad of [NaN,undefined,-1]){const x=fixture();Object.assign(x.g,{id:'warden_blade_0',rank:3});x.s.m=bad;assert.equal(x.swing(),false);assert.equal(x.s.s,100);}
 });

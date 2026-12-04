@@ -296,6 +296,6 @@ test('main.js の配線：体幹・ロックオン・ガード判定・召喚制
   'combatPoise?.onHurt(','combatPoise?.onParry(p,attacker)','combatPoise?.tick(t)','combatPoise?.forget(','combatPoise?.hud?.(p,t)','isGuarding,tryParry:tryScriptParry','wardenBoss=setupWardenBoss({world,system,property,report,isGuarding,allowSummon:()=>!rushArena?.active(),'])
   assert.ok(main.includes(s),s);
  const action=fs.readFileSync(`${SCRIPTS}/combat_action.js`,'utf8');
- assert.ok(action.includes("beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit',poiseScale:traitPoiseScale(traits),traits})"));
+ assert.ok(action.includes("beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit',poiseScale:traitPoiseScale(traits)*weaponImpact(g),traits})"));
  assert.ok(action.includes('const lock=assist(p)'));
 });
