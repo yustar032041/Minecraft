@@ -1,6 +1,7 @@
 import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
 import {isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
+import {createGunEffects,GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,setGunProperty,gunModsMask} from './war_gun_effects.js';
 
 // Experimental hitscan. The magazine is stored on the individual non-stackable
 // item. Writes are conservative: ambiguous engine failures can lose ammo but
@@ -46,13 +47,19 @@ function headshot(beam){
 export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],ignore=()=>undefined,notice=()=>{},report=()=>{}}){
  const next=new Map(),holding=new Map(),reloads=new Map(),recoil=new Map(),aiming=new Map(),visualUntil=new Map(),fallbackState=new Map(),firing=new Set();
  state??=(p)=>{if(!fallbackState.has(p.id))fallbackState.set(p.id,{s:100});return fallbackState.get(p.id);};
+ // Synced rig state for the attachable (magazine, slide, bolt, flash, hand).
+ const effects=createGunEffects({system}),rigReset=new Map(),shotToggle=new Map();
+ function rig(p,value,hold){
+  setGunProperty(p,GUN_ANIM_PROPERTY,value);
+  if(value!==GUN_ANIM.idle&&hold>0)rigReset.set(p.id,{p,at:system.currentTick+hold});else rigReset.delete(p.id);
+ }
  // Player-body animations are cosmetic; errors never affect ammo or damage.
  // The client stop expression also ends a pose if the main-hand gun changes.
  function motion(p,id,phase,length,aimOnly=false){
   try{p.playAnimation(`animation.hakkai.gun_${id.slice('hakkai:war_'.length)}_${phase}`,{blendOutTime:.08,stopExpression:`query.any_animation_finished || !query.is_item_name_any('slot.weapon.mainhand','${id}')${aimOnly?' || !query.is_sneaking':''}`});}catch{}
   visualUntil.set(p.id,system.currentTick+length);
  }
- function reloadSound(p,phase){try{p.playSound('random.click',{volume:.35,pitch:[.8,1.05,1.3][phase]});}catch{}}
+ function reloadSound(p,phase,id){try{effects.reload(p,id,phase);}catch{}}
  const stageTimes=gun=>{const first=Math.max(1,Math.round(gun.reload*.25)),last=Math.max(first+1,Math.round(gun.reload*.7));return [first,last];};
  const container=p=>p.getComponent('minecraft:inventory')?.container;
  function startReload(p,id,gun,t,item){
@@ -61,9 +68,9 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
   // Inventory and permission calls can change the observed state. Never start
   // a timed operation on a different slot or a replaced, observable gun.
   const current=container(p)?.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||p.dimension.id!==dimension||p.getGameMode()!==mode||![GameMode.Survival,GameMode.Adventure].includes(mode)||!unlocked(p)||tier()<gun.tier||state(p)!==session||session?.busy||session?.menu||current?.typeId!==id||gunSnapshot(current)!==snapshot)return false;
-  if(!available){next.set(p.id,t+20);motion(p,id,'empty',5);reloadSound(p,0);notice(p,gun.ammo?'§e砲弾がありません':'§e弾薬がありません');return false;}
+  if(!available){next.set(p.id,t+20);motion(p,id,'empty',5);rig(p,GUN_ANIM.empty,6);try{effects.empty(p);}catch{}notice(p,gun.ammo?'§e砲弾がありません':'§e弾薬がありません');return false;}
   const [first,last]=stageTimes(gun);reloads.set(p.id,{p,id,slot,dimension,due:t+gun.reload,started:t,first,last,stage:0,rounds,snapshot});next.set(p.id,t+gun.reload);aiming.delete(p.id);
-  motion(p,id,'reload_open',first);reloadSound(p,0);
+  motion(p,id,'reload_open',first);rig(p,GUN_ANIM.out,gun.reload+4);reloadSound(p,0,id);
   notice(p,`§e${gun.name}をリロード中…`);return false;
  }
  function finishReload(r){
@@ -77,7 +84,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    // A native write might invoke other code. Never overwrite a replaced slot.
    const destination=container(p),current=destination?.getItem(r.slot),session=state(p);if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier||session!==s||session?.busy||session?.menu||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||JSON.stringify(gunMods(current))!==JSON.stringify(mods)||gunCapacity(gun,gunMods(current))!==capacity||magazine(current,capacity)!==r.rounds)return;
    const loaded=current.clone();loaded.setDynamicProperty(WAR_MAGAZINE,r.rounds+n);destination.setItem(r.slot,loaded);
-   notice(p,`§a${gun.name} 装填 ${r.rounds+n}/${capacity}`);
+   notice(p,`§a${gun.name} 装填 ${r.rounds+n}/${capacity}`);rig(p,GUN_ANIM.rack,4);
   }catch(err){report('銃のリロード',err);}finally{firing.delete(p.id);}
  }
  function fire(p,id){
@@ -109,8 +116,8 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    }
    next.set(p.id,t+delay);recoil.set(p.id,{amount:Math.min(.12,bloom+gun.kick*(aimed?.5:1)*(mods.stabilizer?.6:1)*(mods.cycle?1.25:1)),tick:t,shots:(previous?.shots??0)+1});
    motion(p,id,aimed?'fire_aimed':'fire',Math.min(3.2,delay));
-   try{p.playSound('random.bow',{volume:.6,pitch:id==='hakkai:war_shotgun'?.7:1.15});}catch{}
-   const hits=new Map();for(const beam of beams){for(let i=1;i<=Math.min(8,Math.ceil(beam.distance/3));i++){const n=beam.distance*i/Math.min(8,Math.ceil(beam.distance/3));try{p.dimension.spawnParticle('hakkai:wind_trace',{x:beam.origin.x+beam.direction.x*n,y:beam.origin.y+beam.direction.y*n,z:beam.origin.z+beam.direction.z*n});}catch{}}if(beam.target)hits.set(beam.target,(hits.get(beam.target)??0)+gun.damage*(1+mods.rank*.25)*(headshot(beam)?(mods.optic?1.75:1.5):1));}
+   {const flip=!shotToggle.get(p.id);shotToggle.set(p.id,flip);rig(p,flip?GUN_ANIM.fireA:GUN_ANIM.fireB,GUN_FX[id]?.hold??6);try{effects.fire(p,id,beams);}catch{}}
+   const hits=new Map();for(const beam of beams){if(beam.target)hits.set(beam.target,(hits.get(beam.target)??0)+gun.damage*(1+mods.rank*.25)*(headshot(beam)?(mods.optic?1.75:1.5):1));}
    for(const [target,damage] of hits)try{if(isCombatTarget(target,p)&&combatEffectAllowed(p,target))target.applyDamage(damage,{cause:EntityDamageCause.projectile,damagingEntity:p});}catch(err){report('銃の命中',err);}
    // Existing before-hurt stamina protection reads the session during
    // applyDamage; debit afterwards so spending the final points is not canceled.
@@ -132,25 +139,27 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
  function use(p,id){try{if(reloadGesture(p)){holding.delete(p.id);return requestReload(p,id);}return fire(p,id);}catch(err){report('銃の操作',err);return false;}}
  function begin(p,item){const g=WAR_GUNS[item?.typeId];if(!g?.auto||!p?.isValid)return;try{if(reloadGesture(p)){holding.delete(p.id);requestReload(p,item.typeId);return;}holding.set(p.id,{p,id:item.typeId,until:system.currentTick+400});fire(p,item.typeId);}catch(err){holding.delete(p.id);report('銃の連射開始',err);}}
  function stop(p){if(p?.id)holding.delete(p.id);}
- function clear(p){if(p?.id){holding.delete(p.id);reloads.delete(p.id);recoil.delete(p.id);next.delete(p.id);aiming.delete(p.id);visualUntil.delete(p.id);}}
+ function clear(p){if(p?.id){if(reloads.has(p.id)||rigReset.has(p.id))rig(p,GUN_ANIM.idle);rigReset.delete(p.id);shotToggle.delete(p.id);holding.delete(p.id);reloads.delete(p.id);recoil.delete(p.id);next.delete(p.id);aiming.delete(p.id);visualUntil.delete(p.id);}}
  function tick(){
   const t=system.currentTick;
   for(const [id,r] of reloads){
-   try{const current=container(r.p)?.getItem(r.slot);if(!r.p.isValid||r.p.selectedSlotIndex!==r.slot||r.p.dimension.id!==r.dimension||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||!unlocked(r.p)||![GameMode.Survival,GameMode.Adventure].includes(r.p.getGameMode())){reloads.delete(id);continue;}}
-   catch{reloads.delete(id);continue;}
-   if(t>=r.due){reloads.delete(id);finishReload(r);continue;}
+   try{const current=container(r.p)?.getItem(r.slot);if(!r.p.isValid||r.p.selectedSlotIndex!==r.slot||r.p.dimension.id!==r.dimension||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||!unlocked(r.p)||![GameMode.Survival,GameMode.Adventure].includes(r.p.getGameMode())){reloads.delete(id);rig(r.p,GUN_ANIM.idle);continue;}}
+   catch{reloads.delete(id);rig(r.p,GUN_ANIM.idle);continue;}
+   if(t>=r.due){reloads.delete(id);finishReload(r);if(rigReset.get(id)?.at>t+4)rig(r.p,GUN_ANIM.idle);continue;}
    const stage=t>=r.started+r.last?2:t>=r.started+r.first?1:0;if(stage<=r.stage)continue;r.stage=stage;
    try{if(tier()<WAR_GUNS[r.id].tier){reloads.delete(id);continue;}const s=state(r.p);if(s?.busy||s?.menu||t>r.started+(stage===1?r.first:r.last)+2)continue;}catch{reloads.delete(id);continue;}
-   const remaining=stage===1?r.last-r.first:WAR_GUNS[r.id].reload-r.last;motion(r.p,r.id,stage===1?'reload_feed':'reload_close',remaining);reloadSound(r.p,stage);
+   const remaining=stage===1?r.last-r.first:WAR_GUNS[r.id].reload-r.last;motion(r.p,r.id,stage===1?'reload_feed':'reload_close',remaining);rig(r.p,stage===1?GUN_ANIM.in:GUN_ANIM.rack,remaining+4);reloadSound(r.p,stage,r.id);
   }
+  for(const [id,r] of rigReset)if(t>=r.at||!r.p?.isValid){rigReset.delete(id);if(!reloads.has(id))setGunProperty(r.p,GUN_ANIM_PROPERTY,GUN_ANIM.idle);}
   for(const [id,h] of holding){try{if(!h.p.isValid||t>=h.until||container(h.p)?.getItem(h.p.selectedSlotIndex)?.typeId!==h.id||!unlocked(h.p)){holding.delete(id);continue;}fire(h.p,h.id);}catch{holding.delete(id);}}
-  if(t%5===0){let list=[];try{const current=players();if(Array.isArray(current))list=current;}catch{}for(const p of list)try{const id=container(p)?.getItem(p.selectedSlotIndex)?.typeId,g=WAR_GUNS[id],key=`${id}:${p.selectedSlotIndex}`;
+  if(t%5===0){let list=[];try{const current=players();if(Array.isArray(current))list=current;}catch{}for(const p of list)try{const held=container(p)?.getItem(p.selectedSlotIndex),id=held?.typeId,g=WAR_GUNS[id],key=`${id}:${p.selectedSlotIndex}`;
+   if(g){let mask=0;try{mask=gunModsMask(gunMods(held));}catch{}setGunProperty(p,GUN_MODS_PROPERTY,mask);}
    if(!p.isValid||!p.isSneaking||!g||![GameMode.Survival,GameMode.Adventure,GameMode.Creative].includes(p.getGameMode())){aiming.delete(p.id);continue;}
    if(aiming.get(p.id)===key||reloads.has(p.id)||t<(next.get(p.id)??0)||t<(visualUntil.get(p.id)??0))continue;
    const s=state(p);if(s?.busy||s?.menu||!unlocked(p)||tier()<g.tier)continue;aiming.set(p.id,key);motion(p,id,'aim_enter',5,true);
   }catch{aiming.delete(p?.id);}}
  }
  function status(p,t){try{const item=container(p)?.getItem(p.selectedSlotIndex),gun=WAR_GUNS[item?.typeId];if(!gun)return '';const r=reloads.get(p.id);if(r&&r.id===item.typeId&&r.slot===p.selectedSlotIndex)return `§e${gun.name} 装填中 ${Math.max(0,Math.ceil((r.due-t)/20))}秒`;if(p.getGameMode()===GameMode.Creative)return `§b${gun.name} 弾倉 ∞`;const mods=gunMods(item),capacity=gunCapacity(gun,mods),n=magazine(item,capacity);return `§b${gun.name}${mods.rank?' +'+mods.rank:''} 弾倉 ${n}/${capacity}${n?(n<capacity?' §7しゃがみ真下で補充':''):' §e使用で装填'}`;}catch{return '';} }
- function leave(id){holding.delete(id);reloads.delete(id);recoil.delete(id);next.delete(id);aiming.delete(id);visualUntil.delete(id);fallbackState.delete(id);}
+ function leave(id){rigReset.delete(id);shotToggle.delete(id);holding.delete(id);reloads.delete(id);recoil.delete(id);next.delete(id);aiming.delete(id);visualUntil.delete(id);fallbackState.delete(id);}
  return {use,fire,begin,stop,tick,clear,leave,status};
 }

@@ -39,6 +39,7 @@ for(const f of fs.readdirSync(path.join(bp,'entities')).filter(x=>x.endsWith('.j
  const melee=keys.has('minecraft:behavior.melee_attack')||keys.has('minecraft:behavior.delayed_attack');
  const ranged=keys.has('minecraft:behavior.ranged_attack')||keys.has('minecraft:behavior.fire_at_target');
  const native=[melee?'近接':'',ranged?'遠隔':''].filter(Boolean).join('・')||'定義なし';
+ if(id==='minecraft:player')continue; // vanilla player override (gun state properties)
  const clientPath=path.join(rp,'entity',f.replace(/\.json$/,'.entity.json'));
  const client=JSON.parse(fs.readFileSync(clientPath,'utf8'))['minecraft:client_entity'].description;
  const aliases=Object.entries(client.animations??{}).filter(([k])=>visualKeys.has(k));

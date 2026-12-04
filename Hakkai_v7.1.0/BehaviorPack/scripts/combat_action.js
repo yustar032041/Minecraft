@@ -21,7 +21,7 @@ const PROFILE=Object.freeze({
 });
 export const isActionWeapon=g=>!!g&&Object.hasOwn(PROFILE,g.kind)&&typeof g.id==='string';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
-export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,notice=()=>{},report=()=>{},beforeHit=()=>{},assist=()=>undefined}){
+export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,counterScale=()=>1,notice=()=>{},report=()=>{},beforeHit=()=>{},assist=()=>undefined}){
  const actions=new Map(),airborne=new Map(),followups=new Map();
  // Start conservatively if first seen in midair; landing re-arms one strike.
  function tick(p){try{if(p?.isValid&&p.isOnGround)airborne.set(p.id,false);else if(p?.id&&!airborne.has(p.id))airborne.set(p.id,true);}catch{}}
@@ -148,9 +148,9 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
       let behind=false;
       if(move?.backBonus)try{const v=target.getViewDirection(),n=Math.hypot(v.x,v.z);behind=n>.01&&(v.x*(-dx)+v.z*(-dz))/(n*r)<-.3;}catch{}
       const hitPosition=aerial?{...target.location}:undefined;
-      const hitTick=system.currentTick;let counter=false;try{counter=hasCounter(p,hitTick)===true;}catch{}
+      const hitTick=system.currentTick;let counter=false,scale=1;try{counter=hasCounter(p,hitTick)===true;const k=Number(counterScale(p,hitTick));scale=counter&&k>=1&&k<=3?k:1;}catch{}
       const comboBonus=stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0;
-      const damage=base+comboBonus+(pulse>0?(move?.secondPulseBonus??0):0)+(sweet?Math.ceil(base*.25):0)+(behind?move.backBonus:0)+(counter?6+rank*2:0)+actionEnchantmentBonus(selected(p),target);
+      const damage=base+comboBonus+(pulse>0?(move?.secondPulseBonus??0):0)+(sweet?Math.ceil(base*.25):0)+(behind?move.backBonus:0)+(counter?(6+rank*2)*scale:0)+actionEnchantmentBonus(selected(p),target);
       try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:'hit'});}catch{}
       try{if(target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p})){
        if(counter)try{consumeCounter(p,hitTick);}catch{}

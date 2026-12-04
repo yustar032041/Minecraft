@@ -14,3 +14,4 @@ export class ItemStack {constructor(typeId,amount=1){this.typeId=typeId;this.amo
 export const InputPermissionCategory={LateralMovement:4,MoveForward:9};
 // Tests may configure this when exercising villager job integration.
 export const world={getDynamicProperty:()=>undefined};
+export class MolangVariableMap {constructor(){this.values={};}setFloat(k,v){this.values[k]=v;}setVector3(k,v){this.values[k]={...v};}setColorRGB(k,v){this.values[k]={...v};}setColorRGBA(k,v){this.values[k]={...v};}}

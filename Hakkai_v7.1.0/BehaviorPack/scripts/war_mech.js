@@ -1,5 +1,6 @@
 import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
+import {worldShotFx} from './war_gun_effects.js';
 import {clearWarFootprint} from './war_footprint.js';
 import {isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
 
@@ -43,8 +44,8 @@ export function setupWarMech({system,unlocked,tier,warEnabled,safe,safeNear,stat
   // Inventory callbacks may move entities or create cover; never use the old ray.
   beam=prepareCombatRay(p,26,e=>isCombatTarget(e,p),undefined,undefined,new Set([entry.entity.id]));if(!beam)return false;
   entry.next=system.currentTick+30;try{entry.entity.playAnimation('animation.hakkai.war_mech.fire',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
-  try{p.playSound('random.explode',{volume:.5,pitch:1.2});}catch{}
-  for(let i=1;i<=Math.min(8,Math.ceil(beam.distance/3));i++){const n=beam.distance*i/Math.min(8,Math.ceil(beam.distance/3));try{p.dimension.spawnParticle('hakkai:wind_trace',{x:beam.origin.x+beam.direction.x*n,y:beam.origin.y+beam.direction.y*n,z:beam.origin.z+beam.direction.z*n});}catch{}}
+  if(!worldShotFx(p.dimension,'hakkai:war_cannon',beam,{volume:1.6,pitch:.85,offset:1.6}))try{p.playSound('random.explode',{volume:.5,pitch:1.2});}catch{}
+  try{p.runCommand?.('camerashake add @s 0.3 0.3 rotational');}catch{}
   if(beam.target&&isCombatTarget(beam.target,p)&&combatEffectAllowed(p,beam.target))try{beam.target.applyDamage(50,{cause:EntityDamageCause.projectile,damagingEntity:p});}catch(e){report('機体砲の命中',e);}
   if(!creative)s.s=Math.max(0,s.s-5);return true;
  }catch(e){report('機体砲',e);return false;}finally{firing.delete(p.id);}}

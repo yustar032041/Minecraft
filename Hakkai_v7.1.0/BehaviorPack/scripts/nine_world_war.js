@@ -2,6 +2,7 @@ import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
 import {WAR_FACTIONS} from './village_war.js';
 import {territoryAt,bordering} from './territory_war.js';
 import {prepareCombatRay} from './combat_wind_ray.js';
+import {worldShotFx} from './war_gun_effects.js';
 import {createStreamedLand,createStreamedLandPurge,streamSectorAt,STREAM_SECTOR_SIZE} from './war_streamed_land.js';
 import {createWarLandScanner} from './war_streamed_scan.js';
 
@@ -171,12 +172,12 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
     if(unit.faction==='raiders'&&unit.gun)for(const p of f.d.getPlayers({location:unit.entity.location,maxDistance:unit.gun?.range??0}))if(bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())){const n=distance(unit.entity.location,p.location);if(n<best){best=n;target=p;}}
     if(!target)continue;
     if(unit.gun&&best<=unit.gun.range){
-     if(!unit.aim&&t>=unit.nextAttack){unit.aim={target,at:t+(unit.gun.aim??20)};try{unit.entity.dimension.spawnParticle('hakkai:shot_spark',{x:unit.entity.location.x,y:unit.entity.location.y+1,z:unit.entity.location.z});}catch{}try{f.d.playSound('random.click',unit.entity.location,{volume:.35,pitch:1.3});}catch{}}
+     if(!unit.aim&&t>=unit.nextAttack){unit.aim={target,at:t+(unit.gun.aim??20)};try{unit.entity.dimension.spawnParticle('hakkai:shot_spark',{x:unit.entity.location.x,y:unit.entity.location.y+1,z:unit.entity.location.z});}catch{}try{f.d.playSound(unit.gun.aim?'hakkai.gun.bolt_close':'hakkai.gun.charge',unit.entity.location,{volume:.5,pitch:1.1});}catch{}}
      if(unit.aim&&t>=unit.aim.at){const victim=unit.aim.target;unit.aim=undefined;unit.nextAttack=t+unit.gun.delay;try{
       const valid=victim.isValid&&victim.dimension.id===f.dimension&&(victim.typeId==='minecraft:player'?unit.faction==='raiders'&&bossCleared(victim)&&[GameMode.Survival,GameMode.Adventure].includes(victim.getGameMode()):f.enemies.has(victim.id)&&f.enemies.get(victim.id).side!==unit.side);
       if(!valid)continue;const a=unit.entity.getHeadLocation?.()??{x:unit.entity.location.x,y:unit.entity.location.y+1,z:unit.entity.location.z},b=victim.getHeadLocation?.()??{x:victim.location.x,y:victim.location.y+1,z:victim.location.z},aim={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z};
       if(Math.hypot(aim.x,aim.y,aim.z)>unit.gun.range)continue;const ownMachine=mech?.pilotMachine(unit.entity),targetMachine=mech?.pilotMachine(victim);const ray=prepareCombatRay(unit.entity,unit.gun.range,e=>e.id===victim.id||e.id===targetMachine?.id,a,aim,ownMachine?new Set([ownMachine.id]):undefined);if(!ray||!ray.target||ray.target.id!==victim.id&&ray.target.id!==targetMachine?.id)continue;
-      for(let i=1;i<=Math.min(6,Math.ceil(ray.distance/3));i++){const n=ray.distance*i/Math.min(6,Math.ceil(ray.distance/3));try{f.d.spawnParticle('hakkai:wind_trace',{x:ray.origin.x+ray.direction.x*n,y:ray.origin.y+ray.direction.y*n,z:ray.origin.z+ray.direction.z*n});}catch{}}
+      if(!worldShotFx(f.d,`hakkai:${unit.gun.id}`,ray))for(let i=1;i<=Math.min(6,Math.ceil(ray.distance/3));i++){const n=ray.distance*i/Math.min(6,Math.ceil(ray.distance/3));try{f.d.spawnParticle('hakkai:wind_trace',{x:ray.origin.x+ray.direction.x*n,y:ray.origin.y+ray.direction.y*n,z:ray.origin.z+ray.direction.z*n});}catch{}}
       try{ownMachine?.playAnimation('animation.hakkai.war_mech.fire',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}ray.target.applyDamage(unit.gun.damage,{cause:EntityDamageCause.projectile,damagingEntity:unit.entity});
      }catch(err){report('九世界銃兵の射撃',err);}}
      continue;

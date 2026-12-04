@@ -1,4 +1,4 @@
-import { talentTell } from './mob_talent_effects.js';
+import { talentTell, guardianPulse } from './mob_talent_effects.js';
 import { creatureWindup, creatureStrike } from './mob_attack_visuals.js';
 import { EntityDamageCause, GameMode, Difficulty, EquipmentSlot } from '@minecraft/server';
 import { validRealmEnderRetreat } from './realm_ender_retreat.js';
@@ -20,15 +20,20 @@ export const ENDER_ABILITIES=[
 // distance and recovery. Angles are relative to the target's view direction,
 // or the traveler's current side when that direction is unavailable.
 export const ENDER_WARPS=Object.freeze([
- {angle:Math.PI/2,step:Math.PI,radius:3.5,recovery:80},     // wind: alternate flanks, quick
- {angle:Math.PI,step:0,radius:4.5,recovery:120},            // mist: behind
- {angle:0,step:Math.PI/2,radius:4,recovery:120},            // sand: circle in quarters
- {angle:Math.PI/4,step:Math.PI,radius:5,recovery:160},     // ice: diagonal, distant
- {angle:-Math.PI/2,step:Math.PI,radius:3,recovery:80},     // thunder: rapid opposite flanks
- {angle:Math.PI,step:Math.PI/2,radius:3.5,recovery:120},   // shadow: rear, then orbit
- {angle:Math.PI/4,step:-Math.PI/2,radius:5,recovery:120},  // sky: wide reverse orbit
- {angle:0,step:Math.PI,radius:4.5,recovery:160}            // time: front / back, slow
+ {angle:Math.PI/2,step:Math.PI,radius:3.5,recovery:80,chain:3},     // wind: alternate flanks, quick
+ {angle:Math.PI,step:Math.PI*2/3,radius:4.5,recovery:120,chain:2},            // mist: behind
+ {angle:0,step:Math.PI/2,radius:4,recovery:120,chain:3},            // sand: circle in quarters
+ {angle:Math.PI/4,step:Math.PI,radius:5,recovery:160,chain:2},     // ice: diagonal, distant
+ {angle:-Math.PI/2,step:Math.PI,radius:3,recovery:80,chain:4},     // thunder: rapid opposite flanks
+ {angle:Math.PI,step:Math.PI/2,radius:3.5,recovery:120,chain:3},   // shadow: rear, then orbit
+ {angle:Math.PI/4,step:-Math.PI/2,radius:5,recovery:120,chain:3},  // sky: wide reverse orbit
+ {angle:0,step:Math.PI,radius:4.5,recovery:160,chain:2}            // time: front / back, slow
 ]);
+// After the main shot the traveler blinks around the target and slashes:
+// each blink is followed by a short, visible windup ring (the actual hit
+// area) and a close-range cut. Rolling, parrying or leaving the ring avoids
+// it; failed landings end the chain instead of attacking from afar.
+export const ENDER_COMBO=Object.freeze({gap:12,windup:16,radius:2.25,damage:.6,effectTicks:.5,reach:6.5,maxWait:40});
 export function enderRealm(id){const match=/^hakkai:ender_([0-7])$/.exec(id??'');return match?Number(match[1]):-1;}
 export function inEnderWarning(player,aim,radius){
  return Math.hypot(player.x-aim.x,player.z-aim.z)<=radius&&Math.abs(player.y-aim.y)<=3;
@@ -46,7 +51,7 @@ export function setupRealmEnders({world,system,report,safe=()=>false,isEvading=(
    // Keep the same warned target while available, even if others hit it.
    const current=findCombatPlayer(world,state.targetId);
    try{if(playable(current)&&current.dimension.id===hurtEntity.dimension.id&&Math.hypot(current.location.x-hurtEntity.location.x,current.location.z-hurtEntity.location.z)<=28)return;}catch{}
-   state.pending=undefined;state.flight=undefined;state.nextAt=system.currentTick+20;
+   state.pending=undefined;state.flight=undefined;state.combo=undefined;state.nextAt=system.currentTick+20;
   }
   state.targetId=player.id;state.lastSeen=system.currentTick;
  }
@@ -113,11 +118,56 @@ export function setupRealmEnders({world,system,report,safe=()=>false,isEvading=(
      if(d.getEntities({location:at,maxDistance:1.5,closest:8}).some(other=>other.id!==entity.id))continue;
      entity.teleport(at,{checkForBlocks:true});
      try{d.spawnParticle('minecraft:basic_portal_particle',base);d.spawnParticle('minecraft:basic_portal_particle',at);}catch{}
+     try{d.playSound('mob.endermen.portal',at,{volume:.8,pitch:1.1});}catch{}
      return true;
     }catch{}
    }
   }
   return false;
+ }
+ function ring(entity,realm,aim,radius){
+  const d=entity.dimension;
+  for(let i=0;i<12;i++){const a=Math.PI*i/6;try{d.spawnParticle('hakkai:warning_marker',{x:aim.x+Math.cos(a)*radius,y:aim.y+.15,z:aim.z+Math.sin(a)*radius});}catch{}}
+  talentTell(entity,{talent:'burst',realm},aim);
+ }
+ // Runs on precise timeouts; every step re-validates the creature, target,
+ // dimension, difficulty and chain token, so stagger, retreat or death end it.
+ function combo(entity,state,realm,dimensionId,targetId){
+  const token={left:ENDER_WARPS[realm].chain??0,waited:0};if(token.left<=0)return;
+  state.combo=token;
+  const alive=()=>states.get(entity.id)===state&&state.combo===token&&entity.isValid&&entity.dimension.id===dimensionId&&state.targetId===targetId&&world.getDifficulty()!==Difficulty.Peaceful;
+  const end=()=>{if(state.combo===token){state.combo=undefined;state.nextAt=Math.max(state.nextAt??0,system.currentTick+ENDER_WARPS[realm].recovery);}};
+  const later=(fn,n)=>{try{system.runTimeout(fn,n);}catch{end();}};
+  const target=()=>{const p=findCombatPlayer(world,targetId);return playable(p)&&p.dimension.id===dimensionId&&Math.hypot(p.location.x-entity.location.x,p.location.z-entity.location.z)<=20?p:undefined;};
+  function blink(){
+   try{
+    if(!alive())return end();
+    if(state.retreat||state.pending)return end();
+    if(state.flight&&token.waited<ENDER_COMBO.maxWait){token.waited+=2;return later(blink,2);}
+    const p=target();if(!p)return end();
+    const seq=state.sequence??0;state.sequence=seq+1;
+    if(!approach(entity,p,realm,seq))return end();
+    const aim={...p.location};if(![aim.x,aim.y,aim.z].every(Number.isFinite))return end();
+    try{creatureWindup(entity);}catch{}ring(entity,realm,aim,ENDER_COMBO.radius);
+    later(()=>slash(aim),ENDER_COMBO.windup);
+   }catch{end();}
+  }
+  function slash(aim){
+   try{
+    if(!alive())return end();
+    const p=target(),ability=ENDER_ABILITIES[realm];
+    try{creatureStrike(entity);}catch{}
+    try{guardianPulse(entity,realm,aim,ENDER_COMBO.radius);}catch{}
+    try{entity.dimension.playSound('mob.endermen.scream',entity.location,{volume:.6,pitch:1.4});}catch{}
+    if(p&&inEnderWarning(p.location,aim,ENDER_COMBO.radius)&&Math.hypot(p.location.x-entity.location.x,p.location.z-entity.location.z)<=ENDER_COMBO.reach&&!isEvading(p)&&!tryParry(p,entity)&&alive()){
+     let hit=false;try{hit=Boolean(p.applyDamage(Math.round(ability.damage*ENDER_COMBO.damage*10)/10,{cause:EntityDamageCause.entityAttack,damagingEntity:entity}));}catch{}
+     if(hit)try{p.addEffect(ability.effect,Math.round(ability.ticks*ENDER_COMBO.effectTicks),{amplifier:0,showParticles:false});}catch{}
+    }
+    token.left--;
+    if(token.left>0&&alive())later(blink,ENDER_COMBO.gap);else end();
+   }catch{end();}
+  }
+  later(blink,ENDER_COMBO.gap);
  }
  function onDeath({deadEntity}){if(enderRealm(deadEntity?.typeId)>=0)states.delete(deadEntity.id);}
  // Each realm has a fixed path toward the captured aim; the shot stops at
@@ -154,17 +204,17 @@ export function setupRealmEnders({world,system,report,safe=()=>false,isEvading=(
   if(world.getDifficulty()===Difficulty.Peaceful){states.delete(entity.id);return;}
   const target=findCombatPlayer(world,state.targetId);
   if(!playable(target)||target.dimension.id!==entity.dimension.id||Math.hypot(target.location.x-entity.location.x,target.location.z-entity.location.z)>28){
-   state.pending=undefined;state.flight=undefined;if(t-state.lastSeen>1200)states.delete(entity.id);return;
+   state.pending=undefined;state.flight=undefined;state.combo=undefined;if(t-state.lastSeen>1200)states.delete(entity.id);return;
   }
   state.lastSeen=t;
-  if(state.flight)return;
-  if(state.retreat&&!state.pending){state.retreat=false;retreat(entity,t);return;}
+  if(state.flight||state.combo&&!state.retreat)return;
+  if(state.retreat&&!state.pending){state.retreat=false;state.combo=undefined;retreat(entity,t);return;}
   if(state.pending&&t>=state.pending.at){
    const {aim,at,dimensionId}=state.pending;state.pending=undefined;
    if(t>at||!dimensionId||entity.dimension.id!==dimensionId){state.nextAt=t+120;return;}
    creatureStrike(entity);
    state.nextAt=t+ENDER_WARPS[realm].recovery;
-   launch(entity,state,realm,aim,dimensionId,t);return;
+   launch(entity,state,realm,aim,dimensionId,t);combo(entity,state,realm,dimensionId,state.targetId);return;
   }
   if(!state.pending&&t>=state.nextAt){
    const warped=approach(entity,target,realm,state.sequence??0);
@@ -191,7 +241,7 @@ export function setupRealmEnders({world,system,report,safe=()=>false,isEvading=(
  }
  function stagger(entity,t){
   const s=states.get(entity?.id);if(!s)return;
-  s.pending=undefined;s.flight=undefined;s.nextAt=Math.max(s.nextAt,t+40);
+  s.pending=undefined;s.flight=undefined;s.combo=undefined;s.nextAt=Math.max(s.nextAt,t+40);
  }
  return {tick,onHurt,onDeath,stagger};
 }

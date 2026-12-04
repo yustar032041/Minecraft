@@ -17,7 +17,9 @@ for v in range(4):
  for i,c in counts.items():byname[names[i]]+=c
  assert byname['minecraft:bed']==48
  assert byname['hakkai:town_bell']==1 and tile(0,16,0)=='hakkai:town_bell'
- assert byname['hakkai:crusher']==byname['hakkai:saw']==1 and byname['hakkai:wind_rotor']==2
+ assert byname['hakkai:crusher']==byname['hakkai:saw']==1 and byname['hakkai:wind_rotor']==10 and byname['hakkai:water_wheel']==2
+ for m in ('washer','mill','kiln','press','mixer','compressor','assembler','sorter','gun_workbench'):assert byname['hakkai:'+m]==1,(v,m)
+ assert byname['hakkai:farm_harvester']==byname['hakkai:farm_planter']==2 and byname['hakkai:watch_post']==4
  assert byname['minecraft:farmland']>=140 and byname['minecraft:water']>=10
  # Raised grass, accessible skyline and preserved open builder plots.
  assert sum(tile(x,y,z)=='minecraft:grass_block' for x in range(-48,49) for z in range(-48,49) for y in range(16,21))>=200

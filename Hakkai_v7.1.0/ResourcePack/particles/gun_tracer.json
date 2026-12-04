@@ -1,0 +1,54 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "hakkai:gun_tracer",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/hakkai_gun_tracer"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.01
+      },
+      "minecraft:emitter_shape_point": {
+        "direction": [
+          "v.dir.x",
+          "v.dir.y",
+          "v.dir.z"
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.max(0.02, v.life)"
+      },
+      "minecraft:particle_initial_speed": 140,
+      "minecraft:particle_motion_dynamic": {},
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          0.035,
+          0.9
+        ],
+        "facing_camera_mode": "lookat_direction",
+        "direction": {
+          "mode": "derive_from_velocity"
+        },
+        "uv": {
+          "texture_width": 4,
+          "texture_height": 16,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            16
+          ]
+        }
+      }
+    }
+  }
+}

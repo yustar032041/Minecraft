@@ -29,7 +29,7 @@ const rows=[],uses=new Map(),stats={all:0,candidates:0,protected:0};
 const escape=s=>String(s).replaceAll('|','／').replaceAll('\n',' ');
 for(const file of fs.readdirSync(bp).filter(f=>f.endsWith('.json')).sort()){
  const ent=JSON.parse(fs.readFileSync(path.join(bp,file),'utf8'))['minecraft:entity'],id=ent.description.identifier;
- if(excluded.has(id))continue;
+ if(excluded.has(id)||id==='minecraft:player')continue; // vanilla player override (gun state properties)
  const client=JSON.parse(fs.readFileSync(path.join(rp,'entity',file.replace(/\.json$/,'.entity.json')),'utf8'))['minecraft:client_entity'].description;
  if(client.identifier!==id)throw Error(`Client mismatch ${id}`);
  const profile=mobContent.get(id),protectedAsset=protectedIds.has(id),models=[];

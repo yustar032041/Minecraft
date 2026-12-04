@@ -21,15 +21,23 @@
           },
           {
             "third": "!context.is_first_person"
-          }
+          },
+          "parts"
         ]
       },
       "animations": {
         "first": "animation.hakkai.equipment.first",
-        "third": "animation.hakkai.equipment.third"
+        "third": "animation.hakkai.equipment.third",
+        "parts": "controller.animation.hakkai.war_gun_parts",
+        "fire_a": "animation.hakkai.gun_part.machine_gun.fire_a",
+        "fire_b": "animation.hakkai.gun_part.machine_gun.fire_b",
+        "reload_out": "animation.hakkai.gun_part.machine_gun.reload_out",
+        "reload_in": "animation.hakkai.gun_part.machine_gun.reload_in",
+        "reload_rack": "animation.hakkai.gun_part.machine_gun.reload_rack",
+        "empty": "animation.hakkai.gun_part.machine_gun.empty"
       },
       "render_controllers": [
-        "controller.render.item_default"
+        "controller.render.hakkai.war_gun"
       ]
     }
   }

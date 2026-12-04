@@ -4,6 +4,9 @@ import {EntityDamageCause,GameMode,InputPermissionCategory} from '@minecraft/ser
 // Three blocks is the maximum checked target. This is a
 // target distance, not a promise about Bedrock physics or interrupted rolls.
 const DOUBLE_TAP=14,COST=10,INVULNERABLE=10,COOLDOWN=5,DISTANCE=3,PER_TICK=.75,SAMPLE=.1;
+// Just dodge: a real attack absorbed in the first ticks of the roll refunds
+// stamina, briefly slows the attacker and doubles the next counter.
+export const JUST_DODGE=Object.freeze({window:5,counter:45,scale:2,slow:30});
 const ATTACKS=new Set([EntityDamageCause.entityAttack,EntityDamageCause.projectile,
  EntityDamageCause.entityExplosion,EntityDamageCause.magic,EntityDamageCause.sonicBoom,
  EntityDamageCause.ramAttack,EntityDamageCause.maceSmash].filter(x=>typeof x==='string'));
@@ -90,7 +93,7 @@ export function planRollSegment(d,start,dir,distance,requireSupport=false){
  }
  return travel>0?{pos,travel}:undefined;
 }
-export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false}){
+export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false,defer,state,onJust=()=>{}}){
  const entries=new Map();
  function move(p,e){
   try{
@@ -150,7 +153,7 @@ export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false
    // support at every sample; if unavailable the roll still plays in place.
    e.motion={dir:{x:rawX/dirLen,z:rawZ/dirLen},remaining:DISTANCE,floorY:at.y,requireSupport:true};
    move(p,e); // A blocked movement still performs the roll in place.
-   if(p.getGameMode()!==GameMode.Creative)s.s-=COST;e.until=t+INVULNERABLE;e.cooldownUntil=t+COOLDOWN;
+   if(p.getGameMode()!==GameMode.Creative)s.s-=COST;e.until=t+INVULNERABLE;e.started=t;e.cooldownUntil=t+COOLDOWN;e.just=undefined;
    // One follow-up counter opportunity, consumed only by a confirmed hit.
    e.counterFrom=t;e.counterUntil=t+30;
    try{onStart(p);}catch{}
@@ -163,7 +166,31 @@ export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false
   const e=entries.get(p?.id);
   return !!(e&&p?.isValid&&p.typeId==='minecraft:player'&&p.dimension.id===e.dimension&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode())&&t<e.until);
  }
- function blocks(p,source,t){return ATTACKS.has(source?.cause)&&evading(p,t);}
+ function blocks(p,source,t){
+  if(!ATTACKS.has(source?.cause)||!evading(p,t))return false;
+  try{justDodge(p,source,t);}catch{}
+  return true;
+ }
+ // Called from a read-only before-event: only script state changes here; world
+ // effects are deferred. One just dodge per roll; no attacker, no reward.
+ function justDodge(p,source,t){
+  const e=entries.get(p.id),attacker=source?.damagingEntity??source?.damagingProjectile;
+  if(!e||e.just!==undefined||!Number.isFinite(e.started)||t-e.started>JUST_DODGE.window||!attacker||attacker.id===p.id)return false;
+  e.just=t+JUST_DODGE.counter;e.counterFrom=t;e.counterUntil=Math.max(e.counterUntil??0,t+JUST_DODGE.counter);
+  const enemy=source?.damagingEntity;
+  const run=()=>{try{
+   if(!p.isValid)return;
+   const s=state?.(p);if(s&&Number.isFinite(s.s)&&p.getGameMode()!==GameMode.Creative)s.s=Math.min(Number.isFinite(s.max)?s.max:100,s.s+COST);
+   if(enemy?.isValid&&enemy.id!==p.id)try{enemy.addEffect('slowness',JUST_DODGE.slow,{amplifier:2,showParticles:true});}catch{}
+   const at=p.location;for(let i=0;i<12;i++){const a=i*Math.PI/6;try{p.dimension.spawnParticle('hakkai:wind_burst',{x:at.x+Math.cos(a)*1.2,y:at.y+.6,z:at.z+Math.sin(a)*1.2});}catch{}}
+   try{p.playSound('random.orb',{volume:.6,pitch:1.9});}catch{}try{p.playSound('mob.endermen.portal',{volume:.35,pitch:1.6});}catch{}
+   try{notice(p,'§bジャスト回避！ §f反撃が2倍',40);}catch{}
+   try{onJust(p,enemy);}catch{}
+  }catch{}};
+  try{if(typeof defer==='function')defer(run);else run();}catch{}
+  return true;
+ }
+ function counterScale(p,t){const e=entries.get(p?.id);return e&&Number.isFinite(e.just)&&t<e.just&&hasCounter(p,t)?JUST_DODGE.scale:1;}
  function status(p,t){const e=entries.get(p.id);return e&&e.dimension===p.dimension.id&&t<e.until?'§bロール回避中':'';}
  function hasCounter(p,t){
   try{
@@ -173,8 +200,8 @@ export function setupCombatRoll({notice,safe,onStart=()=>{},suppressed=()=>false
  }
  function consumeCounter(p,t){
   if(!hasCounter(p,t))return false;
-  const e=entries.get(p.id);e.counterFrom=undefined;e.counterUntil=undefined;return true;
+  const e=entries.get(p.id);e.counterFrom=undefined;e.counterUntil=undefined;e.just=e.just===undefined?undefined:-1;return true;
  }
  function clear(id){entries.delete(id);}
- return {tick,evading,blocks,status,hasCounter,consumeCounter,clear};
+ return {tick,evading,blocks,status,hasCounter,consumeCounter,counterScale,clear};
 }

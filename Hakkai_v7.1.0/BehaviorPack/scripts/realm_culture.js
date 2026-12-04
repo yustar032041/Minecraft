@@ -24,7 +24,8 @@ export const FACTORY_ROLE_LABELS={crusher:'粉砕係',saw:'製材係',grower:'�
 // are required. The bonus is abstract village goods, not a physical item.
 export function factoryResidentBonus(town,block,time){
  if(!town?.factoryVillage||time>=7100)return 0;
- const role=block.typeId==='hakkai:crusher'?'crusher':block.typeId==='hakkai:saw'?'saw':undefined;
+ // Ore line for the crushers, wood and assembly line for the sawyers.
+ const role=['hakkai:crusher','hakkai:washer','hakkai:mill','hakkai:kiln','hakkai:sorter'].includes(block.typeId)?'crusher':['hakkai:saw','hakkai:press','hakkai:mixer','hakkai:compressor','hakkai:assembler'].includes(block.typeId)?'saw':undefined;
  if(!role)return 0;
  try{
   return block.dimension.getEntities({type:'minecraft:villager_v2',location:{x:block.x+.5,y:block.y+.5,z:block.z+.5},maxDistance:6,closest:16}).some(e=>

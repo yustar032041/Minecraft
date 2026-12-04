@@ -15,7 +15,7 @@ const RANGE={'剣':4.5,'斧':4.0,'弓':4.0,'杖':16,'ハンマー':4.3,'槍':6,'
 const CONE={'剣':.50,'斧':.32,'弓':.78,'杖':.50,'ハンマー':.38,'槍':.82,'盾':.55,'扇':.28};
 const d3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 export function isTraceWeapon(g){return !!g&&TRACE_WEAPON_KINDS.has(g.kind)&&typeof g.id==='string'&&Number.isFinite(g.damage)&&g.damage>0;}
-export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack=()=>false,consumeCounter=()=>false,enabled=true,report=()=>{}}){
+export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack=()=>false,consumeCounter=()=>false,counterScale=()=>1,enabled=true,report=()=>{}}){
  const recent=new Map(),lastSwing=new Map(),tokens=new Map(),motionIndex=new Map(),styles=new Map();
  function record(p,target,damage){
   try{
@@ -114,9 +114,9 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
      {
       const hit=direct.find(x=>x.damage>0&&!x.friendly),target=hit?.target;
       if(target?.isValid&&p.isValid&&p.dimension.id===dim&&p.selectedSlotIndex===slot&&selected(p)?.typeId===item.typeId&&target.dimension?.id===dim&&isCombatTarget(target,p)&&d3(p.location,target.location)<=range+1&&lineClear(p,target)){
-       let counter=false;try{counter=consumeCounter(p,t)===true;}catch{}
+       let counter=false,scale=1;try{const k=Number(counterScale(p,t));scale=k>=1&&k<=3?k:1;counter=consumeCounter(p,t)===true;}catch{}
        const rank=Number.isFinite(g.rank)?Math.max(1,Math.min(3,Math.floor(g.rank))):1;
-       const bonus=(style.linked?Math.ceil(linkedTechnique(g,style)/2):0)+(counter?6+rank*2:0);
+       const bonus=(style.linked?Math.ceil(linkedTechnique(g,style)/2):0)+(counter?(6+rank*2)*scale:0);
        if(bonus)try{
         if(target.applyDamage(bonus,{cause:EntityDamageCause.magic,damagingEntity:p})){
          const at=target.location;
@@ -141,9 +141,10 @@ export function setupWeaponTrace({system,gear,selected,state,visibleFrom,airAtta
      // the same one-shot roll counter only after damage was accepted.
      function counterOnHit(target){
       try{
+       let scale=1;try{const k=Number(counterScale(p,t));scale=k>=1&&k<=3?k:1;}catch{}
        if(!p.isValid||p.dimension.id!==dim||p.selectedSlotIndex!==slot||selected(p)?.typeId!==item.typeId||!target?.isValid||target.dimension?.id!==dim||!isCombatTarget(target,p)||d3(p.location,target.location)>range+1||!lineClear(p,target)||!consumeCounter(p,t))return;
        const rank=Number.isFinite(g.rank)?Math.max(1,Math.min(3,Math.floor(g.rank))):1;
-       if(target.applyDamage(6+rank*2,{cause:EntityDamageCause.magic,damagingEntity:p})){
+       if(target.applyDamage((6+rank*2)*scale,{cause:EntityDamageCause.magic,damagingEntity:p})){
         const at=target.location;try{p.dimension.spawnParticle('hakkai:wind_burst',{x:at.x,y:at.y+1,z:at.z});}catch{}
        }
       }catch(err){report('回避反撃',err);}

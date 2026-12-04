@@ -1,5 +1,6 @@
 import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
+import {worldShotFx} from './war_gun_effects.js';
 import {clearWarFootprint} from './war_footprint.js';
 
 export const SENTRY_TYPE='hakkai:war_sentry',SENTRY_FRAME='hakkai:war_sentry_frame',SENTRY_CONTROLLER='hakkai:war_sentry_controller';
@@ -55,8 +56,7 @@ export function setupWarSentry({system,unlocked,tier,warEnabled,targets,safe,saf
   if(!eligible(p)||p.getGameMode()===GameMode.Creative||owners.get(p.id)!==entry||!e.isValid||e.dimension.id!==p.dimension.id||distance(e.location,p.location)>32||!eligibleTargets(p,e).some(x=>x.id===target.id))return;
   ray=aimAt(e,target);if(!ray?.target||ray.target.id!==target.id)return;
   try{e.playAnimation('animation.hakkai.war_sentry.fire',{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
-  try{e.dimension.playSound('random.bow',e.location,{volume:.35,pitch:1.3});}catch{}
-  for(let i=1;i<=Math.min(6,Math.ceil(ray.distance/3));i++){const n=ray.distance*i/Math.min(6,Math.ceil(ray.distance/3));try{e.dimension.spawnParticle('hakkai:wind_trace',{x:ray.origin.x+ray.direction.x*n,y:ray.origin.y+ray.direction.y*n,z:ray.origin.z+ray.direction.z*n});}catch{}}
+  if(!worldShotFx(e.dimension,'hakkai:war_rifle',ray,{volume:.9,pitch:1.15}))try{e.dimension.playSound('random.bow',e.location,{volume:.35,pitch:1.3});}catch{}
   if(target.isValid&&target.typeId!=='minecraft:player'&&target.dimension.id===e.dimension.id)target.applyDamage(DAMAGE,{cause:EntityDamageCause.projectile,damagingEntity:e});
  }catch(err){report('支援ロボットの射撃',err);}}
  function tick(){const t=system.currentTick;if(t%5||(!robots.size&&!armed.size))return;let enabled=false,industry=0;try{enabled=warEnabled();industry=tier();}catch{}

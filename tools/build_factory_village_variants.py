@@ -8,7 +8,7 @@ hills and a windmill/tower while leaving old-world structures untouched.
 from pathlib import Path
 from copy import deepcopy
 from math import hypot
-from nbtlib import load, Int, String, Compound
+from nbtlib import load, Int, String, Compound, Byte
 import subprocess, sys
 
 root=Path(__file__).resolve().parents[1]
@@ -83,6 +83,56 @@ for variant,(hills,landmark,style) in enumerate(layouts):
    for y in range(32,36):put(x0+dx,y,z0+dz,trim)
   for dx in range(-3,4):
    for dz in range(-3,4):put(x0+dx,36,z0+dz,wall)
+ # Industrial quarter (latest industry): two powered processing streets on
+ # an underfloor shaft line, farm automation in both fields and a guard yard
+ # with watch towers and a gunsmith bench. Machines sit between an input
+ # barrel (west) and an output barrel (east), exactly as the live machines
+ # expect. Every network stays well inside its generator capacity.
+ def typed(id,states):
+  for i,b in enumerate(p):
+   if str(b['name'])==id and {k:int(v) for k,v in b['states'].items()}=={k:int(v) for k,v in states.items()}:return i
+  p.append(Compound({'name':String(id),'states':Compound(states),'version':Int(18168865)}));return len(p)-1
+ def place(x,y,z,id,states=None):a[index(x,y,z)]=Int(typed(id,states or {}))
+ spin=lambda id:(id,{'hakkai:spin':Int(0)})
+ barrel=('minecraft:barrel',{'facing_direction':Int(1),'open_bit':Byte(0)})
+ water=('minecraft:water',{'liquid_depth':Int(0)})
+ lamp=('minecraft:lantern',{'hanging':Byte(0)})
+ def free(x,z,heights=range(16,22)):
+  assert name(x,15,z) in ('minecraft:grass_block','minecraft:gravel'),(variant,x,z,name(x,15,z))
+  assert all(name(x,y,z)=='minecraft:air' for y in heights),(variant,x,z)
+ def trough(x,z):
+  # Enclosed one-block source: walls on three sides, the machine on the fourth.
+  for wx,wz in [(x-1,z),(x+1,z),(x,z-1)]:
+   if name(wx,16,wz)!='minecraft:water':put(wx,16,wz,'minecraft:stone_bricks')
+  place(x,16,z,*water)
+ def street(x0,z,cells):
+  for i,(generator,machine) in enumerate(cells):
+   x=x0+i*4
+   for dx in range(4):free(x+dx,z);place(x+dx,15,z,*spin('hakkai:shaft'))
+   if generator:place(x,16,z,*spin('hakkai:'+generator))
+   else:place(x,16,z,*lamp)
+   if generator=='water_wheel':trough(x,z-1)
+   place(x+1,16,z,*barrel);place(x+2,16,z,*spin('hakkai:'+machine));place(x+3,16,z,*barrel)
+   if machine=='washer':trough(x+2,z-1)
+ street(-44,41,[('wind_rotor','washer'),('water_wheel','mill'),('wind_rotor','kiln'),(None,'press')])
+ street(12,41,[('wind_rotor','mixer'),('water_wheel','compressor'),('wind_rotor','assembler'),(None,'sorter')])
+ for x in (-45,-28,11,28):place(x,16,41,*lamp)
+ # Field automation: harvester (barrel above) and planter (barrel west),
+ # each driven by its own rotor on a crop-free farmland tile.
+ for x0 in (-12,6):
+  hx=x0+5
+  place(hx,16,17,*spin('hakkai:farm_harvester'));place(hx,17,17,*barrel);place(hx+1,16,17,*spin('hakkai:wind_rotor'))
+  place(hx,16,19,*spin('hakkai:farm_planter'));place(hx-1,16,19,*barrel);place(hx+1,16,19,*spin('hakkai:wind_rotor'))
+ # Guard yard: paved court, low wall with a gate, four watch towers and the
+ # gunsmith bench used by the village war system.
+ for x in range(31,44):
+  for z in range(38,45):
+   free(x,z);put(x,15,z,'minecraft:stone_bricks')
+   if (x in (31,43) or z in (38,44)) and not (z==38 and 36<=x<=38):put(x,16,z,'minecraft:cobblestone')
+ for x,z in [(31,38),(43,38),(31,44),(43,44)]:
+  for y in range(16,19):put(x,y,z,'minecraft:stone_bricks')
+  put(x,19,z,'hakkai:watch_post');place(x,20,z,*lamp)
+ put(37,16,41,'hakkai:gun_workbench');place(35,16,41,*barrel);place(39,16,41,*lamp)
  target=out/f'site_59_village_{variant}.mcstructure';n.save(target,byteorder='little')
  if variant==0:n.save(out/'site_59.mcstructure',byteorder='little')
  print('generated',target.name,target.stat().st_size)

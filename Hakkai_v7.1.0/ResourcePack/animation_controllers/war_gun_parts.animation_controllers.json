@@ -1,0 +1,189 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.hakkai.war_gun_parts": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "transitions": [
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04
+        },
+        "fire_a": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "fire_a"
+          ]
+        },
+        "fire_b": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "fire_b"
+          ]
+        },
+        "reload_out": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "reload_out"
+          ]
+        },
+        "reload_in": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "reload_in"
+          ]
+        },
+        "reload_rack": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "empty": "q.property('hakkai:gun_anim') == 6"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "reload_rack"
+          ]
+        },
+        "empty": {
+          "transitions": [
+            {
+              "idle": "q.property('hakkai:gun_anim') == 0"
+            },
+            {
+              "fire_a": "q.property('hakkai:gun_anim') == 1"
+            },
+            {
+              "fire_b": "q.property('hakkai:gun_anim') == 2"
+            },
+            {
+              "reload_out": "q.property('hakkai:gun_anim') == 3"
+            },
+            {
+              "reload_in": "q.property('hakkai:gun_anim') == 4"
+            },
+            {
+              "reload_rack": "q.property('hakkai:gun_anim') == 5"
+            }
+          ],
+          "blend_transition": 0.04,
+          "animations": [
+            "empty"
+          ]
+        }
+      }
+    }
+  }
+}

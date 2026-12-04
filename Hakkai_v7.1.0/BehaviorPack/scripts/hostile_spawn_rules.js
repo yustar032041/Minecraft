@@ -18,10 +18,10 @@ export const VANILLA_HOSTILES=new Set([
 // The full footprint is 97 blocks wide, independent of height. Only already
 // placed villages count; do not reserve planned but unbuilt locations.
 export function inFactoryVillage(d,at,{factory,world,num,repeatSiteAt}){
- if(d.id!=='hakkai:realm_0')return false;
+ const realm=/^hakkai:realm_([0-7])$/.exec(d.id??'');if(!realm)return false;
  const x=Math.floor(at.x),z=Math.floor(at.z);
- if(factory&&num(world,`built_${factory.id}`)===1&&inSite(factory,x,z))return true;
- const repeat=repeatSiteAt?.(0,x,z);
+ if(realm[1]==='0'&&factory&&num(world,`built_${factory.id}`)===1&&inSite(factory,x,z))return true;
+ const repeat=repeatSiteAt?.(Number(realm[1]),x,z);
  return repeat?.id===59;
 }
 // Total light includes daylight and cannot isolate torch light. Instead look

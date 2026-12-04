@@ -15,6 +15,8 @@ counts = collections.Counter()
 excluded = policy.NO_XP
 assert {'depths_entrance_warden','depths_corridor_stalker','depths_abyss_guardian'} <= excluded
 for path in (bp/'entities').glob('*.json'):
+    if path.stem == 'player':
+        continue  # vanilla player override for synced gun properties
     data = json.loads(path.read_text(encoding='utf8'))['minecraft:entity']
     name = path.stem
     assert data['description']['identifier'] == f'hakkai:{name}'

@@ -1,0 +1,54 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.hakkai.war_gun": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "left_hand": "c.is_first_person"
+        },
+        {
+          "muzzle_flash": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+        },
+        {
+          "backblast": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+        },
+        {
+          "casing": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+        },
+        {
+          "spare": "c.is_first_person && (q.property('hakkai:gun_anim') == 3 || q.property('hakkai:gun_anim') == 4)"
+        },
+        {
+          "optic": "math.mod(math.floor(q.property('hakkai:gun_mods') / 1), 2) == 1"
+        },
+        {
+          "brake": "math.mod(math.floor(q.property('hakkai:gun_mods') / 2), 2) == 1"
+        },
+        {
+          "mag_ext": "math.mod(math.floor(q.property('hakkai:gun_mods') / 4), 2) == 1"
+        },
+        {
+          "cycle": "math.mod(math.floor(q.property('hakkai:gun_mods') / 8), 2) == 1"
+        },
+        {
+          "tape": "math.mod(math.floor(q.property('hakkai:gun_mods') / 16), 2) == 1"
+        },
+        {
+          "rank": "math.mod(math.floor(q.property('hakkai:gun_mods') / 32), 2) == 1"
+        }
+      ]
+    }
+  }
+}

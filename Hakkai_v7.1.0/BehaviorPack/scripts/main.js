@@ -4812,7 +4812,7 @@ function townGet(d,l,seen=false){
  }
  if(seen)t.last=system.currentTick;
  const village=travelSites.get(FACTORY_VILLAGE_ID);
- const repeated=d.id===dimID(0)?seededWorlds?.repeatSiteAt(0,t.l.x,t.l.z):undefined;
+ const realmMatch=/^hakkai:realm_([0-7])$/.exec(d.id),repeated=realmMatch?seededWorlds?.repeatSiteAt(Number(realmMatch[1]),t.l.x,t.l.z):undefined;
  t.repeatSiteKey=repeated?.id===59&&t.l.x===repeated.x&&t.l.z===repeated.z&&t.l.y===expandedY?repeated.repeatKey:undefined;
  t.factoryVillage=Boolean(t.repeatSiteKey||village&&num(world,`built_${village.id}`)&&d.id===dimID(village.dim)&&t.l.x===village.x&&t.l.y===expandedY&&t.l.z===village.z);
  return t;
@@ -7332,7 +7332,7 @@ safeSub('world','after','worldLoad',()=>{
   system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(t%40<4)realmGuide.playerTick(p);if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
-combatRoll=setupCombatRoll({notice,safe,suppressed:isHoldingWarGun,onStart:p=>handTiming?.clear(p.id)});
+combatRoll=setupCombatRoll({notice,safe,suppressed:isHoldingWarGun,onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state});
 airDash=setupAirDash({notice,onStart:p=>handTiming?.clear(p.id)});
 airStrike=setupAirStrike({notice,visibleFrom});
 fushiTotem=setupFushiTotem({system,notice,report});
@@ -7341,9 +7341,9 @@ combatUltimate=setupCombatUltimate({system,notice,visibleFrom,selected,handTimin
 combatCharge=setupCombatCharge({system,gear,selected,state,cast,tapMode:true});
 let weaponSwingAvailable=false;
 try{const signal=world.afterEvents.playerSwingStart;if(signal){signal.subscribe(e=>{if(staminaGate.blocked(e.player))return;if(e.swingSource==='Attack')handTiming?.clear(e.player.id);if(actionCombat?.controls(e.player))actionCombat.swing(e);else{weaponTrace?.swing(e);vanillaSwingMotion(e,selected,state);}});weaponSwingAvailable=true;}}catch(err){report('武器の振りイベント',err);}
-weaponTrace=setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,enabled:weaponSwingAvailable,report});
+weaponTrace=setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,enabled:weaponSwingAvailable,report});
 try{const signal=world.beforeEvents.entityHurt;if(signal){signal.subscribe(e=>actionCombat?.cancelNative(e));actionHurtAvailable=true;}}catch(err){report('試作戦闘のダメージイベント',err);}
-actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p)});
+actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p)});
 bowTrail=setupBowTrail({system,gear,selected,state,airAttack:(p,s,g,t,options)=>airStrike?.beginSwing(p,s,g,t,options)??false});
 safeSub('world','after','entitySpawn',({entity})=>bowTrail?.spawned(entity));
 combatGuard=setupCombatGuard({notice,allowMotion:p=>!handTiming?.pending(p.id)});
