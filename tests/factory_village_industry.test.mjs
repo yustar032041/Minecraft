@@ -5,7 +5,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {kineticNetwork,hasAdjacentWater} from '../Hakkai_v7.1.0/BehaviorPack/scripts/factory_network.js';
-import {repeatSitePlan,REPEAT_SITE_IDS,FACTORY_REALM_GROUNDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {repeatSitePlan,claimedRepeatPlan,factoryRepeatKey,REPEAT_SITE_IDS,FACTORY_REALM_GROUNDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
 import {factoryResidentBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_culture.js';
 
@@ -71,20 +72,33 @@ test('every variant has a powered processing quarter with input and output barre
  }
 });
 
-test('the factory village can appear in all eight realms and copies use realm ground',()=>{
- const hash=(x,z,r,salt)=>{let h=Math.imul(x*374761393+z*668265263+r*2147483647+salt*1442695041,1274126177)>>>0;h^=h>>>13;h=Math.imul(h,1103515245)>>>0;return (h>>>8)/16777216};
+test('the factory village appears in all eight realms with the grass realm chance',()=>{
+ const {hash}=seedFunctions('731');
  assert.equal(FACTORY_REALM_GROUNDS.length,8);assert.equal(FACTORY_REALM_GROUNDS[0],undefined);
+ const share=[];
  for(let r=0;r<8;r++){
-  let n=0;for(let gx=-30;gx<30;gx++)for(let gz=-30;gz<30;gz++){const q=repeatSitePlan(places,r,gx,gz,hash);if(q?.templateId===59){n++;assert.equal(q.dim,r);assert.ok(Number.isInteger(q.factoryVariant));}}
-  assert.ok(n>=20,`realm ${r} factory villages ${n}`);
+  let n=0,all=0;for(let gx=-30;gx<30;gx++)for(let gz=-30;gz<30;gz++){
+   const q=repeatSitePlan(places,r,gx,gz,hash);if(!q)continue;all++;
+   if(q.templateId===59){n++;assert.equal(q.dim,r);assert.ok(Number.isInteger(q.factoryVariant));if(r)assert.ok(hash(gx,gz,r,3107)<.35||hash(gx,gz,r,3143)<1/8);assert.equal(q.repeatKey,r?factoryRepeatKey(r,gx,gz):`seed_repeat_0_${gx}_${gz}_v1`);}
+   else assert.ok(REPEAT_SITE_IDS[r].includes(q.templateId));
+  }
+  share.push(n/all);
  }
- // Existing repeat-site choices in realms 1-7 are unchanged: only formerly
- // empty cells receive a factory village.
- for(let r=1;r<8;r++)for(let gx=-10;gx<10;gx++)for(let gz=-10;gz<10;gz++){
-  const q=repeatSitePlan(places,r,gx,gz,hash);if(q?.templateId===59)assert.ok(hash(gx,gz,r,3101)>=.9);else if(q)assert.ok(REPEAT_SITE_IDS[r].includes(q.templateId));
- }
+ for(const [r,x] of share.entries())assert.ok(Math.abs(x-share[0])<.05,`realm ${r} share ${share}`);
+ assert.ok(share[0]>.35&&share[0]<.5);
 });
-
+test('worlds that already claimed an older copy keep it',()=>{
+ const {hash}=seedFunctions('731');
+ let checked=0;
+ for(let r=1;r<8;r++)for(let gx=-12;gx<12;gx++)for(let gz=-12;gz<12;gz++){
+  const now=repeatSitePlan(places,r,gx,gz,hash),old=repeatSitePlan(places,r,gx,gz,hash,{legacy:true});
+  if(now?.templateId!==59||!old)continue;checked++;
+  assert.notEqual(old.repeatKey,now.repeatKey);assert.notEqual(old.templateId,59);
+  assert.equal(claimedRepeatPlan(places,r,gx,gz,hash,k=>k===old.repeatKey).templateId,old.templateId);
+  assert.equal(claimedRepeatPlan(places,r,gx,gz,hash,()=>false).templateId,59);
+ }
+ assert.ok(checked>100);
+});
 test('residents of the factory village also staff the new machines',()=>{
  const villager=(n,x,z)=>({isValid:true,nameTag:`風車村の住人 ${n}`,getComponent:()=>undefined,location:{x,y:88,z}});
  for(const [type,n] of [['hakkai:washer',1],['hakkai:mill',1],['hakkai:press',2],['hakkai:assembler',2]]){

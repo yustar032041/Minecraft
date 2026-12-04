@@ -44,7 +44,7 @@ test('form rechecks founder, home and ledger after confirmation',async()=>{
 test('pandemic uses the real war controller: strong mobs, actual deaths, three waves and the village reward',()=>{
  const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();assert.equal(f.war.active(),true);assert.equal(f.read(f.town).warBattle.faction,'pandemic');let max=0;
  for(let t=f.system.currentTick+10;t<10000&&f.war.active();t+=10){f.system.currentTick=t;f.war.tick(t);const active=f.enemies.filter(e=>e.isValid);max=Math.max(max,active.length);for(const e of active){f.war.onDeath({deadEntity:e});e.isValid=false;}}
- assert.equal(f.war.active(),false);assert.equal(f.enemies.length,15);assert.ok(max<=5);assert.equal(f.read(f.town).goods,65);assert.equal(f.read(f.town).warLast.faction,'pandemic');assert.equal(f.read(f.town).warLast.outcome,'victory');assert.ok(f.enemies.every(e=>e.effects.some(x=>x.n==='health_boost'&&x.options.amplifier>=30)&&e.effects.some(x=>x.n==='resistance')));assert.ok(warPlan('pandemic',1).forces.flat().every(x=>PANDEMIC_ENEMY_TYPES.includes(x)));assert.deepEqual(new Set(f.enemies.map(e=>e.typeId)),new Set(PANDEMIC_ENEMY_TYPES));assert.equal(f.enemies.at(-1).typeId,PANDEMIC_ENEMY_TYPES[2]);
+ f.enemies.splice(0,f.enemies.length,...f.enemies.filter(e=>e.typeId!=='minecraft:fireworks_rocket'));assert.equal(f.war.active(),false);assert.equal(f.enemies.length,15);assert.ok(max<=5);assert.equal(f.read(f.town).goods,65);assert.equal(f.read(f.town).warLast.faction,'pandemic');assert.equal(f.read(f.town).warLast.outcome,'victory');assert.ok(f.enemies.every(e=>e.effects.some(x=>x.n==='health_boost'&&x.options.amplifier>=30)&&e.effects.some(x=>x.n==='resistance')));assert.ok(warPlan('pandemic',1).forces.flat().every(x=>PANDEMIC_ENEMY_TYPES.includes(x)));assert.deepEqual(new Set(f.enemies.map(e=>e.typeId)),new Set(PANDEMIC_ENEMY_TYPES));assert.equal(f.enemies.at(-1).typeId,PANDEMIC_ENEMY_TYPES[2]);
 });
 test('only tracked direct pandemic hits poison players and villagers; cooldown and stronger effect are respected',()=>{
  const f=fixture({real:true});f.pandemic.configure(f.p,f.town,true);f.setAbs(24000);f.arm();f.system.currentTick+=600;f.war.tick(f.system.currentTick);const e=f.enemies[0],effects=[];f.p.addEffect=(n,d,o)=>effects.push({n,d,o});f.p.getEffect=()=>undefined;
@@ -81,7 +81,7 @@ test('exclusive foes occur in epidemic and undead waves only; other factions kee
   for(const faction of ['mixed','raiders','realm_0'])assert.ok(warPlan(faction,tier).forces.flat().every(x=>!PANDEMIC_ENEMY_TYPES.includes(x)));
   const undead=warPlan('undead',tier).forces.flat();for(const type of [...PANDEMIC_ENEMY_TYPES,'minecraft:zombie','minecraft:husk'])assert.ok(undead.includes(type),type);
  }
- assert.ok(warPlan('undead',1).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)));
+ assert.ok(warPlan('undead',1).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)||/^duelist:/.test(x)));
 });
 test('loaded untracked exclusive foes and old tagged attackers are cleaned, ordinary mobs are untouched',()=>{
  const f=fixture({real:true});for(const typeId of PANDEMIC_ENEMY_TYPES){const e={typeId,id:typeId,isValid:true,hasTag:()=>false,remove(){this.isValid=false}};f.war.onLoad(e);assert.equal(e.isValid,false);}

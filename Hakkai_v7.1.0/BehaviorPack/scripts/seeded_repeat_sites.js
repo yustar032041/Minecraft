@@ -5,25 +5,28 @@ export const REPEAT_SITE_IDS=[
  [9,10,17,21,29,30,31,59], [20,22,32,33], [11,23,34,35], [12,24,36,37],
  [13,25,38,39,60], [14,19,26,40,41,42], [15,18,27,43,44,45], [16,28,46,47,48]
 ];
-// Factory villages also stand in the seven added realms. They only use cells
-// that previously had no copy, so existing copy choices never change. Copies
-// outside the grass realm repaint the structure's grass with realm ground.
+// Factory villages stand in every realm with the grass realm's chance (35% of
+// non-empty cells). In the seven added realms they use a separate key, and a
+// cell whose older copy was already claimed keeps that copy (legacyRepeatAt).
+// Copies outside the grass realm repaint the structure's grass with realm ground.
 export const FACTORY_REALM_GROUNDS=[undefined,'minecraft:moss_block','minecraft:red_sand','minecraft:packed_ice','hakkai:copper_slate','hakkai:glow_moss','hakkai:cloud_loam','hakkai:epoch_soil'];
 export const factoryVariant=(x,z,hash)=>Math.min(3,Math.floor(hash(x,z,0,3131)*4));
 export const repeatKey=(r,gx,gz)=>`seed_repeat_${r}_${gx}_${gz}_v1`;
-export function repeatSitePlan(places,r,gx,gz,hash){
+export const factoryRepeatKey=(r,gx,gz)=>`seed_repeat_${r}_${gx}_${gz}_f1`;
+export function repeatSitePlan(places,r,gx,gz,hash,{legacy=false}={}){
  const ids=REPEAT_SITE_IDS[r];if(!ids||!Number.isInteger(gx)||!Number.isInteger(gz))return undefined;
- // Half of the formerly empty cells (5% of all cells) keep open ground for
- // the great gates and relic sites; the other half host a factory village.
- const empty=hash(gx,gz,r,3101)>=.9;if(empty&&(r===0||hash(gx,gz,r,3141)>=.5))return undefined;
+ if(hash(gx,gz,r,3101)>=.9)return undefined;
  const q=hash(gx,gz,r,3107);
- // Factory structures are common in the grass realm, while all other old
- // locations still have equal seed-based opportunities in the remaining cells.
- const id=empty||r===0&&q<.35?59:ids[Math.min(ids.length-1,Math.floor(hash(gx,gz,r,3113)*ids.length))];
+ // Factory villages are common in every realm; the other old locations still
+ // have equal seed-based opportunities in the remaining cells.
+ // The grass realm also lists the village among its eight templates (35% +
+ // 65%/8 overall); the added realms get the same total chance.
+ const factory=r===0?q<.35:!legacy&&(q<.35||hash(gx,gz,r,3143)<1/8);
+ const id=factory?59:ids[Math.min(ids.length-1,Math.floor(hash(gx,gz,r,3113)*ids.length))];
  const template=places.find(s=>s.id===id&&(s.dim===r||id===59&&s.dim===0));if(!template)return undefined;
  const x=gx*256+128+Math.floor(hash(gx,gz,r,3119)*49)-24;
  const z=gz*256+128+Math.floor(hash(gx,gz,r,3121)*49)-24;
- const site={...template,dim:r,x,z,templateId:id,repeatKey:repeatKey(r,gx,gz),...(id===59?{factoryVariant:factoryVariant(x,z,hash)}:{})},b=siteBounds(site);
+ const site={...template,dim:r,x,z,templateId:id,repeatKey:factory&&r>0?factoryRepeatKey(r,gx,gz):repeatKey(r,gx,gz),...(id===59?{factoryVariant:factoryVariant(x,z,hash)}:{})},b=siteBounds(site);
  // Respect all original, unique locations including reserved starting areas.
  if(places.some(s=>s.dim===r&&siteIntersects(s,b.x0-32,b.z0-32,b.x1+32,b.z1+32)))return undefined;
  // Legacy prepared central and frontier terrain must never become a copy.
@@ -60,4 +63,13 @@ export function repaintFactoryGround(dimension,site,b,BlockVolume){
   dimension.fillBlocks(new BlockVolume({x,y:87,z:b.z0},{x:Math.min(b.x1,x+15),y:92,z:b.z1}),ground,{blockFilter:{includeTypes:['minecraft:grass_block']}});n++;
  }catch{}
  return n;
+}
+// Worlds that already claimed (built or blocked) the pre-factory copy of a
+// cell in realms 1-7 keep it; otherwise the current plan applies.
+export function claimedRepeatPlan(places,r,gx,gz,hash,claimed){
+ const plan=repeatSitePlan(places,r,gx,gz,hash);
+ if(!plan||r===0||plan.templateId!==59)return plan;
+ const old=repeatSitePlan(places,r,gx,gz,hash,{legacy:true});
+ try{if(old&&claimed(old.repeatKey))return old;}catch{}
+ return plan;
 }

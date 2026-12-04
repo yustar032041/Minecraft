@@ -9,6 +9,7 @@ import {actionManaCost} from './combat_weapon_mana.js';
 import {catalogSignatureParticle} from './combat_catalog_signatures.js';
 import {handcraftedCombat} from './combat_handcrafted.js';
 import {meleeAirStyle} from './combat_melee_air_styles.js';
+import {artMove,artCooldown,chooseArtSlot,artCooldownText,ART_SLOT_NAMES} from './combat_arts.js';
 
 // Experimental replacement combat for five add-on melee classes.
 // No animation is assumed to have rendered merely because playAnimation returned.
@@ -22,7 +23,7 @@ const PROFILE=Object.freeze({
 export const isActionWeapon=g=>!!g&&Object.hasOwn(PROFILE,g.kind)&&typeof g.id==='string';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,counterScale=()=>1,notice=()=>{},report=()=>{},beforeHit=()=>{},assist=()=>undefined}){
- const actions=new Map(),airborne=new Map(),followups=new Map();
+ const actions=new Map(),airborne=new Map(),followups=new Map(),artReady=new Map();
  // Start conservatively if first seen in midair; landing re-arms one strike.
  function tick(p){try{if(p?.isValid&&p.isOnGround)airborne.set(p.id,false);else if(p?.id&&!airborne.has(p.id))airborne.set(p.id,true);}catch{}}
  function eligible(p){
@@ -67,9 +68,18 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    const hoppingChain=!!(old?.allowAirChain&&old.identity===identity&&!old.mashed&&!old.cancelled&&old.stage<3&&t>=old.ready&&t<=old.ready+10);
    let aerial=false;
    try{aerial=!hoppingChain&&!p.isOnGround&&!p.isSneaking&&airborne.get(p.id)===false&&p.getVelocity().y<-.08&&Number.isFinite(s.s)&&s.s>=9;}catch{}
-   const stage=aerial?1:old?.identity===identity&&!old.mashed&&old.stage<3&&t>=old.ready&&t<=old.ready+10?old.stage+1:1;
-   const profile=PROFILE[g.kind],move=aerial?(meleeAirStyle(g)??{name:'空中衝撃',shape:'spin',reach:3.5,windup:4,recovery:15,power:2}):authoredMove(g,stage),windup=move?.windup??profile.windup;
-   const recovery=Math.max(move?.recovery??(profile.recovery+(stage===3?5:0)),windup+Math.max(...(move?.pulses??[0]))+1),cost=aerial?9:[0,6,8,12][stage];
+   // 武器技：技の直後の派生 → 入力状態（ダッシュ・構え・上昇）の技 → 通常連撃の順。
+   let art,artSlot;
+   if(old?.art?.follow&&old.identity===identity&&!old.mashed&&!old.cancelled&&t>=old.ready&&t<=old.ready+10){art=old.art.follow;artSlot='follow';}
+   else{
+    let vy=0;try{vy=p.getVelocity?.().y??0;}catch{}
+    const slot=chooseArtSlot({onGround:!!p.isOnGround,sprinting:!!p.isSprinting,sneaking:!!p.isSneaking,velocityY:vy,aerial,hoppingChain});
+    const candidate=slot?artMove(g,slot):undefined;
+    if(candidate&&t>=(artReady.get(p.id)?.[slot]??0)&&(slot!=='rise'||airborne.get(p.id)===false)){art=candidate;artSlot=slot;}
+   }
+   const stage=art?art.stage:aerial?1:old?.identity===identity&&!old.mashed&&old.stage<3&&t>=old.ready&&t<=old.ready+10?old.stage+1:1;
+   const profile=PROFILE[g.kind],move=art??(aerial?(meleeAirStyle(g)??{name:'空中衝撃',shape:'spin',reach:3.5,windup:4,recovery:15,power:2}):authoredMove(g,stage)),windup=move?.windup??profile.windup;
+   const recovery=Math.max(move?.recovery??(profile.recovery+(stage===3?5:0)),windup+Math.max(...(move?.pulses??[0]))+1),cost=art?art.cost:aerial?9:[0,6,8,12][stage];
    if(!Number.isFinite(s.s)||s.s<cost)return false;
    const mana=actionManaCost(g,stage);
    if(mana&&(!Number.isFinite(s.m)||s.m<mana)){try{notice(p,`§eこの武器の連撃にはマナ${mana}が必要`);}catch{}return false;}
@@ -79,17 +89,18 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    // ロックオン補正：狙っている敵がほぼ正面（約60°以内）で届くなら、振りをそちらへ向ける。
    try{const lock=assist(p);if(lock?.isValid&&lock.dimension.id===p.dimension.id){const dx=lock.location.x-p.location.x,dz=lock.location.z-p.location.z,r=Math.hypot(dx,dz);if(r>.3&&r<=PROFILE[g.kind].range+2&&(dx*facing.x+dz*facing.z)/r>=.5){facing.x=dx/r;facing.z=dz/r;}}}catch{}
    const direction=weaponDirection(p),dim=p.dimension.id,slot=p.selectedSlotIndex,origin={...p.location};
-   const action={identity,stage,aerial,started:t,ready:t+recovery,direction,mashed:aerial,allowAirChain:!!(hoppingChain&&!p.isOnGround)};
-   actions.set(p.id,action);s.s-=cost;if(mana)s.m-=mana;if(aerial)airborne.set(p.id,true);
+   const action={identity,stage:art?(art.chain??1):stage,aerial,started:t,ready:t+recovery,direction,mashed:aerial,allowAirChain:!!(hoppingChain&&!p.isOnGround),art:artSlot&&artSlot!=='follow'?art:undefined,artSlot};
+   actions.set(p.id,action);s.s-=cost;if(mana)s.m-=mana;if(aerial||artSlot==='rise')airborne.set(p.id,true);
+   if(artSlot&&artSlot!=='follow')artReady.set(p.id,{...(artReady.get(p.id)??{}),[artSlot]:t+artCooldown(g,artSlot)});
    // Directional attacks attempt a short physical step, with a small hop on
    // forward input. Require a checked, supported run-up; collision is still
    // resolved by Bedrock physics, not guaranteed against every edge/impulse.
-   const choreography=!aerial?weaponChoreography(g,stage):undefined;
-   const stepDirection=direction==='neutral'?(move?.stepDirection??choreography?.direction):direction;
+   const choreography=!aerial&&!art?weaponChoreography(g,stage):undefined;
+   const stepDirection=art?art.stepDirection:direction==='neutral'?(move?.stepDirection??choreography?.direction):direction;
    if(stepDirection&&p.isOnGround){
     const step=stepDirection==='forward'?facing:stepDirection==='back'?{x:-facing.x,z:-facing.z}:stepDirection==='left'?{x:facing.z,z:-facing.x}:{x:-facing.z,z:facing.x};
     try{
-     const automatic=direction==='neutral',speed=automatic?(move?.move??choreography.speed):(move?.move??.36);
+     const automatic=!!art||direction==='neutral',speed=automatic?(move?.move??choreography?.speed??.36):(move?.move??.36);
      const hop=automatic?(move?.hop??choreography?.hop??0):(stepDirection==='forward'?(move?.hop??.20):0);
      const path=planRollSegment(p.dimension,origin,step,1.8,true);
      if(path&&path.travel>=1.79&&Math.abs(path.pos.y-origin.y)<.035){p.applyImpulse({x:step.x*speed,y:hop,z:step.z*speed});if(hop>0&&handcraftedCombat(g))action.allowAirChain=true;}
@@ -97,7 +108,8 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    }
    const anim=aerial?(handcraftedCombat(g)?.airAnimation??'air_strike'):move?.handAnimation??move?.individualAnimation??move?.familyAnimation??move?.specialAnimation??(move?.animation?`action_finisher_${move.animation}`:stage===3?(['spin','ring'].includes(move?.shape??'spin')?'action_spin':move?.shape==='thrust'?'action_lunge':'action_cut_b'):direction==='forward'?'action_lunge':direction==='back'?'action_retreat':direction==='left'?'action_sidestep_left':direction==='right'?'action_sidestep_right':stage===2?'action_cut_b':'action_cut_a');
    try{p.playAnimation(`animation.hakkai.${anim}`,{blendOutTime:.1,stopExpression:'query.any_animation_finished'});}catch{}
-   if(move?.name)try{notice(p,`§b${move.name}`,22);}catch{}
+   if(move?.name)try{notice(p,artSlot?`§d【${ART_SLOT_NAMES[artSlot]}】§b${move.name}`:`§b${move.name}`,22);}catch{}
+   if(artSlot)try{p.dimension.spawnParticle('minecraft:critical_hit_emitter',{x:p.location.x,y:p.location.y+1.2,z:p.location.z});}catch{}
    try{p.playSound('random.orb',{volume:.30,pitch:stage===3?1.5:1.05});}catch{}
    // A quiet cue marks the end of recovery; client timing is still untested.
    system.runTimeout(()=>{
@@ -151,13 +163,13 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
       const hitTick=system.currentTick;let counter=false,scale=1;try{counter=hasCounter(p,hitTick)===true;const k=Number(counterScale(p,hitTick));scale=counter&&k>=1&&k<=3?k:1;}catch{}
       const comboBonus=stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0;
       const damage=base+comboBonus+(pulse>0?(move?.secondPulseBonus??0):0)+(sweet?Math.ceil(base*.25):0)+(behind?move.backBonus:0)+(counter?(6+rank*2)*scale:0)+actionEnchantmentBonus(selected(p),target);
-      try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:'hit'});}catch{}
+      try{beforeHit(p,target,{damage,kind:g.kind,stage,aerial,counter,source:art?'skill':'hit'});}catch{}
       try{if(target.applyDamage(damage,{cause:EntityDamageCause.magic,damagingEntity:p})){
        if(counter)try{consumeCounter(p,hitTick);}catch{}
        try{onHit(p,target,g,damage);}catch(err){report('アクション命中',err);}
        // Award once per third action, only after real hostile damage. A whiff
        // may advance the rhythm, but never creates a skill follow-up.
-       if(stage===3&&handcraftedCombat(g)&&!action.followAwarded&&actions.get(p.id)===action&&!action.cancelled&&eligible(p)&&!state(p).menu&&!state(p).busy&&p.dimension.id===dim&&p.selectedSlotIndex===slot&&selected(p)?.typeId===item.typeId&&dist(origin,p.location)<=3&&dist(p.location,center)<=.5){
+       if(stage===3&&!art&&handcraftedCombat(g)&&!action.followAwarded&&actions.get(p.id)===action&&!action.cancelled&&eligible(p)&&!state(p).menu&&!state(p).busy&&p.dimension.id===dim&&p.selectedSlotIndex===slot&&selected(p)?.typeId===item.typeId&&dist(origin,p.location)<=3&&dist(p.location,center)<=.5){
         action.followAwarded=true;followups.set(p.id,{identity,until:system.currentTick+40});
        }
        try{p.dimension.spawnParticle('hakkai:wind_burst',{...target.location,y:target.location.y+1});}catch{}
@@ -169,6 +181,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
         if(move?.effect)try{const old=target.getEffect(move.effect);if(!old||old.amplifier===0&&old.duration<40)target.addEffect(move.effect,40,{amplifier:0,showParticles:false});}catch{}
         // Air strikes revalidate again after effect callbacks and use the
         // current position for push, not a stale pre-damage direction.
+        if(move?.lift)try{if(!aerial||safeExtra())target.applyKnockback({x:0,z:0},Math.min(1,move.lift));}catch{}
         if(move?.push)try{if(!aerial||safeExtra()){const x=aerial?target.location.x-center.x:dx,z=aerial?target.location.z-center.z:dz,n=Math.hypot(x,z);if(n>=.01)target.applyKnockback({x:x/n*move.push,z:z/n*move.push},.08);}}catch{}
        }
       }}catch(err){report('アクション攻撃',err);}
@@ -182,17 +195,22 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
  // Invalidate a pending hit without erasing recovery: equipment or dimension
  // swapping must not allow a player to bypass a weapon's attack cadence.
  function invalidate(id){const e=actions.get(id);if(e){e.cancelled=true;e.mashed=true;}followups.delete(id);airborne.set(id,true);}
- function clear(id){actions.delete(id);airborne.delete(id);followups.delete(id);}
+ function clear(id){actions.delete(id);airborne.delete(id);followups.delete(id);artReady.delete(id);}
  function followup(p,g,t,consume=false){
   try{const e=followups.get(p.id);if(!e||!eligible(p)||!isActionWeapon(g)||state(p).busy||state(p).menu||e.identity!==`${p.dimension.id}|${p.selectedSlotIndex}|hakkai:${g.id}`||selected(p)?.typeId!==`hakkai:${g.id}`||t>=e.until)return false;if(consume)followups.delete(p.id);return true;}catch{return false;}
  }
  function status(p,t){const e=actions.get(p.id);return e&&t<e.ready?'§e攻撃後の隙':'';}
  function prompt(p,t){
+  const main=comboPrompt(p,t);if(main)return main;
+  try{return controls(p)?artCooldownText(artReady.get(p.id),t):'';}catch{return '';}
+ }
+ function comboPrompt(p,t){
   try{
    if(!controls(p))return '';const s=state(p),g=gear.get(selected(p)?.typeId),e=actions.get(p.id),identity=`${p.dimension.id}|${p.selectedSlotIndex}|hakkai:${g.id}`;
    if(s.busy||s.menu||p.isSwimming||p.isGliding||p.isFlying||p.getComponent('minecraft:riding')||!e||e.identity!==identity||e.cancelled)return '';
    if(t<e.ready&&e.aerial)return '§e空中攻撃：隙が終わるまで待つ';
    if(t<e.ready)return e.mashed?'§7連打で連携終了・隙が終わるまで待つ':e.stage<3?`§e${e.stage}段目：待つ`: '§e3段目：隙が終わるまで待つ';
+   if(e.art?.follow&&!e.mashed&&t<=e.ready+10)return `§a今 攻撃 → 派生「${e.art.follow.name}」`;
    if(e.mashed||e.stage>=3||t>e.ready+10)return '';
    if(!p.isOnGround&&!p.isSneaking&&!e.allowAirChain&&airborne.get(p.id)===false&&p.getVelocity().y<-.08&&s.s>=9)return '§e落下攻撃が優先';
    const stage=e.stage+1,cost=[0,6,8,12][stage],mana=actionManaCost(g,stage),need=`スタミナ${cost}${mana?`・魔力${mana}`:''}`;
@@ -200,6 +218,7 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
    return `§a今 攻撃 → ${stage}段目（${need}）`;
   }catch{return '';}
  }
- function needsHudUpdate(p,t){const e=actions.get(p?.id),f=followups.get(p?.id);return !!(e&&t<=e.ready+12||f&&t<=f.until+2);}
- return {cancelNative,swing,controls,invalidate,clear,status,prompt,followup,needsHudUpdate,tick};
+ function needsHudUpdate(p,t){const e=actions.get(p?.id),f=followups.get(p?.id),r=artReady.get(p?.id);return !!(e&&t<=e.ready+12||f&&t<=f.until+2||r&&Object.values(r).some(at=>at>=t-2));}
+ function artStatus(p){return {...(artReady.get(p?.id)??{})};}
+ return {cancelNative,swing,controls,invalidate,clear,status,prompt,followup,needsHudUpdate,tick,artStatus};
 }

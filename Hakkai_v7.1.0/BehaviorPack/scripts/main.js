@@ -22,7 +22,8 @@ import { setupBowTrail } from './combat_bow_trail.js';
 import { setupWeaponTrace, isTraceWeapon } from './combat_weapon_trace.js';
 import { tomeSpells, tomeCurrent, tomeNext, tomeCrouchTick } from './spell_tome.js';
 import { VILLAGE_GUIDE_CHAPTERS } from './village_guide.js';
-import { setupVillageWar, WAR_REALMS, WAR_FACTIONS } from './village_war.js';
+import { setupVillageWar, WAR_REALMS, WAR_FACTIONS, WAR_TACTICS, warPlan, renownLevel, RENOWN_NAMES, RENOWN_STEPS } from './village_war.js';
+import { setupWarDuelists, DUELIST_TYPE } from './war_duelist.js';
 import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading} from './village_defense_records.js';
 import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from './village_defense_preparation.js';
 import {restoreDefenseBatch} from './village_recovery_batch.js';
@@ -5402,6 +5403,15 @@ function reliefTriageMenu(p,t,near){
  const busy=()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active();
  return openReliefTriage(p,t,{world,read:freshWarTown,near,busy,form,notice,report,openRelief:(p,t)=>openVillageRelief(p,t,{world,read:freshWarTown,save:townSave,near,busy,day:seasonDay,form,notice,report})});
 }
+async function warCommandMenu(p,t,near){
+ let view;try{view=villageWar.commandView(t,p);}catch(err){report('号令',err);}
+ if(!view)return notice(p,'§e鐘から24ブロック以内で、防衛中に使えます');
+ const rows=view.commands.map(c=>[`${c.name}（指揮点${c.cost}）${c.wait?`§7 あと${Math.ceil(c.wait/20)}秒`:''}`]);
+ const pick=await form(p,'§b号令',`指揮点 §e${view.points}§r / 12\n敵を倒すと指揮点が増えます（武人2・侍大将3・将軍6・その他1）。\n\n${view.commands.map(c=>`§e${c.name}§r：${c.detail}`).join('\n')}`,[...rows,['戻る']]);
+ if(!near()||!Number.isInteger(pick)||pick<0||pick>=view.commands.length)return;
+ const result=villageWar.command(t,p,view.commands[pick].id,view.id);
+ notice(p,{done:'§a号令を出しました',cooldown:'§eまだ号令を出せません（待ち時間）',points:'§e指揮点が足りません',none:'§e対象の敵がいません。指揮点は使っていません',waiting:'§e敵が来てから号令を出せます'}[result]??'§e号令を出せません');
+}
 async function townWarMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
  try{if(!villageWar.recover(t)&&!villageWar.status(t))return notice(p,'§e前の戦争を処理しています');}catch(err){report('村の戦争復旧',err);return notice(p,'§e前の戦争を復旧できません');}
@@ -5412,7 +5422,7 @@ async function townWarMenu(p,t){
 前回：${history}　勝利 ${data.warWins??0}回
 村の備蓄 ${data.goods}/200｜防衛準備 ${fort}/3｜救護物資 ${data.warFood??0}/9｜修復候補 ${damage}
 
-§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[['§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り'],['§6復興施設・住人の受入'],['§b戦後の村人救護'],['§b救護物資の持ち寄り'],['§6戦後の復興状況'],['§b戦後救護の事前点検']]);
+§c敵は村人・プレイヤーを攻撃し、村人が死亡・変化する場合があります。敵は近くの建材を直接破壊し、プレイヤーの建築も対象です。保護機能には対応しません。mobGriefing無効時は追加の破壊攻撃を行いません。`,[[active?'§b号令（戦闘中の指揮）':'§c敵軍との戦争を開始'],['§a板材8個で防衛準備'],['§b備蓄6で救護物資を用意'],['§6建材の修復'],['§7戦績'],['§d遠征・自律戦争・自動再建'],['§8閉じる'],['§b防衛に参加・辞退'],['§b自分の防衛記録'],['§c戦況と編成'],['§6防衛の作戦予測'],['§b共同防衛のまとめ準備'],['§6修復候補の内訳'],['§6建材のまとめ修復'],['§6戦後の復興持ち寄り'],['§6復興施設・住人の受入'],['§b戦後の村人救護'],['§b救護物資の持ち寄り'],['§6戦後の復興状況'],['§b戦後救護の事前点検']]);
  if(!near())return;
  if(choice===1){
   if(villageWar.active())return notice(p,'§e戦争中は準備できません');
@@ -5440,9 +5450,12 @@ async function townWarMenu(p,t){
  }
  if(choice===4){
   const h=Array.isArray(data.warHistory)?data.warHistory.slice(-10):[];
-  await form(p,'§7村の戦績',h.length?h.map(x=>`#${x.id} ${x.outcome==='victory'?'勝利':x.outcome==='defeat'?'敗北':'中断'} 難度${x.tier??1} ${WAR_FACTIONS[x.faction]??x.faction??'混成軍'} 第${x.wave}陣 破壊${x.broken} 村人被害${x.losses}`).join('\n'):'戦績はまだありません。',[['戻る']]);return;
+  const renown=Number.isSafeInteger(data.warRenown)?Math.max(0,data.warRenown):0,rank=renownLevel(renown),nextStep=RENOWN_STEPS[rank+1];
+  const head=`名声 ${renown}｜格${rank}「${RENOWN_NAMES[rank]}」${nextStep!==undefined?`（次の格まで${nextStep-renown}）`:'（最高の格）'}\n勝利 ${Number.isSafeInteger(data.warWins)?data.warWins:0}回\n\n`;
+  await form(p,'§7村の戦績',head+(h.length?h.map(x=>`#${x.id} ${x.outcome==='victory'?'勝利':x.outcome==='defeat'?'敗北':'中断'} 難度${x.tier??1} ${WAR_FACTIONS[x.faction]??x.faction??'混成軍'} 第${x.wave}陣 破壊${x.broken} 村人被害${x.losses}${x.tactic&&WAR_TACTICS[x.tactic]?` 作戦${WAR_TACTICS[x.tactic].name}`:''}${x.kills?` 撃破${x.kills}`:''}${x.general?' §6敵将討伐§r':''}`).join('\n'):'戦績はまだありません。'),[['戻る']]);return;
  }
  if(choice===5)return warStrategyMenu(p,t);
+ if(choice===0&&active)return warCommandMenu(p,t,near);
  if(choice===7)return manageDefenseParty(p,t,{war:villageWar,form,notice,report});
  if(choice===8)return showDefenseGallery(p,{form,notice,report,eligible:()=>{try{return near()&&p.typeId==='minecraft:player'&&p.getGameMode()!==GameMode.Spectator&&t.d.isChunkLoaded(t.l);}catch{return false;}}});
  if(choice===9)return showDefenseBrief(p,t,{war:villageWar,form,notice,report});
@@ -5474,8 +5487,12 @@ async function townWarMenu(p,t){
  }
  const tierChoice=await form(p,'§c戦争の難度',`難度2は1勝、難度3は3勝で解放。難度が上がると敵数、隊長の強さ、破壊上限、勝敗の備蓄変動が増えます。現在 ${townRecord(t).warWins??0}勝。`,[['難度1'],['難度2'],['難度3'],['戻る']]);
  if(!near()||![0,1,2].includes(tierChoice))return;
- const options={faction,tier:tierChoice+1},confirmedRecord=world.getDynamicProperty(ns+t.key),maxBreak=12+tierChoice*4;
- const confirm=await form(p,'§4本当に戦争を始めますか？',`§c${WAR_FACTIONS[faction]}（難度${options.tier}）が30秒後に3陣で襲来し、10分以内に撃退できなければ敗北です。村人は実際に死亡・変化します。mobGriefing有効なら敵は木材・石材・柵・壁を最大${maxBreak}ブロック直接破壊します（防衛準備で減少）。プレイヤーの建築も壊れます。チェストや機械は直接対象外ですが、周辺被害は防げません。修復は限定的で、失った村人や品は戻りません。バックアップと全員の了承が必要です。`,[['§4了承して開始'],['§8戻る']]);
+ const tacticIds=Object.keys(WAR_TACTICS);
+ const tacticChoice=await form(p,'§6作戦を選ぶ',`作戦で敵の陣数・報酬・防衛・指揮点が変わります。戦闘中は敵を倒して指揮点を貯め、鐘から号令（一斉射撃・鬨の声・防衛線・援軍・砲撃）を出せます。\n\n${tacticIds.map(id=>`§e${WAR_TACTICS[id].name}§r：${WAR_TACTICS[id].detail}`).join('\n')}`,[...tacticIds.map(id=>[WAR_TACTICS[id].name]),['戻る']]);
+ if(!near()||!Number.isInteger(tacticChoice)||tacticChoice<0||tacticChoice>=tacticIds.length)return;
+ const options={faction,tier:tierChoice+1,tactic:tacticIds[tacticChoice]},confirmedRecord=world.getDynamicProperty(ns+t.key),maxBreak=12+tierChoice*4;
+ let planned;try{planned=warPlan(faction,options.tier,{tactic:options.tactic});}catch{return;}
+ const confirm=await form(p,'§4本当に戦争を始めますか？',`§c${WAR_FACTIONS[faction]}（難度${options.tier}・作戦「${WAR_TACTICS[options.tactic].name}」）が${options.tactic==='ambush'?15:30}秒後に${planned.forces.length}陣・計${planned.forces.flat().length}体で襲来し、${Math.round(planned.deadline/1200)}分以内に撃退できなければ敗北です。${planned.general?'最終陣には敵将が控え、武器を振るう武人や攻城兵も加わります。':''}村人は実際に死亡・変化します。mobGriefing有効なら敵は木材・石材・柵・壁を最大${maxBreak}ブロック直接破壊します（防衛準備で減少）。プレイヤーの建築も壊れます。チェストや機械は直接対象外ですが、周辺被害は防げません。修復は限定的で、失った村人や品は戻りません。バックアップと全員の了承が必要です。`,[['§4了承して開始'],['§8戻る']]);
  if(confirm===0&&near()){if(world.getDynamicProperty(ns+t.key)!==confirmedRecord)return notice(p,'§e村の状況が変わりました。台帳を開き直してください');villageWar.start(t,p,options);}
 }
 async function kingdomNameInput(p,title='国名を入力',label='国名（1〜16文字）',example='例：風見の国'){
@@ -6706,6 +6723,7 @@ function wildlifeTick(p,b,site){
 safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})=>{
  try{guardianMultiplayer.record(e,source,damage,system.currentTick);bossMultiplayer.record(e,source,damage,system.currentTick);}catch(err){report('ボスの参加記録',err);}
  try{if(typeof villageWar!=='undefined')villageWar.onHurt?.({hurtEntity:e,damageSource:source});}catch(err){report('疫禍の攻撃判定',err);}
+ try{if(typeof warDuelists!=='undefined'&&e?.typeId==='hakkai:war_duelist')warDuelists?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('武人の被弾',err);}
  try{wardenBoss?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('管理者の戦況判断',err);}
  try{if(typeof combatPoise!=='undefined')combatPoise?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('体幹',err);}
  if(source.cause===EntityDamageCause.entityAttack&&source.damagingEntity?.typeId==='minecraft:player')try{
@@ -7064,7 +7082,7 @@ function hudLine(p,s,t){
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
  const hidden=Boolean(num(p,'hide_hud'));
  const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
- const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
+ const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden)return extra||undefined;
  if(mode===2){
@@ -7232,6 +7250,7 @@ system.runInterval(()=>{
        if([GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))friendlySupportTick(p,s,t,e=>villagerJob(e,world));
        try{survey(p);}catch{}
      try{mobSystem?.tick(p,t);realmEnders?.tick(p,t);fushiSystem?.tick(p,t);}catch{}
+     try{s.duelWanderAt??=t+1200;if(t>=s.duelWanderAt&&typeof warDuelists!=='undefined'){s.duelWanderAt=t+600;warDuelists?.wander(p,t);}}catch{}
      }
      const hud=hudLine(p,s,t);
      if(hud!==undefined)p.onScreenDisplay.setActionBar(hud);
@@ -7367,6 +7386,9 @@ const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUlti
 const isGuarding=p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
 mobSystem=setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1});
 realmEnders=setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry});
+var warDuelists;try{warDuelists=setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear});}catch(err){report('武人',err);}
+safeSub('world','after','entitySpawn',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
+safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
 fushiSystem=setupFushiSystem({world,system,report,isEvading,tryParry:tryScriptParry});
 wardenArena=setupWardenArena({world,system,num,property,notice,report,loaded,safe,safeNear,point,parsePoint,returnNatural,form,total,space,rush:()=>rushArena});
 rushArena=setupRushArena({world,system,safe,form,notice,report,musicMuted:p=>Boolean(num(p,'mute')),damageEventsAvailable:()=>rushHurtAvailable,cleanupBoss:e=>{if(e.typeId==='hakkai:time_warden')wardenBoss?.onDeath({deadEntity:e});},restoreResources:(p,n)=>{const s=state(p);if(Number.isFinite(s.s))s.s=bounds(s.s+n,0,100);if(Number.isFinite(s.m))s.m=bounds(s.m+n,0,100);},beforeMusic:p=>{wardenBoss?.clearMusic(p.id);const s=state(p);if(s.sound){try{s.sound.stop();}catch{}s.sound=undefined;}s.lastMusic=undefined;s.musicAt=0;}});

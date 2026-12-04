@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {repeatSitePlan,placeRepeatSite,repeatKey,REPEAT_SITE_IDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
+import {repeatSitePlan,placeRepeatSite,repeatKey,factoryRepeatKey,REPEAT_SITE_IDS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_repeat_sites.js';
 import {siteBounds,siteIntersects} from '../Hakkai_v7.1.0/BehaviorPack/scripts/natural_sites.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {BlockVolume} from '@minecraft/server';
@@ -10,7 +10,7 @@ for(const seed of ['731','another','-88'])for(let realm=0;realm<8;realm++){
   const p=repeatSitePlan(places,realm,gx,gz,hash);assert.deepEqual(p,repeatSitePlan(places,realm,gx,gz,hash));if(!p)continue;
   count++;seen.add(p.templateId);const b=siteBounds(p);
   assert.ok(b.x0>gx*256&&b.x1<(gx+1)*256&&b.z0>gz*256&&b.z1<(gz+1)*256,'bounded in cell');
-  assert.equal(p.repeatKey,repeatKey(realm,gx,gz));
+  assert.equal(p.repeatKey,realm&&p.templateId===59?factoryRepeatKey(realm,gx,gz):repeatKey(realm,gx,gz));
   for(const original of places.filter(s=>s.dim===realm))assert.equal(siteIntersects(original,b.x0-32,b.z0-32,b.x1+32,b.z1+32),false);
  }
  assert.ok(count>450,`${seed}/${realm}: ${count}`);

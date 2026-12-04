@@ -29,7 +29,7 @@ for path in (bp/'entities').glob('*.json'):
     assert components.get('minecraft:experience_reward') == policy.experience_reward(name), name
     assert all('minecraft:experience_reward' not in group for group in data.get('component_groups', {}).values()), name
     counts[amount] += 1
-assert counts == {2:20, 5:112, 12:8, 15:1, 50:1, 100:1}, counts
+assert counts == {2:20, 5:112, 6:1, 12:8, 15:1, 50:1, 100:1}, counts
 for name in ['create_realm_endermen.py','create_fushi_content.py','create_warden_content.py']:
     source=(root/'tools'/name).read_text(encoding='utf8')
     assert 'from mob_experience import experience_reward' in source

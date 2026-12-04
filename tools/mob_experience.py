@@ -27,11 +27,19 @@ def xp_for(name):
         return 12
     return {'fushi': 2, 'fushi_chief': 15, 'eclipse_colossus': 50,
             'time_warden': 100, 'village_archer': 2, 'village_mage': 2,
-            'village_watch': 2}.get(name)
+            'village_watch': 2, 'war_duelist': 6}.get(name)
+
+
+# Ranked entities keep one component (no per-group overrides): the base
+# amount is the soldier rank; captains and generals read the rank property.
+RANKED_XP = {'war_duelist': ('hakkai:rank', (6, 18, 60))}
 
 
 def experience_reward(name):
     amount = xp_for(name)
     if amount is None:
         raise ValueError(f'No experience policy for {name}')
+    if name in RANKED_XP:
+        prop, (low, mid, high) = RANKED_XP[name]
+        return {'on_death': f"query.last_hit_by_player ? (query.property('{prop}') >= 2 ? {high} : (query.property('{prop}') >= 1 ? {mid} : {low})) : 0"}
     return {'on_death': f'query.last_hit_by_player ? {amount} : 0'}

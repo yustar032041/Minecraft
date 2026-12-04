@@ -33,7 +33,7 @@ test('all factions and tiers mirror the real war plan and bounded existing defen
 });
 test('planning shows safe bounded estimates, never starts battles or changes state',async()=>{
  const f=fixture({goods:50,warFort:2,warFood:3,warWins:0});f.answers([2,1,0]);const before=JSON.stringify(f.town.data);await showDefensePlanning(f.p,f.town,f.ctx);
- assert.equal(f.forms.length,3);const text=f.forms[2].body;assert.match(text,/亡者軍｜難度2/);assert.match(text,/未解放/);assert.match(text,/第1陣 5体/);assert.match(text,/最大12ブロック/);assert.match(text,/保証しません/);assert.equal(JSON.stringify(f.town.data),before);assert.equal(f.amount(),64);assert.equal(f.props.size,0);
+ assert.equal(f.forms.length,3);const text=f.forms[2].body;assert.match(text,/亡者軍｜難度2/);assert.match(text,/未解放/);assert.match(text,/第1陣 6体/);assert.match(text,/最大12ブロック/);assert.match(text,/保証しません/);assert.equal(JSON.stringify(f.town.data),before);assert.equal(f.amount(),64);assert.equal(f.props.size,0);
  const g=fixture();g.answers([3,1,0]);await showDefensePlanning(g.p,g.town,g.ctx);assert.match(g.forms[2].body,/この難度の疫禍設定はありません/);
 });
 test('planning rejects changed records, movement, identity and invalid menu choices',async()=>{

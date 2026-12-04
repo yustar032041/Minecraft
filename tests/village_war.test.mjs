@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,PANDEMIC_ENEMY_TYPES,CREW_TAG,CREW_ABOARD,CREW_TOTAL,CREW_INTERVAL} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
+import {setupVillageWar,WAR_TAG,WAR_BREAKABLE,warPlan,WAR_REALMS,WAR_FACTIONS,WAR_TACTICS,PANDEMIC_ENEMY_TYPES,CREW_TAG,CREW_ABOARD,CREW_TOTAL,CREW_INTERVAL} from '../Hakkai_v7.1.0/BehaviorPack/scripts/village_war.js';
 import {Difficulty,GameMode} from '@minecraft/server';
 
 function fixture(id='minecraft:overworld'){
@@ -30,7 +30,7 @@ test('starts in both overworld and each realm, requires a village, safe mode and
 test('three bounded waves finish only after actual deaths and save the shared rewards',()=>{
  const f=fixture();f.war.start(f.town,f.p);let maximum=0;
  for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);const active=f.enemies.filter(e=>e.isValid);maximum=Math.max(maximum,active.length);for(const e of active){f.war.onDeath({deadEntity:e});e.isValid=false;}}
- assert.equal(f.war.active(),false);assert.equal(f.enemies.length,15);assert.ok(maximum<=5);assert.equal(f.read().warLast.outcome,'victory');assert.equal(f.read().warWins,1);assert.equal(f.read().goods,65);assert.equal(f.read().warBattle,undefined);
+ assert.equal(f.war.active(),false);assert.equal(f.enemies.filter(e=>e.tags.has(WAR_TAG)).length,warPlan('mixed',1).forces.flat().length);assert.ok(maximum<=7);assert.equal(f.read().warLast.outcome,'victory');assert.equal(f.read().warWins,1);assert.equal(f.read().goods,65);assert.equal(f.read().warBattle,undefined);
 });
 test('vanished enemies interrupt rather than granting victory',()=>{
  const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.enemies[0].isValid=false;f.tick(610);f.tick(620);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
@@ -76,8 +76,8 @@ test('battle menu requires explicit confirmation and rechecks proximity after fo
  const code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));assert.ok(code.includes('了承して開始'));
  for(const mode of ['confirm','reject','left','stale']){
   const calls=[],town={d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:0,z:0}},p={isValid:true,dimension:town.d,location:{x:0,y:0,z:0}};
-  let forms=0,record='old';const ctx={WAR_FACTIONS,WAR_REALMS,world:{getDynamicProperty:()=>record},villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0,start:()=>calls.push('start')},townRecord:()=>({goods:10}),notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>true,
-   form:async(_p,_title,body)=>{forms++;if(forms===1){assert.match(body,/プレイヤーの建築/);return 0;}if(forms<4)return 0;if(mode==='left')p.location.x=50;if(mode==='stale')record='updated';return mode==='reject'?1:0;}};
+  let forms=0,record='old';const ctx={WAR_FACTIONS,WAR_REALMS,WAR_TACTICS,warPlan,world:{getDynamicProperty:()=>record},villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0,start:()=>calls.push('start')},townRecord:()=>({goods:10}),notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>true,
+   form:async(_p,_title,body)=>{forms++;if(forms===1){assert.match(body,/プレイヤーの建築/);return 0;}if(forms<5)return 0;if(mode==='left')p.location.x=50;if(mode==='stale')record='updated';return mode==='reject'?1:0;}};
   vm.createContext(ctx);vm.runInContext(code,ctx);await ctx.townWarMenu(p,town);assert.deepEqual(calls,mode==='confirm'?['start']:[],mode);
  }
 });
@@ -87,7 +87,7 @@ test('a block write that mutates then throws interrupts without further destruct
  f.tick(610);f.tick(650);assert.equal(b.typeId,'minecraft:air');f.tick(660);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().warLast.broken,1);
 });
 test('time limit resolves a battle with stuck enemies as defeat',()=>{
- const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.tick(12600);f.tick(12610);assert.equal(f.read().warLast.outcome,'defeat');assert.equal(f.enemies[0].isValid,false);
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.tick(13200);f.tick(13210);assert.equal(f.read().warLast.outcome,'defeat');assert.equal(f.enemies[0].isValid,false);
 });
 
 function container(type,count){
@@ -96,11 +96,12 @@ function container(type,count){
 }
 function battleToEnd(f){for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}}
 test('enemy factions and tiers have bounded, differentiated forces and locked progression',()=>{
- assert.deepEqual(warPlan('raiders',3).forces.map(x=>x.length),[6,7,8]);assert.ok(warPlan('undead',2).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)));
+ assert.deepEqual(warPlan('raiders',3).forces.map(x=>x.length),[8,10,12,13,13]);assert.ok(warPlan('undead',2).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)||/^duelist:[0-4]:[0-2](:siege)?$/.test(x)));
+ assert.equal(warPlan('raiders',3,{tactic:'allout'}).forces.length,6);assert.equal(warPlan('raiders',3).forces.at(-1).at(-1),'duelist:1:2','general closes the final wave');assert.throws(()=>warPlan('mixed',1,{tactic:'bad'}));
  assert.throws(()=>warPlan('invalid',1));assert.throws(()=>warPlan('mixed',4));
  const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),false);f.town.data.warWins=1;
  assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),true);battleToEnd(f);
- assert.equal(f.enemies.length,18);assert.ok(f.enemies.every(e=>['minecraft:pillager','minecraft:vindicator'].includes(e.typeId)));assert.equal(f.read().goods,75);assert.equal(f.read().warHistory[0].tier,2);
+ const tagged=f.enemies.filter(e=>e.tags.has(WAR_TAG));assert.equal(tagged.length,warPlan('raiders',2).forces.flat().length);assert.ok(tagged.every(e=>['minecraft:pillager','minecraft:vindicator','hakkai:war_duelist'].includes(e.typeId)));assert.equal(f.read().goods,50+warPlan('raiders',2).reward);assert.equal(f.read().warHistory[0].tier,2);
  assert.ok(f.messages.some(m=>m.includes('隊長')));
 });
 test('supplies are consumed once per wave and attempt villager regeneration',()=>{
@@ -142,11 +143,11 @@ test('repair selection cannot apply to an altered record',()=>{
 
 test('all eight realm armies use distinct native creatures in both overworld and addon villages',()=>{
  for(let r=0;r<8;r++)for(const dimension of ['minecraft:overworld',`hakkai:realm_${(r+3)%8}`]){
-  const plan=warPlan(`realm_${r}`,3);assert.deepEqual(plan.forces.map(x=>x.length),[6,7,8]);
-  assert.ok(plan.forces.flat().every(id=>new RegExp(`^hakkai:foe_${r}_[0-2]$`).test(id)));assert.equal(plan.forces[2].at(-1),`hakkai:foe_${r}_2`);
+  const plan=warPlan(`realm_${r}`,3);assert.deepEqual(plan.forces.map(x=>x.length),[8,10,12,13,13]);
+  assert.ok(plan.forces.flat().every(id=>new RegExp(`^hakkai:foe_${r}_[0-2]$`).test(id)||/^duelist:/.test(id)));assert.equal(plan.forces.at(-1).at(-2),`hakkai:foe_${r}_2`);assert.match(plan.forces.at(-1).at(-1),/^duelist:[0-4]:2$/);
   const f=fixture(dimension);f.town.data.warWins=3;assert.equal(f.war.start(f.town,f.p,{faction:`realm_${r}`,tier:3}),true);
   let max=0;for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);const alive=f.enemies.filter(e=>e.isValid);max=Math.max(max,alive.length);for(const e of alive){f.war.onDeath({deadEntity:e});e.isValid=false;}}
-  assert.equal(f.enemies.length,21);assert.ok(max<=5);assert.ok(f.enemies.every(e=>e.events?.includes('hakkai:village_war')));assert.equal(f.read().warLast.faction,`realm_${r}`);assert.equal(f.read().warHistory[0].outcome,'victory');assert.ok(f.messages.some(x=>x.includes(WAR_REALMS[r].name)));
+  const tagged=f.enemies.filter(e=>e.tags.has(WAR_TAG));assert.equal(tagged.length,plan.forces.flat().length);assert.ok(max<=11);assert.ok(tagged.filter(e=>e.typeId!=='hakkai:war_duelist').every(e=>e.events?.includes('hakkai:village_war')));assert.ok(tagged.some(e=>e.events?.includes('hakkai:become_general')));assert.equal(f.read().warLast.faction,`realm_${r}`);assert.equal(f.read().warHistory[0].outcome,'victory');assert.ok(f.messages.some(x=>x.includes(WAR_REALMS[r].name)));
  }
 });
 test('only war-mode realm mobs receive the villager target event; wild AI stays player-only',()=>{
@@ -171,8 +172,8 @@ test('realm selection confirms selected faction and prevents start on stale or c
  const vm=(await import('node:vm')).default,src=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
  for(let r=0;r<8;r++)for(const mode of ['confirm','stale','cancel','leave']){
   const calls=[],town={key:'one',d:{id:'minecraft:overworld',getBlock:()=>({typeId:'minecraft:bell'})},l:{x:0,y:0,z:0}},p={isValid:true,dimension:town.d,location:{x:0,y:0,z:0}};let forms=0,record='old';
-  const ctx={WAR_FACTIONS,WAR_REALMS,world:{getDynamicProperty:()=>record},villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0,start:(_t,_p,o)=>calls.push(o)},townRecord:()=>({goods:10}),notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>true,
-   form:async(_p,_title,body)=>{forms++;if(forms===1)return 0;if(forms===2)return 3;if(forms===3)return r;if(forms===4)return 0;assert.match(body,new RegExp(WAR_REALMS[r].name));if(mode==='stale')record='new';if(mode==='leave')p.location.x=50;return mode==='cancel'?1:0;}};
+  const ctx={WAR_FACTIONS,WAR_REALMS,WAR_TACTICS,warPlan,world:{getDynamicProperty:()=>record},villageWar:{recover:()=>true,status:()=>undefined,active:()=>false,damageCount:()=>0,start:(_t,_p,o)=>calls.push(o)},townRecord:()=>({goods:10}),notice:()=>{},report:()=>{},ns:'hakkai:',dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),refreshTown:()=>true,townTrade:()=>true,
+   form:async(_p,_title,body)=>{forms++;if(forms===1)return 0;if(forms===2)return 3;if(forms===3)return r;if(forms===4||forms===5)return 0;assert.match(body,new RegExp(WAR_REALMS[r].name));if(mode==='stale')record='new';if(mode==='leave')p.location.x=50;return mode==='cancel'?1:0;}};
   vm.createContext(ctx);vm.runInContext(code,ctx);await ctx.townWarMenu(p,town);
   assert.equal(calls.length,mode==='confirm'?1:0);if(calls.length){assert.equal(calls[0].faction,`realm_${r}`);assert.equal(calls[0].tier,1);}
  }
@@ -184,7 +185,7 @@ async function defenseKey(){return (await import('../Hakkai_v7.1.0/BehaviorPack/
 test('undead raids mix the new exclusive soldiers with vanilla and never apply pandemic poison or buffs',()=>{
  const f=fixture();f.world.gameRules.mobGriefing=false;assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);let poison=0;f.p.getEffect=()=>undefined;f.p.addEffect=()=>poison++;
  for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onHurt({hurtEntity:f.p,damageSource:{cause:'entityAttack',damagingEntity:e}});f.war.onDeath({deadEntity:e});e.isValid=false;}}
- assert.equal(f.read().warLast.outcome,'victory');assert.deepEqual(new Set(f.enemies.map(e=>e.typeId)),new Set(['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES]));assert.equal(f.enemies.at(-1).typeId,PANDEMIC_ENEMY_TYPES[2]);assert.equal(poison,0);
+ const tagged=f.enemies.filter(e=>e.tags.has(WAR_TAG));assert.equal(f.read().warLast.outcome,'victory');assert.deepEqual(new Set(tagged.map(e=>e.typeId)),new Set(['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES,'hakkai:war_duelist']));assert.equal(tagged.at(-2).typeId,PANDEMIC_ENEMY_TYPES[2]);assert.equal(tagged.at(-1).typeId,'hakkai:war_duelist');assert.equal(poison,0);
 });
 test('voluntary defense has eight slots, proximity and identity checks, and clears on death or leave',()=>{
  const f=fixture();assert.equal(f.war.start(f.town,f.p),true);const id=f.war.partyView(f.town,f.p).id;assert.equal(f.war.changeParty(f.town,f.p,true,id),'joined');assert.equal(f.war.changeParty(f.town,f.p,true,id),'already');
@@ -212,7 +213,7 @@ test('party controls reject stale records and combat state without rewriting the
 });
 
 test('live battle briefing reports bounded initial waves, damage and participation without edits',()=>{
- const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);const props=new Map(f.properties),text=f.war.battleBrief(f.town,f.p,view.id);assert.match(text,/亡者軍｜難度1/);assert.match(text,/襲撃警告中/);assert.match(text,/ゾンビ/);assert.match(text,/ハスク/);assert.match(text,/苔鎧兵/);assert.match(text,/灰歩き/);assert.match(text,/災冠隊長/);assert.match(text,/参加1\/8/);assert.match(text,/生存や全敵の位置・安全を保証しません/);assert.deepEqual(f.properties,props);assert.equal(f.war.battleBrief(f.town,f.p,view.id+1),undefined);f.tick(600);assert.match(f.war.battleBrief(f.town,f.p,view.id),/第1陣｜未出現3・追跡中1/);
+ const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'undead',tier:1}),true);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);const props=new Map(f.properties),text=f.war.battleBrief(f.town,f.p,view.id);assert.match(text,/亡者軍｜難度1/);assert.match(text,/襲撃警告中/);assert.match(text,/ゾンビ/);assert.match(text,/ハスク/);assert.match(text,/苔鎧兵/);assert.match(text,/灰歩き/);assert.match(text,/災冠隊長/);assert.match(text,/参加1\/8/);assert.match(text,/生存や全敵の位置・安全を保証しません/);assert.deepEqual(f.properties,props);assert.equal(f.war.battleBrief(f.town,f.p,view.id+1),undefined);f.tick(600);assert.match(f.war.battleBrief(f.town,f.p,view.id),/第1陣｜未出現4・追跡中1/);
 });
 
 test('interrupted and recovered wars never issue voluntary personal records',async()=>{
@@ -360,4 +361,42 @@ test('the kingdom defence policy adds one fort level during the battle without b
  for(let i=0;i<7;i++){const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t);f.tick(t+40);assert.equal(b.typeId,i<6?'minecraft:air':'minecraft:oak_planks',`breach ${i}`);t+=160;}
  f.v.isValid=false;f.tick(t);f.tick(t+10);assert.equal(f.read().warLast.broken,6,'same as fort 3');assert.equal(f.read().warFort,1);assert.equal(f.read().goods,39);
  const g=fixture();g.war=setupVillageWar({...g.args,fortBonus:()=>{throw Error('broken')}});assert.equal(g.war.start(g.town,g.p),true,'a failing bonus never blocks the war');
+});
+
+test('tactics change waves, warning time, defenses and rewards',()=>{
+ assert.equal(warPlan('mixed',2,{tactic:'allout'}).forces.length,warPlan('mixed',2).forces.length+1);
+ assert.ok(warPlan('mixed',2,{tactic:'allout'}).reward>warPlan('mixed',2).reward);assert.ok(warPlan('mixed',2,{tactic:'fortify'}).reward<warPlan('mixed',2).reward);
+ const f=fixture();assert.equal(f.war.start(f.town,f.p,{tactic:'ambush'}),true);f.tick(299);assert.equal(f.enemies.length,0);f.tick(300);assert.equal(f.enemies.length,1);
+ assert.ok(f.messages.some(m=>m.includes('作戦「奇襲」')&&m.includes('15秒後')));
+});
+test('kills earn command points; commands spend them, respect cooldowns and need targets',()=>{
+ const f=fixture();f.war.start(f.town,f.p);const id=f.war.partyView(f.town,f.p).id;
+ assert.equal(f.war.command(f.town,f.p,'volley',id),'waiting');
+ f.tick(600);const e=f.enemies[0];let damaged=0;e.applyDamage=(n,o)=>{damaged=n;assert.equal(o.damagingEntity,f.p);return true;};
+ assert.equal(f.war.commandView(f.town,f.p).points,2);
+ assert.equal(f.war.command(f.town,f.p,'volley',id),'done');assert.equal(damaged,8);assert.equal(f.war.commandView(f.town,f.p).points,0);
+ assert.equal(f.war.command(f.town,f.p,'volley',id),'cooldown');assert.equal(f.war.command(f.town,f.p,'rally',id),'points');
+ f.war.onDeath({deadEntity:e});e.isValid=false;assert.equal(f.war.commandView(f.town,f.p).points,1);
+ assert.equal(f.war.command(f.town,f.p,'bogus',id),'invalid');assert.equal(f.war.command(f.town,f.p,'rally',id+1),'invalid');
+ assert.match(f.war.status(f.town),/指揮点1/);
+});
+
+test('the war HUD shows wave, foes and command points only to nearby players',()=>{
+ const f=fixture();assert.equal(f.war.hud(f.p),'');f.war.start(f.town,f.p);
+ assert.match(f.war.hud(f.p),/敵軍接近/);
+ f.tick(600);assert.match(f.war.hud(f.p),/第1\/3陣 残\d+.*指揮点2.*号令可/);
+ const far={...f.p,isValid:true,dimension:f.p.dimension,location:{x:f.town.l.x+200,y:f.town.l.y,z:f.town.l.z}};assert.equal(f.war.hud(far),'');
+});
+test('the enemy general appears last, its fall breaks morale, and victory grows the village',()=>{
+ const f=fixture();f.town.data.warWins=1;f.town.data.warRenown=2;const items=[];f.dim.spawnItem=(stack,at)=>items.push(stack.typeId+':'+stack.amount);
+ assert.equal(f.war.start(f.town,f.p,{faction:'mixed',tier:2}),true);let morale=0;
+ for(let t=10;t<30000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid&&e.tags.has(WAR_TAG))){if(e.typeId==='hakkai:war_duelist'&&e.events?.includes('hakkai:become_general')){e.getProperty=()=>2;for(const x of f.enemies.filter(x=>x.isValid&&x!==e))x.addEffect=(n)=>{if(n==='weakness')morale++;};}f.war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(f.read().warLast.outcome,'victory');assert.equal(f.read().warLast.general,true);assert.ok(f.messages.some(m=>m.includes('敵将を討ち取った')));
+ assert.equal(f.read().warRenown,5);assert.ok(f.messages.some(m=>m.includes('村の名声が上がった')));
+ assert.ok(f.enemies.some(e=>e.typeId==='minecraft:villager_v2'),'newcomers move in');assert.ok(items.some(x=>x.startsWith('minecraft:golden_apple')));assert.ok(items.some(x=>x.startsWith('minecraft:emerald')));
+});
+test('siege units break walls faster than ordinary soldiers',()=>{
+ const f=fixture();f.town.data.warWins=1;f.war.start(f.town,f.p,{tier:2});
+ for(let t=600;t<3000;t+=10){f.tick(t);const siege=f.enemies.find(e=>e.isValid&&e.nameTag?.includes('攻城兵'));if(siege){for(const e of f.enemies)if(e!==siege&&e.isValid){f.war.onDeath({deadEntity:e});e.isValid=false;}siege.location={x:0,y:80,z:1};const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t+10);assert.ok(f.messages.some(m=>m.includes('1秒後')));f.tick(t+30);assert.equal(b.typeId,'minecraft:air');return;}for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.fail('no siege unit appeared');
 });

@@ -2,7 +2,7 @@
 
 生成：`node --experimental-default-type=module tools/audit_mob_combat.mjs`（`--check`で再照合）。JSON、プロフィール、既知のスクリプト分類とクライアントの**別名の存在**を列挙したものです。攻撃可能・発生条件・警告と実ダメージの一致、アニメーションが動くこと、ビジュアル品質や端末・マルチ負荷を証明しません。別名なしも演出なしとは限らず、属性の動的参照・別アニメ・パーティクルや内部挙動は個別確認が必要です。バニラMOB・乗り物3種・支援ロボット1種・描画専用1種・管理者の非生物8剣は除外。8剣は専用検査を参照。
 
-対象 158 種。定義内に近接AI 136 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
+対象 159 種。定義内に近接AI 137 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
 
 - 敵対104種の固有技に構えと系統別の粒子を追加。敵96種の補助関節または胴・頭の仮動作と八界王3系統の専用動作も追加し、見回り2種の近接命中に粒子を追加。近接、波動、移動弾はそれぞれ別の命中検査を使う。実機の見え方は未確認。
 - 八界王の大きな予告輪は半径ごと16〜48点にし、途中で生成に失敗した攻撃は中止。点線の見え方や粒子負荷は実機未確認。
@@ -149,6 +149,7 @@
 | hakkai:village_archer | 風記の弓兵 | 遠隔 | バニラ矢・衝突後演出（mob_attack_visuals） | patrol_shot |
 | hakkai:village_mage | 風記の魔法使い | 近接 | 見回り魔法（main） | patrol_strike、patrol_cast |
 | hakkai:village_watch | 風記の見張り | 近接 | 接触後演出（mob_attack_visuals） | patrol_strike |
+| hakkai:war_duelist | 武人 | 近接 | 武人の型・構え／中断／弾き／体幹／防御／足さばき（war_duelist） | 該当別名なし |
 | hakkai:wild_0_0 | 花角のシカ | 定義なし | 受動：逃走行動 shy・型0（mob_system） | creature_windup、creature_strike |
 | hakkai:wild_0_1 | 風鳴きキツネ | 近接 | 中立：支援行動 defend・型0（mob_system） | creature_windup、creature_strike、native_contact |
 | hakkai:wild_0_2 | 草原の茨獣 | 近接 | 敵対：固有技 thorns・型0（mob_system） | creature_windup、creature_strike、talent_windup、talent_strike、native_contact |

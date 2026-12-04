@@ -1,4 +1,5 @@
-import {Difficulty,GameMode,EntityDamageCause} from '@minecraft/server';
+import {Difficulty,GameMode,EntityDamageCause,ItemStack} from '@minecraft/server';
+import {spawnDuelist,DUELIST_ALLY_TAG,DUELIST_ARMS} from './war_duelist.js';
 import {depositToVillage} from './village_life.js';
 import {DEFENSE_PERSONAL_KEY,DEFENSE_PARTY_MAX,defenseBit,readDefensePersonal} from './village_defense_records.js';
 
@@ -19,19 +20,59 @@ export const WAR_REALMS=Object.freeze([
  Object.freeze({id:'realm_6',name:'空の軍勢'}),Object.freeze({id:'realm_7',name:'時の軍勢'})
 ]);
 export const WAR_FACTIONS=Object.freeze({mixed:'混成軍',raiders:'略奪軍',undead:'亡者軍',pandemic:'疫禍の亡者軍',...Object.fromEntries(WAR_REALMS.map(x=>[x.id,x.name]))});
-export function warPlan(faction='mixed',tier=1){
- if(!Object.hasOwn(WAR_FACTIONS,faction)||!Number.isInteger(tier)||tier<1||tier>3)throw Error('invalid war plan');
+// 作戦：開始前に選ぶ。報酬倍率・敵の陣数・防衛・指揮点が変わる。
+export const WAR_TACTICS=Object.freeze({
+ standard:Object.freeze({name:'迎撃',detail:'標準の防衛。指揮点2から開始。',reward:1}),
+ fortify:Object.freeze({name:'籠城',detail:'防衛準備+1（破壊上限が減る）。報酬は8割。',reward:.8}),
+ ambush:Object.freeze({name:'奇襲',detail:'警告は15秒。第一陣は鈍足・弱体化で現れる。報酬1.1倍。',reward:1.1}),
+ allout:Object.freeze({name:'総力戦',detail:'敵が1陣増える。指揮点+3。報酬1.5倍。',reward:1.5})
+});
+// 号令：戦闘中に指揮点を使う（敵を倒すと1、侍大将3、将軍6、武人2）。
+export const WAR_COMMANDS=Object.freeze([
+ Object.freeze({id:'volley',name:'一斉射撃',cost:2,cooldown:400,detail:'鐘から28ブロック以内の敵最大8体に矢の雨。'}),
+ Object.freeze({id:'rally',name:'鬨の声',cost:2,cooldown:600,detail:'防衛中のプレイヤーに攻撃力・移動速度上昇（20秒）、村人に再生。'}),
+ Object.freeze({id:'ward',name:'防衛線',cost:2,cooldown:600,detail:'鐘から12ブロック以内の敵を押し返し、鈍足と弱体化（10秒）。'}),
+ Object.freeze({id:'reinforce',name:'援軍',cost:3,cooldown:900,detail:'村の見張り2人が鐘の近くに駆けつける。'}),
+ Object.freeze({id:'artillery',name:'砲撃',cost:4,cooldown:1200,detail:'最も手強い敵（敵将・侍大将を優先）へ大砲の援護射撃。'})
+]);
+// 村の名声（戦勝で加算）と格。
+export const RENOWN_STEPS=Object.freeze([0,3,8,15,25,40]);
+export const RENOWN_NAMES=Object.freeze(['無名の村','守りの村','武勇の村','堅城の村','英雄の里','天下の砦']);
+export function renownLevel(n){const v=Number.isSafeInteger(n)?n:0;let l=0;for(let i=0;i<RENOWN_STEPS.length;i++)if(v>=RENOWN_STEPS[i])l=i;return l;}
+// 武人の札：'duelist:<武器0-4>:<階級0-2>[:siege]'。
+export const duelistToken=(arms,rank,siege=false)=>`duelist:${((arms%5)+5)%5}:${rank}${siege?':siege':''}`;
+export function parseDuelistToken(type){
+ const m=/^duelist:([0-4]):([0-2])(:siege)?$/.exec(String(type));
+ return m?{arms:Number(m[1]),rank:Number(m[2]),siege:!!m[3]}:undefined;
+}
+export function duelistName(type){const x=parseDuelistToken(type);return x?`${x.siege?'攻城兵':['武人','侍大将','将軍'][x.rank]}（${DUELIST_ARMS[x.arms]}）`:undefined;}
+export function warPlan(faction='mixed',tier=1,{tactic='standard'}={}){
+ if(!Object.hasOwn(WAR_FACTIONS,faction)||!Number.isInteger(tier)||tier<1||tier>3||!Object.hasOwn(WAR_TACTICS,tactic))throw Error('invalid war plan');
  const pools={mixed:['minecraft:zombie','minecraft:pillager','minecraft:vindicator'],raiders:['minecraft:pillager','minecraft:vindicator'],undead:['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES.slice(0,2)],pandemic:PANDEMIC_ENEMY_TYPES.slice(0,2)};
  const realm=/^realm_([0-7])$/.exec(faction);
  if(realm)pools[faction]=[0,1,2].map(i=>`hakkai:foe_${realm[1]}_${i}`);
- const forces=FORCES.map((original,w)=>{
+ // 疫禍の亡者軍は物語用の特殊編成のまま（武人なし・3陣）。
+ const general=faction!=='pandemic',waves=general?2+tier+(tactic==='allout'?1:0):3;
+ const seed=realm?Number(realm[1]):Object.keys(WAR_FACTIONS).indexOf(faction);
+ const forces=Array.from({length:waves},(_,w)=>{
+  const original=FORCES[Math.min(w,2)],last=w===waves-1;
   const row=faction==='mixed'?original.slice():original.map((_,i)=>pools[faction][(i+w)%pools[faction].length]);
   for(let i=1;i<tier;i++)row.push(pools[faction][(i+w)%pools[faction].length]);
-  // The last soldier of the last wave is the named captain.
-  if(w===2)row[row.length-1]=realm?pools[faction][2]:['undead','pandemic'].includes(faction)?PANDEMIC_ENEMY_TYPES[2]:'minecraft:vindicator';
+  // The last native soldier of the last wave is the named captain.
+  if(last)row[row.length-1]=realm?pools[faction][2]:['undead','pandemic'].includes(faction)?PANDEMIC_ENEMY_TYPES[2]:'minecraft:vindicator';
+  if(general){
+   const soldiers=w===0?(tier>=3?2:1):w<3?2:3,mid=[];
+   for(let i=0;i<soldiers;i++)mid.push(duelistToken(seed+w+i,0));
+   if(tier>=2&&w>=1)mid.push(duelistToken(3,0,true)); // 攻城兵（大槌）
+   if(w>=2&&!last)mid.push(duelistToken(seed+w,1));   // 侍大将
+   row.splice(last?row.length-1:row.length,0,...mid);
+   // 最終陣の最後は敵将（難度1は侍大将、難度2以上は将軍）。
+   if(last)row.push(duelistToken(seed,tier>=2?2:1));
+  }
   return row;
  });
- return {faction,tier,name:WAR_FACTIONS[faction],forces,reward:15+(tier-1)*10,loss:20+(tier-1)*8,breakBudget:12+(tier-1)*4};
+ const t=WAR_TACTICS[tactic],base=15+(tier-1)*10+(waves-3)*5;
+ return {faction,tier,tactic,name:WAR_FACTIONS[faction],forces,general,reward:Math.round(base*t.reward),loss:20+(tier-1)*8,breakBudget:12+(tier-1)*4,maxAlive:general?5+tier*2:5,deadline:general?6000+waves*2400:12600,command:tactic==='allout'?5:2};
 }
 
 export const WAR_BREAKABLE=new Set(['minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:dark_oak_planks','minecraft:acacia_planks','minecraft:jungle_planks','minecraft:mangrove_planks','minecraft:cherry_planks','minecraft:bamboo_planks','minecraft:cobblestone','minecraft:stone_bricks','minecraft:oak_fence','minecraft:spruce_fence','minecraft:birch_fence','minecraft:dark_oak_fence','minecraft:acacia_fence','minecraft:jungle_fence','minecraft:mangrove_fence','minecraft:cherry_fence','minecraft:cobblestone_wall','minecraft:stone_brick_wall']);
@@ -85,15 +126,15 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    if(!p.isValid||p.dimension.id!==t.d.id||distance(p.location,t.l)>=24||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))return false;
    if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){notice(p,'§eピースフルまたはモブのスポーン無効では開始できません');return false;}
    if(!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId)||!citizens(t).length){notice(p,'§e村人と読み込み済みの鐘が必要です');return false;}
-   recover(t);const old=record(t),plan=warPlan(options.faction??'mixed',options.tier??1);
+   recover(t);const old=record(t),plan=warPlan(options.faction??'mixed',options.tier??1,{tactic:options.tactic??'standard'});
    if((old.warWins??0)<(plan.tier===3?3:plan.tier===2?1:0)){notice(p,'§e勝利を重ねると次の難度が解放されます');return false;}
    const previous=world.getDynamicProperty(SERIAL),serial=previous===undefined?0:previous;
    if(!Number.isSafeInteger(serial)||serial<0||serial>=Number.MAX_SAFE_INTEGER)throw Error('invalid battle serial');
    const baseDamage=readDamage(old,t).length;
    const id=serial+1;world.setDynamicProperty(SERIAL,id);
-   save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier}});
-   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit((Number.isSafeInteger(old.warFort)?old.warFort:0)+(()=>{try{const n=fortBonus(t);return Number.isSafeInteger(n)?n:0;}catch{return 0;}})()),next:system.currentTick+600,deadline:system.currentTick+12600,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
-   tell(t,`§c${plan.name}（難度${plan.tier}）接近！ 30秒後に襲撃。村人や建物が実際に危険です。防衛の任意参加は鐘の村戦争画面から。`);return true;
+   save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier,tactic:plan.tactic}});
+   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit((Number.isSafeInteger(old.warFort)?old.warFort:0)+(()=>{try{const n=fortBonus(t);return Number.isSafeInteger(n)?n:0;}catch{return 0;}})())+(plan.tactic==='fortify'?1:0),next:system.currentTick+(plan.tactic==='ambush'?300:600),deadline:system.currentTick+plan.deadline,command:plan.command,commandReady:{},guards:new Map(),siege:new Set(),generalId:undefined,generalSlain:false,kills:0,commandHinted:false,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
+   tell(t,`§c${plan.name}（難度${plan.tier}・作戦「${WAR_TACTICS[plan.tactic].name}」）接近！ ${plan.tactic==='ambush'?15:30}秒後に襲撃・全${plan.forces.length}陣。村人や建物が実際に危険です。防衛の任意参加と号令は鐘の村戦争画面から。`);return true;
   }catch(e){report('村の戦争開始',e);notice(p,'§e戦争を開始できません。村の記録を確認してください');return false;}
  }
  function partyContext(t,p){try{
@@ -107,7 +148,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  function battleBrief(t,p,expectedId){
   const b=partyContext(t,p);if(!b||b.id!==expectedId)return;
   const names={'minecraft:zombie':'ゾンビ','minecraft:husk':'ハスク','minecraft:pillager':'略奪者','minecraft:vindicator':'ヴィンディケーター','hakkai:plague_revenant':'苔鎧兵','hakkai:ash_stalker':'灰歩き','hakkai:blight_captain':'災冠隊長'};
-  const describe=list=>{const groups=new Map();for(const id of list)groups.set(id,(groups.get(id)??0)+1);return [...groups].map(([id,n])=>`${names[id]??id}×${n}`).join('、');};
+  const describe=list=>{const groups=new Map();for(const id of list)groups.set(id,(groups.get(id)??0)+1);return [...groups].map(([id,n])=>`${names[id]??duelistName(id)??id}×${n}`).join('、');};
   const phase=b.phase==='warning'?`襲撃警告中：残り約${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}陣｜未出現${b.pending.length}・追跡中${b.enemies.size}`;
   const waves=b.plan.forces.map((row,i)=>`第${i+1}陣：${describe(row)}`).join('\n');
   const body=`${b.plan.name}｜難度${b.plan.tier}\n${phase}\n参加${b.participants.size}/${DEFENSE_PARTY_MAX}人｜破壊${b.destroyed}｜敵の攻撃による村人被害${b.losses}\n\n【当初の編成予定】\n${waves}\n\n追跡数と予定は表示時点の記録で、生存や全敵の位置・安全を保証しません。出現失敗・中断や状況の変化があります。通常攻撃は参加者以外にも及びます。`;
@@ -122,7 +163,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  function leave(id){const b=battle;if(typeof id==='string'&&b?.participants.delete(id))b.partyRevision=Math.min(Number.MAX_SAFE_INTEGER,b.partyRevision+1);}
  function end(outcome){
   const b=battle;if(!b||b.end)return;
-  b.ending=true;b.end={outcome,wave:b.wave,broken:b.destroyed,losses:b.losses,faction:b.plan.faction,tier:b.plan.tier};b.breaches.clear();
+  b.ending=true;b.end={outcome,wave:b.wave,broken:b.destroyed,losses:b.losses,faction:b.plan.faction,tier:b.plan.tier,tactic:b.plan.tactic,kills:b.kills??0,general:!!b.generalSlain};b.breaches.clear();
   try{
    if(outcome==='victory')try{b.victors=players(b.town).filter(p=>p.typeId==='minecraft:player'&&b.participants.has(p.id)).map(player=>({id:player.id,player}));}catch(err){report('村の防衛参加者',err);b.victors=[];}
    tell(b.town,`§e村の戦争 ${outcome==='victory'?'勝利':outcome==='defeat'?'敗北':'中断'}。記録を保存します。`);
@@ -150,10 +191,12 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
     for(const x of b.damage)merged.set(`${x.x},${x.y},${x.z}`,x);
     const history=Array.isArray(old.warHistory)?old.warHistory.filter(x=>x&&validId(x.id)).slice(-9):[];
     const last={id:b.id,...b.end};history.push(last);
-    save(b.town,{...old,goods,warBattle:undefined,warLast:last,warHistory:history,warDamage:[...merged.values()].slice(-48),warWins:(Number.isSafeInteger(old.warWins)?old.warWins:0)+(win?1:0),warNewcomers:Math.min(6,(Number.isSafeInteger(old.warNewcomers)?Math.max(0,old.warNewcomers):0)+b.losses),warFort:lose?Math.max(0,limit(old.warFort)-1):limit(old.warFort)});
+    save(b.town,{...old,goods,warBattle:undefined,warLast:last,warHistory:history,warDamage:[...merged.values()].slice(-48),warWins:(Number.isSafeInteger(old.warWins)?old.warWins:0)+(win?1:0),warNewcomers:Math.min(6,(Number.isSafeInteger(old.warNewcomers)?Math.max(0,old.warNewcomers):0)+b.losses),warFort:lose?Math.max(0,limit(old.warFort)-1):limit(old.warFort),warRenown:Math.min(999,(Number.isSafeInteger(old.warRenown)?Math.max(0,old.warRenown):0)+(win?b.plan.tier+(b.generalSlain?1:0):0))});
    }
    const committed=record(b.town),last=committed.warLast;if(committed.warBattle!==undefined||last?.id!==b.id||last.outcome!==b.end.outcome||last.faction!==b.plan.faction||last.tier!==b.plan.tier)throw Error('village battle result not confirmed');
-   recordVictors(b);tell(b.town,'§6戦争の結果を村の台帳へ保存しました。');battle=undefined;
+   recordVictors(b);tell(b.town,'§6戦争の結果を村の台帳へ保存しました。');
+   if(b.end.outcome==='victory')try{celebrate(b,old,committed);}catch(err){report('戦勝と復興',err);}
+   battle=undefined;
    try{finished(b.town,b.end);}catch(err){report('村の戦後処理',err);}
   }catch(e){report('村の戦争終了と保存',e);}finally{b.settling=false;}
  }
@@ -222,7 +265,8 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  function onDeath({deadEntity,damageSource}){
   if(deadEntity?.typeId==='minecraft:player')leave(deadEntity.id);
   const b=battle;if(!b||b.end||!deadEntity)return;
-  if(b.enemies.has(deadEntity.id)){b.enemies.delete(deadEntity.id);b.breaches.delete(deadEntity.id);return;}
+  if(b.enemies.has(deadEntity.id)){b.enemies.delete(deadEntity.id);b.breaches.delete(deadEntity.id);b.siege?.delete(deadEntity.id);scoreKill(b,deadEntity);return;}
+  if(b.guards?.has(deadEntity.id)){b.guards.delete(deadEntity.id);return;}
   if(b.crew?.has(deadEntity.id)){b.crew.delete(deadEntity.id);return;}
   if((deadEntity.typeId==='minecraft:villager'||deadEntity.typeId==='minecraft:villager_v2')&&deadEntity.dimension?.id===b.town.d.id&&distance(deadEntity.location,b.town.l)<=32){
    let source=damageSource?.damagingEntity?.id;
@@ -253,7 +297,8 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  function spawn(b,t){
   const d=b.town.d,c=b.town.l,offsets=[[16,0],[-16,0],[0,16],[0,-16],[13,13],[-13,13],[13,-13],[-13,-13]];
   // Soldiers other than the captain may board their side's warship deck.
-  let deck;if(!(b.wave===3&&b.pending.length===1))try{deck=fl()?.deckSpot?.(`vw${b.id}`,'a');}catch{deck=undefined;}
+  const final=b.wave===b.plan.forces.length,captainNow=final&&b.pending.length===(b.plan.general?2:1),generalNow=final&&b.plan.general&&b.pending.length===1,duel=parseDuelistToken(b.pending[0]);
+  let deck;if(!captainNow&&!generalNow&&!duel)try{deck=fl()?.deckSpot?.(`vw${b.id}`,'a');}catch{deck=undefined;}
   for(let i=deck?-1:0;i<offsets.length;i++){
    let at;
    if(i<0){at=deck.location;if(!d.isChunkLoaded(at)||d.getPlayers({location:at,maxDistance:3}).length)continue;}
@@ -265,13 +310,13 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    }
    const type=b.pending[0];let e;
    try{
-    spawning=true;e=d.spawnEntity(type,at);if(!e?.isValid)throw Error('spawned attacker unavailable');
+    spawning=true;e=duel?spawnDuelist(d,at,{arms:duel.arms,rank:duel.rank,tags:[DUELIST_ALLY_TAG]}):d.spawnEntity(type,at);if(!e?.isValid)throw Error('spawned attacker unavailable');
     e.addTag(WAR_TAG);e.addTag(tag(b.id));
     // These same raid-only mobs may also appear in the undead faction, but
     // only the pandemic receives the enhanced effects and contact poison.
     // Failed setup removes the entity instead of silently spawning a weak one.
     if(b.plan.faction==='pandemic'){
-     const captain=b.wave===3&&b.pending.length===1;
+     const captain=captainNow;
      e.addEffect('health_boost',12000,{amplifier:captain?45:30,showParticles:false});
      e.addEffect('resistance',12000,{amplifier:captain?2:1,showParticles:false});
      e.addEffect('strength',12000,{amplifier:2,showParticles:false});
@@ -282,7 +327,15 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
     // Only these opt-in raid participants get a native villager target. The
     // ordinary wild creatures keep their original player-only targeting.
     if(/^hakkai:foe_[0-7]_[0-2]$/.test(type))e.triggerEvent('hakkai:village_war');
-    if(b.wave===3&&b.pending.length===1){
+    if(duel?.siege){b.siege.add(e.id);try{e.nameTag='§6攻城兵・大槌';}catch{}}
+    if(b.plan.tactic==='ambush'&&b.wave===1)try{e.addEffect('slowness',300,{amplifier:1,showParticles:true});e.addEffect('weakness',300,{amplifier:0,showParticles:false});}catch{}
+    if(generalNow&&duel){
+     b.generalId=e.id;const title=duel.rank>=2?'将軍':'侍大将';
+     try{e.nameTag=`§4${b.plan.name}の${title}（${DUELIST_ARMS[duel.arms]}）`;}catch{}
+     tell(b.town,`§4敵将「${b.plan.name}の${title}」が出陣！ 討ち取れば敵軍の士気が崩れます。`);
+     try{d.playSound('raid.horn',at,{volume:2});}catch{}
+    }
+    if(captainNow){
      try{e.nameTag=`§c${b.plan.name}の隊長`;if(b.plan.tier>1)e.addEffect('strength',12000,{amplifier:b.plan.tier-2,showParticles:false});}catch{}
      tell(b.town,`§4${b.plan.name}の隊長が出現！`);
     }
@@ -330,16 +383,17 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }
   // One announced strike at a time; no remote or arbitrary block searches.
   if(b.breaches.size)return;
-  for(const [id,e] of b.enemies){
+  const order=[...b.enemies].sort((x,y)=>(b.siege?.has(y[0])?1:0)-(b.siege?.has(x[0])?1:0));
+  for(const [id,e] of order){
    if(!e.isValid||t<(b.cooldowns.get(id)??0))continue;
    const pos=e.location,x=Math.floor(pos.x),y=Math.floor(pos.y),z=Math.floor(pos.z);
    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const dy of [0,1])try{
     const q={x:x+dx,y:y+dy,z:z+dz};if(!d.isChunkLoaded(q)||distance(q,b.town.l)>24||distance(pos,q)>2.5)continue;
     const block=d.getBlock(q);if(!WAR_BREAKABLE.has(block?.typeId))continue;
-    b.breaches.set(id,{pos:q,type:block.typeId,at:t+40});
+    const siege=b.siege?.has(id);b.breaches.set(id,{pos:q,type:block.typeId,at:t+(siege?20:40)});
     try{e.playAnimation('animation.humanoid.attack');}catch{}
     try{d.spawnParticle('minecraft:basic_smoke_particle',{x:q.x+.5,y:q.y+.6,z:q.z+.5});}catch{}
-    tell(b.town,'§c敵軍が近くの壁や建材を攻撃！ 2秒後に破壊されます。');return;
+    tell(b.town,siege?'§c攻城兵が大槌で壁を打ち崩そうとしている！ 1秒後に破壊されます。':'§c敵軍が近くの壁や建材を攻撃！ 2秒後に破壊されます。');return;
    }catch{}
   }
  }
@@ -355,7 +409,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    if(b.phase==='warning'&&t>=b.next){b.phase='wave';b.wave=1;b.pending=b.plan.forces[0].slice();b.next=t;useSupplies(b);tell(b.town,'§c敵軍の第一陣が襲来！');}
    crewStep(b,t);
    if(b.phase!=='wave')return;
-   if(b.pending.length&&b.enemies.size<5&&t>=b.next){
+   if(b.pending.length&&b.enemies.size<(b.plan.maxAlive??5)&&t>=b.next){
     if(!spawn(b,t)){b.failures=(b.failures??0)+1;b.next=t+40;if(b.failures>=15){end('interrupted');return;}}else b.failures=0;
    }
    strikeStructures(b,t);if(b.end)return;
@@ -365,7 +419,91 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    }
   }catch(e){report('村の戦争進行',e);end('interrupted');}
  }
- function status(t){const b=battle;if(b?.town.key!==t.key)return undefined;return b.end?'結果の保存中':b.phase==='warning'?`敵軍接近・${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}陣 残${b.pending.length+b.enemies.size}体 / 破壊${b.destroyed} / 村人被害${b.losses}`;}
+ // ── 号令（指揮点を使う戦闘中の指揮） ──
+ function scoreKill(b,e){
+  b.kills=(b.kills??0)+1;let gain=1;
+  try{if(e.typeId==='hakkai:war_duelist'){const r=e.getProperty?.('hakkai:rank');gain=r===2?6:r===1?3:2;}}catch{}
+  b.command=Math.min(12,(b.command??0)+gain);
+  if(!b.commandHinted&&b.command>=2){b.commandHinted=true;tell(b.town,'§b指揮点が貯まりました。鐘の村戦争画面から号令を出せます。');}
+  if(b.generalId&&e.id===b.generalId&&!b.generalSlain){
+   b.generalSlain=true;tell(b.town,'§6敵将を討ち取った！ 敵軍の士気が崩れていく！');
+   for(const x of b.enemies.values())try{if(x.isValid){x.addEffect('weakness',400,{amplifier:1,showParticles:true});x.addEffect('slowness',400,{amplifier:0,showParticles:false});}}catch{}
+  }
+ }
+ function warTargets(b,radius){
+  return [...b.enemies.values()].filter(e=>{try{return e.isValid&&distance(e.location,b.town.l)<=radius;}catch{return false;}});
+ }
+ function runCommand(b,c,p){
+  const d=b.town.d,c0=b.town.l,tier=b.plan.tier;
+  if(c.id==='volley'){
+   const list=warTargets(b,28).slice(0,8);let n=0;
+   for(const e of list)try{if(e.applyDamage(6+tier*2,{cause:EntityDamageCause.projectile,damagingEntity:p}))n++;try{d.spawnParticle('minecraft:critical_hit_emitter',{x:e.location.x,y:e.location.y+2.2,z:e.location.z});}catch{}}catch{}
+   try{d.playSound('random.bow',c0,{volume:1.5,pitch:.7});}catch{}
+   return list.length>0;
+  }
+  if(c.id==='rally'){
+   for(const x of players(b.town))try{x.addEffect('strength',400,{amplifier:0});x.addEffect('speed',400,{amplifier:0});}catch{}
+   for(const v of citizens(b.town))try{v.addEffect('regeneration',200,{amplifier:0,showParticles:false});}catch{}
+   try{d.playSound('raid.horn',c0,{volume:2,pitch:1.2});}catch{}
+   return true;
+  }
+  if(c.id==='ward'){
+   const list=warTargets(b,12);
+   for(const e of list)try{const dx=e.location.x-c0.x,dz=e.location.z-c0.z,n=Math.hypot(dx,dz)||1;e.applyKnockback({x:dx/n*1.4,z:dz/n*1.4},.35);e.addEffect('slowness',200,{amplifier:1});e.addEffect('weakness',200,{amplifier:0});}catch{}
+   try{d.spawnParticle('minecraft:knockback_roar_particle',{x:c0.x+.5,y:c0.y+1,z:c0.z+.5});}catch{}
+   return list.length>0;
+  }
+  if(c.id==='reinforce'){
+   let n=0;
+   for(const [x,z] of [[3,0],[-3,0],[0,3],[0,-3]]){
+    if(n>=2)break;let e;
+    try{const at=safeNear(d,{x:c0.x+x,y:c0.y,z:c0.z+z},3);if(!at||!d.isChunkLoaded(at))continue;
+     spawning=true;e=d.spawnEntity('hakkai:village_watch',at);if(!e?.isValid)continue;e.addTag(CREW_TAG);e.addTag(tag(b.id));b.guards.set(e.id,e);n++;
+    }catch(err){try{if(e?.isValid)e.remove();}catch{}report('援軍',err);}finally{spawning=false;}
+   }
+   return n>0;
+  }
+  if(c.id==='artillery'){
+   const list=warTargets(b,40);if(!list.length)return false;
+   const weight=e=>{try{if(e.id===b.generalId)return 1000;const r=e.getProperty?.('hakkai:rank');if(Number.isInteger(r))return 100+r*100;return e.getComponent?.('minecraft:health')?.currentValue??0;}catch{return 0;}};
+   const target=list.sort((x,y)=>weight(y)-weight(x))[0];
+   try{target.applyDamage(20+tier*6,{cause:EntityDamageCause.projectile,damagingEntity:p});}catch{}
+   try{d.spawnParticle('minecraft:huge_explosion_emitter',{x:target.location.x,y:target.location.y+1,z:target.location.z});d.playSound('random.explode',target.location,{volume:2});}catch{}
+   return true;
+  }
+  return false;
+ }
+ function commandView(t,p){
+  const b=partyContext(t,p);if(!b)return undefined;const now=system.currentTick;
+  return {id:b.id,points:b.command??0,phase:b.phase,commands:WAR_COMMANDS.map(c=>({...c,wait:Math.max(0,(b.commandReady?.[c.id]??0)-now)}))};
+ }
+ function command(t,p,id,expectedId){
+  const b=partyContext(t,p);if(!b||b.id!==expectedId)return 'invalid';
+  const c=WAR_COMMANDS.find(x=>x.id===id);if(!c)return 'invalid';if(b.phase!=='wave')return 'waiting';
+  const now=system.currentTick;if(now<(b.commandReady[c.id]??0))return 'cooldown';if((b.command??0)<c.cost)return 'points';
+  let ok=false;try{ok=runCommand(b,c,p);}catch(err){report('号令',err);}
+  if(!ok)return 'none';
+  b.command-=c.cost;b.commandReady[c.id]=now+c.cooldown;tell(b.town,`§b号令「${c.name}」！`);return 'done';
+ }
+ // ── 戦勝と復興：戦利品・名声・村の成長 ──
+ function celebrate(b,before,after){
+  const d=b.town.d,c0=b.town.l,at={x:c0.x+.5,y:c0.y+1.2,z:c0.z+.5},tier=b.plan.tier;
+  const spoils=[['minecraft:emerald',Math.min(24,3*tier+Math.floor((b.kills??0)/4))],['minecraft:iron_ingot',tier*2]];
+  if(b.generalSlain)spoils.push(['minecraft:golden_apple',tier>=3?2:1]);
+  let dropped=0;for(const [id,n] of spoils)try{if(n>0&&d.isChunkLoaded(c0)){d.spawnItem(new ItemStack(id,n),at);dropped++;}}catch{}
+  if(dropped)tell(b.town,'§6戦利品を鐘の前に置きました（エメラルド・鉄・敵将を討てば金のリンゴ）。');
+  for(let i=0;i<Math.min(4,tier+1);i++)try{d.spawnEntity('minecraft:fireworks_rocket',{x:c0.x+.5+(i-1.5)*2,y:c0.y+1,z:c0.z+.5});}catch{}
+  const was=renownLevel(before?.warRenown),now=renownLevel(after?.warRenown);
+  if(now>was){
+   tell(b.town,`§a村の名声が上がった！ 格${now}「${RENOWN_NAMES[now]}」。新しい住民が移り住みました。`);
+   const newcomers=Math.min(3,now-was+1);
+   for(let i=0;i<newcomers;i++)try{const spot=safeNear(d,{x:c0.x+(i%2?4:-4),y:c0.y,z:c0.z+(i>1?4:-4)},3);if(spot&&d.isChunkLoaded(spot))d.spawnEntity('minecraft:villager_v2',spot);}catch{}
+   if(now>=2&&was<2)try{const spot=safeNear(d,{x:c0.x+5,y:c0.y,z:c0.z},3);if(spot)d.spawnEntity('minecraft:iron_golem',spot);tell(b.town,'§a村を守る鉄のゴーレムが加わりました。');}catch{}
+  }
+ }
+ function status(t){const b=battle;if(b?.town.key!==t.key)return undefined;return b.end?'結果の保存中':b.phase==='warning'?`敵軍接近・${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}/${b.plan.forces.length}陣 残${b.pending.length+b.enemies.size}体 / 破壊${b.destroyed} / 村人被害${b.losses} / 指揮点${b.command??0}`;}
+ // Compact HUD line for players near the defended village (read-only).
+ function hud(p){try{const b=battle;if(!b||b.end||!p?.isValid||p.dimension.id!==b.town.d.id)return '';const l=p.location,c=b.town.l;if(Math.hypot(l.x-c.x,l.z-c.z)>48)return '';if(b.phase==='warning')return `§c戦争 敵軍接近 ${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒§r`;const ready=WAR_COMMANDS.filter(x=>(b.command??0)>=x.cost&&!((b.commandReady?.[x.id]??0)>system.currentTick)).length;return `§c戦争 第${b.wave}/${b.plan.forces.length}陣 残${b.pending.length+b.enemies.size}§r §b指揮点${b.command??0}${ready?` §a号令可${ready}`:''}§r`;}catch{return '';}}
  // Read-only view of the running raid for the war fleet (see war_fleet.js).
  // Attackers gather east of the bell; the village builds beside its bell.
  function battleInfo(){
@@ -376,5 +514,5 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    units:()=>[...[...b.enemies.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'a',faction:f})),...citizens(t).map(entity=>({entity,side:'b',faction:'alliance'})),...[...b.crew.values()].filter(e=>e?.isValid).map(entity=>({entity,side:'b',faction:'alliance'}))],
    hostilePlayers:team=>team===f?players(t):[]};
  }
- return {start,tick,battleInfo,activeTown:()=>battle&&!battle.end?battle.town:undefined,onDeath,onHurt,onLoad,leave,partyView,battleBrief,changeParty,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
+ return {start,tick,hud,commandView,command,battleInfo,activeTown:()=>battle&&!battle.end?battle.town:undefined,onDeath,onHurt,onLoad,leave,partyView,battleBrief,changeParty,stopPandemic,recover,status,repair,damageList,pruneDamage,damageCount:t=>readDamage(record(t),t).length,isSpawning:()=>spawning,isEnemy:e=>Boolean(battle?.enemies.has(e?.id)),active:()=>Boolean(battle)};
 }

@@ -1,6 +1,6 @@
 import { BlockVolume, BlockPermutation, ItemStack, LiquidType } from '@minecraft/server';
 import { darkDungeonColumn, darkEntranceColumn, DARK_DUNGEON_FLOOR } from './dark_dungeon_plan.js';
-import { repeatSitePlan, factoryVariant } from './seeded_repeat_sites.js';
+import { claimedRepeatPlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
 import { placeMoonShrine } from './moon_shrine.js';
 import { nearestQueuedDistance } from './terrain_queue.js';
@@ -30,7 +30,7 @@ export function setupSeededWorlds(ctx){
  const repeatAt=(r,x,z)=>{
   if(!buildRepeatSite)return undefined;
   const gx=Math.floor(x/256),gz=Math.floor(z/256),k=`${r}:${gx}:${gz}`;
-  if(!repeats.has(k)){if(repeats.size>=2048)repeats.clear();repeats.set(k,repeatSitePlan(places,r,gx,gz,hash));}
+  if(!repeats.has(k)){if(repeats.size>=2048)repeats.clear();repeats.set(k,claimedRepeatPlan(places,r,gx,gz,hash,key=>num(world,key)>0));}
   return repeats.get(k);
  };
  const siteAt=(r,x,z)=>naturalSites[r].find(s=>inSite(s,x,z))??(()=>{const q=repeatAt(r,x,z);return q&&num(world,q.repeatKey)===1&&inSite(q,x,z)?q:undefined;})();

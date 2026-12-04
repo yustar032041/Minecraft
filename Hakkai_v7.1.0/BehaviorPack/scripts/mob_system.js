@@ -1,3 +1,4 @@
+import {setupMobFootwork} from './mob_footwork.js';
 import { safeWildlifeEscape } from './wildlife_escape.js';
 import { combatPlayerAttacker } from './combat_player_attacker.js';
 import { createMobTargetMarks } from './mob_target_mark.js';
@@ -41,6 +42,7 @@ export function bossVisualAnimation(kind,phase){
 export function setupMobSystem(ctx){
  const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,isGuarding=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
  const mobStates=new Map(), bossStates=new Map(), lastBossTick=new Map();
+ const footwork=setupMobFootwork();
  const targetMarks=createMobTargetMarks();
  let summonedBoss;
  const guardians=setupGuardianBoss({world,system,isEvading,tryParry,isGuarding,report});
@@ -633,7 +635,7 @@ export function setupMobSystem(ctx){
  }
  function onDeath({deadEntity,damageSource}){
   if(deadEntity.typeId==='minecraft:player')targetMarks.clear(deadEntity.id);
-  mobStates.delete(deadEntity.id);
+  mobStates.delete(deadEntity.id);footwork.clear(deadEntity.id);
   guardians.onDeath(deadEntity);
   if(deadEntity.typeId!==BOSS)return;
   // Remove only loaded summons belonging to this king. The independent
@@ -655,7 +657,7 @@ export function setupMobSystem(ctx){
     try{
      const profile=mobContent.get(entity.typeId);if(!profile)continue;
      const range=dist(entity.location,player.location);if(range>20)continue;
-     if(profile.temper==='hostile'){if(peaceful)mobStates.delete(entity.id);else{scheduleCreatureMove(entity,player,profile,t);scheduleSecondMove(entity,player,profile,t);}}
+     if(profile.temper==='hostile'){if(peaceful)mobStates.delete(entity.id);else{scheduleCreatureMove(entity,player,profile,t);scheduleSecondMove(entity,player,profile,t);const ms=mobStates.get(entity.id);if(validPlayer(player))footwork.step(entity,player,t,!!(ms?.pending||ms?.flight||ms?.second));}}
      else if(range<8)passiveMove(entity,player,profile);
     }catch(err){if(t%200===0)report('追加MOBの固有行動',err);}
    }
@@ -669,6 +671,7 @@ export function setupMobSystem(ctx){
    }
   }catch(err){if(t%200===0)report('八界王の検索',err);}
   for(const [id,state] of mobStates)if(t>state.nextAt+2400)mobStates.delete(id);
+  footwork.prune(id=>mobStates.has(id));
  }
  // Called every 10 ticks by the main loop. The regular creature scan may also
  // see the boss; lastBossTick prevents duplicate resolution in multiplayer.

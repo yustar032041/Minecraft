@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:war_duelist",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "soldier": "textures/entity/war_duelist_0",
+        "captain": "textures/entity/war_duelist_1",
+        "general": "textures/entity/war_duelist_2"
+      },
+      "geometry": {
+        "soldier": "geometry.hakkai.war_duelist_0",
+        "captain": "geometry.hakkai.war_duelist_1",
+        "general": "geometry.hakkai.war_duelist_2"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.war_duelist"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.duelist_walk",
+        "idle": "animation.hakkai.duelist_idle"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "idle"
+        ]
+      }
+    }
+  }
+}
