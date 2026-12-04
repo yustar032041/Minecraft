@@ -1,19 +1,20 @@
 # 8界風記（Minecraft 統合版アドオン）
 
-最新版：**v7.2.0** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
+最新版：**v7.2.1** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
 
 リリースには、次の4つの .mcaddon が添付されています。**どれか1つだけ**を入れてください。
 
 | 版 | ファイル | 入っている機能 |
 |---|---|---|
-| 完成版 | `Hakkai-Complete-v7.2.0.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
-| 戦闘と装備 | `Hakkai-Combat-Gear-v7.2.0.mcaddon` | アクション戦闘、175種の装備と防具 |
-| 八界の冒険 | `Hakkai-Realms-Adventure-v7.2.0.mcaddon` | 8つの異世界、追加MOB、ボス（戦闘と装備つき） |
-| 工業と村 | `Hakkai-Industry-Village-v7.2.0.mcaddon` | 村の暮らし、四季の祭りと作物、工業、船 |
+| 完成版 | `Hakkai-Complete-v7.2.1.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
+| 戦闘と装備 | `Hakkai-Combat-Gear-v7.2.1.mcaddon` | アクション戦闘、175種の装備と防具 |
+| 八界の冒険 | `Hakkai-Realms-Adventure-v7.2.1.mcaddon` | 8つの異世界、追加MOB、ボス（戦闘と装備つき） |
+| 工業と村 | `Hakkai-Industry-Village-v7.2.1.mcaddon` | 村の暮らし、四季の祭りと作物、工業、船 |
 
 - 単体版は、それ1つだけで遊べます。いくつかの機能を一緒に遊びたいときは、完成版を入れてください。単体版どうしは組み合わせられません。
+- 画像の解像度は、機種のメモリに合わせて自動で選ばれます（高画質 原寸／標準 512px／軽量 256px）。ワールドを開くと落ちる場合は、リソースパックの歯車アイコンにあるスライダーを1段下げてください。
 - 最低エンジンは 1.26.60 です。ワールドの設定で、ビヘイビアパックとリソースパックの両方を有効にしてください。
-- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v7.2.0.md](docs/hakkai/release_notes/RELEASE_NOTES_v7.2.0.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
+- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v7.2.1.md](docs/hakkai/release_notes/RELEASE_NOTES_v7.2.1.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
 
 ## リポジトリの構成
 
@@ -56,6 +57,15 @@ python tools/publish_release.py --replace      # 同じ版番号のリリース�
 3. `docs/hakkai/release_notes/RELEASE_NOTES_v<版番号>.md` を書く（リリース本文に入る）。
 4. コミットして push し、`python tools/publish_release.py` を実行する。版番号を変えないときは `--replace` を付ける。
 5. Actions の「Release」が終わると、リリースに4つの .mcaddon が付く（20分ほど）。失敗したら Actions のログを見る。
+
+**画像の軽量化（組み立て時だけ）**
+
+Python 3.11 と `pip install -r tools/requirements.txt`（Pillow・numpy）が必要です。`addons/hakkai/ResourcePack` の画像はそのまま残し、組み立てた配布ファイルにだけ次の処理をします。
+
+- `tools/optimize_textures.py`：見た目を変えない軽量化です。一色の MER と平らな法線マップは、テクスチャセットの値指定に置き換えます。MOBと防具の画像は、UVが使う範囲に切り詰めます。
+- `tools/texture_tiers.py`：`subpacks/{light,standard,high}` に縮小版を作り、manifest に memory_tier を書きます。段階と上限の解像度は `TIERS` で変えられます。
+- 結果は `build/.texture_cache` に貯めます。2回目以降の組み立ては速くなります。
+- 新しいMOBの画像を描くときは、モデルが使う範囲だけを描いてください。それ以外の余白は、組み立てのときに自動で削られます。
 
 **単体版の仕組み**
 

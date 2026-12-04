@@ -478,6 +478,15 @@ class Edition:
         if problems:
             raise ValueError(f'{self.id}: {len(problems)} dangling references\n' + '\n'.join(problems[:60]))
 
+    # -- texture memory --------------------------------------------------
+    def optimize_textures(self):
+        """Lossless texture reductions, then memory-tier subpacks (tools/texture_tiers.py)."""
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import optimize_textures
+        import texture_tiers
+        self.report['textures'] = optimize_textures.optimize(self.rp)
+        self.report['tiers'] = texture_tiers.add_subpacks(self.rp)
+
     # -- driver ----------------------------------------------------------
     def stage_pack(self):
         self.copy_sources()
@@ -491,6 +500,7 @@ class Edition:
             self.regenerate_indexes()
             self.audit()
         self.write_manifests()
+        self.optimize_textures()
         size = sum(p.stat().st_size for p in self.stage.rglob('*') if p.is_file())
         count = sum(1 for p in self.stage.rglob('*') if p.is_file())
         self.report.update({'files': count, 'bytes': size, 'removed_files': len(self.removed_files), 'removed_ids': len(self.removed_ids)})
