@@ -8,7 +8,6 @@
 // where a river fades out. Nothing here touches blocks: the generator places
 // water only behind verified solid banks (see waterPass).
 export const WATER_LEVEL=Object.freeze([74,70,56,76,72,66,null,69]);
-export const BORDER_X=3200,BORDER_BAND=520;
 const PROFILE=Object.freeze([
  Object.freeze({river:1,trib:1,lake:.5,macro:true,name:'草原'}),
  Object.freeze({river:1,trib:1.15,lake:.45,macro:true,name:'霧の森'}),
@@ -37,10 +36,12 @@ export function protectList(places=[],extra=[]){
  return out;
 }
 
-export function createHydrology({noise,protect=protectList()}){
- // Protected points only (sites, records, the starting areas).
- const protectMask=(r,x,z)=>{
-  let m=1;
+// extra(r,x,z): further protection computed on demand (the great gates and
+// relic sites of realm_monuments.js); bare calls leave it out.
+export function createHydrology({noise,protect=protectList(),extra}){
+ // Protected points only (sites, records, the starting areas, monuments).
+ const protectMask=(r,x,z,bare=false)=>{
+  let m=extra&&!bare?extra(r,x,z):1;if(m<=0)return 0;
   for(const p of protect[r]??[]){
    const reach=p.inner+p.fade;if(Math.abs(x-p.x)>reach||Math.abs(z-p.z)>reach)continue;
    const d=Math.hypot(x-p.x,z-p.z);if(d>=reach)continue;
@@ -48,8 +49,8 @@ export function createHydrology({noise,protect=protectList()}){
   }
   return m;
  };
- const mask=(r,x,z)=>{
-  let m=protectMask(r,x,z);if(m<=0)return 0;
+ const mask=(r,x,z,bare=false)=>{
+  let m=protectMask(r,x,z,bare);if(m<=0)return 0;
   // The dark realm's dungeon markers and switchback entrances (64-block
   // sectors, dark_dungeon_plan.js) stay dry.
   if(r===5){
@@ -60,8 +61,7 @@ export function createHydrology({noise,protect=protectList()}){
   }
   // The time realm's moon-bamboo groves (FUSHI shrines) stay dry.
   if(r===7)m=Math.min(m,1-sm((noise(x,z,190,7,1181)-.1)/.12));
-  // The walkable realm borders stay dry (see realm_borders.js).
-  return Math.min(m,1-sm((Math.abs(x)-(BORDER_X-BORDER_BAND-260))/200));
+  return m;
  };
  // Macro regions: northern highlands, southern wetlands, the western inland
  // sea and the south-eastern open sea. Returns the adjusted height.
@@ -92,9 +92,9 @@ export function createHydrology({noise,protect=protectList()}){
   const L=noise(x,z,240,r,8141)*.7+noise(x,z,95,r,8147)*.3;
   return {L,edge:P.lake};
  }
- function shape(r,x,z,h){
+ function shape(r,x,z,h,bare=false){
   const W=WATER_LEVEL[r];if(W==null||h<0)return h;
-  const m=mask(r,x,z);
+  const m=mask(r,x,z,bare);
   // Protected ground is lifted clear of the water level instead.
   const dry=v=>v<W+1?Math.round(v+(W+1-v)*(1-m)):v;
   if(m<=0)return dry(h);

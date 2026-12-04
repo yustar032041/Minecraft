@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';
 import {SUPPLY_STOCK_KEY,SUPPLY_OFFERS,kingdomMerchantSupplies} from '../Hakkai_v7.1.0/BehaviorPack/scripts/kingdom_merchant_supplies.js';
 class Item{constructor(typeId,amount=1){Object.assign(this,{typeId,amount,maxAmount:64})}clone(){return new Item(this.typeId,this.amount)}isStackableWith(o){return this.typeId===o.typeId}}
 function fixture(){
- const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7,dark:8,frontier:3,landmarks:7},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
+ const props=new Map(),notes=[],reports=[],forms=[],slots=[new Item('minecraft:emerald',32),new Item('hakkai:chronicle_fragment',5),undefined,undefined,undefined];let time=50000,progress={discoveries:9,species:2,depths:7,defense:7,dark:8,frontier:3,landmarks:7,gates:8,relics:8},valid=true,answers=[0,0],onForm=()=>{},writeError=false;
  const world={getAbsoluteTime:()=>time,getDynamicProperty:k=>props.get(k),setDynamicProperty(k,v){if(writeError){writeError=false;throw Error('failed')}if(v===undefined)props.delete(k);else props.set(k,v)}};
  const inventory={size:slots.length,getItem:i=>slots[i]?.clone(),setItem(i,v){slots[i]=v?.clone()}};
  const p={id:'traveler'},deps={world,charter:'nation',eligible:()=>valid,form:async(_p,title,body,rows)=>{forms.push({title,body,rows});onForm(forms.length);return answers.shift()},space:()=>inventory,ItemStack:Item,getProgress:()=>({...progress}),notice:(_p,s)=>notes.push(s),report:(...a)=>reports.push(a)};
@@ -156,5 +156,19 @@ test('world exploration unlocks: overworld three-layer kinds and realm landmarks
  f=fixture();f.progress({discoveries:0,species:0,frontier:3,landmarks:5});f.answers([i,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<i);
  assert.match(f.forms[0].body,/三層探検 3\/3種｜八界の名所 5件/);
  f=fixture();f.progress({discoveries:0,species:0,frontier:4});await f.run();assert.equal(f.reports.length,1);
+ assert.ok(SUPPLY_OFFERS.length<31,'stock bits fit');
+});
+test('great gate and relic unlocks: appended offers, passages and cleared realms',async()=>{
+ const labels=SUPPLY_OFFERS.map(o=>o.label);
+ const prior=labels.indexOf('三層踏破の工業資材');
+ const gate=labels.indexOf('大門越えの旅支度'),relic=labels.indexOf('大遺構攻略の備え'),both=labels.indexOf('遺構覇者の工業資材');
+ assert.deepEqual([gate,relic,both],[prior+1,prior+2,prior+3],'append-only stock bits');
+ let f=fixture();f.progress({discoveries:72,species:24,gates:1,relics:0});f.answers([gate,0]);await f.run();assert.equal(f.props.size,0);assert.match(f.notes.at(-1),/足りません/);
+ f=fixture();f.progress({discoveries:0,species:0,gates:2,relics:0});f.answers([gate,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<gate);
+ assert.match(f.forms[0].body,/大門の通過 2\/8｜大遺構を踏破した界 0\/8/);assert.match(f.forms[0].rows[gate][0],/大門越えの旅支度｜大門 2か所通過/);assert.match(f.forms[0].rows[both][0],/大門 7か所通過・大遺構 4界踏破/);
+ f=fixture();f.progress({discoveries:0,species:0,gates:0,relics:1});f.answers([relic,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<relic);
+ f=fixture();f.progress({discoveries:0,species:0,gates:7,relics:3});f.answers([both,0]);await f.run();assert.equal(f.props.size,0,'needs four realms cleared');
+ f=fixture();f.progress({discoveries:0,species:0,gates:7,relics:4});f.answers([both,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<both);
+ f=fixture();f.progress({discoveries:0,species:0,gates:9});await f.run();assert.equal(f.reports.length,1,'invalid gate count rejected');
  assert.ok(SUPPLY_OFFERS.length<31,'stock bits fit');
 });

@@ -11,8 +11,8 @@ export function seedFunctions(seed,places=[]){
  const landscape=createLandscapeField(hash,noise),base=[88,87,85,91,88,76,94,84];
  const raw=(r,x,z)=>{let h=noise(x+19*r,z-41*r,390,r,11)*17+noise(x+17*r,z-23*r,142,r,13)*13+noise(x-31*r,z+13*r,49,r,23)*8+noise(x+7*r,z-5*r,17,r,37)*3+realmRelief(r,x,z,noise)+landscape.sample(r,x,z)-valleyProfile(r,x,z,noise).depth;
   const extra=r===7&&noise(x,z,190,7,1181)>.22?undefined:extraBiomeAt(r,x,z,noise);if(extra)h+=extra.weight*(1.5+noise(x,z,120,r,1637)*2);if(r===5)h=h*.62+noise(x,z,33,r,47)*7;h+=realmPanorama(r,x,z,noise);return Math.round(Math.max(48,Math.min(145,base[r]+h)));};
- // Same final steps as seeded_worlds: water systems, realm borders, roads.
- const shape=createWorldShape({noise,hash,places});
+ // Same final steps as seeded_worlds: water systems, gates and relics, roads.
+ const shape=createWorldShape({noise,hash,places,raw:(r,x,z)=>raw(r,x,z)});
  const height=(r,x,z)=>shape.finish(r,x,z,raw);
  return {hash,noise,height,raw,shape};
 }

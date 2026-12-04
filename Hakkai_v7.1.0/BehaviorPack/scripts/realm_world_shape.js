@@ -1,13 +1,14 @@
 // Final terrain height for the seeded realms: the generator's own relief,
-// then water systems (realm_hydrology.js), the blend toward the neighbouring
-// realm near a border (realm_borders.js) and the smoothed road profile
+// then water systems (realm_hydrology.js), the levelled ground of the great
+// gates and relic sites (realm_monuments.js) and the smoothed road profile
 // (realm_roads.js). Shared by seeded_worlds.js, tests and the audit.
 import {createHydrology,protectList,WATER_LEVEL,shoreSurface} from './realm_hydrology.js';
-import {borderBlend,blendsHeight,landBias} from './realm_borders.js';
+import {createMonuments} from './realm_monuments.js';
 import {createRoads,linkNetwork,ROAD_REACH} from './realm_roads.js';
 import {createLayers} from './realm_layers.js';
 import {createLandmarks} from './realm_landmarks.js';
-import {FRONTIER_SITES,SKY_FRONTIER_SITES} from './natural_sites.js';
+import {FRONTIER_SITES,SKY_FRONTIER_SITES,siteBounds} from './natural_sites.js';
+import {repeatSitePlan} from './seeded_repeat_sites.js';
 export const DEEP_SITES=Object.freeze([[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]]);
 export const RECORD_OFFSETS=Object.freeze([[22,0],[-18,19],[-20,-21]]);
 // The 72 expedition record points (9 per realm), as in expedition_records.js.
@@ -23,20 +24,34 @@ export function recordPoints(places=[]){
 }
 // site(r,x,z,h): optional final ground blend around built sites, applied
 // before the road profile so roads meet the sites' level ground.
-export function createWorldShape({noise,hash,places=[],site}){
+// raw(r,x,z): the generator's relief, used to choose dry, moderate ground for
+// the gates and relic sites. avoid(r,x,z,radius): ground owned by another
+// system; by default the seed's repeat-site plans (seeded_repeat_sites.js),
+// built or not, so every caller agrees on where the monuments stand.
+export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
  const records=recordPoints(places);
- const hydro=createHydrology({noise,protect:protectList(places,records.map(p=>({r:p.r,x:p.x,z:p.z,inner:26,fade:60})))});
- const stopsOf=r=>[...places.filter(s=>s.dim===r&&s.id!==0).map(s=>({x:s.x,z:s.z,name:s.name})),...records.filter(p=>p.r===r).map(p=>({x:p.x,z:p.z}))];
- const roads=createRoads({stopsOf,hash,level:r=>WATER_LEVEL[r]??null});
+ if(!avoid){
+  const plans=new Map(),plan=(r,gx,gz)=>{const k=`${r}:${gx},${gz}`;if(!plans.has(k)){if(plans.size>4096)plans.clear();plans.set(k,repeatSitePlan(places,r,gx,gz,hash)??null);}return plans.get(k);};
+  avoid=(r,x,z,rad)=>{
+   for(let gx=Math.floor((x-rad-80)/256);gx<=Math.floor((x+rad+80)/256);gx++)for(let gz=Math.floor((z-rad-80)/256);gz<=Math.floor((z+rad+80)/256);gz++){
+    const q=plan(r,gx,gz);if(!q)continue;const b=siteBounds(q);
+    if(Math.hypot(Math.max(b.x0-x,0,x-b.x1),Math.max(b.z0-z,0,z-b.z1))<=rad+6)return true;
+   }
+   return false;
+  };
+ }
+ let monuments;
+ const hydro=createHydrology({noise,protect:protectList(places,records.map(p=>({r:p.r,x:p.x,z:p.z,inner:26,fade:60}))),extra:(r,x,z)=>monuments.maskAt(r,x,z)});
+ monuments=createMonuments({hash,places,records,level:r=>WATER_LEVEL[r]??null,raw,bare:(r,x,z,h)=>hydro.shape(r,x,z,h,true),avoid});
+ const stopsOf=r=>[...places.filter(s=>s.dim===r&&s.id!==0).map(s=>({x:s.x,z:s.z,name:s.name})),...records.filter(p=>p.r===r).map(p=>({x:p.x,z:p.z})),...monuments.stops(r)];
+ const roads=createRoads({stopsOf,hash,level:r=>WATER_LEVEL[r]??null,obstaclesOf:r=>monuments.obstacles(r)});
  // raw(r,x,z): the generator's height before these steps (-1 = void).
  function blended(r,x,z,raw){
-  let h=hydro.shape(r,x,z,raw(r,x,z));
-  const b=borderBlend(r,x);
-  if(b&&h>0&&blendsHeight(r,b.other)){const o=hydro.shape(b.other,b.mapX,z,raw(b.other,b.mapX,z));if(o>0)h=Math.round(h*(1-b.w)+o*b.w);}
+  const h=monuments.shape(r,x,z,hydro.shape(r,x,z,raw(r,x,z)));
   return site&&r!==6?site(r,x,z,h):h;
  }
  // Sky islets and sinkholes (realm_layers.js) keep clear of roads, water,
- // protected points (sites, records, borders, groves) and each other's
+ // protected points (sites, records, monuments, groves) and each other's
  // anchors. Their base heights come from the latest raw height function.
  let lastRaw;
  const clear=(r,x,z,rad)=>{
@@ -57,11 +72,13 @@ export function createWorldShape({noise,hash,places=[],site}){
  const layers=createLayers({hash,base,clear:clearOfLandmarks,level});
  function finish(r,x,z,raw){
   lastRaw=raw;
+  // The monuments' paved ground is final: no layer, landmark or road on it.
+  if(monuments.onPad(r,x,z))return blended(r,x,z,raw);
   const h=landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)));
   return roads.smooth(r,x,z,h,(xx,zz)=>blended(r,xx,zz,raw));
  }
- // Sky realm: islands grow denser near the borders and always form around
- // its record points (discovery needs ground within 16 blocks).
+ // Sky realm: islands always form around its record points (discovery needs
+ // ground within 16 blocks) and under the great gate and relic sites.
  // Cloud causeways (雲の渡り): strips of island ground along the same link
  // layout as the roads, so every sky place is reachable on foot.
  const anchors=records.filter(p=>p.r===6);
@@ -84,7 +101,7 @@ export function createWorldShape({noise,hash,places=[],site}){
   return best;
  }
  function skyBias(x,z){
-  let b=landBias(x);
+  let b=monuments.skyBias(x,z);
   for(const p of anchors){const d=Math.hypot(x-p.x,z-p.z);if(d<34)b=Math.max(b,1.2*(1-Math.max(0,d-14)/20));}
   const c=causeway(x,z);if(c<6)b=Math.max(b,1.2*(1-Math.max(0,c-2.5)/3.5));
   return b;
@@ -95,5 +112,5 @@ export function createWorldShape({noise,hash,places=[],site}){
   const list=roads.near(r,x,z),W=WATER_LEVEL[r];if(!list.length||W==null)return undefined;
   return Math.max(W+1,Math.round(roads.surfaceAt(r,list,(xx,zz)=>blended(r,xx,zz,raw))));
  }
- return {finish,blended,deck,hydro,roads,layers,landmarks,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
+ return {finish,blended,deck,hydro,roads,layers,landmarks,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
 }

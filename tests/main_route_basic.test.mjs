@@ -7,17 +7,23 @@ import vm from 'node:vm';
 const source=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
 const slice=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);};
 
-test('the real map gate opens the eight realms in order using the previous visit',()=>{
- const visits=new Set(),ctx={isCreative:()=>false,visited:(_p,id)=>visits.has(id),total:()=>0,space:()=>({}),ns:'hakkai:'};
+test('the real map gate: the first realm is open, each next realm opens through the previous great gate',async()=>{
+ const gates=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js');
+ const props=new Map(),player={getDynamicProperty:k=>props.get(k)};let creative=false;
+ const ctx={isCreative:()=>creative,visited:()=>true,total:()=>0,space:()=>({}),ns:'hakkai:',readGates:gates.readGates,realmOpen:gates.realmOpen,GATE_KEY:gates.GATE_KEY};
  vm.createContext(ctx);vm.runInContext(slice('function unlocked(p,site){','async function map(p){')+';this.unlocked=unlocked;',ctx);
- for(let id=1;id<=8;id++){
-  const site={id,kind:'realm'};assert.equal(ctx.unlocked({},site),id===1,`realm ${id} before visits`);
+ // Visiting alone no longer opens anything; the gates do.
+ for(let id=1;id<=8;id++)assert.equal(ctx.unlocked(player,{id,dim:id-1,kind:'realm'}),id===1,`realm ${id} before any gate`);
+ assert.equal(ctx.unlocked(player,{id:0,dim:0,kind:'hub'}),true);
+ let bits=0;
+ for(let r=0;r<7;r++){
+  bits|=1<<r;props.set(gates.GATE_KEY,JSON.stringify({p:bits,f:bits}));
+  assert.equal(ctx.unlocked(player,{id:r+2,dim:r+1,kind:'realm'}),true,`realm ${r+2} after gate ${r}`);
+  if(r<6)assert.equal(ctx.unlocked(player,{id:r+3,dim:r+2,kind:'realm'}),false,`realm ${r+3} still closed`);
  }
- for(let id=1;id<=8;id++){
-  assert.equal(ctx.unlocked({},{id,kind:'realm'}),true,`realm ${id}`);
-  visits.add(id);
-  if(id<8)assert.equal(ctx.unlocked({},{id:id+1,kind:'realm'}),true,`realm ${id+1} after visit`);
- }
+ // Frontier sites follow their realm; creative mode opens everything.
+ props.clear();assert.equal(ctx.unlocked(player,{id:40,dim:3,kind:'frontier'}),false);
+ creative=true;assert.equal(ctx.unlocked(player,{id:8,dim:7,kind:'realm'}),true);
 });
 
 test('the recovery helper reissues missing guide and return stone without duplicating owned ones',()=>{

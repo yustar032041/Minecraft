@@ -1,12 +1,17 @@
-// Realm water systems, walkable realm borders, roads/bridges, sky causeways
-// and the survival reachability audit (八界の水系・界境・道).
+// Realm water systems, great gates and relic sites, roads/bridges, sky
+// causeways and the survival reachability audit (八界の水系・大門・大遺構・道).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {places} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
-import {WATER_LEVEL,BORDER_X,BORDER_BAND,createHydrology,protectList,waterPass,shoreSurface} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_hydrology.js';
-import {borderBlend,crossing,eastOf,westOf,createRealmBorders,borderTheme,ARRIVAL_INSET,HOVER_TICKS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_borders.js';
-import {roadNetwork,gradeProfile,GRADE,ROAD_REALMS,createRoads} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
+import {WATER_LEVEL,createHydrology,protectList,waterPass,shoreSurface} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_hydrology.js';
+import {roadNetwork,gradeProfile,GRADE,ROAD_REALMS,createRoads,detour} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
+import {GATE_MIN,GATE_MAX,GATE_HALF,RELIC_KINDS,SEAL_UNLIT,ROAD_CLEAR,gateCrossed,gateNext,REALM_NAMES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
+import {createRealmGates,readGates,realmOpen,passedCount,GATE_KEY,GATE_REWARD,ROUND_REWARD} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_gates.js';
+import {createRealmRelics,relicWave,relicWaveHealth,RELIC_WORLD_KEY,RELIC_PERSONAL_KEY,RELIC_MILESTONES,readRelicPersonal,realmsCleared} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_relics.js';
+import {rollLoot,barrelSlots,lootIds,LOOT_GRADES,REALM_ATTRS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_loot.js';
+import {FRONTIER_CHALLENGES} from '../Hakkai_v7.1.0/BehaviorPack/scripts/surface_frontier_plan.js';
+import {readdirSync,readFileSync} from 'node:fs';
 import {recordPoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_world_shape.js';
 import {auditSeed,generatorFor} from '../tools/audit_realm_reachability.mjs';
 
@@ -21,8 +26,6 @@ test('water levels: one per realm, none in the sky realm; protected points stay 
   assert.ok(hydro.shape(p.dim,p.x,p.z,40)>=WATER_LEVEL[p.dim]+1,p.name);
  }
  for(const r of [0,1,2,3,4,5,7])for(let x=-3000;x<=3000;x+=97)for(let z=-1500;z<=2500;z+=131)assert.ok(hydro.shape(r,x,z,120)>=46);
- // Borders are dry within the band.
- for(const r of [0,3,7])for(let z=-900;z<=900;z+=60)assert.equal(hydro.mask(r,BORDER_X-200,z),0);
 });
 
 test('rivers and lakes form connected water bodies, not isolated puddles',()=>{
@@ -49,44 +52,154 @@ test('waterPass dams unsafe columns and opens neighbours later; shore materials'
  assert.equal(shoreSurface(0,0,1800,WATER_LEVEL[0]+1,.5).top,'minecraft:mud');
 });
 
-test('realm borders: ring order, crossing points and matching ground on both sides',()=>{
- assert.equal(eastOf(7),0);assert.equal(westOf(0),7);
- assert.equal(borderBlend(0,0),undefined);
- assert.equal(borderBlend(0,BORDER_X).w,.5);assert.equal(borderBlend(0,BORDER_X).other,1);
- assert.deepEqual(crossing(0,BORDER_X+1),{realm:1,x:-BORDER_X+ARRIVAL_INSET,east:true});
- assert.deepEqual(crossing(0,-BORDER_X-1),{realm:7,x:BORDER_X-ARRIVAL_INSET,east:false});
- assert.equal(crossing(3,100),undefined);
- const g=generatorFor('731');
- for(const r of [0,1,2,3,4,7]){
-  const o=eastOf(r);
-  let worst=0;for(let z=-600;z<=600;z+=40){const a=g.surfaceHeight(r,BORDER_X,z),b=g.surfaceHeight(o,-BORDER_X,z);if(a>0&&b>0)worst=Math.max(worst,Math.abs(a-b));}
-  assert.ok(worst<=2,`realm ${r}→${o} seam ${worst}`);
+test('great gates: one per realm 640-1360 blocks out, crossed only through the opening',()=>{
+ const {height,shape}=seedFunctions('731',places);height(0,0,0);
+ const M=shape.monuments,seen=new Set();
+ for(let r=0;r<8;r++){
+  const g=M.gate(r),d=Math.hypot(g.x,g.z);
+  assert.ok(d>=GATE_MIN&&d<=GATE_MAX,`realm ${r} gate at ${Math.round(d)}`);assert.equal(g.next,gateNext(r));assert.equal(M.gate(r),g,'cached');
+  seen.add(`${g.x},${g.z}`);
+  // Levelled pad, the beacon on its iron base at the top, the opening clear.
+  assert.equal(height(r,g.x,g.z),g.G);
+  const top=M.column(r,g.x,g.z).parts;assert.ok(top.some(p=>p[2]==='minecraft:beacon'&&p[0]===g.G+35));
+  for(let u=-GATE_HALF+1;u<=GATE_HALF-1;u++){const x=g.axis==='x'?g.x:g.x+u,z=g.axis==='x'?g.z+u:g.z;const parts=M.column(r,x,z).parts;assert.ok(!parts.some(p=>p[0]<=g.G+6&&p[1]>=g.G+1),`opening clear at u=${u}`);}
+  // Walking through the opening counts, walking past the pillars does not.
+  const at=(u,v)=>g.axis==='x'?{x:g.x+v+.5,y:g.G+1,z:g.z+u+.5}:{x:g.x+u+.5,y:g.G+1,z:g.z+v+.5};
+  assert.ok(gateCrossed(g,at(0,-2),at(0,2)));assert.ok(gateCrossed(g,at(3,2),at(3,-2)));
+  assert.ok(!gateCrossed(g,at(12,-2),at(12,2)),'outside the opening');assert.ok(!gateCrossed(g,at(0,-3),at(0,-1)),'not through');
  }
- // Inland the realms keep their own character; fog changes in the outer band.
- assert.deepEqual(borderTheme(2,0),{fog:2,particle:2});
- assert.equal(borderTheme(2,BORDER_X-BORDER_BAND*.6).fog,2);assert.equal(borderTheme(2,BORDER_X-BORDER_BAND*.4).fog,3);
- assert.equal(borderTheme(2,-BORDER_X+10).fog,1);assert.equal(borderTheme(2,BORDER_X-BORDER_BAND*.6,.99).particle,2);assert.equal(borderTheme(2,BORDER_X-10,.1).particle,3);
- assert.ok(BORDER_BAND<BORDER_X/4);
+ assert.equal(seen.size,8);assert.equal(gateNext(7),-1);assert.equal(REALM_NAMES.length,8);
+ // Another seed puts the gates elsewhere.
+ const other=seedFunctions('hakkai',places);other.height(0,0,0);
+ assert.ok([0,1,2,3,4,5,6,7].some(r=>other.shape.monuments.gate(r).x!==M.gate(r).x));
 });
 
-test('createRealmBorders: walk across, hover until ground exists, refuse riders, return on timeout',()=>{
- const dims=new Map(),notices=[];
- const dimOf=id=>{if(!dims.has(id))dims.set(id,{id,spawnParticle(){}});return dims.get(id);};
- const world={getDimension:id=>dimOf(id)};let ready=false;
- const b=createRealmBorders({world,ns:'hakkai:',heightAt:()=>90,ready:()=>ready,canGenerate:()=>true,notice:(_p,m)=>notices.push(m),report:(...a)=>{throw a[1];}});
- const mk=(x,riding=false)=>{const p={id:'p'+Math.random(),dimension:dimOf('hakkai:realm_0'),location:{x,y:95,z:40},effects:[],
-  teleport(at,o){p.location={...at};if(o?.dimension)p.dimension=o.dimension;},addEffect(e){p.effects.push(e);},
-  getComponent:k=>k==='minecraft:riding'&&riding?{entityRidingOn:{}}:undefined};return p;};
- const p=mk(BORDER_X+.5);b.playerTick(p,100);
- assert.equal(p.dimension.id,'hakkai:realm_1');assert.ok(p.location.x<-BORDER_X+20);assert.equal(p.location.y,93);
- assert.ok(b.hovering(p.id));assert.ok(p.effects.includes('slow_falling'));
- p.location.y=60;b.playerTick(p,104);assert.equal(p.location.y,93,'held up while the ground is generated');
- ready=true;b.playerTick(p,108);assert.equal(b.hovering(p.id),false);
- const q=mk(BORDER_X+.5,true);b.playerTick(q,100);assert.equal(q.dimension.id,'hakkai:realm_0');assert.ok(q.location.x<BORDER_X);
- ready=false;const s=mk(-BORDER_X-.5);b.playerTick(s,200);assert.equal(s.dimension.id,'hakkai:realm_7');
- b.playerTick(s,200+HOVER_TICKS+1);assert.equal(s.dimension.id,'hakkai:realm_0','returned when the far side never generated');
- const t=mk(BORDER_X+.5);b.playerTick(t,300);b.clear(t.id);assert.equal(b.hovering(t.id),false);
- assert.ok(notices.some(m=>m.includes('乗り物')));
+test('relic sites: per cell, levelled, four seals and a sealed sanctum, interactive points',()=>{
+ const {height,shape}=seedFunctions('731',places);height(0,0,0);
+ const M=shape.monuments;let n=0;
+ for(let r=0;r<8;r++){
+  const list=M.within(r,-2400,-2400,2400,2400).filter(m=>m.kind==='relic');n+=list.length;
+  for(const c of list){
+   assert.equal(c.name,RELIC_KINDS[r].name);assert.equal(height(r,c.x,c.z),c.G);assert.equal(c.seals.length,4);assert.equal(c.lamps.length,4);
+   assert.ok(Math.hypot(c.x,c.z)>=420);assert.ok(Math.hypot(c.x-M.gate(r).x,c.z-M.gate(r).z)>300);
+   assert.deepEqual(M.relicPoint(r,c.altar),{relic:c,role:'altar'});
+   c.seals.forEach((s,i)=>{assert.equal(M.relicPoint(r,s).index,i);assert.ok(M.column(r,s.x,s.z).parts.some(p=>p[2]==='minecraft:lodestone'&&p[0]===s.y));});
+   assert.equal(M.relicPoint(r,{x:c.x+3,y:c.G+1,z:c.z+3}),undefined);
+   c.lamps.forEach(l=>assert.ok(M.column(r,l.x,l.z).parts.some(p=>p[2]===SEAL_UNLIT&&p[0]===l.y)));
+   c.door.forEach(d=>assert.ok(M.column(r,d.x,d.z).parts.some(p=>p[2]===c.style.door&&p[0]<=d.y&&p[1]>=d.y),'sealed door'));
+   assert.equal(c.barrels.length,2);for(const b of c.barrels)assert.deepEqual(M.column(r,b.x,b.z).barrels,[{y:b.y,grade:'relic'}]);
+   assert.ok(M.relicsNear(r,c.x,c.z).includes(c));
+  }
+  // The centre cell nearly always holds a relic close to the start.
+  assert.ok(list.some(c=>Math.hypot(c.x,c.z)<1700),`realm ${r} relic near the start`);
+ }
+ assert.ok(n>=24,`${n} relics`);
+});
+
+test('roads detour around monuments and end in front of them',()=>{
+ const pts=[];for(let x=0;x<=200;x+=6)pts.push({x,z:0});
+ const out=detour(pts,[{x:100,z:2,R:30}]);
+ for(const p of out)assert.ok(Math.hypot(p.x-100,p.z-2)>=29.9);
+ for(let k=1;k<out.length;k++)assert.ok(Math.hypot(out[k].x-out[k-1].x,out[k].z-out[k-1].z)<=6.01);assert.deepEqual(detour(pts,[{x:100,z:80,R:30}]),pts,"untouched");
+ assert.ok(out.every(p=>p.z<=0),'one side (away from the centre)');
+ assert.deepEqual(detour(pts,[{x:0,z:0,R:10}]),pts,'an end inside: ignored');
+ const {height,shape}=seedFunctions('731',places);height(0,0,0);
+ for(const r of ROAD_REALMS){
+  const net=shape.roads.net(r),obs=shape.monuments.obstacles(r),g=shape.monuments.gate(r);
+  for(const e of net.edges)for(const p of e.points)for(const o of obs)assert.ok(Math.hypot(p.x-o.x,p.z-o.z)>=o.R-.6,`realm ${r} road clear of ${o.x},${o.z}`);
+  const entry=shape.monuments.gateEntry(g);assert.ok(net.nodes.some(n=>n.gate&&n.x===entry.x&&n.z===entry.z));
+  assert.ok(net.edges.some(e=>e.a.gate||e.b.gate),'the gate is on the network');assert.ok(net.edges.filter(e=>e.kind==='trunk').length<=1);
+  assert.ok(Math.hypot(entry.x-g.x,entry.z-g.z)===g.pad+ROAD_CLEAR+4);
+ }
+});
+
+test('realm loot: grades, realm attributes, valid item ids, barrel slots',()=>{
+ let seed=7;const rand=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const items=new Set();for(const f of readdirSync(new URL('../Hakkai_v7.1.0/BehaviorPack/items/',import.meta.url),{recursive:true}))if(String(f).endsWith('.json')){const j=JSON.parse(readFileSync(new URL(`../Hakkai_v7.1.0/BehaviorPack/items/${f}`,import.meta.url),'utf8'));const id=j['minecraft:item']?.description?.identifier;if(id)items.add(id);}
+ for(const id of lootIds())if(id.startsWith('hakkai:'))assert.ok(items.has(id),id);
+ for(let r=0;r<8;r++)for(const grade of Object.keys(LOOT_GRADES)){
+  const l=rollLoot(r,grade,rand);assert.ok(l.length>=3);
+  for(const [id,n] of l){assert.ok(Number.isInteger(n)&&n>=1&&n<=64,`${id} ${n}`);const a=/^hakkai:(?:shard|crystal|drop_element)_(\d+)$/.exec(id);if(a)assert.ok(REALM_ATTRS[r].includes(Number(a[1])),`realm ${r} ${id}`);}
+  const slots=barrelSlots(l,rand);assert.equal(new Set(slots.map(s=>s[0])).size,slots.length);assert.ok(slots.every(s=>s[0]>=0&&s[0]<27));
+ }
+ // Richer grades give more on average.
+ const avg=g=>{let t=0;for(let i=0;i<200;i++)t+=rollLoot(3,g,rand).length;return t/200;};
+ assert.ok(avg('guardian')>avg('cache'));
+});
+
+test('createRealmGates: discover, walk through, unlock the next realm once, refuse riders',async()=>{
+ const g={kind:'gate',r:2,x:100,z:200,G:80,axis:'x',name:'砂王の大門',next:3,pad:17};
+ const notes=[],gifts=[],trips=[];
+ const gates=createRealmGates({gateOf:r=>r===2?g:undefined,travel:(p,next)=>trips.push(next),give:(p,products)=>{gifts.push(products);return 'ok';},notice:(_p,m)=>notes.push(m),report:(...a)=>{throw a[1];}});
+ const mk=(riding=false)=>{const props=new Map(),p={id:'p'+Math.random(),dimension:{id:'hakkai:realm_2',spawnParticle(){}},location:{x:g.x-2.5,y:81,z:g.z+.5},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v),addEffect(){},getComponent:k=>k==='minecraft:riding'&&riding?{entityRidingOn:{}}:undefined};return p;};
+ const p=mk();
+ assert.equal(gates.playerTick(p,8),undefined);assert.match(notes[0],/大門「砂王の大門」を発見/);
+ p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,12),'passed');await Promise.resolve();await Promise.resolve();
+ assert.deepEqual(trips,[3]);assert.deepEqual(gifts,[GATE_REWARD]);
+ const rec=readGates(p.getDynamicProperty(GATE_KEY));assert.ok(realmOpen(rec,3));assert.ok(!realmOpen(rec,4));assert.ok(realmOpen(rec,0));assert.equal(passedCount(rec),1);
+ // Cooldown, then a second passage: no second gift.
+ p.location={x:g.x-2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,20),undefined);
+ p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,24),undefined,'cooldown');
+ p.location={x:g.x-2.5,y:81,z:g.z+.5};gates.playerTick(p,200);p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,204),'passed');assert.equal(gifts.length,1);
+ // Past the pillars: nothing.
+ const q=mk();q.location={x:g.x-2.5,y:81,z:g.z+12.5};gates.playerTick(q,8);q.location={x:g.x+2.5,y:81,z:g.z+12.5};assert.equal(gates.playerTick(q,12),undefined);
+ const rider=mk(true);gates.playerTick(rider,8);rider.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(rider,12),undefined);assert.ok(notes.some(m=>m.includes('乗り物')));
+ // The last gate: back to the hub with the round reward.
+ const g7={...g,r:7,next:-1,name:'刻還りの大門'},gifts7=[],trips7=[];
+ const last=createRealmGates({gateOf:r=>r===7?g7:undefined,travel:(_p,n)=>trips7.push(n),give:(_p,pr)=>{gifts7.push(pr);return 'ok';}});
+ const s=mk();s.dimension.id='hakkai:realm_7';last.playerTick(s,8);s.location={x:g.x+2.5,y:81,z:g.z+.5};last.playerTick(s,12);await Promise.resolve();await Promise.resolve();
+ assert.deepEqual(trips7,[-1]);assert.deepEqual(gifts7,[[...GATE_REWARD,...ROUND_REWARD]]);
+});
+
+test('relic waves: one or two more followers than the frontier, the guardian last',()=>{
+ FRONTIER_CHALLENGES.forEach((c,i)=>{assert.equal(relicWave(i,false).normals,c.normals+1);assert.equal(relicWave(i,true).normals,c.normals+2);assert.ok(relicWave(i,true).elite&&!relicWave(i,false).elite);});
+ for(let r=0;r<8;r++)for(let i=1;i<FRONTIER_CHALLENGES.length;i++)assert.ok(relicWaveHealth(r,i,true)>relicWaveHealth(r,i-1,true));
+ assert.ok(relicWaveHealth(7,0,true)>relicWaveHealth(0,0,true));
+ assert.equal(RELIC_MILESTONES.map(m=>m.n).join(),'1,3,5,8');
+});
+
+test('createRealmRelics: four seals open the sanctum, the guardian rewards, the world remembers',async()=>{
+ const {height,shape}=seedFunctions('731',places);height(0,0,0);
+ const c=shape.monuments.relicCell(1,0,0)??shape.monuments.within(1,-2400,-2400,2400,2400).find(m=>m.kind==='relic');
+ const blocks=new Map(),k=p=>`${p.x},${p.y},${p.z}`;
+ for(const l of c.lamps)blocks.set(k(l),SEAL_UNLIT);for(const d of c.door)blocks.set(k(d),c.style.door);
+ const wprops=new Map(),world={getDynamicProperty:key=>wprops.get(key),setDynamicProperty:(key,v)=>wprops.set(key,v)};
+ const spawned=[];let nextId=0;
+ const d={id:'hakkai:realm_1',isChunkLoaded:()=>true,getPlayers:()=>[player],spawnEntity(type,at){const e={id:`e${nextId++}`,typeId:type,isValid:true,tags:[],addTag(t){this.tags.push(t);},hasTag(t){return this.tags.includes(t);},addEffect(){},getComponent:()=>undefined,remove(){this.isValid=false;}};spawned.push(e);return e;}};
+ const pprops=new Map(),player={id:'P',isValid:true,dimension:d,location:{x:c.x,y:c.G+1,z:c.z+20},getDynamicProperty:key=>pprops.get(key),setDynamicProperty:(key,v)=>pprops.set(key,v),getComponent:()=>({currentValue:20}),getGameMode:()=>'survival',addEffect(){},applyKnockback(){}};
+ const gifts=[],kingdom=[],picks=[1];
+ const relics=createRealmRelics({world,ns:'hakkai:',plan:{relicPoint:(r,l)=>shape.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>shape.monuments.relicsNear(r,x,z)},
+  form:async()=>picks.length?picks.shift():undefined,report:(...a)=>{throw a[1];},rand:()=>.5,
+  give:(p,products,updates)=>{gifts.push(products);for(const [key,v] of Object.entries(updates))p.setDynamicProperty('hakkai:'+key,v);return 'ok';},
+  kingdomReward:(site,name)=>{kingdom.push(name);return true;},typeAt:(_d,p)=>blocks.get(k(p))??'minecraft:air',setType:(_d,p,t)=>{blocks.set(k(p),t);return true;}});
+ assert.ok(relics.isPoint('hakkai:realm_1',c.seals[0]));assert.ok(!relics.isPoint('hakkai:realm_1',{x:c.x+3,y:c.G+1,z:c.z}));assert.ok(!relics.isPoint('minecraft:overworld',c.seals[0]));
+ relics.playerTick(player,40);assert.deepEqual(readRelicPersonal(pprops.get('hakkai:'+RELIC_PERSONAL_KEY)).f,[c.key]);
+ // Altar refuses while sealed.
+ await relics.interact(player,c.altar);assert.equal(relics.battles().size,0);
+ const fight=()=>{for(let t=0;t<400&&relics.battles().size;t++){relics.tick();for(const e of spawned)if(e.isValid&&!e.dead){e.dead=true;relics.onDeath(e);}}};
+ for(let i=0;i<4;i++){
+  picks.push(0);await relics.interact(player,c.seals[i]);assert.equal(relics.battles().size,1,`seal ${i} battle`);
+  assert.ok(spawned.length===0||spawned.every(e=>!e.isValid||e.dead||e.hasTag('hakkai_relic_enemy')));
+  fight();assert.equal(relics.battles().size,0);
+  assert.equal(blocks.get(k(c.lamps[i])),c.style.light,`lamp ${i} lit`);
+ }
+ assert.ok(c.door.every(p=>blocks.get(k(p))==='minecraft:air'),'door open');
+ const site=JSON.parse(wprops.get(RELIC_WORLD_KEY)).s[c.key];assert.equal(site.m,15);assert.equal(site.o,1);
+ assert.equal(gifts.length,4);
+ // A sealed seal cannot be fought again.
+ await relics.interact(player,c.seals[0]);assert.equal(relics.battles().size,0);
+ // The guardian.
+ picks.push(2);const before=spawned.length;await relics.interact(player,c.altar);assert.equal(relics.battles().size,1);
+ fight();assert.ok(spawned.slice(before).some(e=>e.typeId==='hakkai:foe_1_11'),'guardian spawned');
+ const rec=readRelicPersonal(pprops.get('hakkai:'+RELIC_PERSONAL_KEY));assert.equal(rec.c[c.key],3);assert.equal(realmsCleared(rec),1);assert.equal(rec.m,1);
+ assert.deepEqual(kingdom,[RELIC_KINDS[1].name]);
+ const last=gifts[gifts.length-1];assert.ok(last.some(([id])=>id==='hakkai:chronicle_fragment'),'first milestone');assert.ok(last.some(([id])=>id===`hakkai:crystal_${REALM_ATTRS[1][0]}`),'first clear');
+ // A second clear: no kingdom bonus or first-clear goods, the world counts it.
+ picks.push(0);await relics.interact(player,c.altar);fight();
+ assert.equal(kingdom.length,1);assert.equal(JSON.parse(wprops.get(RELIC_WORLD_KEY)).s[c.key].c,2);
+ // Leftover enemies from an unloaded battle are removed on load.
+ const stray={isValid:true,hasTag:t=>t==='hakkai_relic_enemy',remove(){this.isValid=false;}};relics.onLoad(stray);assert.equal(stray.isValid,false);
+ assert.ok(relics.isEnemy(stray));
 });
 
 test('grade profile: limited slope, ends and crossings pinned',()=>{
@@ -97,14 +210,15 @@ test('grade profile: limited slope, ends and crossings pinned',()=>{
  const flat=gradeProfile([70,70,70,70],3);assert.deepEqual(flat,[70,70,70,70]);
 });
 
-test('road networks: connected, loops, reach both border gates, none in the sky realm',()=>{
+test('road networks: connected, loops, a trunk to the great gate, none in the sky realm',()=>{
  const {hash}=seedFunctions('731');
  assert.deepEqual(roadNetwork(6,[{x:0,z:0},{x:100,z:0}],hash),{nodes:[],edges:[]});
  for(const r of ROAD_REALMS){
   const stops=places.filter(p=>p.dim===r&&p.id!==0);
   const net=roadNetwork(r,stops,hash);
-  assert.ok(net.edges.some(e=>e.kind==='ring'));assert.equal(net.edges.filter(e=>e.kind==='trunk').length,2);
-  assert.ok(net.nodes.some(n=>n.gate&&n.x===BORDER_X));assert.ok(net.nodes.some(n=>n.gate&&n.x===-BORDER_X));
+  assert.ok(net.edges.some(e=>e.kind==='ring'));assert.equal(net.edges.filter(e=>e.kind==='trunk').length,0,'no gate stop given');
+  const withGate=roadNetwork(r,[...stops,{x:900,z:400,gate:true}],hash);
+  assert.ok(withGate.edges.some(e=>e.a.gate||e.b.gate));assert.ok(withGate.edges.filter(e=>e.kind==='trunk').length<=1);
   for(const e of net.edges)for(let k=1;k<e.points.length;k++)assert.ok(Math.hypot(e.points[k].x-e.points[k-1].x,e.points[k].z-e.points[k-1].z)<12);
  }
  const roads=createRoads({stopsOf:()=>[{x:0,z:0},{x:400,z:0},{x:200,z:300}],hash});
@@ -165,7 +279,8 @@ test('three layers: sky islets with vine strands and supply barrels, spiral sink
  let job=chunkJob(0,Math.floor(il.x/16),Math.floor(il.z/16));
  assert.equal(job.at(il.x,il.top+1,il.z),'minecraft:barrel');assert.equal(job.at(il.x,il.top+2,il.z),'minecraft:lantern');
  assert.notEqual(job.at(il.x,il.top,il.z),'minecraft:air');assert.equal(job.at(il.x,il.top+3,il.z),'minecraft:air');
- const items=[...job.inv.values()][0];assert.ok(items.get(0).typeId.startsWith('hakkai:shard_'));assert.equal(items.get(1).typeId,'minecraft:experience_bottle');
+ // Supply barrels: the realm's shards and a seeded roll (realm_loot.js 'cache').
+ const items=[...[...job.inv.values()][0].values()];assert.ok(items.length>=3);assert.ok(items.some(i=>i.typeId.startsWith('hakkai:shard_')));
  const ground=job.g.surfaceHeight(0,il.x,il.z);assert.equal(job.at(il.x,ground+3,il.z),'minecraft:air','open air under the islet');
  job=chunkJob(0,Math.floor(il.vine.x/16),Math.floor(il.vine.z/16));
  const vg=job.g.surfaceHeight(0,il.vine.x,il.vine.z);
@@ -207,7 +322,7 @@ test('large landmarks: one kind per ground realm, solvable maze, climbable tower
  const g=generatorFor('731');
  const maze=all[2].find(c=>g.canGenerate(2,c.x,c.z));let job=chunkJob(2,Math.floor(maze.x/16),Math.floor(maze.z/16));
  assert.equal(job.g.surfaceHeight(2,maze.x,maze.z),maze.G);assert.equal(job.at(maze.x,maze.G+1,maze.z),'minecraft:barrel');assert.equal(job.at(maze.x,maze.G,maze.z),'minecraft:smooth_sandstone');
- const loot=[...job.inv.values()][0];assert.ok([...loot.values()].some(i=>i.typeId==='minecraft:diamond'));
+ const loot=[...[...job.inv.values()][0].values()];assert.ok(loot.length>=5,'landmark roll');assert.ok(loot.some(i=>i.typeId.startsWith('hakkai:shard_')));
  const tree=all[1].find(c=>g.canGenerate(1,c.x,c.z));job=chunkJob(1,Math.floor(tree.x/16),Math.floor(tree.z/16));
  assert.equal(job.at(tree.x,tree.G+20,tree.z),'minecraft:dark_oak_log');assert.equal(job.at(tree.x,tree.G+40,tree.z),'minecraft:barrel');assert.ok(job.perms.length>50,'canopy leaves');
 });
@@ -229,4 +344,24 @@ test('islet vine strands end right beside an islet column',()=>{
   assert.ok(beside.some(i=>i.top>=c.top-1),'step from the vine onto the islet');n++;
  }
  assert.ok(n>100);
+});
+test('great gate and relic site: real chunk writes (beacon, seals, sealed door, vault barrels)',()=>{
+ const g=generatorFor('731');
+ let gate,r;for(r=0;r<8;r++){gate=g.monuments.gate(r);if(r!==6&&g.canGenerate(r,gate.x,gate.z))break;}
+ assert.ok(r<8,'a generatable gate');
+ let job=chunkJob(r,Math.floor(gate.x/16),Math.floor(gate.z/16));
+ assert.equal(job.at(gate.x,gate.G+35,gate.z),'minecraft:beacon');assert.equal(job.at(gate.x,gate.G+34,gate.z),'minecraft:iron_block');
+ assert.equal(job.at(gate.x,gate.G,gate.z),gate.style.glow,'glowing threshold');
+ for(let y=gate.G+1;y<=gate.G+6;y++)assert.equal(job.at(gate.x,y,gate.z),'minecraft:air','open passage');
+ assert.equal(job.g.surfaceHeight(r,gate.x,gate.z),gate.G);
+ // A relic whose sanctum chunk is generatable.
+ let c;for(r=0;r<8&&!c;r++)c=g.monuments.within(r,-2400,-2400,2400,2400).find(m=>m.kind==='relic'&&r!==6&&g.canGenerate(r,m.x,m.z));
+ r--;assert.ok(c);
+ job=chunkJob(r,Math.floor(c.x/16),Math.floor(c.z/16));
+ assert.equal(job.at(c.altar.x,c.altar.y,c.altar.z),'minecraft:lodestone');
+ const inChunk=p=>Math.floor(p.x/16)===Math.floor(c.x/16)&&Math.floor(p.z/16)===Math.floor(c.z/16);
+ for(const d of c.door.filter(inChunk))assert.equal(job.at(d.x,d.y,d.z),c.style.door);
+ const barrels=c.barrels.filter(inChunk);
+ for(const b of barrels){assert.equal(job.at(b.x,b.y,b.z),'minecraft:barrel');const items=job.inv.get(`${b.x},${b.y},${b.z}`);assert.ok(items&&items.size>=3,'vault filled');}
+ assert.equal(job.at(c.altar.x,c.G+10,c.altar.z),c.style.roof,'sanctum roof');
 });

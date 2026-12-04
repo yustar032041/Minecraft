@@ -4,22 +4,27 @@
 //        --experimental-default-type=module tools/audit_realm_reachability.mjs [seed...]
 //
 // Uses the real generator (seeded_worlds.js surfaceHeight, i.e. relief, water
-// systems, realm-border blend, roads and site blending) and checks, per seed:
+// systems, great gates and relic sites, roads and site blending) and checks,
+// per seed:
 //  1. every place and all 72 expedition record points stand on dry ground in
 //     the discovery band (expedition_records.js: |y-88|<=64) and are
 //     generatable;
 //  2. every realm's road network is one connected graph that also reaches
-//     both realm-border gates, so each point is reachable on foot;
+//     the realm's great gate and the relic sites of the central cells, so
+//     each of them is reachable on foot;
 //  3. roads are walkable: along every road, neighbouring columns differ by at
 //     most one block (bridge decks follow the road profile);
 //  4. the sky realm (no roads): every place and record point lies within 16
-//     blocks of island ground connected to the hub by one-block steps.
+//     blocks of island ground connected to the hub by one-block steps;
+//  5. great gates and relic sites stand on dry levelled ground (their centre
+//     is the pad height) in the discovery band, 640-1360 blocks from the
+//     realm centre for gates, and no road runs over a pad.
 // Exit code 1 if any hard check fails. --json prints the raw numbers.
 import {setupSeededWorlds} from '../Hakkai_v7.1.0/BehaviorPack/scripts/seeded_worlds.js';
 import {places,biomes,families} from '../Hakkai_v7.1.0/BehaviorPack/scripts/data.js';
 import {recordPoints} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_world_shape.js';
 import {ROAD_REALMS} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_roads.js';
-import {BORDER_X} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_borders.js';
+import {GATE_MIN,GATE_MAX,GATE_PAD,RELIC_PAD,ROAD_CLEAR} from '../Hakkai_v7.1.0/BehaviorPack/scripts/realm_monuments.js';
 
 export const DISCOVERY_Y=88, DISCOVERY_BAND=64;
 
@@ -33,6 +38,19 @@ export function generatorFor(seed){
 export function auditSeed(seed){
  const g=generatorFor(seed),problems=[],points=[],roads=[];
  const pts=[...places.filter(p=>p.dim>=0&&p.dim<8).map(p=>({r:p.dim,x:p.x,z:p.z,name:p.name})),...recordPoints(places).map(p=>({...p,name:`記録${p.r}-${p.index}`}))];
+ // Great gates and the relics of the central cells.
+ const monuments=[];
+ for(let r=0;r<8;r++){
+  const gt=g.monuments.gate(r);monuments.push({r,x:gt.x,z:gt.z,G:gt.G,name:gt.name,gate:true});
+  const d=Math.hypot(gt.x,gt.z);if(d<GATE_MIN||d>GATE_MAX)problems.push(`${gt.name}: 中心から${Math.round(d)}ブロック（範囲外）`);
+  for(const c of g.monuments.within(r,-3900,-3900,3900,3900))if(c.kind==='relic'&&Math.abs(c.gx)<=2&&Math.abs(c.gz)<=2)monuments.push({r,x:c.x,z:c.z,G:c.G,name:`${c.name}(${c.x},${c.z})`,relic:true,central:Math.abs(c.gx)<=1&&Math.abs(c.gz)<=1,entry:{x:c.x,z:c.z+c.pad+ROAD_CLEAR+3}});
+ }
+ for(const m of monuments){
+  const h=g.surfaceHeight(m.r,m.x,m.z),W=g.waterLevel(m.r);
+  if(h!==m.G)problems.push(`${m.name}: 中心の高さ${h}が台座${m.G}と違う`);
+  if(Math.abs(m.G-DISCOVERY_Y)>DISCOVERY_BAND)problems.push(`${m.name}: 台座${m.G}が発見範囲外`);
+  if(W!==null&&m.G<W+1)problems.push(`${m.name}: 水没（台座${m.G}、水位${W}）`);
+ }
  for(const p of pts){
   let h=g.surfaceHeight(p.r,p.x,p.z);const W=g.waterLevel(p.r);
   // Records count within 16 blocks: in the sky realm any island there does.
@@ -54,8 +72,11 @@ export function auditSeed(seed){
   for(const e of net.edges)parent[find(net.nodes.indexOf(e.a))]=find(net.nodes.indexOf(e.b));
   const groups=new Set(net.nodes.map((_,i)=>find(i))).size;
   if(groups!==1)problems.push(`界${r}: 道が${groups}つに分断`);
-  const gates=net.nodes.filter(n=>n.gate).map(n=>n.x).sort((a,b)=>a-b);
-  if(gates[0]!==-BORDER_X||gates[1]!==BORDER_X)problems.push(`界${r}: 界境ゲートに道が届かない`);
+  const gt=monuments.find(m=>m.r===r&&m.gate);
+  if(!net.nodes.some(n=>n.gate&&Math.hypot(n.x-gt.x,n.z-gt.z)<=GATE_PAD+ROAD_CLEAR+6))problems.push(`界${r}: 大門に道が届かない`);
+  // Roads never run over a monument's pad (walls, pillars).
+  for(const e of net.edges)for(const p of e.points)for(const m of monuments.filter(q=>q.r===r))if(Math.hypot(p.x-m.x,p.z-m.z)<(m.gate?GATE_PAD:RELIC_PAD)+3){problems.push(`${m.name}: 道が台座を横切る`);break;}
+  for(const m of monuments.filter(q=>q.r===r&&q.central))if(!net.nodes.some(n=>Math.hypot(n.x-m.entry.x,n.z-m.entry.z)<48))problems.push(`${m.name}: 道が届かない`);
   for(const p of pts.filter(q=>q.r===r))if(!net.nodes.some(n=>Math.hypot(n.x-p.x,n.z-p.z)<48))problems.push(`${p.name}: 道の停留地がない`);
   // 2. walkability along every road centre line
   let steps=0,big=0,worst=0,length=0;
@@ -75,9 +96,10 @@ export function auditSeed(seed){
   roads.push({r,nodes:net.nodes.length,edges:net.edges.length,length,big,worst,share:steps?big/steps:0});
   if(worst>1)problems.push(`界${r}: 道に${worst}段の段差（${big}か所）`);
  }
- const sky=auditSky(g,pts.filter(p=>p.r===6));
+ // Sky realm: the gate and the central relics are on the causeway network.
+ const sky=auditSky(g,[...pts.filter(p=>p.r===6),...monuments.filter(m=>m.r===6&&(m.gate||m.central))]);
  for(const p of sky.unreached)problems.push(`${p.name}: 空の浮島から歩いて届かない`);
- return {seed,problems,points,roads,sky:{reached:sky.reached,unreached:sky.unreached.length}};
+ return {seed,problems,points,roads,monuments,sky:{reached:sky.reached,unreached:sky.unreached.length}};
 }
 
 // Flood fill over sky-realm ground (one-block steps) from the hub island.
@@ -104,7 +126,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
  for(const seed of seeds.length?seeds:['731','hakkai','20261123']){
   const out=auditSeed(seed);
   if(json){console.log(JSON.stringify(out));continue;}
-  console.log(`seed ${seed}: 地点${out.points.length}件`);
+  console.log(`seed ${seed}: 地点${out.points.length}件 大門8か所 大遺構${out.monuments.filter(m=>m.relic).length}か所（中央${out.monuments.filter(m=>m.central).length}）`);
   for(const r of out.roads)console.log(`  界${r.r}: 停留地${r.nodes} 道${r.edges}本 ${r.length}ブロック 2段以上${r.big}（${(100*r.share).toFixed(2)}%） 最大段差${r.worst}`);
   for(const p of out.problems)console.log(`  ✗ ${p}`);
   console.log(`  界6: 浮島の歩行可能域 ${out.sky.reached}列`);

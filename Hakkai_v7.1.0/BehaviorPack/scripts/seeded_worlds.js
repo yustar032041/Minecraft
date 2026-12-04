@@ -12,7 +12,7 @@ import { streamPlan } from './terrain_streams.js';
 import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
 import { WATER_LEVEL, FROZEN_REALM, FROZEN_TOP, waterPass } from './realm_hydrology.js';
-import { borderBlend, roofOpening } from './realm_borders.js';
+import { rollLoot, barrelSlots } from './realm_loot.js';
 import { ROAD_TOP, ROAD_DECK, ROAD_POST, ROAD_LIGHT } from './realm_roads.js';
 import { LAYER_LIGHT } from './realm_layers.js';
 import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, skyRoute, skySiteRoute, pondPlan, moonGroveAt, bambooCandidates } from './terrain_features.js';
@@ -68,7 +68,15 @@ export function setupSeededWorlds(ctx){
  const landscape=createLandscapeField(hash,noise);
  // Built natural sites level the ground (blendSiteHeight) inside the shape
  // pipeline, so roads and water meet them; the sky realm blends in heightFor.
- const shapeWorld=createWorldShape({noise,hash,places,site:(r,x,z,h)=>blendSiteHeight(h,x,z,naturalSites[r])});
+ const shapeWorld=createWorldShape({noise,hash,places,site:(r,x,z,h)=>blendSiteHeight(h,x,z,naturalSites[r]),raw:(r,x,z)=>rawHeight(r,x,z)});
+ // Seeded barrel goods (realm_loot.js): each barrel rolls its own.
+ function fillBarrel(d,at,realm,grade,label){
+  try{
+   const c=d.getBlock(at)?.getComponent('minecraft:inventory')?.container;if(!c)return;
+   const rand=i=>hash(at.x+i*131,at.z-i*71,realm,9731+at.y);
+   for(const [slot,id,n] of barrelSlots(rollLoot(realm,grade,rand),rand))c.setItem(slot,new ItemStack(id,n));
+  }catch(err){report(label,err);}
+ }
  const TOPS=[
   ['minecraft:grass_block','minecraft:podzol','minecraft:grass_block','minecraft:moss_block','minecraft:gravel','minecraft:tuff','hakkai:windworn_sandstone','minecraft:calcite','hakkai:glow_moss','minecraft:coarse_dirt','minecraft:clay','hakkai:ruin_windstone'],
   ['minecraft:moss_block','minecraft:podzol','hakkai:canopy_0','minecraft:rooted_dirt','minecraft:mud','minecraft:gravel','minecraft:coarse_dirt','hakkai:glow_moss','minecraft:mycelium','minecraft:clay','minecraft:podzol','hakkai:ruin_mossstone'],
@@ -122,9 +130,7 @@ export function setupSeededWorlds(ctx){
   relief+=realmPanorama(r,x,z,noise);
   return Math.round(Math.max(48,Math.min(145,base+relief)));
  }
- function surfaceFor(r,x,z,y,style,noBorder){
-  // Toward a realm border, more and more columns take the neighbour's ground.
-  if(!noBorder){const b=borderBlend(r,x);if(b&&hash(x,z,r,8801)<b.w)return surfaceFor(b.other,b.mapX,z,y,undefined,true);}
+ function surfaceFor(r,x,z,y,style){
   if(style===undefined)style=biomeIndexAt(r,x,z);
   const shore=shapeWorld.shore(r,x,z,y,hash(x,z,r,8803));
   if(shore)return {top:shore.top,sub:shore.sub,rock:style===11?TOPS[r][11]:ROCKS[r],patch:noise(x,z,21,r,91)};
@@ -177,6 +183,8 @@ export function setupSeededWorlds(ctx){
     const blend=Math.max(0,Math.min(1,(route.distance-2.5)/12));
     base=Math.round(route.height*(1-blend)+island*blend);
    }
+   // The great gate and relic sites stand on level island ground.
+   base=shapeWorld.monuments.shape(6,x,z,base);
   }else base=heightAt(r,x,z,style);
   const repeat=repeatAt(r,x,z);
   const active=repeat&&num(world,repeat.repeatKey)===1;
@@ -469,13 +477,15 @@ export function setupSeededWorlds(ctx){
   // Every independently generated chunk makes the same decision.
   const entranceHeights=new Map(),entranceTop=(x,z)=>{const k=`${x},${z}`;if(!entranceHeights.has(k))entranceHeights.set(k,heightFor(5,x,z));return entranceHeights.get(k);};
   const entranceChunk=realm===5&&!sites.length&&Array.from({length:256},(_,i)=>darkEntranceColumn(x0+Math.floor(i/16),z0+i%16,entranceTop)).some(Boolean);
+  // Chunks under a gate or relic site get no ponds or decorations.
+  const monumentChunk=shapeWorld.monuments.touches(realm,x0,z0,x1,z1);
   // Realm water systems: one level per realm (rivers, lakes and seas). The
   // small stream/pond plans are kept for chunks without that water.
   const W=WATER_LEVEL[realm]??null,tops=new Map();
   const topAt=(x,z)=>{const k=`${x},${z}`;let v=tops.get(k);if(v===undefined){v=heightFor(realm,x,z);tops.set(k,v);}return v;};
   let hydroChunk=false;
   if(W!==null)for(let x=x0;x<=x1&&!hydroChunk;x++)for(let z=z0;z<=z1;z++){const t=topAt(x,z);if(t>=0&&t<W&&!siteAt(realm,x,z)){hydroChunk=true;break;}}
-  const pond=sites.length||entranceChunk||hydroChunk?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
+  const pond=sites.length||entranceChunk||hydroChunk||monumentChunk?undefined:(streamPlan(realm,cx,cz,hash,heightFor,noise)??pondPlan(realm,cx,cz,hash,heightFor));
   const pondCells=new Set(pond?.cells.map(({x,z})=>`${x},${z}`)??[]);
   const pondRim=new Set(pond?.rim.map(({x,z})=>`${x},${z}`)??[]);
   let wroteTerrain=false,hasSkyRoad=false;
@@ -496,7 +506,7 @@ export function setupSeededWorlds(ctx){
     const naturalTop=topAt(x,z);
     // No caves under or beside water: every bank must stay solid.
     const nearWater=W!==null&&naturalTop>=0&&(naturalTop<W||[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>{const t=topAt(x+dx,z+dz);return t>=0&&t<W;}));
-    const inPond=pondCells.has(`${x},${z}`),nearPond=Boolean(site)||inPond||pondRim.has(`${x},${z}`)||nearWater;
+    const inPond=pondCells.has(`${x},${z}`),nearPond=Boolean(site)||inPond||pondRim.has(`${x},${z}`)||nearWater||(monumentChunk&&shapeWorld.monuments.onPad(realm,x,z));
     const top=inPond?pond.floor:naturalTop;
     if(top<0){yield;continue;}
     // Avoid creating solid terrain in an occupied player body. If generation
@@ -527,7 +537,7 @@ export function setupSeededWorlds(ctx){
      if(!cave||top<cave.lower||top>cave.upper)d.setBlockType({x,y:top,z},mat.top);
      if(realm===5&&!site){
       const roofY=124+Math.round(noise(x,z,23,realm,269)*4);
-      if(roofY>top+4&&noise(x,z,17,realm,271)>-.48+roofOpening(x)){
+      if(roofY>top+4&&noise(x,z,17,realm,271)>-.48&&!shapeWorld.monuments.openSky(5,x,z)){
        d.fillBlocks(new BlockVolume({x,y:roofY-2,z},{x,y:roofY,z}),'minecraft:deepslate');
        if(hash(x,z,realm,277)>.94)d.setBlockType({x,y:roofY-1,z},'minecraft:glow_lichen');
       }
@@ -544,19 +554,12 @@ export function setupSeededWorlds(ctx){
      }else if(il&&!il.vine){
       const low=Math.max(il.bottom,top+6);
       if(low<=il.top-2&&!playerIntersectsColumn(d,x,z,low,il.top+2)){
-       const im=surfaceFor(realm,x,z,il.top,undefined,true);
+       const im=surfaceFor(realm,x,z,il.top);
        d.fillBlocks(new BlockVolume({x,y:low,z},{x,y:il.top-2,z}),im.rock);
        d.setBlockType({x,y:il.top-1,z},im.sub);d.setBlockType({x,y:il.top,z},im.top);
        if(il.centre&&il.top+2<=MAX_Y){
         d.setBlockType({x,y:il.top+1,z},'minecraft:barrel');d.setBlockType({x,y:il.top+2,z},ROAD_LIGHT[realm]??'minecraft:lantern');
-        try{
-         const c=d.getBlock({x,y:il.top+1,z})?.getComponent('minecraft:inventory')?.container;
-         if(c){
-          const attrs=[[0,3,18],[10,13,16],[2,12],[1,11,19],[4,17],[6,14],[5,8,15],[7,9]][realm];
-          c.setItem(0,new ItemStack(ns+`shard_${attrs[Math.min(attrs.length-1,Math.floor(hash(x,z,realm,9441)*attrs.length))]}`,3+Math.floor(hash(x,z,realm,9443)*3)));
-          c.setItem(1,new ItemStack('minecraft:experience_bottle',3));
-         }
-        }catch(err){report('浮き小島の物資',err);}
+        fillBarrel(d,{x,y:il.top+1,z},realm,'cache','浮き小島の物資');
        }
       }
      }
@@ -575,21 +578,26 @@ export function setupSeededWorlds(ctx){
        const y=Math.max(lm.barrel,top+1);
        if(y+1<=MAX_Y){
         d.setBlockType({x,y,z},'minecraft:barrel');d.setBlockType({x,y:y+1,z},realm===5?'minecraft:soul_lantern':'minecraft:lantern');
-        try{
-         const c=d.getBlock({x,y,z})?.getComponent('minecraft:inventory')?.container;
-         if(c){
-          const attrs=[[0,3,18],[10,13,16],[2,12],[1,11,19],[4,17],[6,14],[5,8,15],[7,9]][realm];
-          attrs.forEach((a,i)=>c.setItem(i,new ItemStack(ns+`shard_${a}`,4+Math.floor(hash(x,z,realm,9521+i)*3))));
-          c.setItem(attrs.length,new ItemStack('minecraft:experience_bottle',6));
-          c.setItem(attrs.length+1,new ItemStack('minecraft:diamond',1));
-         }
-        }catch(err){report('名所の物資',err);}
+        fillBarrel(d,{x,y,z},realm,'landmark','名所の物資');
        }
       }
      }
     }
+    // Great gate and relic sites (realm_monuments.js): this column only.
+    const mc=site?undefined:shapeWorld.monuments.column(realm,x,z);
+    if(mc){
+     const high=Math.max(...mc.parts.map(p=>p[1]),...mc.barrels.map(b=>b.y));
+     if(!playerIntersectsColumn(d,x,z,top+1,Math.min(MAX_Y,high+2))){
+      for(const [y0,y1,type] of mc.parts){
+       const a=y0===top&&y1===top?top:Math.max(y0,top+1),b=Math.min(y1,MAX_Y);if(a>b)continue;
+       d.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
+      }
+      for(const b of mc.barrels)if(b.y<=MAX_Y&&b.y>top){d.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(d,{x,y:b.y,z},realm,b.grade,'大遺構の宝物庫');}
+     }
+    }
     // Roads: surface, bridge deck over water, lantern posts beside the road.
-    if(!site&&realm!==6){
+    // The monuments' paved ground stays as it is.
+    if(!site&&realm!==6&&!shapeWorld.monuments.onPad(realm,x,z)){
      const rc=shapeWorld.roads.column(realm,x,z);
      const deckY=rc&&W!==null&&top<W?Math.min(MAX_Y-2,shapeWorld.deck(realm,x,z,rawHeight)??W+1):undefined;
      if(rc?.surface){
@@ -661,6 +669,7 @@ export function setupSeededWorlds(ctx){
   if(W!==null&&!hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),1);
   if(sites.length){property(world,key,1);return;}
   placePond(d,pond);
+  if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,key,1);return;}
   const shrine=realm===7&&placeMoonShrine({dimension:d,cx,cz,hash,heightFor,isGrove:(x,z)=>moonGroveAt(x,z,noise),playersNear,spawnChief:Boolean(world.gameRules?.doMobSpawning),onChief:onShrineChief,report});
   // Preserve the time realm's bamboo groves and shrine, and keep cloud roads
   // unobstructed. Pools already exist and fail spectacle ground validation.
@@ -821,5 +830,13 @@ export function setupSeededWorlds(ctx){
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
  const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
  return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
+  // Great gates and relic sites (realm_monuments.js), warmed like the others.
+  monuments:Object.freeze({
+   gate:r=>{heightFor(r,0,0);return shapeWorld.monuments.gate(r);},
+   relicPoint:(r,l)=>{heightFor(r,Math.floor(l.x),Math.floor(l.z));return shapeWorld.monuments.relicPoint(r,l);},
+   relicsNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.monuments.relicsNear(r,Math.floor(x),Math.floor(z));},
+   within:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.monuments.within(r,x0,z0,x1,z1);},
+   near:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.monuments.near(r,Math.floor(x),Math.floor(z));}
+  }),
   tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
 }
