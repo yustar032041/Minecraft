@@ -25,7 +25,8 @@ test('hostile profile damage has increasing aggregate by realm and finite bounds
   const profiles=mobContentList.filter(p=>p.realm===realm&&p.temper==='hostile');assert.equal(profiles.length,13);
   const attacks=profiles.map(p=>{const damage=base(p);assert.ok(Number.isFinite(damage),p.id);return scaledMobDamage(damage,realm);});
   const avg=attacks.reduce((a,b)=>a+b,0)/attacks.length;assert.ok(avg>previous,`realm ${realm}: ${avg} vs ${previous}`);previous=avg;
-  assert.ok(attacks.every(a=>a>0&&a<=16),'individual moves stay within design bound');
+  // v7.2.3 raised the late-realm curve (hostile_pressure.js); still bounded.
+  assert.ok(attacks.every(a=>a>0&&a<=20),'individual moves stay within design bound');
  }
  assert.equal(scaledMobDamage(3,8),3);assert.equal(scaledMobDamage(-1,7),-1);
 });

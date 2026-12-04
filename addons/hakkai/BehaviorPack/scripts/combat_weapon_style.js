@@ -13,7 +13,7 @@ export function styleIdentity(p,g){return `${p.dimension.id}|${p.selectedSlotInd
 export function resolveSwingStyle(previous,p,g,t){
  const direction=weaponDirection(p),identity=styleIdentity(p,g);
  const delta=previous?.identity===identity?t-previous.tick:Infinity;
- // 6–12 ticks: deliberate second tap, not a duplicate event. Neutral input
+ // 6-12 ticks: deliberate second tap, not a duplicate event. Neutral input
  // always preserves the established damage/shape and consumes no resources.
  // A finisher ends the chain: the next swing starts a new sequence instead
  // of allowing an unlimited stream of third-stage hits.

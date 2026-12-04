@@ -1,5 +1,5 @@
 // The endless realms: repeated great gates (a gate is never far away), the
-// exploration guide HUD (探索の導き), step-free roads where roads meet or run
+// compass that points to the gate (realm_compass.js), step-free roads where roads meet or run
 // close, and sane terrain far from the realm centre.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {GATE_CELL,GATE_EDGE,GATE_SPACING,GATE_PAD,RELIC_PAD,gateNext} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
 import {ROAD_REACH,NODE_CLEAR} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
 import {createRealmGates} from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
-import {createRealmGuide,relativeDirection,compassDirection,guideText,readGuideMode,GUIDE_KEY,GUIDE_MODES} from '../addons/hakkai/BehaviorPack/scripts/realm_guide.js';
+import {createRealmCompass,readOrigin,COMPASS_KEY} from '../addons/hakkai/BehaviorPack/scripts/realm_compass.js';
 import {generatorFor,GATE_FAR} from '../tools/audit_realm_reachability.mjs';
 
 const W=seedFunctions('731',places);
@@ -75,43 +75,33 @@ test('gates: passing any of a realm\'s gates unlocks the next realm (nearest gat
  assert.deepEqual(trips,[3]);assert.ok(asked.every(([rr])=>rr===r));
 });
 
-test('guide directions: compass words and arrows relative to the facing',()=>{
- assert.equal(compassDirection(10,0),'東');assert.equal(compassDirection(0,10),'南');assert.equal(compassDirection(-10,-10),'北西');
- // yaw 0 faces south (+Z): south is ahead, west on the right, east on the left.
- assert.deepEqual(relativeDirection(0,0,50),['↑','前']);
- assert.deepEqual(relativeDirection(0,-50,0),['→','右']);
- assert.deepEqual(relativeDirection(0,50,0),['←','左']);
- assert.deepEqual(relativeDirection(0,0,-50),['↓','後ろ']);
- // Facing north (180) and east (-90).
- assert.deepEqual(relativeDirection(180,50,0),['→','右']);
- assert.deepEqual(relativeDirection(-90,0,50),['→','右']);
- assert.deepEqual(relativeDirection(-90,50,50),['↗','右前']);
- assert.equal(readGuideMode(2),2);assert.equal(readGuideMode('x'),0);assert.equal(readGuideMode(9),0);assert.equal(GUIDE_MODES.length,4);
- assert.match(guideText('gate',{name:'風の大門',x:100,z:0},{x:.5,z:.5},-90),/§6大門「風の大門」｜↑ 前・東 約100ブロック/);
- assert.match(guideText('gate',{name:'風の大門',x:3,z:2},{x:0,z:0},0),/すぐそば/);
- assert.match(guideText('relic',{name:'風の古環',x:0,z:-300},{x:.5,z:.5},0),/§d大遺構「風の古環」｜↓ 後ろ・北 約300/);
+test('compass: world spawn moves to the nearest gate while someone is in a realm, then comes back',()=>{
+ const props=new Map();let spawn={x:5,y:70,z:-3};
+ const world={getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>v===undefined?props.delete(k):props.set(k,v),
+  getDefaultSpawnLocation:()=>({...spawn}),setDefaultSpawnLocation:v=>{spawn={...v};}};
+ const gate=r=>({x:1000+r,z:-200,G:80});
+ const a={id:'a',isValid:true,dimension:{id:'minecraft:overworld'},location:{x:0,y:70,z:0}};
+ const b={id:'b',isValid:true,dimension:{id:'minecraft:overworld'},location:{x:0,y:70,z:0}};
+ const c=createRealmCompass({world,gateFor:(r)=>gate(r)});
+ assert.equal(c.tick([a,b]),undefined);assert.deepEqual(spawn,{x:5,y:70,z:-3});assert.equal(c.shifted(),undefined);
+ a.dimension.id='hakkai:realm_2';
+ assert.deepEqual(c.tick([a,b]),{x:1002,y:81,z:-200});assert.deepEqual(spawn,{x:1002,y:81,z:-200});
+ assert.deepEqual(readOrigin(props.get(COMPASS_KEY)),{x:5,y:70,z:-3});assert.deepEqual(c.origin(),{x:5,y:70,z:-3});
+ // The player who entered a realm last leads; the original spawn is never overwritten.
+ b.dimension.id='hakkai:realm_5';c.tick([a,b]);assert.equal(spawn.x,1005);assert.deepEqual(c.origin(),{x:5,y:70,z:-3});
+ b.dimension.id='minecraft:overworld';c.tick([a,b]);assert.equal(spawn.x,1002);
+ a.dimension.id='minecraft:overworld';c.tick([a,b]);
+ assert.deepEqual(spawn,{x:5,y:70,z:-3});assert.equal(props.has(COMPASS_KEY),false);assert.equal(c.shifted(),undefined);
+ // After a crash with the spawn still moved, the saved spawn is restored.
+ props.set(COMPASS_KEY,JSON.stringify({x:1,y:2,z:3}));spawn={x:9,y:9,z:9};
+ createRealmCompass({world,gateFor:gate}).tick([a]);assert.deepEqual(spawn,{x:1,y:2,z:3});
 });
 
-test('guide HUD: automatic until the gate is passed, modes, compass, relic target, one notice per realm entry',async()=>{
- const gate={name:'霧の大門',x:400,z:0},relics=[{key:'a',name:'霧籠りの古書院',x:-200,z:0},{key:'b',name:'霧籠りの古書院',x:900,z:0}];
- let passed=false,held,done=new Set(['a']);const notes=[],props=new Map();
- const guide=createRealmGuide({nearestGate:()=>gate,relicsNear:()=>relics,relicDone:(_p,c)=>done.has(c.key),gatePassed:()=>passed,held:()=>held,
-  form:async()=>2,notice:(_p,m)=>notes.push(m)});
- const p={id:'p',isValid:true,dimension:{id:'hakkai:realm_1'},location:{x:.5,y:80,z:.5},getRotation:()=>({x:0,y:-90}),getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v)};
- assert.match(guide.hud(p,0),/霧の大門」｜↑ 前・東 約400/);
- passed=true;assert.match(guide.hud(p,5),/霧の大門/,'cached for a moment');assert.equal(guide.hud(p,20),'','passed: nothing in auto mode');
- held='minecraft:compass';assert.match(guide.hud(p,21),/霧の大門/,'a compass always shows the gate');held=undefined;
- await guide.menu(p);assert.equal(props.get(GUIDE_KEY),2);
- assert.match(guide.hud(p,40),/大遺構「霧籠りの古書院」｜↑ 前・東 約900/,'nearest unconquered relic');
- done.add('b');assert.match(guide.hud(p,60),/すべて踏破済み/);
- props.set(GUIDE_KEY,3);assert.equal(guide.hud(p,80),'');held='minecraft:recovery_compass';assert.match(guide.hud(p,81),/霧の大門/);
- assert.equal(guide.hud({...p,dimension:{id:'minecraft:overworld'}},100),'','no guide outside the realms');
- // Entry notice: once per realm entry, only while the gate is unpassed.
- passed=false;const q={...p,id:'q'};guide.playerTick(q);guide.playerTick(q);
- assert.equal(notes.filter(m=>m.includes('この界の大門は東へ約400')).length,1);
- q.dimension={id:'minecraft:overworld'};guide.playerTick(q);q.dimension={id:'hakkai:realm_1'};guide.playerTick(q);
- assert.equal(notes.filter(m=>m.includes('この界の大門は')).length,2,'again after coming back');
- passed=true;q.dimension={id:'hakkai:realm_2'};guide.playerTick(q);assert.equal(notes.filter(m=>m.includes('この界の大門は')).length,2,'no notice once passed');
+test('no text guidance to the gates: the guide HUD module is gone and the HUD has no direction line',async()=>{
+ const fs=await import('node:fs');
+ assert.equal(fs.existsSync(new URL('../addons/hakkai/BehaviorPack/scripts/realm_guide.js',import.meta.url)),false);
+ const main=fs.readFileSync(new URL('../addons/hakkai/BehaviorPack/scripts/main.js',import.meta.url),'utf8');
+ assert.doesNotMatch(main,/realmGuide\b|探索の導き/);
 });
 
 test('roads: no road passes right beside another junction, no long side-by-side pairs, still connected',()=>{

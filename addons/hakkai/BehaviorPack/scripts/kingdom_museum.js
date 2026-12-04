@@ -23,6 +23,9 @@ const EXCLUDED_TAGS=['hakkai_village_war_enemy','hakkai_war_outpost_enemy','hakk
 export const VANILLA_EXHIBITS=Object.freeze({
  'minecraft:cow':'ウシ','minecraft:pig':'ブタ','minecraft:sheep':'ヒツジ','minecraft:chicken':'ニワトリ','minecraft:rabbit':'ウサギ','minecraft:fox':'キツネ','minecraft:wolf':'オオカミ','minecraft:cat':'ネコ','minecraft:horse':'ウマ','minecraft:donkey':'ロバ','minecraft:goat':'ヤギ','minecraft:panda':'パンダ','minecraft:parrot':'オウム','minecraft:frog':'カエル','minecraft:turtle':'カメ','minecraft:axolotl':'ウーパールーパー','minecraft:bee':'ミツバチ','minecraft:camel':'ラクダ','minecraft:sniffer':'スニッファー','minecraft:zombie':'ゾンビ','minecraft:husk':'ハスク','minecraft:skeleton':'スケルトン','minecraft:spider':'クモ','minecraft:creeper':'クリーパー','minecraft:enderman':'エンダーマン','minecraft:slime':'スライム'
 });
+// 博物館の使い方（演台・鐘の画面から開く）。
+export const MUSEUM_HOWTO='§e(1) 会場を作る：§r国の本拠の鐘→国の台帳→生き物博物館。演台を置いた建物の中で「かんたん登録」を選ぶと、近くの演台のまわり（横25×25・高さ14）が会場になります。自分で範囲を決めたい時は「範囲を選ぶ」。\n§e(2) 生き物を連れてくる：§rリードや餌で会場に連れて来て、囲いに入れます。\n§e(3) 展示する：§r演台をしゃがんで使い「会場内の生き物をまとめて展示登録」。1体ずつなら、素手か時渡りの羅針盤で生き物をしゃがんで使います（最大24体）。\n§e(4) 遠くの生き物：§r会場の外の生き物に羅針盤を持ってしゃがんで使うと、リード1本で収容庫（12体）へ送れます。演台の「収容庫から放す」で会場に出すと自動で展示されます。\n展示が会場にいる日は、入館料が国庫に入ります。展示の保護をオンにすると、展示は会場内で傷を受けません。登録や収容は国を登録した人が行います。';
+export const EASY_HALF=12,EASY_DOWN=1,EASY_UP=12;
 const modes=[GameMode.Survival,GameMode.Adventure,GameMode.Creative];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999000);
@@ -93,11 +96,13 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
   const c=load(),raw=world.getDynamicProperty(MUSEUM_KEY);if(!c||!sameCharter(c)||!atDesk(p,c)||dist(desk,c.desk)!==0)return;
   const rows=c.exhibits.map(x=>status(x,c)),present=rows.filter(x=>x.entity).length;
   const vault=c.vault??[],w=wanted(c);
-  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大${EXHIBIT_MAX}件）・展示した種類 ${w.have}/${w.total}。未読込と消失は区別できません。\n展示の保護：${guardOn(c)?'オン（会場内で無敵・すぐ外から連れ戻す）':'オフ'}｜収容庫 ${vault.length}/${VAULT_MAX}\n実物の近くで時渡りの羅針盤を持ってしゃがみ、使うと観察・展示登録ができます。会場の外の生き物には、同じ操作とリード1本で収容できます（国の登録者）。展示が会場内にいると、1日1回入館料が国庫に入ります（最大${MUSEUM_INCOME_MAX}）。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料'],['自分の防衛記録'],['闇の地下迷宮の記録'],[`収容庫から放す（${vault.length}/${VAULT_MAX}）`],[guardOn(c)?'展示の保護をオフにする':'展示の保護をオンにする'],['八界の発見展示'],['次に展示したい生き物']]);
+  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大${EXHIBIT_MAX}件）・展示した種類 ${w.have}/${w.total}。未読込と消失は区別できません。\n展示の保護：${guardOn(c)?'オン（会場内で無敵・すぐ外から連れ戻す）':'オフ'}｜収容庫 ${vault.length}/${VAULT_MAX}\n「まとめて展示登録」で会場内の生き物を一度に展示できます。1体ずつなら、素手か時渡りの羅針盤で生き物をしゃがんで使います。会場の外の生き物は、時渡りの羅針盤を持ってしゃがんで使うと、リード1本で収容庫へ送れます（国の登録者）。展示が会場内にいると、1日1回入館料が国庫に入ります（最大${MUSEUM_INCOME_MAX}）。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料'],['自分の防衛記録'],['闇の地下迷宮の記録'],[`収容庫から放す（${vault.length}/${VAULT_MAX}）`],[guardOn(c)?'展示の保護をオフにする':'展示の保護をオンにする'],['八界の発見展示'],['次に展示したい生き物'],['§a会場内の生き物をまとめて展示登録'],['博物館の使い方']]);
   if(!atDesk(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw||!sameCharter(c))return;
   if(answer===8){if(!founder(p,c))return notice(p,'§e収容庫は国の登録者が扱います');return await release(p,c,raw);}
   if(answer===9){if(!founder(p,c))return notice(p,'§e保護の切り替えは国の登録者が行います');save({...c,guard:!guardOn(c)});return notice(p,guardOn(c)?'§a展示の保護をオフにしました':'§a展示の保護をオンにしました');}
   if(answer===10)return form(p,'§6八界の発見展示',`${p.name??'あなた'}の旅の記録\n${discoveryText(p)}\n\n記録は旅商人の「探索と展示の取引」「豪華な品」の条件にもなります。`,[['戻る']]);
+  if(answer===13)return form(p,'博物館の使い方',MUSEUM_HOWTO,[['戻る']]);
+  if(answer===12)return await registerAll(p,c,raw);
   if(answer===11)return form(p,'次に展示したい生き物',`展示した種類 ${w.have}/${w.total}。まだ展示していない生き物と、見つかりやすい場所です。\n${w.rows.join('\n')||'すべての種類を展示しました！'}`,[['戻る']]);
   if(answer===5)return await showDepthsGallery(p,{form,notice,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
   if(answer===6)return await showDefenseGallery(p,{form,notice,report,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
@@ -196,6 +201,54 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
   const now=load();if(now&&now.exhibits.length<EXHIBIT_MAX&&canShow(e,now)&&!now.exhibits.some(y=>y.id===e.id)){save({...now,exhibits:[...now.exhibits,{id:e.id,type:e.typeId}]});lastInside.set(e.id,{x:e.location.x,y:e.location.y,z:e.location.z});return notice(p,`§a${label(x.type)}を放し、展示に登録しました`);}
   notice(p,`§a${label(x.type)}を放しました${now&&now.exhibits.length>=EXHIBIT_MAX?'（展示記録が満員のため未登録）':''}`);
  }
+ // 会場の中にいる、まだ展示していない生き物をまとめて登録する（国の登録者のみ）。
+ function candidatesInside(c){
+  const center={x:(c.min.x+c.max.x+1)/2,y:(c.min.y+c.max.y+1)/2,z:(c.min.z+c.max.z+1)/2};
+  const radius=Math.hypot(c.max.x-c.min.x+1,c.max.y-c.min.y+1,c.max.z-c.min.z+1)/2+1;
+  const have=new Set(c.exhibits.map(x=>x.id)),out=[];
+  let list=[];try{list=world.getDimension(c.dimension).getEntities({location:center,maxDistance:radius});}catch{return out;}
+  for(const e of list){if(out.length>=EXHIBIT_MAX)break;if(e?.typeId==='minecraft:player'||have.has(e?.id)||!canShow(e,c))continue;out.push(e);}
+  return out;
+ }
+ async function registerAll(p,c,raw){
+  if(!founder(p,c))return notice(p,'§e展示の登録は国を登録した人が行います');
+  const room=EXHIBIT_MAX-c.exhibits.length;if(room<=0)return notice(p,`§e展示記録は${EXHIBIT_MAX}件までです。「展示記録を外す」で空けてください`);
+  const found=candidatesInside(c).slice(0,room);
+  if(!found.length)return form(p,'まとめて展示登録','会場の中に、まだ展示していない生き物が見つかりません。\n生き物を会場の範囲に連れて来てから、もう一度選んでください。展示できるのは動物・八界の野生の生き物・一部の敵です。',[['戻る']]);
+  const counts=new Map();for(const e of found)counts.set(label(e.typeId),(counts.get(label(e.typeId))??0)+1);
+  const yes=await form(p,'§bまとめて展示登録？',`会場の中の${found.length}体を展示に登録します（空き ${room}件）。\n${[...counts].map(([n,k])=>`・${n} ×${k}`).join('\n')}\n登録した個体はデスポーンしなくなります（野生の敵には名札が付く場合があります）。ほかの人の生き物は了承を得てから登録してください。`,[['登録する'],['戻る']]);
+  if(yes!==0||!atDesk(p,c)||!founder(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw)return;
+  const now=load();if(!now)return;
+  const have=new Set(now.exhibits.map(x=>x.id)),add=[];
+  for(const e of found){if(now.exhibits.length+add.length>=EXHIBIT_MAX)break;if(have.has(e.id)||!canShow(e,now))continue;add.push(e);have.add(e.id);}
+  if(!add.length)return notice(p,'§e生き物が会場から出たため、登録できませんでした');
+  save({...now,exhibits:[...now.exhibits,...add.map(e=>({id:e.id,type:e.typeId}))]});
+  for(const e of add){try{persist(e);lastInside.set(e.id,{x:e.location.x,y:e.location.y,z:e.location.z});}catch{}try{observe(p,e);}catch(err){report('博物館の自然観察',err);}}
+  notice(p,`§a${add.length}体を展示に登録しました`);
+ }
+ // かんたん登録：プレイヤーの近く（8ブロック以内）でいちばん近い演台を探す。
+ function nearestLectern(p){
+  const d=p.dimension,o={x:Math.floor(p.location.x),y:Math.floor(p.location.y),z:Math.floor(p.location.z)};let best,bestD=Infinity;
+  for(let dy=-3;dy<=4;dy++)for(let dx=-8;dx<=8;dx++)for(let dz=-8;dz<=8;dz++){
+   const q={x:o.x+dx,y:o.y+dy,z:o.z+dz};let b;try{b=d.getBlock(q);}catch{continue;}
+   if(b?.typeId!=='minecraft:lectern')continue;const n=dist(q,o);if(n<bestD){bestD=n;best=q;}
+  }
+  return best;
+ }
+ async function easyRegister(p,t,charter){
+  const desk=nearestLectern(p);
+  if(!desk)return form(p,'かんたん登録','近くに演台が見つかりません。\n博物館にする建物の中に演台を置き、その近く（8ブロック以内）でもう一度選んでください。演台は作業台で板材のハーフブロック4個と本棚1個から作れます。',[['戻る']]);
+  const a={x:desk.x-EASY_HALF,y:desk.y-EASY_DOWN,z:desk.z-EASY_HALF},b={x:desk.x+EASY_HALF,y:desk.y+EASY_UP,z:desk.z+EASY_HALF},bounds=museumBounds(a,b);
+  if(!bounds||dist(bounds.min,t.l)>256||dist(bounds.max,t.l)>256)return notice(p,'§e演台が国の本拠の鐘から遠すぎます（256ブロック以内）');
+  const raw=world.getDynamicProperty(MUSEUM_KEY);
+  const yes=await form(p,'§6この演台で博物館を登録？',`演台：X ${desk.x} Y ${desk.y} Z ${desk.z}\n会場：演台を中心に横${EASY_HALF*2+1}×${EASY_HALF*2+1}、高さ${EASY_DOWN+EASY_UP+1}ブロック（${bounds.min.x},${bounds.min.y},${bounds.min.z} ～ ${bounds.max.x},${bounds.max.y},${bounds.max.z}）。\nブロックは書き換えません。囲いは自分たちで用意してください。範囲は土地の保護にはなりません。`,[['登録する'],['戻る']]);
+  if(yes!==0||!atBell(p,t))return;
+  const {raw:now,value}=readKingdomCharter(world);
+  if(now!==charter||value?.owner!==p.id||world.getDynamicProperty(MUSEUM_KEY)!==raw||raw!==undefined)return notice(p,'§e国や博物館の登録が変わりました。開き直してください');
+  try{if(p.dimension.getBlock(desk)?.typeId!=='minecraft:lectern')return notice(p,'§e演台がなくなりました');}catch{return;}
+  save({v:1,charter,owner:p.id,dimension:t.d.id,bell:{...t.l},desk:{...desk},...bounds,exhibits:[]});
+  notice(p,'§a博物館を登録しました。演台をしゃがんで使うと展示を管理できます',160);
+ }
  function wanted(c){
   const have=new Set(c.exhibits.map(x=>x.type));const rows=[];
   for(const type of Object.keys(names)){if(have.has(type))continue;const m=type.match(/^hakkai:wild_([0-7])_/);rows.push(`・${label(type)}｜${m?`${realmNames[+m[1]]??'八界'}の野生`:EXHIBIT_HINTS[type]??'各地'}`);}
@@ -231,8 +284,10 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
  async function openAtBell(p,t){try{
   if(!atBell(p,t))return;const {raw:charter,value}=readKingdomCharter(world);if(!value||value.dimension!==t.d.id||!['x','y','z'].every(k=>t.l[k]===value.bell[k]))return notice(p,'§e国の本拠で開いてください');
   const c=load(),raw=world.getDynamicProperty(MUSEUM_KEY),isOwner=value.owner===p.id;
-  const text=c?`登録済み：${c.dimension} X ${c.desk.x} Y ${c.desk.y} Z ${c.desk.z}。展示記録 ${c.exhibits.length}/24。${c.charter!==charter?'これは以前の国の記録です。':''}`:'博物館は未登録です。自分たちで建物と囲いを用意し、国の登録者が範囲を指定します。';
-  const answer=await form(p,'§6国の博物館',`${text}\n9×9×5〜64×64×32ブロックの範囲を選びます。入口の演台と対角の点を指定。建物・囲いの完成や保護は確認せず、ブロックを書き換えません。`,[c?['博物館の登録を解除']:['範囲を選ぶ'],['戻る']]);
+  const text=c?`登録済み：${c.dimension} X ${c.desk.x} Y ${c.desk.y} Z ${c.desk.z}。展示記録 ${c.exhibits.length}/24。${c.charter!==charter?'これは以前の国の記録です。':''}`:'博物館は未登録です。建物の中に演台を置き、その近くで「かんたん登録」を選ぶのがいちばん簡単です（国を登録した人が操作）。';
+  const answer=await form(p,'§6国の博物館',`${text}\n9×9×5〜64×64×32ブロックの範囲を選びます。入口の演台と対角の点を指定。建物・囲いの完成や保護は確認せず、ブロックを書き換えません。`,[c?['博物館の登録を解除']:['範囲を選ぶ'],['戻る'],...(c?[]:[['§aかんたん登録（近くの演台のまわりを会場にする）']]),['博物館の使い方']]);
+  if(answer===(c?2:3))return form(p,'博物館の使い方',MUSEUM_HOWTO,[['戻る']]);
+  if(!c&&answer===2){if(!isOwner)return notice(p,'§e博物館の登録は国を登録した人が行います');if(!atBell(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(MUSEUM_KEY)!==raw)return;return await easyRegister(p,t,charter);}
   if(answer!==0||!isOwner||!atBell(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(MUSEUM_KEY)!==raw)return;
   if(c){const yes=await form(p,'博物館の登録を解除？','範囲と展示の記録を消します。生き物や建物は消えません。',[['解除する'],['戻る']]);if(yes===0&&atBell(p,t)&&world.getDynamicProperty(KINGDOM_KEY)===charter&&world.getDynamicProperty(MUSEUM_KEY)===raw){save(undefined);notice(p,'§a博物館の記録を解除しました');}return;}
   const yes=await form(p,'範囲を選ぶ','3分以内に演台をしゃがんで使い、次に建物の反対側の上角（または下角）のブロックをしゃがんで使います。両点は本拠から256ブロック以内。範囲は建築の保護にはなりません。',[['場所を選ぶ'],['戻る']]);

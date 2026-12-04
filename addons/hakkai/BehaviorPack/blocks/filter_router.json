@@ -7,12 +7,12 @@
         "category": "construction"
       },
       "states": {
-        "hakkai:spin": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "hakkai:spin": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        }
       }
     },
     "components": {

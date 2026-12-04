@@ -93,5 +93,5 @@ export function weaponArtLines(g){
  if(!ARTS[g?.kind])return [];
  return ART_SLOTS.map(slot=>{const a=artMove(g,slot);if(!a)return '';
   const tag=a.favored?'§a得意§r ':a.weak?'§7苦手§r ':'';
-  return `${tag}${ART_SLOT_NAMES[slot]}「${a.name}」威力${(a.power??0)>=0?'+':''}${a.power??0}・構え${(a.windup/20).toFixed(2)}秒・再使用${(artCooldown(g,slot)/20).toFixed(1)}秒・スタミナ${a.cost} → 派生「${a.follow?.name??'—'}」`;}).filter(Boolean);
+  return `${tag}${ART_SLOT_NAMES[slot]}「${a.name}」威力${(a.power??0)>=0?'+':''}${a.power??0}・構え${(a.windup/20).toFixed(2)}秒・再使用${(artCooldown(g,slot)/20).toFixed(1)}秒・スタミナ${a.cost} → 派生「${a.follow?.name??'―'}」`;}).filter(Boolean);
 }

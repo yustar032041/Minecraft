@@ -109,7 +109,7 @@ test('ultimate revalidates actor between delayed hits and does not apply status 
 });
 test('dream star guard plays its authored entry without altering guard cost or damage reduction',()=>{
  const f=fixture();f.p.isSneaking=true;f.p.isSwimming=false;const guard=setupCombatGuard({notice(){}}),attacker={isValid:true,dimension:f.d,location:{x:3,y:80,z:0}};
- assert.equal(guard.tick(f.p,g,f.state,1),true);assert.equal(f.state.s,95);assert.equal(f.played[0],'animation.hakkai.hand_dreamstar_guard');assert.equal(guard.scale(f.p,g,{cause:'entityAttack',damagingEntity:attacker},2,20),6);
+ assert.equal(guard.tick(f.p,g,f.state,1),true);assert.equal(f.state.s,96);assert.equal(f.played[0],'animation.hakkai.hand_dreamstar_guard');assert.equal(guard.scale(f.p,g,{cause:'entityAttack',damagingEntity:attacker},2,20),6);
 });
 test('parry feedback selects the held dream star animation and leaves other weapons unchanged',()=>{
  const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),a=src.indexOf("combatParry=gate('combat',()=>setupCombatParry({guard:combatGuard,onSuccess:"),b=src.indexOf('const tryScriptParry=',a);
@@ -125,5 +125,5 @@ test('use-item swing does not cancel its own pending attack; an attack swing doe
 });
 
 test('guard animation is suppressed during a pending weapon action without disabling guard',()=>{
- const f=fixture();f.p.isSneaking=true;f.p.isSwimming=false;const guard=setupCombatGuard({notice(){},allowMotion:()=>false});assert.equal(guard.tick(f.p,g,f.state,1),true);assert.equal(f.state.s,95);assert.deepEqual(f.played,[]);assert.equal(guard.isActive(f.p,g,2),true);
+ const f=fixture();f.p.isSneaking=true;f.p.isSwimming=false;const guard=setupCombatGuard({notice(){},allowMotion:()=>false});assert.equal(guard.tick(f.p,g,f.state,1),true);assert.equal(f.state.s,96);assert.deepEqual(f.played,[]);assert.equal(guard.isActive(f.p,g,2),true);
 });

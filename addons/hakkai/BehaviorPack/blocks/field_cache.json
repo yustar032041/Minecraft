@@ -28,18 +28,20 @@
       },
       "minecraft:loot": "loot_tables/hakkai/blocks/chronicle.json",
       "minecraft:light_emission": 3,
-      "minecraft:collision_box": {
-        "origin": [
-          -6,
-          0,
-          -6
-        ],
-        "size": [
-          12,
-          10,
-          12
-        ]
-      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            2,
+            0,
+            2
+          ],
+          "max": [
+            14,
+            10,
+            14
+          ]
+        }
+      ],
       "minecraft:selection_box": {
         "origin": [
           -7,

@@ -7,10 +7,12 @@
         "category": "construction"
       },
       "states": {
-        "hakkai:cluster": [
-          0,
-          1
-        ]
+        "hakkai:cluster": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
       }
     },
     "components": {

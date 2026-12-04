@@ -2,6 +2,7 @@ import {Difficulty,GameMode,EntityDamageCause,ItemStack} from '@minecraft/server
 import {spawnDuelist,DUELIST_ALLY_TAG,DUELIST_ARMS} from './war_duelist.js';
 import {depositToVillage} from './village_life.js';
 import {DEFENSE_PERSONAL_KEY,DEFENSE_PARTY_MAX,defenseBit,readDefensePersonal} from './village_defense_records.js';
+import {settleMissing,isLive} from './war_missing.js';
 
 // Trial siege: deliberate opt-in, one active village per server. These tags
 // belong exclusively to this controller; native attacker AI remains in charge
@@ -91,6 +92,11 @@ const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 // fortBonus(town): extra defences (0..) from the kingdom policy.
 export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{},fortBonus=()=>0}){
  const fl=()=>{try{return typeof fleet==='function'?fleet():fleet;}catch{return undefined;}};
+ // 戦場の広さ（v7.2.3 で拡大）。鐘からこの距離に人がいれば「村にいる」。
+ // 敵が LEASH_RANGE より遠くへ行き、近くに人がいなければ村の近くへ連れ戻す。
+ const PRESENCE_RANGE=80,LEASH_RANGE=40;
+ // 戦争中に村人を数える範囲（v7.2.3で32→128）。村人が見つからなくても、すぐには敗北にしない。
+ const FOLK_RANGE=128,FOLK_GRACE=200;
  let battle,spawning=false;const orphans=new Map();
  function removeOrphan(e){
   try{if(e?.isValid)e.remove();}catch(err){report('疫禍の残敵撤去',err);}
@@ -103,9 +109,9 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   const data=JSON.parse(String(raw));if(!data||typeof data!=='object'||!Number.isFinite(data.goods))throw Error('invalid village ledger');syncRecord(t,data);return data;
  }
  function save(t,data){townSave(t,data);}
- function players(t){return t.d.getPlayers({location:t.l,maxDistance:48}).filter(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()));}
- function citizens(t){return t.d.getEntities({families:['villager'],location:t.l,maxDistance:32,closest:32}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));}
- function tell(t,text){try{for(const p of t.d.getPlayers({location:t.l,maxDistance:64}))try{if(p.isValid){p.sendMessage(text);notice(p,text,100);}}catch{}}catch(err){report('村の戦況通知',err);}}
+ function players(t){return t.d.getPlayers({location:t.l,maxDistance:PRESENCE_RANGE}).filter(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()));}
+ function citizens(t,range=32){return t.d.getEntities({families:['villager'],location:t.l,maxDistance:range,closest:64}).filter(e=>e.isValid&&(e.typeId==='minecraft:villager'||e.typeId==='minecraft:villager_v2'));}
+ function tell(t,text){try{for(const p of t.d.getPlayers({location:t.l,maxDistance:PRESENCE_RANGE}))try{if(p.isValid){p.sendMessage(text);notice(p,text,100);}}catch{}}catch(err){report('村の戦況通知',err);}}
  function cleanup(t,id){
   // This only reaches loaded entities. entityLoad cleans tagged survivors later.
   for(const e of t.d.getEntities({tags:[WAR_TAG,tag(id)]}))if(e.isValid)e.remove();
@@ -214,7 +220,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   // repeated healing. Native effect failures can still spend the supply.
   if(old.warAid?.id===b.id&&old.warAid?.wave===b.wave)return;
   save(b.town,{...old,warFood:supply-1,warAid:{id:b.id,wave:b.wave}});
-  let helped=0;for(const v of citizens(b.town))try{v.addEffect('regeneration',160,{amplifier:0,showParticles:false});helped++;}catch{}
+  let helped=0;for(const v of citizens(b.town,FOLK_RANGE))try{v.addEffect('regeneration',160,{amplifier:0,showParticles:false});helped++;}catch{}
   tell(b.town,`§a救護物資を1使用。村人${helped}人に再生を試みました。`);
  }
  function repair(p,t,container,expected){
@@ -268,7 +274,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   if(b.enemies.has(deadEntity.id)){b.enemies.delete(deadEntity.id);b.breaches.delete(deadEntity.id);b.siege?.delete(deadEntity.id);scoreKill(b,deadEntity);return;}
   if(b.guards?.has(deadEntity.id)){b.guards.delete(deadEntity.id);return;}
   if(b.crew?.has(deadEntity.id)){b.crew.delete(deadEntity.id);return;}
-  if((deadEntity.typeId==='minecraft:villager'||deadEntity.typeId==='minecraft:villager_v2')&&deadEntity.dimension?.id===b.town.d.id&&distance(deadEntity.location,b.town.l)<=32){
+  if((deadEntity.typeId==='minecraft:villager'||deadEntity.typeId==='minecraft:villager_v2')&&deadEntity.dimension?.id===b.town.d.id&&distance(deadEntity.location,b.town.l)<=FOLK_RANGE){
    let source=damageSource?.damagingEntity?.id;
    if(!b.enemies.has(source))try{source=damageSource?.damagingProjectile?.getComponent('minecraft:projectile')?.owner?.id;}catch{}
    if(b.enemies.has(source)){b.losses++;tell(b.town,'§c敵軍の攻撃で村人が倒れました！');}
@@ -397,15 +403,35 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    }catch{}
   }
  }
+ function leash(b){
+  const d=b.town.d,c=b.town.l,ring=[[16,0],[-16,0],[0,16],[0,-16],[12,12],[-12,12],[12,-12],[-12,-12]];
+  for(const e of b.enemies.values()){try{
+   if(!e.isValid||e.dimension.id!==d.id)continue;const l=e.location;if(Math.hypot(l.x-c.x,l.z-c.z)<=LEASH_RANGE)continue;
+   if(d.getPlayers({location:l,maxDistance:16}).length)continue; // 人が追いかけて戦っている間はそのまま
+   for(const [x,z] of ring){const q={x:c.x+x,y:c.y,z:c.z+z};if(!d.isChunkLoaded(q))continue;const at=safeNear(d,q,2);if(!at||!d.isChunkLoaded(at))continue;e.teleport(at);break;}
+  }catch{}}
+ }
  function tick(t){
   retryOrphans();const b=battle;if(!b)return;if(b.end){finish();return;}
   if(orphans.size){end('interrupted');return;}
   try{
-   const d=b.town.d;if(t>=b.deadline){end('defeat');return;}if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){end('interrupted');return;}
-   if(!d.isChunkLoaded(b.town.l)){end('interrupted');return;}
-   if(!['minecraft:bell','hakkai:town_bell'].includes(d.getBlock(b.town.l)?.typeId)||!citizens(b.town).length){end('defeat');return;}
-   if(!players(b.town).length){b.emptySince??=t;if(t-b.emptySince>=600){end('defeat');return;}}else b.emptySince=undefined;
-   for(const e of b.enemies.values())if(!e.isValid){end('interrupted');return;}
+   const d=b.town.d;if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){end('interrupted');return;}
+   // 鐘のチャンクが読み込まれていない間（遠くで戦っている等）は、30秒まで待つ。
+   const loaded=d.isChunkLoaded(b.town.l);
+   if(!loaded){b.unloadedSince??=t;if(t-b.unloadedSince>=600){end('interrupted');return;}}else b.unloadedSince=undefined;
+   if(loaded&&!['minecraft:bell','hakkai:town_bell'].includes(d.getBlock(b.town.l)?.typeId)){end('defeat');return;}
+   // 村人は鐘から128ブロックまで数える。見つからない状態が10秒続いたときだけ判定し、
+   // 敵に倒された村人がいれば敗北、そうでなければ（遠くへ行った・読み込み外れ）中断にする。
+   const folk=loaded?citizens(b.town,FOLK_RANGE).length:1;
+   if(folk>0){b.folkSeen=t;b.noFolkSince=undefined;}
+   else{b.noFolkSince??=t;if(t-b.noFolkSince>=FOLK_GRACE){end(b.losses>0?'defeat':'interrupted');return;}}
+   // 時間切れ：村人が残っていれば守りきったので勝利。
+   if(t>=b.deadline){end(folk>0?'victory':'defeat');return;}
+   // 参加者が全員いなくなっても、村人が残っているので敗北にはしない（中断）。
+   if(!players(b.town).length){b.emptySince??=t;if(t-b.emptySince>=600){end('interrupted');return;}}else b.emptySince=undefined;
+   // 読み込み外れで一時的に消えた敵は、参照を取り直しながら30秒待つ（すぐには中断しない）。
+   if(settleMissing(world,b,t)){end('interrupted');return;}
+   if(t%40===0)leash(b);
    if(b.phase==='warning'&&t>=b.next){b.phase='wave';b.wave=1;b.pending=b.plan.forces[0].slice();b.next=t;useSupplies(b);tell(b.town,'§c敵軍の第一陣が襲来！');}
    crewStep(b,t);
    if(b.phase!=='wave')return;
@@ -443,7 +469,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   }
   if(c.id==='rally'){
    for(const x of players(b.town))try{x.addEffect('strength',400,{amplifier:0});x.addEffect('speed',400,{amplifier:0});}catch{}
-   for(const v of citizens(b.town))try{v.addEffect('regeneration',200,{amplifier:0,showParticles:false});}catch{}
+   for(const v of citizens(b.town,FOLK_RANGE))try{v.addEffect('regeneration',200,{amplifier:0,showParticles:false});}catch{}
    try{d.playSound('raid.horn',c0,{volume:2,pitch:1.2});}catch{}
    return true;
   }
@@ -503,7 +529,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
  }
  function status(t){const b=battle;if(b?.town.key!==t.key)return undefined;return b.end?'結果の保存中':b.phase==='warning'?`敵軍接近・${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒`:`第${b.wave}/${b.plan.forces.length}陣 残${b.pending.length+b.enemies.size}体 / 破壊${b.destroyed} / 村人被害${b.losses} / 指揮点${b.command??0}`;}
  // Compact HUD line for players near the defended village (read-only).
- function hud(p){try{const b=battle;if(!b||b.end||!p?.isValid||p.dimension.id!==b.town.d.id)return '';const l=p.location,c=b.town.l;if(Math.hypot(l.x-c.x,l.z-c.z)>48)return '';if(b.phase==='warning')return `§c戦争 敵軍接近 ${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒§r`;const ready=WAR_COMMANDS.filter(x=>(b.command??0)>=x.cost&&!((b.commandReady?.[x.id]??0)>system.currentTick)).length;return `§c戦争 第${b.wave}/${b.plan.forces.length}陣 残${b.pending.length+b.enemies.size}§r §b指揮点${b.command??0}${ready?` §a号令可${ready}`:''}§r`;}catch{return '';}}
+ function hud(p){try{const b=battle;if(!b||b.end||!p?.isValid||p.dimension.id!==b.town.d.id)return '';const l=p.location,c=b.town.l;if(Math.hypot(l.x-c.x,l.z-c.z)>PRESENCE_RANGE)return '';if(b.phase==='warning')return `§c戦争 敵軍接近 ${Math.max(0,Math.ceil((b.next-system.currentTick)/20))}秒§r`;const ready=WAR_COMMANDS.filter(x=>(b.command??0)>=x.cost&&!((b.commandReady?.[x.id]??0)>system.currentTick)).length;return `§c戦争 第${b.wave}/${b.plan.forces.length}陣 残${b.pending.length+b.enemies.size}§r §b指揮点${b.command??0}${ready?` §a号令可${ready}`:''}§r`;}catch{return '';}}
  // Read-only view of the running raid for the war fleet (see war_fleet.js).
  // Attackers gather east of the bell; the village builds beside its bell.
  function battleInfo(){

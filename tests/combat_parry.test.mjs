@@ -12,8 +12,8 @@ function fixture(){
 }
 function ready(f,t=0){f.guard.tick(f.p,f.gear,f.s,t);f.parry.tick(f.p,f.gear,f.s,t);f.p.isSneaking=false;f.parry.tick(f.p,f.gear,f.s,t+1);}
 {
- const f=fixture();ready(f);assert.equal(f.s.s,35);assert.ok(f.parry.status(f.p,1));
- assert.equal(f.parry.tryHit(f.p,f.gear,f.s,f.source,1),true);assert.equal(f.s.s,20);
+ const f=fixture();ready(f);assert.equal(f.s.s,36);assert.ok(f.parry.status(f.p,1));
+ assert.equal(f.parry.tryHit(f.p,f.gear,f.s,f.source,1),true);assert.equal(f.s.s,21);
  assert.equal(f.events.length,0,'no world operations in before-event');
  assert.equal(f.parry.tryHit(f.p,f.gear,f.s,f.source,1),false,'only one hit');
  assert.equal(f.parry.isStaggered(f.enemy,1),false,'same-tick AoE can still hit other players');

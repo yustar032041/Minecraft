@@ -15,7 +15,7 @@ for filename,fixture in (('terrain_texture.json','terrain_keys'),('item_texture.
     common={k.casefold() for k in addon}&{k.casefold() for k in vanilla[fixture]}
     assert not common,(filename,common)
     # These are shared atlas-level settings, rather than namespaced entries.
-    # Keep the observed 26.0–26.60 vanilla values; this does not simulate
+    # Keep the observed 26.0-26.60 vanilla values; this does not simulate
     # the engine's pack merging or prove a rendering bug is fixed.
     if filename == 'terrain_texture.json':
         assert atlas.get('texture_name') == 'atlas.terrain'

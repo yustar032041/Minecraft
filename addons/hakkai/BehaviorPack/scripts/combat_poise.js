@@ -46,7 +46,8 @@ export function poiseLabel(e){
  if(/^hakkai:ender_/.test(id))return '界渡り';
  return '敵';
 }
-const bar=(v,max,n=10)=>{const k=Math.max(0,Math.min(n,Math.round(v/max*n)));return '■'.repeat(k)+'□'.repeat(n-k);};
+// ASCII only: the Switch/Japanese font draws ■□ as empty boxes.
+const bar=(v,max,n=10)=>{const k=Math.max(0,Math.min(n,Math.round(v/max*n)));return '|'.repeat(k)+'§8'+'|'.repeat(n-k);};
 export function setupCombatPoise({system,stagger=()=>{},label=poiseLabel,report=()=>{}}){
  const gauges=new Map(),pending=new Map(),focus=new Map(),fatalHits=new Map();
  const now=()=>system.currentTick;
@@ -118,9 +119,9 @@ export function setupCombatPoise({system,stagger=()=>{},label=poiseLabel,report=
   const f=focus.get(p.id);if(!f||t>f.until)return '';const g=gauges.get(f.id);if(!g)return '';
   const e=g.entity;if(!e?.isValid||e.dimension.id!==p.dimension.id)return '';
   let hp='';try{const h=e.getComponent('minecraft:health');if(h?.effectiveMax>0)hp=` §cHP${Math.max(0,Math.ceil(h.currentValue/h.effectiveMax*100))}%`;}catch{}
-  const name=`§f◎${label(e)}${hp}`;
-  if(t<g.brokenUntil)return g.fatalUsed?`${name} §6体幹崩し中`:`${name} §6§l体幹崩し！ 致命の一撃を狙え`;
-  if(t<g.recoverUntil)return `${name} §7体幹 立て直し中`;
+  const name=`§f${label(e)}${hp}`;
+  if(t<g.brokenUntil)return g.fatalUsed?`${name} §6体幹崩し中`:`${name} §6§l体幹崩し！`;
+  if(t<g.recoverUntil)return '';
   return `${name} §7体幹 ${g.value/g.max<=.3?'§c':'§e'}${bar(g.value,g.max)}`;
  }catch{return '';}}
  function forget(id){gauges.delete(id);fatalHits.delete(id);for(const [pid,f] of focus)if(f.id===id)focus.delete(pid);}

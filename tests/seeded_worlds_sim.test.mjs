@@ -34,12 +34,14 @@ class FakeDimension{
  setBlockType(p,type){
   assert.ok(p.x>=this.cx*16&&p.x<this.cx*16+16,`out of chunk x ${JSON.stringify(p)}`);
   assert.ok(p.z>=this.cz*16&&p.z<this.cz*16+16,`out of chunk z ${JSON.stringify(p)}`);
-  assert.ok(p.y>=(this.id==='hakkai:realm_5'?-48:40)&&p.y<=152,`out of envelope y ${JSON.stringify(p)}`);
+  assert.ok(p.y>=(this.id==='hakkai:realm_6'?40:-64)&&p.y<=152,`out of envelope y ${JSON.stringify(p)}`);
   this.writes.push({x:p.x,y:p.y,z:p.z,type});this.blocks.set(key(p.x,p.y,p.z),type);
  }
  setBlockPermutation(p,perm){this.setBlockType(p,perm.type);}
- fillBlocks(v,type){
-  for(let x=v.from.x;x<=v.to.x;x++)for(let y=v.from.y;y<=v.to.y;y++)for(let z=v.from.z;z<=v.to.z;z++)this.setBlockType({x,y,z},type);
+ fillBlocks(v,type,options){
+  const only=options?.blockFilter?.includeTypes;
+  for(let x=v.from.x;x<=v.to.x;x++)for(let y=v.from.y;y<=v.to.y;y++)for(let z=v.from.z;z<=v.to.z;z++)
+   if(!only||only.includes(this.blocks.get(key(x,y,z))??'minecraft:air'))this.setBlockType({x,y,z},type);
  }
 }
 function fixture(realm,cx,cz,places=[],buildSite,catalog){
@@ -65,21 +67,22 @@ for(let realm=0;realm<8;realm++){
  const prev=f.dimension.writes.length;f.system.currentTick=41;f.generator.tick(f.player,41);
  assert.equal(f.job(),undefined);assert.equal(f.dimension.writes.length,prev);
 }
-// Pre-existing block at the start of a chunk stops the whole generation.
+// A pre-existing block no longer leaves the chunk void (v7.2.3): the chunk is
+// generated, that block is kept and its column is filled only into air.
 {
  const f=fixture(0,100,100);f.dimension.blocks.set(key(1605,80,1605),'minecraft:diamond_block');
- f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.writes.length,0);
+ f.generator.tick(f.player,20);f.run();assert.ok(f.dimension.writes.length>2000);
  assert.equal(f.dimension.getBlock({x:1605,y:80,z:1605}).typeId,'minecraft:diamond_block');
- assert.equal(f.props.get('seed_land_0_100_100_skip_v1'),1);
- assert.equal(f.props.has('seed_land_0_100_100_v1'),false);
+ assert.equal(f.props.has('seed_land_0_100_100_skip_v2'),false);
+ assert.equal(f.props.get('seed_land_0_100_100_v1'),1);assert.equal(f.props.get('seed_deep_0_100_100_v1'),1);
+ assert.ok(f.dimension.writes.some(w=>w.x===1605&&w.z===1605&&w.y<80),'the column under the block is solid');
 }
 // A player building after the initial scan is protected when its column is reached.
 {
  const f=fixture(0,100,100);f.generator.tick(f.player,20);f.step(10);
  const pos={x:1602,y:88,z:1605};f.dimension.blocks.set(key(pos.x,pos.y,pos.z),'minecraft:diamond_block');
  f.run();assert.equal(f.dimension.getBlock(pos).typeId,'minecraft:diamond_block');
- assert.equal(f.props.get('seed_land_0_100_100_skip_v1'),1);
- assert.equal(f.props.has('seed_land_0_100_100_v1'),false);
+ assert.equal(f.props.get('seed_land_0_100_100_v1'),1,'the rest of the chunk is still generated');
  assert.equal(f.reports.length,0);
 }
 // The old deep landmark was centred on the chunk boundary; no write may
@@ -93,26 +96,53 @@ for(let realm=0;realm<8;realm++){
 {
  const f=fixture(0,100,100);f.generator.tick(f.player,20);f.step(10);
  f.dimension.players=[{location:{x:1600.5,y:f.generator.surfaceHeight(0,1600,1610)-2,z:1610.5}}];
- f.run();assert.equal(f.props.get('seed_land_0_100_100_skip_v1'),1);
- assert.equal(f.props.has('seed_land_0_100_100_v1'),false);
- assert.equal(f.dimension.writes.some(w=>w.x===1600&&w.z===1610),false);
+ const feet=f.dimension.players[0].location.y;
+ f.run();assert.equal(f.props.get('seed_land_0_100_100_v1'),1);
+ assert.equal(f.dimension.writes.some(w=>w.x===1600&&w.z===1610&&w.y>=Math.floor(feet)-1&&w.y<=Math.floor(feet+1.8)),false,'the player body stays free');
+ assert.ok(f.dimension.writes.some(w=>w.x===1600&&w.z===1610&&w.y<Math.floor(feet)-1),'but the ground under them is made');
 }
 // Previously completed chunks are never rebuilt, even when their data differs.
 {
- const f=fixture(0,100,100);f.props.set('seed_land_0_100_100_v1',1);
+ const f=fixture(0,100,100);f.props.set('seed_land_0_100_100_v1',1);f.props.set('seed_deep_0_100_100_v1',1);
  f.dimension.blocks.set(key(1602,86,1602),'minecraft:diamond_block');
  f.generator.tick(f.player,20);assert.equal(f.job(),undefined);assert.equal(f.dimension.writes.length,0);
 }
-// An interrupted job must not overwrite its own partial chunk or mark it done
-// on retry. A partial chunk is conservatively protected rather than resumed.
+// A great gate whose columns were skipped by an older version (a player stood
+// there) is finished later, only into air: the hollow gate gets its blocks.
+{
+ const probe=fixture(0,0,0);const g=probe.generator.monuments.nearestGate(0,0,0);
+ const cx=Math.floor(g.x/16),cz=Math.floor(g.z/16);
+ const f=fixture(0,cx,cz);f.props.set(`seed_land_0_${cx}_${cz}_v1`,1);f.props.set(`seed_deep_0_${cx}_${cz}_v1`,1);
+ const top=f.generator.surfaceHeight(0,cx*16+3,cz*16+3),kept=key(cx*16+3,top+1,cz*16+3);f.dimension.blocks.set(kept,'minecraft:diamond_block');
+ f.generator.tick(f.player,20);assert.ok(f.job(),'gate chunk is revisited');f.run();
+ assert.ok(f.dimension.writes.length>50,'gate blocks written');assert.equal(f.dimension.blocks.get(kept),'minecraft:diamond_block');
+ assert.equal(f.props.get(`seed_mon_0_${cx}_${cz}_v1`),1);
+ f.system.currentTick=41;f.generator.tick(f.player,41);assert.equal(f.job(),undefined,'only once');
+}
+// Chunks finished by an older version get only the deep underground, once:
+// written into air below the old terrain, never replacing anything else.
+{
+ const f=fixture(0,100,100);f.props.set('seed_land_0_100_100_v1',1);
+ const old=key(1602,60,1602);f.dimension.blocks.set(old,'minecraft:diamond_block');
+ f.generator.tick(f.player,20);assert.ok(f.job());f.run();
+ assert.equal(f.dimension.blocks.get(old),'minecraft:diamond_block');
+ assert.equal(f.props.get('seed_deep_0_100_100_v1'),1);
+ assert.ok(f.dimension.writes.some(w=>w.y<0),'deep layers added');
+ assert.ok(f.dimension.writes.every(w=>w.y<70),'old terrain above is untouched');
+ const n=f.dimension.writes.length;f.system.currentTick=41;f.generator.tick(f.player,41);assert.equal(f.job(),undefined);assert.equal(f.dimension.writes.length,n);
+}
+// An interrupted job resumes on retry without overwriting its own partial
+// chunk: written columns are only completed into air.
 {
  const f=fixture(1,100,100);f.generator.tick(f.player,20);f.step(12);
  const original=f.dimension.setBlockType.bind(f.dimension);let fail=true;
  f.dimension.setBlockType=(p,type)=>{if(fail){fail=false;throw Error('simulated unload');}return original(p,type);};
  f.run();assert.equal(f.reports.length,1);assert.equal(f.props.has('seed_land_1_100_100_v1'),false);
  const partial=f.dimension.writes.length;assert.ok(partial>0);
+ const before=new Map(f.dimension.blocks);
  f.system.currentTick=241;f.generator.tick(f.player,241);assert.ok(f.job());f.run();
- assert.equal(f.dimension.writes.length,partial);assert.equal(f.props.get('seed_land_1_100_100_skip_v1'),1);
+ for(const [k,type] of before)if(type!=='minecraft:air')assert.equal(f.dimension.blocks.get(k),type,`kept ${k}`);
+ assert.ok(f.dimension.writes.length>partial);assert.equal(f.props.get('seed_land_1_100_100_v1'),1);
 }
 // The old central connection stays reserved. New frontier chunks can generate.
 for(const [cx,cz] of [[2,0]]){
@@ -217,15 +247,15 @@ console.log('Seeded moon shrine: real seed candidate, chief, grove flag and bamb
  // Legacy structures have no join marker: even empty columns remain untouched.
  f=fixture(0,12,6,[site]);f.props.set('built_29',1);f.generator.tick(f.player,20);f.run();
  assert.ok(f.dimension.writes.length>0);assert.equal(f.dimension.writes.some(w=>w.x>=199&&w.z>=103),false,'old site remains unchanged');
- // Any exterior build aborts this whole chunk, including the site interior.
+ // An exterior build no longer aborts the chunk: that block is kept.
  f=fixture(0,12,6,[site]);f.props.set('built_29',1);f.props.set('natural_join_29_v1',1);f.dimension.blocks.set(key(194,90,98),'minecraft:diamond_block');
- f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.writes.length,0);assert.equal(f.props.get('seed_land_0_12_6_skip_v1'),1);
+ f.generator.tick(f.player,20);f.run();assert.ok(f.dimension.writes.length>0);assert.equal(f.dimension.blocks.get(key(194,90,98)),'minecraft:diamond_block');assert.equal(f.props.get('seed_land_0_12_6_v1'),1);
  // A player may place a block after the initial scan: a site column is
  // skipped, while a late block outside the site aborts the rest of the chunk.
  f=fixture(0,12,6,[site]);f.props.set('built_29',1);f.props.set('natural_join_29_v1',1);f.generator.tick(f.player,20);f.step(1);
  const late=key(207,87,110);f.dimension.blocks.set(late,'minecraft:diamond_block');f.run();assert.equal(f.dimension.blocks.get(late),'minecraft:diamond_block');assert.equal(f.dimension.writes.some(w=>w.x===207&&w.z===110),false);
  f=fixture(0,12,6,[site]);f.props.set('built_29',1);f.props.set('natural_join_29_v1',1);f.generator.tick(f.player,20);f.step(1);
- const lateOuter=key(198,90,110);f.dimension.blocks.set(lateOuter,'minecraft:diamond_block');f.run();assert.equal(f.dimension.blocks.get(lateOuter),'minecraft:diamond_block');assert.equal(f.props.get('seed_land_0_12_6_skip_v1'),1);
+ const lateOuter=key(198,90,110);f.dimension.blocks.set(lateOuter,'minecraft:diamond_block');f.run();assert.equal(f.dimension.blocks.get(lateOuter),'minecraft:diamond_block');assert.equal(f.props.get('seed_land_0_12_6_v1'),1);
  // Previous bulk frontier generation is reserved for compatibility.
  f=fixture(0,18,0);f.props.set('frontier_land_0_prepared_v1',1);f.generator.tick(f.player,20);assert.equal(f.job(),undefined);
  f=fixture(0,18,0);f.generator.tick(f.player,20);assert.ok(f.job(),'new frontier belongs to seed generator');f.run();assert.equal(f.props.get('seed_land_0_18_0_v1'),1);
@@ -269,7 +299,7 @@ console.log('legacy central terrain and relocated-site migration (mocked)');
  }
  f=fixture(6,25,7,[site]);f.props.set('built_43',1);f.props.set('natural_join_43_v1',1);
  f.dimension.blocks.set(key(400,90,120),'minecraft:diamond_block');f.generator.tick(f.player,20);f.run();
- assert.equal(f.dimension.writes.length,0);assert.equal(f.dimension.blocks.get(key(400,90,120)),'minecraft:diamond_block');
+ assert.ok(f.dimension.writes.length>0);assert.equal(f.dimension.blocks.get(key(400,90,120)),'minecraft:diamond_block');
 }
 console.log('Sky site route generation and pre-existing block protection (mocked)');
 // Find a real seeded candidate among the new larger buildings, then place a
@@ -347,7 +377,9 @@ console.log('New seeded building placement and late player block protection (moc
  f.dimension.setBlockType=(p,id)=>{original(p,id);if(id==='minecraft:water'&&!failed){failed=true;throw Error('fluid write failed after mutation');}};
  f.generator.tick(f.player,20);f.run();assert.ok(failed);assert.equal(f.reports.length,1);assert.equal(f.props.has(`seed_land_0_${c.cx}_${c.cz}_v1`),false);
  for(const q of c.p.rim)for(let y=c.p.floor+1;y<=c.p.level;y++)assert.ok(f.dimension.getBlock({...q,y}).isSolid,'partial water stays contained');
- f.system.currentTick=300;f.generator.tick(f.player,300);f.run();assert.equal(f.props.get(`seed_land_0_${c.cx}_${c.cz}_skip_v1`),1,'partial chunks are preserved, not overwritten');
+ const kept=new Map([...f.dimension.blocks].filter(([,t])=>t!=='minecraft:air'));
+ f.system.currentTick=300;f.generator.tick(f.player,300);f.run();
+ for(const [k,t] of kept)assert.equal(f.dimension.blocks.get(k),t,'partial chunks are preserved, not overwritten');
  console.log('Interrupted stream write remains within banks and partial chunk is preserved (mocked)');
 }
 
@@ -424,7 +456,7 @@ console.log('New seeded building placement and late player block protection (moc
 // Y<40 player block must not be overwritten by the enlarged 7.1.25 terrain.
 {
  const f=fixture(5,100,100),pos={x:1602,y:5,z:1603};f.dimension.blocks.set(key(pos.x,pos.y,pos.z),'minecraft:diamond_block');
- f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.getBlock(pos).typeId,'minecraft:diamond_block');assert.equal(f.dimension.writes.length,0);assert.equal(f.props.get('seed_land_5_100_100_skip_v1'),1);
+ f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.getBlock(pos).typeId,'minecraft:diamond_block');assert.equal(f.props.get('seed_land_5_100_100_v1'),1);
 }
 {
  const f=fixture(5,100,100);f.generator.tick(f.player,20);f.run();assert.equal(f.reports.length,0);assert.ok(f.dimension.writes.some(w=>w.y<40),'fresh cavern sector is deep');
@@ -441,7 +473,7 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  }
  assert.ok(placed,'at least one grand tile placed by the real sector job');
  const f=fixture(0,placed.cx,placed.cz),pos={x:placed.cx*16+8,y:80,z:placed.cz*16+8};f.dimension.blocks.set(key(pos.x,pos.y,pos.z),'minecraft:diamond_block');
- f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.writes.length,0);assert.equal(f.dimension.getBlock(pos).typeId,'minecraft:diamond_block');
+ f.generator.tick(f.player,20);f.run();assert.equal(f.dimension.getBlock(pos).typeId,'minecraft:diamond_block');
  console.log('Grand ruin: real tile placement and pre-existing block preservation (mocked)');
 }
 // A player near an actually planned landmark postpones it without deleting the

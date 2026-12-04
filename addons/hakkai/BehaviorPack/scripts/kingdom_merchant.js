@@ -1,4 +1,5 @@
 import {inventoryTransaction} from './inventory_exchange.js';
+import {MERCHANT_HOWTO,countItem,walletLine,readBag} from './merchant_help.js';
 
 // A shared per-day stock prevents players racing each other through forms.
 // The saved day never moves backwards. The visitor controller supplies eligibility.
@@ -40,9 +41,13 @@ export async function kingdomMerchant(p,{world,charter,eligible,form,space,notic
  try{
   if(!eligible())return;
   const first=stock(world,charter);
-  const choice=await form(p,visitor?'§6旅商人の珍本':'§6珍本の仮取引窓口',`${visitor?'旅商人との仮取引です。':'国台帳から利用する仮窓口です。'}各品はワールド共有でゲーム日ごとに1冊。エメラルドと通常の本を支払います。対応しない環境では交換しません。`,[
-   ...MERCHANT_OFFERS.map((x,i)=>[`${x.label}｜エメラルド ${x.emeralds} + 本 1${first.sold&(1<<i)?'｜本日売切れ':''}`]),...(typeof openSupplies==='function'?[['探索と展示の取引']]:[]),...(typeof openLuxury==='function'?[['§5豪華な品（希少品）']]:[]),['戻る']]);
+  const bag=readBag(p);
+  const emeralds=countItem(bag,'minecraft:emerald'),books=countItem(bag,'minecraft:book');
+  const helpIndex=MERCHANT_OFFERS.length+(typeof openSupplies==='function'?1:0)+(typeof openLuxury==='function'?1:0);
+  const choice=await form(p,visitor?'§6旅商人の珍本':'§6珍本の仮取引窓口',`${visitor?'旅商人との取引です。':'国台帳から利用する仮窓口です。'}各品はワールド共有でゲーム日ごとに1冊。エメラルドと通常の本を支払います。対応しない環境では交換しません。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['minecraft:book','本']])}\n◆は今すぐ交換できる品です。`,[
+   ...MERCHANT_OFFERS.map((x,i)=>[`${first.sold&(1<<i)?'':emeralds>=x.emeralds&&books>=1?'§2◆ ':''}${x.label}｜エメラルド ${x.emeralds} + 本 1${first.sold&(1<<i)?'｜本日売切れ':''}`]),...(typeof openSupplies==='function'?[['探索と展示の取引']]:[]),...(typeof openLuxury==='function'?[['§5豪華な品（希少品）']]:[]),['取引のしかた'],['戻る']]);
   if(!Number.isInteger(choice)||choice<0||!eligible())return;
+  if(choice===helpIndex)return form(p,'旅商人との取引のしかた',MERCHANT_HOWTO,[['戻る']]);
   if(choice===MERCHANT_OFFERS.length&&typeof openSupplies==='function')return openSupplies(p);
   if(typeof openLuxury==='function'&&choice===MERCHANT_OFFERS.length+(typeof openSupplies==='function'?1:0))return openLuxury(p);
   if(choice>=MERCHANT_OFFERS.length)return;

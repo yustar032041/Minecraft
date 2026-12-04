@@ -27,7 +27,7 @@ for name in NAMES:
     assert texture_set['metalness_emissive_roughness']==f'hakkai_{name}_mer'
     assert atlas[f'hakkai_{name}']['textures']==f'textures/blocks/hakkai_{name}'
     block=json.loads((BP/f'blocks/{name}.json').read_text())['minecraft:block']
-    assert block['description']['states']['hakkai:age']==[0,1,2,3]
+    assert block['description']['states']['hakkai:age']=={'values':{'min':0,'max':3}}
     assert block['components']['hakkai:field_crop']=={}
     assert block['components']['minecraft:collision_box'] is False
     assert len(block['permutations'])==3

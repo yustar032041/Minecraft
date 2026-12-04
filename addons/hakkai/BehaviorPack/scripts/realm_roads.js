@@ -11,7 +11,7 @@
 // POST_EVERY blocks.
 export const ROAD_REALMS=Object.freeze([0,1,2,3,4,5,7]);
 export const ROAD_HALF=1.6, ROAD_REACH=4.5, POST_EVERY=72, CELL=64, NODE_CLEAR=24, PARALLEL_RUN=3, PARALLEL_FREE=40;
-export const ROAD_TOP=Object.freeze(['minecraft:dirt_path','minecraft:packed_mud','minecraft:smooth_sandstone','minecraft:polished_diorite','minecraft:polished_tuff','minecraft:polished_deepslate',null,'minecraft:waxed_cut_copper']);
+export const ROAD_TOP=Object.freeze(['minecraft:grass_path','minecraft:packed_mud','minecraft:smooth_sandstone','minecraft:polished_diorite','minecraft:polished_tuff','minecraft:polished_deepslate',null,'minecraft:waxed_cut_copper']);
 export const ROAD_DECK=Object.freeze(['minecraft:stone_bricks','minecraft:mud_bricks','minecraft:smooth_sandstone','minecraft:spruce_planks','minecraft:polished_tuff','minecraft:polished_deepslate',null,'minecraft:waxed_cut_copper']);
 export const ROAD_POST=Object.freeze(['minecraft:oak_fence','minecraft:dark_oak_fence','minecraft:acacia_fence','minecraft:spruce_fence','minecraft:mangrove_fence','minecraft:warped_fence',null,'minecraft:cherry_fence']);
 export const ROAD_LIGHT=Object.freeze(['minecraft:lantern','minecraft:lantern','minecraft:lantern','minecraft:lantern','minecraft:lantern','minecraft:soul_lantern',null,'minecraft:lantern']);

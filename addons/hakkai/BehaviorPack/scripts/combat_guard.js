@@ -3,7 +3,8 @@
 import { EntityDamageCause, GameMode } from '@minecraft/server';
 import {handcraftedCombat} from './combat_handcrafted.js';
 const KINDS=new Set(['剣','斧','槍','盾']);
-const COST=5, INTERVAL=20, REDUCTION=.30;
+// v7.2.3: holding the guard drains stamina noticeably (8 per second).
+const COST=4, INTERVAL=10, REDUCTION=.30;
 // Only individually authored hammers and fans gain this stance; other
 // weapons retain the original class eligibility.
 const guardable=g=>!!g&&(KINDS.has(g.kind)||(['ハンマー','扇'].includes(g.kind)&&!!handcraftedCombat(g)));

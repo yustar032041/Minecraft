@@ -27,7 +27,7 @@ function fixture(hazard,atFloor=false){
 for(const id of ['minecraft:fire','minecraft:soul_fire','minecraft:sweet_berry_bush','minecraft:wither_rose','minecraft:powder_snow','minecraft:pointed_dripstone']){
  test(`roll avoids ${id} even if non-solid`,()=>{
   const f=fixture({typeId:id,isAir:false,isSolid:false,isLiquid:false,isWaterlogged:false});f.install();f.tap();f.run();
-  assert.ok(f.p.location.x+.3<=3.001);assert.equal(f.s.s,40);assert.equal(f.ctrl.evading(f.p,2),true);
+  assert.ok(f.p.location.x+.3<=3.001);assert.equal(f.s.s,32);assert.equal(f.ctrl.evading(f.p,2),true);
  });
 }
 for(const hazard of [{typeId:'minecraft:water',isSolid:false,isLiquid:true},{typeId:'minecraft:lava',isSolid:false,isLiquid:true},

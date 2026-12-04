@@ -3,7 +3,7 @@ import {knownFullCube} from './full_cube_floor.js';
 import {EntityDamageCause,GameMode,InputPermissionCategory} from '@minecraft/server';
 // Three blocks is the maximum checked target. This is a
 // target distance, not a promise about Bedrock physics or interrupted rolls.
-const DOUBLE_TAP=14,COST=10,INVULNERABLE=10,COOLDOWN=5,DISTANCE=3,PER_TICK=.75,SAMPLE=.1;
+const DOUBLE_TAP=14,COST=18,INVULNERABLE=10,COOLDOWN=5,DISTANCE=3,PER_TICK=.75,SAMPLE=.1;
 // Just dodge: a real attack absorbed in the first ticks of the roll refunds
 // stamina, briefly slows the attacker and doubles the next counter.
 export const JUST_DODGE=Object.freeze({window:5,counter:45,scale:2,slow:30});

@@ -1,4 +1,5 @@
 import {inventoryTransaction} from './inventory_exchange.js';
+import {countItem,walletLine,readBag} from './merchant_help.js';
 
 // Separate property preserves the three-book v1 stock bit assignments. These
 // are actual existing items, not a new wallet or bypass of weapon tier checks.
@@ -61,8 +62,9 @@ const items=o=>o.products.map(([id,n])=>`${NAMES[id]??id} ×${n}`).join(' + ');
 export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,space,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
  try{
   if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
-  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}｜本人の三層探検 ${progress.frontier}/3種｜八界の名所 ${progress.landmarks}件｜大門の通過 ${progress.gates}/8｜大遺構を踏破した界 ${progress.relics}/8。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。`,[
-   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.gates||o.relics?[o.gates?`大門 ${o.gates}か所通過`:'',o.relics?`大遺構 ${o.relics}界踏破`:''].filter(Boolean).join('・'):o.frontier||o.landmarks?[o.frontier?`三層探検 ${o.frontier}種踏破`:'',o.landmarks?`八界の名所 ${o.landmarks}件`:''].filter(Boolean).join('・'):o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?'｜取引可能':'｜未達成'}`]),['戻る']]);
+  const bag=readBag(p);const haveE=countItem(bag,'minecraft:emerald'),haveF=countItem(bag,'hakkai:chronicle_fragment');
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}｜本人の三層探検 ${progress.frontier}/3種｜八界の名所 ${progress.landmarks}件｜大門の通過 ${progress.gates}/8｜大遺構を踏破した界 ${progress.relics}/8。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['hakkai:chronicle_fragment','旅路の風記の断片']])}　◆は今すぐ交換できる品。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.gates||o.relics?[o.gates?`大門 ${o.gates}か所通過`:'',o.relics?`大遺構 ${o.relics}界踏破`:''].filter(Boolean).join('・'):o.frontier||o.landmarks?[o.frontier?`三層探検 ${o.frontier}種踏破`:'',o.landmarks?`八界の名所 ${o.landmarks}件`:''].filter(Boolean).join('・'):o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?(haveE>=o.emeralds&&haveF>=o.fragments?'｜取引可能 ◆交換できます':'｜取引可能（エメラルドか断片が不足）'):'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
   const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
   if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征・防衛記録・闇迷宮記録または国の展示登録が足りません');

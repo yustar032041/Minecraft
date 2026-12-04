@@ -3,7 +3,7 @@
 const TYPES=new Set([
  'minecraft:oak_planks','minecraft:spruce_planks','minecraft:birch_planks','minecraft:jungle_planks','minecraft:acacia_planks','minecraft:dark_oak_planks','minecraft:mangrove_planks','minecraft:cherry_planks','minecraft:bamboo_planks',
  'minecraft:oak_log','minecraft:spruce_log','minecraft:birch_log','minecraft:jungle_log','minecraft:acacia_log','minecraft:dark_oak_log','minecraft:mangrove_log','minecraft:cherry_log',
- 'minecraft:stone','minecraft:cobblestone','minecraft:stone_bricks','minecraft:bricks','minecraft:glass',
+ 'minecraft:stone','minecraft:cobblestone','minecraft:stone_bricks','minecraft:brick_block','minecraft:glass',
  'minecraft:oak_fence','minecraft:spruce_fence','minecraft:birch_fence','minecraft:cobblestone_wall','minecraft:stone_brick_wall',
  'minecraft:oak_stairs','minecraft:spruce_stairs','minecraft:birch_stairs','minecraft:stone_brick_stairs','minecraft:stone_stairs',
  'minecraft:oak_slab','minecraft:spruce_slab','minecraft:birch_slab','minecraft:stone_block_slab','minecraft:stone_block_slab2'

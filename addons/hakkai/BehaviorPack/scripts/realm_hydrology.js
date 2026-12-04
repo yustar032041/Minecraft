@@ -123,12 +123,12 @@ export function createHydrology({noise,protect=protectList(),extra}){
 // Bed, beach and marsh materials. Returns {top,sub} or undefined (keep the
 // realm's own surface).
 const BED=[['minecraft:sand','minecraft:gravel','minecraft:clay'],['minecraft:mud','minecraft:clay','minecraft:gravel'],['minecraft:sand','minecraft:sand','minecraft:red_sand'],['minecraft:gravel','minecraft:sand','minecraft:clay'],['minecraft:gravel','minecraft:tuff','minecraft:gravel'],['minecraft:clay','minecraft:gravel','minecraft:moss_block'],null,['minecraft:sand','minecraft:clay','minecraft:gravel']];
-const BEACH=['minecraft:sand','minecraft:mud','minecraft:sand','minecraft:snow_block','minecraft:gravel','minecraft:clay',null,'minecraft:sand'];
+const BEACH=['minecraft:sand','minecraft:mud','minecraft:sand','minecraft:snow','minecraft:gravel','minecraft:clay',null,'minecraft:sand'];
 export function shoreSurface(r,x,z,top,pick){
  const W=WATER_LEVEL[r];if(W==null||top>W+1)return undefined;
  if(top<W){const list=BED[r],t=list[Math.min(2,Math.floor(pick*3))];return {top:t,sub:t==='minecraft:sand'||t==='minecraft:red_sand'?'minecraft:sandstone':t==='minecraft:gravel'?'minecraft:stone':t};}
  if((r===0||r===1)&&z>1650)return {top:'minecraft:mud',sub:'minecraft:mud'};
- const t=BEACH[r];return {top:t,sub:t==='minecraft:sand'?'minecraft:sandstone':t==='minecraft:snow_block'?'minecraft:packed_ice':t};
+ const t=BEACH[r];return {top:t,sub:t==='minecraft:sand'?'minecraft:sandstone':t==='minecraft:snow'?'minecraft:packed_ice':t};
 }
 
 // Decide which columns may hold water this pass.

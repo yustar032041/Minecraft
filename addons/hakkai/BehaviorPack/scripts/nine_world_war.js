@@ -5,6 +5,7 @@ import {prepareCombatRay} from './combat_wind_ray.js';
 import {worldShotFx} from './war_gun_effects.js';
 import {createStreamedLand,createStreamedLandPurge,streamSectorAt,STREAM_SECTOR_SIZE} from './war_streamed_land.js';
 import {createWarLandScanner} from './war_streamed_scan.js';
+import {settleMissing,isLive} from './war_missing.js';
 
 // Core theaters plus lazily simulated explored sectors. Simulation changes ledger ownership only;
 // real entities are spawned only for an explicitly enabled, witnessed battle.
@@ -85,6 +86,29 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   const worlds=WORLD_WAR_DIMENSIONS.map((d,i)=>{const bell=d===t.d.id?{...t.l}:{x:0,y:80,z:0};return {...initialWorldTheater(hash(`${seed}:${i}`),d,bell),due:now+6000,realDue:now+6000};});
   save({v:1,id,enabled:true,phase:'ready',originDimension:t.d.id,originBell:{...t.l},industry:{alliance:0,raiders:0},streamClock:{elapsed:0,at:now},worlds});return true;
  }catch(e){report('九世界戦争作成',e);return false;}}
+ // 開始できない理由を、プレイヤーにそのまま見せられる短い文で返す（空なら開始できる）。
+ // create() と同じ条件を、読むだけで調べる。
+ function startIssues(p,t){
+  const out=[];
+  try{if(load())out.push('九世界戦争はすでに作成済みです（停止・再開・消去は同じ画面から）');}catch{out.push('九世界戦争の記録を読めません');}
+  if(fight)out.push('九世界戦争の実戦が進行中です');
+  try{if(otherActive())out.push('ほかの村の戦争・遠征・前線・領土戦が進行中です。終わってから始めてください');}catch{}
+  if(!bossCleared(p))out.push('時空の管理者（最後のボス）を自分で倒した記録が必要です');
+  try{if(![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))out.push('サバイバルかアドベンチャーで操作してください');}catch{out.push('ゲームモードを確認できません');}
+  try{
+   if(!WORLD_WAR_DIMENSIONS.includes(t.d.id))out.push('オーバーワールドか八界の村の鐘で始めてください');
+   if(!p.dimension||p.dimension.id!==t.d.id||distance(p.location,t.l)>=24)out.push('鐘から24ブロック以内に立ってください');
+   if(!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId))out.push('鐘（バニラの鐘か風記の集落鐘）が見つかりません');
+  }catch{out.push('鐘の場所を確認できません');}
+  return out;
+ }
+ // 実戦が起きない設定（始めることはできる）。
+ function battleBlockers(){
+  const out=[];
+  try{if(world.getDifficulty()===Difficulty.Peaceful)out.push('難易度がピースフルのため、実戦は起きません（台帳の戦況だけ進みます）');}catch{}
+  try{if(!world.gameRules.doMobSpawning)out.push('MOBのスポーンがオフのため、実戦は起きません');}catch{}
+  return out;
+ }
  function enable(on,id,p){const a=load();if(!a||a.id!==id||a.deleting||on&&(!bossCleared(p)||fight||a.phase==='battle'))return false;warning=undefined;const now=Math.max(0,world.getAbsoluteTime()),streamClock=a.streamClock?{elapsed:clock(a,now),at:now}:undefined;save({...a,enabled:!!on,streamClock});if(!on&&fight)end('interrupted');return true;}
  function expand(id,p){try{const a=load();if(!a||a.id!==id||a.enabled||fight||a.phase!=='ready'||!bossCleared(p)||a.worlds.every(m=>SIDE(m)===WORLD_WAR_SIDE))return false;save({...a,worlds:a.worlds.map(expandWorldTheater)});return true;}catch(err){report('九世界戦域の拡張',err);return false;}}
  function purgeStep(a){
@@ -160,15 +184,16 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   if(!a.enabled){warning=undefined;if(fight)end('interrupted');if(fight?.result)finish();return;}
   const now=Math.max(0,world.getAbsoluteTime());if(a.streamClock){scanAtlas=a;scanNow=now;scanner.scan(a,2);scanAtlas=undefined;}let changed=false;
   const worlds=a.worlds.map(m=>{if(now<m.due||m.dimension===fight?.dimension||m.dimension===warning?.dimension)return m;changed=true;return {...simulateTheater(m,industryOf(a)),due:now+1200};});if(changed){const old=industryOf(a),divisor=Math.max(7,Math.ceil(worlds.reduce((n,m)=>n+m.owners.length,0)/225*7)),count=army=>worlds.reduce((n,m)=>n+m.owners.filter(o=>m.factions[o]===army).length,0),grow=army=>Math.min(5000,old[army]+Math.max(1,Math.floor(count(army)/divisor)));a={...a,worlds,industry:{alliance:grow('alliance'),raiders:grow('raiders')}};save(a);}
-  if(fight){const f=fight;if(f.result){finish();return;}const positions=[];for(const {entity} of f.enemies.values()){if(!entity.isValid){end('interrupted');return;}positions.push(entity.location);}
+  if(fight){const f=fight;if(f.result){finish();return;}if(settleMissing(world,f,t,{unwrap:u=>u.entity,rewrap:(u,e)=>({...u,entity:e})})){end('interrupted');return;}const positions=[];for(const u of f.enemies.values())if(isLive(u.entity))positions.push(u.entity.location);
    if(a.id!==f.atlasId||a.phase!=='battle'||a.battleId!==f.id||!f.d.isChunkLoaded(f.at)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline||unsafe(f.dimension,f.at,positions)){end('interrupted');return;}
-   if(!f.d.getPlayers({location:f.at,maxDistance:45}).some(p=>bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
+   if(!f.d.getPlayers({location:f.at,maxDistance:80}).some(p=>bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
    // NPC guns use an actual bounded line-of-sight ray with a one-second
    // telegraph. A friendly/bystander in front blocks the shot. Ammunition for
    // these temporary squads is abstract; no inventory is generated or dropped.
    for(const unit of f.enemies.values()){
+    if(!isLive(unit.entity))continue; // 読み込み外れ中の兵は動かさない
     let target,best=Infinity;
-    for(const other of f.enemies.values())if(other.side!==unit.side){const n=distance(unit.entity.location,other.entity.location);if(n<best){best=n;target=other.entity;}}
+    for(const other of f.enemies.values())if(other.side!==unit.side&&isLive(other.entity)){const n=distance(unit.entity.location,other.entity.location);if(n<best){best=n;target=other.entity;}}
     if(unit.faction==='raiders'&&unit.gun)for(const p of f.d.getPlayers({location:unit.entity.location,maxDistance:unit.gun?.range??0}))if(bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())){const n=distance(unit.entity.location,p.location);if(n<best){best=n;target=p;}}
     if(!target)continue;
     if(unit.gun&&best<=unit.gun.range){
@@ -204,5 +229,5 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
    hostilePlayers:team=>team!=='raiders'?[]:f.d.getPlayers({location:f.at,maxDistance:64}).filter(p=>p.isValid&&bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))};
  }
  function factionTier(faction){try{const ind=fight?.industry??industryOf(load()??{});return industryTier(ind[faction]??0);}catch{return 0;}}
- return {load,create,enable,clear,expand,viewTown,localSector,localMap,sentryTargets,battleInfo,factionTier,tick,onLoad,onDeath,factoryCanProduce,factoryProduced,gunTier,isSpawning:()=>spawning,isEnemy:e=>!!fight?.enemies.has(e?.id),active:()=>!!fight};
+ return {load,create,startIssues,battleBlockers,enable,clear,expand,viewTown,localSector,localMap,sentryTargets,battleInfo,factionTier,tick,onLoad,onDeath,factoryCanProduce,factoryProduced,gunTier,isSpawning:()=>spawning,isEnemy:e=>!!fight?.enemies.has(e?.id),active:()=>!!fight};
 }

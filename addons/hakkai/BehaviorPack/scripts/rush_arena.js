@@ -6,15 +6,19 @@ import {setupRushSession} from './rush_session.js';
 import {readRushRecords,saveRushResult,rushScorePage} from './rush_records.js';
 import {setupRushMusic} from './rush_music.js';
 import {wardenSwordOwnerId} from './warden_swords.js';
+import {settleMissing} from './war_missing.js';
 
 // Experimental one-party arena controller. All entity ownership is tracked by
 // ID; no broad kill command and no changes to the arena blocks are performed.
 const TAG='hakkai_rush_enemy',CHECKPOINT='hakkai:rush_pending_v1',SERIAL='hakkai:rush_serial_v1';
+// 闘技場の殻は |x|,|z|=16（床 y79・天井 y96）。壁ぎわ（x=15.7 など）や
+// ジャンプ・空中ダッシュ中も「中にいる」と数える。外に出ても AWAY_GRACE の間は離脱にしない。
+export const ARENA_HALF=17,ARENA_LOW=76,ARENA_HIGH=100,AWAY_GRACE=200;
 const POINTS=[[0,-9],[9,-9],[-9,-9],[9,0],[-9,0],[9,9],[-9,9],[0,0]];
 export function setupRushArena({world,system,safe,form,notice,report=()=>{},musicMuted=()=>false,beforeMusic=()=>{},cleanupBoss=()=>{},restoreResources=()=>{},damageEventsAvailable=()=>false}){
  let run,cleanup=new Map(),nextSpawn=0,delay=0,spawnFailures=0;
  const music=setupRushMusic({isMuted:musicMuted,beforeStart:beforeMusic});
- function inside(p){try{const q=p.location;return p?.isValid&&p.dimension.id===WARDEN_DIMENSION&&[q.x,q.y,q.z].every(Number.isFinite)&&Math.abs(q.x)<=15&&Math.abs(q.z)<=15&&q.y>=80&&q.y<96;}catch{return false;}}
+ function inside(p){try{const q=p.location;return p?.isValid&&p.dimension.id===WARDEN_DIMENSION&&[q.x,q.y,q.z].every(Number.isFinite)&&Math.abs(q.x)<=ARENA_HALF&&Math.abs(q.z)<=ARENA_HALF&&q.y>=ARENA_LOW&&q.y<ARENA_HIGH;}catch{return false;}}
  function playing(p){try{const h=p.getComponent?.('minecraft:health');return inside(p)&&p.getGameMode()===GameMode.Survival&&(!h||!Number.isFinite(h.currentValue)||h.currentValue>0);}catch{return false;}}
  function broadcast(text){for(const p of world.getAllPlayers())try{if(run?.ids.has(p.id)&&inside(p))notice(p,text,80);}catch{}}
  function broadcastResult(text){for(const p of world.getAllPlayers())try{if(run?.ids.has(p.id)&&p.isValid){notice(p,text,120);p.sendMessage?.(text);}}catch{}}
@@ -140,12 +144,19 @@ export function setupRushArena({world,system,safe,form,notice,report=()=>{},musi
   for(const p of players)music.update(p,!run.final&&snap.participants.some(x=>x.id===p.id&&x.active)&&playing(p),t);
   if(run.final){finalize();return;}
   const online=new Set(players.filter(playing).map(p=>p.id));
-  for(const p of snap.participants)if(p.active&&!online.has(p.id)){run.session.leave(p.id);run.dirty=true;}
+  run.away??=new Map();
+  for(const p of snap.participants){
+   if(!p.active||online.has(p.id)){run.away.delete(p.id);continue;}
+   // 一瞬だけ外に出た・体力の表示が遅れた等で離脱にしない。10秒続いたら離脱。
+   const since=run.away.get(p.id);if(since===undefined){run.away.set(p.id,t);continue;}
+   if(t-since>=AWAY_GRACE){run.away.delete(p.id);run.session.leave(p.id);run.dirty=true;}
+  }
   if(!run.session.snapshot().participants.some(x=>x.active)){endRun(run.dead.size===run.ids.size?'全滅！':'参加者全員が死亡または離脱。');return;}
   if(world.getDifficulty()===Difficulty.Peaceful||run.dimension.getEntities({type:'hakkai:time_warden'}).some(e=>!run.entities.has(e.id))){endRun('挑戦を中断しました。');return;}
   // An entity removed without a death event must not silently award points or
   // leave an unwinnable wave. End and preserve the earned score instead.
-  for(const e of run.entities.values())if(!e.isValid){broadcast('§e敵が消えたため挑戦を終了します');run.final=run.session.finish();for(const [id,other] of run.entities)cleanup.set(id,other);run.entities.clear();return;}
+  // 倒されずに消えた敵は、参照を取り直して少し待つ。戻らなければ得点を残して終了する。
+  if(settleMissing(world,{get enemies(){return run.entities;},get missing(){return run.missing;},set missing(v){run.missing=v;}},t,{grace:100})){broadcast('§e敵が消えたため挑戦を終了します');run.final=run.session.finish();for(const [id,other] of run.entities)cleanup.set(id,other);run.entities.clear();return;}
   if(run.dirty)try{checkpoint();run.dirty=false;}catch(err){report('エンドレス途中記録',err);}
   const state=run.session.snapshot();
   if(!state.pending&&!state.live){

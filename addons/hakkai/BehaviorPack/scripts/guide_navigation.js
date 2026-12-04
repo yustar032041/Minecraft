@@ -56,9 +56,9 @@ export async function selectGuidePage(player,title,body,rows,show,startPage=0){
  while(player.isValid){
   const view=guidePageSlice(rows,page);page=view.page;
   const choices=[...view.entries];
-  const prev=page>0?choices.push(['§7◀ 前の頁'])-1:-1;
-  const next=page+1<view.pages?choices.push(['§7次の頁 ▶'])-1:-1;
-  const back=choices.push(['§8↩ ひとつ戻る'])-1;
+  const prev=page>0?choices.push(['§7＜ 前の頁'])-1:-1;
+  const next=page+1<view.pages?choices.push(['§7次の頁 ＞'])-1:-1;
+  const back=choices.push(['§8← ひとつ戻る'])-1;
   const picked=await show(player,title,`${body}\n\n§8━━ ${page+1} / ${view.pages} 頁 ━━`,choices);
   if(picked===undefined)return {closed:true,page};
   if(picked===back)return {back:true,page};

@@ -1,6 +1,7 @@
 import {GameMode} from '@minecraft/server';
 import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 import {kingdomMerchant} from './kingdom_merchant.js';
+import {MERCHANT_HOWTO} from './merchant_help.js';
 import {kingdomMerchantSupplies} from './kingdom_merchant_supplies.js';
 import {kingdomMerchantLuxury,luxuryAvailable} from './kingdom_merchant_luxury.js';
 
@@ -87,9 +88,10 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   if(!home(p,t))return;const {raw:charter,value}=readKingdomCharter(world);
   if(!value||value.dimension!==t.d.id||!['x','y','z'].every(k=>value.bell[k]===t.l[k]))return;
   const raw=world.getDynamicProperty(VISIT_KEY),autoRaw=world.getDynamicProperty(VISIT_AUTO_KEY),auto=loadAuto(),autoEnabled=auto?.charter===charter,c=load(),active=validVisit(c),owner=value.owner===p.id;
-  const status=active&&matching(t,c)?`訪問記録の残り約${Math.max(0,Math.ceil((c.expires-now())/20))}秒。実際の商人が読込中・生存中とは限りません。近くの商人に時渡りの羅針盤を持ってしゃがんで使います。`:'現在は訪問していません。';
+  const status=active&&matching(t,c)?`訪問記録の残り約${Math.max(0,Math.ceil((c.expires-now())/20))}秒。実際の商人が読込中・生存中とは限りません。鐘の近くの商人に話しかける（タップ・右クリック）と取引できます。`:'現在は訪問していません。';
   if(!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
-  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。自動訪問は${autoEnabled?'有効':'無効'}。有効時は登録者が鐘の近くにいる日に1回訪問し、空き床がなければ1分後に再び試みます。商人は傷や炎を受けず、建物やブロックは変更しません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る'],[autoEnabled?'自動訪問を停止':'自動訪問を許可']]);
+  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。自動訪問は${autoEnabled?'有効':'無効'}。有効時は登録者が鐘の近くにいる日に1回訪問し、空き床がなければ1分後に再び試みます。商人は傷や炎を受けず、建物やブロックは変更しません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る'],[autoEnabled?'自動訪問を停止':'自動訪問を許可'],['取引のしかた']]);
+  if(answer===3)return form(p,'旅商人との取引のしかた',MERCHANT_HOWTO,[['戻る']]);
   if(!owner||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw||world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw)return;
   if(answer===2){
    const yes=await form(p,autoEnabled?'自動訪問を停止？':'自動訪問を許可？',autoEnabled?'今後の自動訪問を停止します。現在の訪問は終了しません。':'登録者が鐘の近くにいる日に最大1回、空き床へ旅商人が現れます。他の人の建物内も候補になります。あらかじめ全員の了承を得てください。',[['実行する'],['戻る']]);

@@ -19,34 +19,34 @@
           "left_hand": "c.is_first_person"
         },
         {
-          "muzzle_flash": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+          "muzzle_flash": "(q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 1 || (q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 2"
         },
         {
-          "backblast": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+          "backblast": "(q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 1 || (q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 2"
         },
         {
-          "casing": "q.property('hakkai:gun_anim') == 1 || q.property('hakkai:gun_anim') == 2"
+          "casing": "(q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 1 || (q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 2"
         },
         {
-          "spare": "c.is_first_person && (q.property('hakkai:gun_anim') == 3 || q.property('hakkai:gun_anim') == 4)"
+          "spare": "c.is_first_person && ((q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 3 || (q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0) == 4)"
         },
         {
-          "optic": "math.mod(math.floor(q.property('hakkai:gun_mods') / 1), 2) == 1"
+          "optic": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 1), 2) == 1"
         },
         {
-          "brake": "math.mod(math.floor(q.property('hakkai:gun_mods') / 2), 2) == 1"
+          "brake": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 2), 2) == 1"
         },
         {
-          "mag_ext": "math.mod(math.floor(q.property('hakkai:gun_mods') / 4), 2) == 1"
+          "mag_ext": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 4), 2) == 1"
         },
         {
-          "cycle": "math.mod(math.floor(q.property('hakkai:gun_mods') / 8), 2) == 1"
+          "cycle": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 8), 2) == 1"
         },
         {
-          "tape": "math.mod(math.floor(q.property('hakkai:gun_mods') / 16), 2) == 1"
+          "tape": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 16), 2) == 1"
         },
         {
-          "rank": "math.mod(math.floor(q.property('hakkai:gun_mods') / 32), 2) == 1"
+          "rank": "math.mod(math.floor((q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0) / 32), 2) == 1"
         }
       ]
     }

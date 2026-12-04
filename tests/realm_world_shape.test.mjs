@@ -48,7 +48,7 @@ test('waterPass dams unsafe columns and opens neighbours later; shore materials'
  const res=waterPass({own:[{x:1,z:0,bed:60},{x:5,z:5,bed:60}],level:62,kind});
  assert.deepEqual(res.water.map(c=>c.x),[1]);assert.deepEqual(res.dam.map(c=>c.x),[5]);
  assert.equal(shoreSurface(0,0,0,90,.5),undefined);
- assert.equal(shoreSurface(3,0,0,WATER_LEVEL[3],.5).top,'minecraft:snow_block');
+ assert.equal(shoreSurface(3,0,0,WATER_LEVEL[3],.5).top,'minecraft:snow');
  assert.equal(shoreSurface(0,0,1800,WATER_LEVEL[0]+1,.5).top,'minecraft:mud');
 });
 
@@ -133,7 +133,7 @@ test('createRealmGates: discover, walk through, unlock the next realm once, refu
  const gates=createRealmGates({gateOf:r=>r===2?g:undefined,travel:(p,next)=>trips.push(next),give:(p,products)=>{gifts.push(products);return 'ok';},notice:(_p,m)=>notes.push(m),report:(...a)=>{throw a[1];}});
  const mk=(riding=false)=>{const props=new Map(),p={id:'p'+Math.random(),dimension:{id:'hakkai:realm_2',spawnParticle(){}},location:{x:g.x-2.5,y:81,z:g.z+.5},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v),addEffect(){},getComponent:k=>k==='minecraft:riding'&&riding?{entityRidingOn:{}}:undefined};return p;};
  const p=mk();
- assert.equal(gates.playerTick(p,8),undefined);assert.match(notes[0],/大門「砂王の大門」を発見/);
+ assert.equal(gates.playerTick(p,8),undefined);assert.match(notes[0],/大門「砂王の大門」を見つけた/);assert.doesNotMatch(notes[0],/X \d/);
  p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,12),'passed');await Promise.resolve();await Promise.resolve();
  assert.deepEqual(trips,[3]);assert.deepEqual(gifts,[GATE_REWARD]);
  const rec=readGates(p.getDynamicProperty(GATE_KEY));assert.ok(realmOpen(rec,3));assert.ok(!realmOpen(rec,4));assert.ok(realmOpen(rec,0));assert.equal(passedCount(rec),1);

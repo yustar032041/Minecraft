@@ -80,7 +80,7 @@ test('a villager plans a route around the house walls, walks it and rebuilds, pa
 test('an enclosed spot is tried by the next villagers, then left for later; filled and unloaded spots are not overwritten',()=>{
  const damage=[{x:10,y:64,z:10,type:'minecraft:oak_planks'},{x:3,y:64,z:0,type:'minecraft:oak_planks'},{x:2,y:64,z:0,type:'minecraft:oak_planks'},{x:40,y:64,z:0,type:'minecraft:oak_planks'}];
  const f=fixture({damage});const a=f.villager(1,0),b=f.villager(-1,0);
- // A sealed 2-high box around (10,10) — no way in.
+ // A sealed 2-high box around (10,10) ― no way in.
  for(let x=7;x<=13;x++)for(let z=7;z<=13;z++)if(x===7||x===13||z===7||z===13)for(let y=64;y<67;y++)f.blocks.set(`${x},${y},${z}`,'minecraft:stone_bricks');
  f.blocks.set('3,64,0','minecraft:dirt');f.unloaded.add('40,64,0');
  f.sys.track(f.town);f.run(10+REBUILD_WORK-10);assert.equal(f.blocks.get('2,64,0'),undefined,'still working');

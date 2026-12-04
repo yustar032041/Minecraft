@@ -2,6 +2,8 @@ import { BlockVolume, BlockPermutation, ItemStack, LiquidType } from '@minecraft
 import { darkDungeonColumn, darkEntranceColumn, DARK_DUNGEON_FLOOR } from './dark_dungeon_plan.js';
 import { claimedRepeatPlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
+import { deepColumn, oreVeins, oresOutside, DEEP_FLOOR } from './deep_underground.js';
+import { guardedDimension, playerCells } from './guarded_dimension.js';
 import { placeMoonShrine } from './moon_shrine.js';
 import { nearestQueuedDistance } from './terrain_queue.js';
 import { isNaturalSite, inSite, siteIntersects, siteBounds, blendSiteHeight, FRONTIER_SITES, SKY_FRONTIER_SITES } from './natural_sites.js';
@@ -47,7 +49,10 @@ export function setupSeededWorlds(ctx){
   return Number.isInteger(v)&&v>=0&&v<8?v:-1;
  };
  const propKey=(r,cx,cz)=>`seed_land_${r}_${cx}_${cz}_v1`;
- const skipKey=(r,cx,cz)=>`seed_land_${r}_${cx}_${cz}_skip_v1`;
+ const skipKey=(r,cx,cz)=>`seed_land_${r}_${cx}_${cz}_skip_v2`;
+ const deepKey=(r,cx,cz)=>`seed_deep_${r}_${cx}_${cz}_v1`;
+ const monKey=(r,cx,cz)=>`seed_mon_${r}_${cx}_${cz}_v1`;
+ const monTouches=(r,cx,cz)=>{try{return shapeWorld.monuments.touches(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+CHUNK-1,cz*CHUNK+CHUNK-1);}catch{return false;}};
  const decorKey=(r,cx,cz)=>`seed_decor_wait_${r}_${cx}_${cz}_v1`;
  const waterKey=(r,cx,cz)=>`seed_water_wait_${r}_${cx}_${cz}_v1`;
  function hash(x,z,r,salt=0){
@@ -79,15 +84,15 @@ export function setupSeededWorlds(ctx){
  }
  const TOPS=[
   ['minecraft:grass_block','minecraft:podzol','minecraft:grass_block','minecraft:moss_block','minecraft:gravel','minecraft:tuff','hakkai:windworn_sandstone','minecraft:calcite','hakkai:glow_moss','minecraft:coarse_dirt','minecraft:clay','hakkai:ruin_windstone'],
-  ['minecraft:moss_block','minecraft:podzol','hakkai:canopy_0','minecraft:rooted_dirt','minecraft:mud','minecraft:gravel','minecraft:coarse_dirt','hakkai:glow_moss','minecraft:mycelium','minecraft:clay','minecraft:podzol','hakkai:ruin_mossstone'],
-  ['minecraft:sand','minecraft:red_sand','minecraft:sandstone','hakkai:red_dune_stone','minecraft:gravel','minecraft:tuff','hakkai:windworn_sandstone','minecraft:calcite','minecraft:sand','minecraft:clay','minecraft:terracotta','hakkai:ruin_sandstone'],
-  ['minecraft:snow_block','minecraft:packed_ice','hakkai:mirror_ice','hakkai:frost_stone','minecraft:gravel','minecraft:snow_block','minecraft:ice','hakkai:frost_crystal','minecraft:calcite','minecraft:packed_ice','minecraft:blue_ice','hakkai:ruin_iceglass'],
+  ['minecraft:moss_block','minecraft:podzol','hakkai:canopy_0','minecraft:dirt_with_roots','minecraft:mud','minecraft:gravel','minecraft:coarse_dirt','hakkai:glow_moss','minecraft:mycelium','minecraft:clay','minecraft:podzol','hakkai:ruin_mossstone'],
+  ['minecraft:sand','minecraft:red_sand','minecraft:sandstone','hakkai:red_dune_stone','minecraft:gravel','minecraft:tuff','hakkai:windworn_sandstone','minecraft:calcite','minecraft:sand','minecraft:clay','minecraft:hardened_clay','hakkai:ruin_sandstone'],
+  ['minecraft:snow','minecraft:packed_ice','hakkai:mirror_ice','hakkai:frost_stone','minecraft:gravel','minecraft:snow','minecraft:ice','hakkai:frost_crystal','minecraft:calcite','minecraft:packed_ice','minecraft:blue_ice','hakkai:ruin_iceglass'],
   ['minecraft:andesite','minecraft:tuff','hakkai:copper_slate','minecraft:gravel','minecraft:stone','minecraft:tuff','hakkai:thunderstone','hakkai:storm_crystal','minecraft:deepslate','minecraft:exposed_copper','hakkai:copper_slate','hakkai:ruin_thunderstone'],
   ['minecraft:moss_block','hakkai:glow_moss','hakkai:abyssal_stone','minecraft:clay','minecraft:gravel','minecraft:deepslate','hakkai:moonstone','hakkai:frost_crystal','hakkai:moonstone','minecraft:deepslate','minecraft:obsidian','hakkai:ruin_moonstone'],
-  ['minecraft:grass_block','minecraft:calcite','hakkai:cloudstone','minecraft:snow_block','minecraft:gravel','minecraft:tuff','hakkai:aether_stone','hakkai:sky_crystal','hakkai:glow_moss','minecraft:quartz_block','minecraft:stone','hakkai:ruin_cloudstone'],
+  ['minecraft:grass_block','minecraft:calcite','hakkai:cloudstone','minecraft:snow','minecraft:gravel','minecraft:tuff','hakkai:aether_stone','hakkai:sky_crystal','hakkai:glow_moss','minecraft:quartz_block','minecraft:stone','hakkai:ruin_cloudstone'],
   ['minecraft:cut_copper','hakkai:clockstone','hakkai:brasswork','minecraft:gravel','minecraft:andesite','minecraft:tuff','hakkai:timeglass','minecraft:copper_block','minecraft:deepslate','minecraft:oxidized_copper','minecraft:amethyst_block','hakkai:ruin_clockstone']
  ];
- const SUBS=['minecraft:dirt','minecraft:rooted_dirt','minecraft:sandstone','minecraft:packed_ice','minecraft:stone','minecraft:deepslate','hakkai:cloudstone','minecraft:andesite'];
+ const SUBS=['minecraft:dirt','minecraft:dirt_with_roots','minecraft:sandstone','minecraft:packed_ice','minecraft:stone','minecraft:deepslate','hakkai:cloudstone','minecraft:andesite'];
  const ROCKS=['minecraft:stone','minecraft:stone','minecraft:sandstone','minecraft:stone','minecraft:deepslate','minecraft:deepslate','hakkai:cloudstone','minecraft:deepslate'];
  function biomeIndexAt(r,x,z){
   const wx=noise(x+29*r,z-17*r,224,r,301)*128,wz=noise(x-13*r,z+37*r,224,r,307)*128;
@@ -452,26 +457,17 @@ export function setupSeededWorlds(ctx){
   return true;
  }
  function* buildSector(task){
-  const {realm,cx,cz,key}=task,d=task.dimension,sectorMin=realm===5?-48:MIN_Y;
+  const {realm,cx,cz,key}=task,D=task.dimension,sectorMin=realm===5?-48:MIN_Y,columnMin=realm===6?sectorMin:DEEP_FLOOR;
+  let d=D;
   if(!chunkLoaded(d,cx,cz))return;
   const x0=cx*CHUNK,z0=cz*CHUNK,x1=x0+CHUNK-1,z1=z0+CHUNK-1;
   if(isReserved(realm,x0,z0,x1,z1))return;
   const sites=naturalSites[realm].filter(s=>siteIntersects(s,x0,z0,x1,z1));
   const repeat=repeatAt(realm,x0,z0);
   if(repeat&&num(world,repeat.repeatKey)===1&&siteIntersects(repeat,x0,z0,x1,z1))sites.push(repeat);
-  const envelope=new BlockVolume({x:x0,y:sectorMin,z:z0},{x:x1,y:MAX_Y,z:z1});
-  // Existing built structures are expected in boundary chunks. Check every
-  // non-site column separately; no natural or player block may be replaced.
-  if(sites.length){
-   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
-    if(siteAt(realm,x,z))continue;
-    if(d.containsBlock(new BlockVolume({x,y:sectorMin,z},{x,y:MAX_Y,z}),{excludeTypes:['minecraft:air']})){
-     property(world,skipKey(realm,cx,cz),1);return;
-    }
-   }
-  }else if(d.containsBlock(envelope,{excludeTypes:['minecraft:air']})){
-   property(world,skipKey(realm,cx,cz),1);return;
-  }
+  // Blocks the generator did not place (a neighbour's tree, a player's
+  // block) no longer stop the chunk: those columns are generated only into
+  // air (guarded_dimension.js), so nothing is replaced and nothing is left void.
   // Decorations are disabled in boundary chunks to avoid touching a site.
   // Keep water and surface decorations away from an entrance switchback.
   // Every independently generated chunk makes the same decision.
@@ -497,11 +493,13 @@ export function setupSeededWorlds(ctx){
     // Old sites have no opt-in marker and are completely untouched. Newly
     // placed sites get only entirely empty columns, never their structures.
     if(site&&!site.repeatKey&&!num(world,`natural_join_${site.id}_v1`)){yield;continue;}
-    const column=new BlockVolume({x,y:sectorMin,z},{x,y:MAX_Y,z});
-    if(d.containsBlock(column,{excludeTypes:['minecraft:air']})){
+    const column=new BlockVolume({x,y:columnMin,z},{x,y:MAX_Y,z});
+    let guard=false;
+    if(D.containsBlock(column,{excludeTypes:['minecraft:air']})){
      if(site){yield;continue;}
-     property(world,skipKey(realm,cx,cz),1);return;
+     guard=true;
     }
+    d=D;
     if(realm===6&&(skyRoute(x,z,noise).distance<=3||skySiteRoute(x,z,naturalSites[realm],noise)))hasSkyRoad=true;
     const naturalTop=topAt(x,z);
     // No caves under or beside water: every bank must stay solid.
@@ -511,10 +509,10 @@ export function setupSeededWorlds(ctx){
     if(top<0){yield;continue;}
     // Avoid creating solid terrain in an occupied player body. If generation
     // already began, preserve the partial chunk instead of risking a retry.
-    if(playerIntersectsColumn(d,x,z,sectorMin,realm===5?MAX_Y:top)){
-     if(wroteTerrain)property(world,skipKey(realm,cx,cz),1);
-     return;
-    }
+    // A player standing in the column keeps the cells of their body free.
+    let bodies=[];try{bodies=D.getPlayers().map(p=>p.location);}catch{guard=true;}
+    const body=playerCells(bodies,x,z);
+    if(guard||playerIntersectsColumn(D,x,z,columnMin,realm===5?MAX_Y:top))d=guardedDimension(D,{blocked:body,Volume:BlockVolume});
     wroteTerrain=true;
     const mat=surfaceFor(realm,x,z,top);
     let bottom;
@@ -535,6 +533,12 @@ export function setupSeededWorlds(ctx){
       d.fillBlocks(new BlockVolume({x,y:lower,z},{x,y:upper,z}),mat.rock);
      if(!cave||top-1<cave.lower||top-1>cave.upper)d.setBlockType({x,y:top-1,z},mat.sub);
      if(!cave||top<cave.lower||top>cave.upper)d.setBlockType({x,y:top,z},mat.top);
+     // The deep underground down to the bedrock (deep_underground.js).
+     const deep=deepColumn(realm,x,z,bottom-1,hash);
+     if(deep){
+      for(const [l,u,id] of deep.fills)d.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id);
+      for(const [l,u,id] of deep.ores)d.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id);
+     }
      if(realm===5&&!site){
       const roofY=124+Math.round(noise(x,z,23,realm,269)*4);
       if(roofY>top+4&&noise(x,z,17,realm,271)>-.48&&!shapeWorld.monuments.openSky(5,x,z)){
@@ -587,12 +591,15 @@ export function setupSeededWorlds(ctx){
     const mc=site?undefined:shapeWorld.monuments.column(realm,x,z);
     if(mc){
      const high=Math.max(...mc.parts.map(p=>p[1]),...mc.barrels.map(b=>b.y));
-     if(!playerIntersectsColumn(d,x,z,top+1,Math.min(MAX_Y,high+2))){
+     // A player in the column no longer cancels the gate there (which left
+     // a hollow gate): their body cells simply stay free.
+     {
+      const md=playerIntersectsColumn(D,x,z,top+1,Math.min(MAX_Y,high+2))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
       for(const [y0,y1,type] of mc.parts){
        const a=y0===top&&y1===top?top:Math.max(y0,top+1),b=Math.min(y1,MAX_Y);if(a>b)continue;
-       d.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
+       md.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
       }
-      for(const b of mc.barrels)if(b.y<=MAX_Y&&b.y>top){d.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(d,{x,y:b.y,z},realm,b.grade,'大遺構の宝物庫');}
+      for(const b of mc.barrels)if(b.y<=MAX_Y&&b.y>top){md.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(md,{x,y:b.y,z},realm,b.grade,'大遺構の宝物庫');}
      }
     }
     // Roads: surface, bridge deck over water, lantern posts beside the road.
@@ -621,6 +628,10 @@ export function setupSeededWorlds(ctx){
     const ore=site?undefined:oreColumn(realm,x,z,top,bottom,hash);
     if(ore)for(const [lower,upper] of solidIntervals(ore.lower,ore.upper,cave))
      d.fillBlocks(new BlockVolume({x,y:lower,z},{x,y:upper,z}),`hakkai:ore_${ore.id}`);
+    // Vanilla and realm ore veins in the realm's own rock as well, kept a few
+    // blocks under the surface so they are found by digging.
+    if(!site&&realm!==6&&Number.isInteger(bottom))for(const [l,u,id] of oresOutside(oreVeins(realm,x,z,bottom,top-5,hash),cave?[cave]:[]))
+     d.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id,{blockFilter:{includeTypes:[mat.rock]}});
     // Keep the passages navigable: occasional illuminated floor stones, not
     // obstructions in the air or replacements for the ore just placed.
     if(realm===5&&cave&&cave.upper-cave.lower>=4&&hash(x,z,realm,1703)>.982){
@@ -666,8 +677,9 @@ export function setupSeededWorlds(ctx){
     yield;
    }
   }
+  d=D;
   if(W!==null&&!hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),1);
-  if(sites.length){property(world,key,1);return;}
+  if(sites.length){property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);return;}
   placePond(d,pond);
   if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,key,1);return;}
   const shrine=realm===7&&placeMoonShrine({dimension:d,cx,cz,hash,heightFor,isGrove:(x,z)=>moonGroveAt(x,z,noise),playersNear,spawnChief:Boolean(world.gameRules?.doMobSpawning),onChief:onShrineChief,report});
@@ -713,8 +725,53 @@ export function setupSeededWorlds(ctx){
   }
   property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);
-  property(world,key,1);
+  property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);
   if(moonGrove)property(world,`seed_moon_grove_${cx}_${cz}_v1`,1);
+ }
+ // Chunks generated before v7.2.3 stop at y約40 with void below: add the deep
+ // underground (only into air) and ore veins (only replacing the realm's own
+ // natural rock), once per chunk.
+ const retrofitCache=new Map();
+ function retrofitNeeded(realm,cx,cz){
+  const deep=realm!==6&&!num(world,deepKey(realm,cx,cz));
+  if(deep)return true;
+  if(num(world,monKey(realm,cx,cz)))return false;
+  const k=`${realm}_${cx}_${cz}`;
+  if(!retrofitCache.has(k)){if(retrofitCache.size>4096)retrofitCache.clear();retrofitCache.set(k,monTouches(realm,cx,cz));}
+  return retrofitCache.get(k);
+ }
+ function* retrofitDeep(task){
+  const {realm,cx,cz,dimension:D}=task;
+  if(!chunkLoaded(D,cx,cz)){retryAt.set(task.key,system.currentTick+100);return;}
+  const x0=cx*CHUNK,z0=cz*CHUNK,sectorMin=realm===5?-48:MIN_Y;
+  const doDeep=realm!==6&&!num(world,deepKey(realm,cx,cz)),doMon=!num(world,monKey(realm,cx,cz))&&monTouches(realm,cx,cz);
+  for(let x=x0;x<x0+CHUNK;x++){
+   for(let z=z0;z<z0+CHUNK;z++){
+    const top=heightFor(realm,x,z);if(top<0)continue;
+    let bodies=[];try{bodies=D.getPlayers().map(p=>p.location);}catch{}
+    const g=guardedDimension(D,{blocked:playerCells(bodies,x,z),Volume:BlockVolume});
+    // Great gate / relic parts, only into air (nothing built is replaced).
+    const mc=doMon&&!siteAt(realm,x,z)?shapeWorld.monuments.column(realm,x,z):undefined;
+    if(mc){
+     for(const [y0,y1,type] of mc.parts){
+      const a=y0===top&&y1===top?top:Math.max(y0,top+1),b=Math.min(y1,MAX_Y);if(a>b)continue;
+      g.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
+     }
+    }
+    if(!doDeep)continue;
+    const depth=realm===5?78+Math.floor(hash(x,z,realm,257)*9):30+Math.floor(hash(x,z,realm,257)*9);
+    const bottom=Math.max(sectorMin+2,top-depth);
+    const deep=deepColumn(realm,x,z,bottom-1,hash);
+    if(deep)for(const [l,u,id] of [...deep.fills,...deep.ores])g.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id);
+    if(!siteAt(realm,x,z)){
+     const rock=surfaceFor(realm,x,z,top).rock,cave=caveInterval(realm,x,z,top,bottom,hash);
+     for(const [l,u,id] of oresOutside(oreVeins(realm,x,z,bottom,top-5,hash),cave?[cave]:[]))
+      D.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id,{blockFilter:{includeTypes:[rock]}});
+    }
+   }
+   yield;
+  }
+  property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);
  }
  function pendingDecor(realm,cx,cz){
   try{const v=world.getDynamicProperty(ns+decorKey(realm,cx,cz));if(v==='grand'||v==='spectacle')return v;}catch{return undefined;}
@@ -726,7 +783,13 @@ export function setupSeededWorlds(ctx){
   if(system.currentTick<(retryAt.get(key)??0)||!chunkLoaded(d,cx,cz))return;
   if(isReserved(realm,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15))return;
   const decoration=num(world,key)?pendingDecor(realm,cx,cz):undefined;
-  if(num(world,key)&&!decoration)return;
+  if(num(world,key)&&!decoration){
+   // Generated by an older version: add the deep underground and the ores,
+   // and finish a great gate / relic whose columns were skipped (空洞の大門).
+   const dk='deep:'+key;
+   if(!queued.has(dk)&&system.currentTick>=(retryAt.get(dk)??0)&&retrofitNeeded(realm,cx,cz)){queued.add(dk);queue.push({realm,cx,cz,key:dk,dimension:d,dist,deep:true});}
+   return;
+  }
   queued.add(key);queue.push({realm,cx,cz,key,dimension:d,dist,decoration});
  }
  function pump(){
@@ -734,11 +797,12 @@ export function setupSeededWorlds(ctx){
   while(queue.length){
    queue.sort((a,b)=>a.dist-b.dist);
    const task=queue.shift();
-   if(num(world,skipKey(task.realm,task.cx,task.cz))||(!task.decoration&&num(world,task.key))||(task.decoration&&(!num(world,task.key)||pendingDecor(task.realm,task.cx,task.cz)!==task.decoration))){queued.delete(task.key);continue;}
+   if(task.deep?!retrofitNeeded(task.realm,task.cx,task.cz):num(world,skipKey(task.realm,task.cx,task.cz))||(!task.decoration&&num(world,task.key))||(task.decoration&&(!num(world,task.key)||pendingDecor(task.realm,task.cx,task.cz)!==task.decoration))){queued.delete(task.key);continue;}
    running=true;
    const job=(function*(){
     try{
-     if(task.decoration==='water'){
+     if(task.deep)yield* retrofitDeep(task);
+     else if(task.decoration==='water'){
       const {realm,cx,cz,dimension:d}=task;
       if(!chunkLoaded(d,cx,cz)){retryAt.set(task.key,system.currentTick+100);return;}
       const tops=new Map(),topAt=(x,z)=>{const k=`${x},${z}`;if(!tops.has(k))tops.set(k,heightFor(realm,x,z));return tops.get(k);};

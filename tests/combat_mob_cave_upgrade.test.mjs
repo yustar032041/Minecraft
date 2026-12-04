@@ -12,7 +12,7 @@ for(let x=-256;x<256;x+=2)for(let z=-256;z<256;z+=2){
 assert.ok(newCount>oldCount*1.5,`${oldCount} ${newCount}`);assert.ok(maxHeight>=20);assert.ok(minFloor<40);assert.ok(openings>0);
 const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 assert.ok(source.includes("p.dimension.id===ns+'realm_5'?-52:40"),'deep realm rescue threshold');
-const terrain=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/seeded_worlds.js','utf8');assert.ok(terrain.includes('sectorMin=realm===5?-48:MIN_Y'));assert.ok(terrain.includes('if(d.containsBlock(column'));assert.ok(terrain.includes('playersNear(d,{x:x+.5,y:at.y,z:z+.5},4)'));
+const terrain=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/seeded_worlds.js','utf8');assert.ok(terrain.includes('sectorMin=realm===5?-48:MIN_Y'));assert.ok(terrain.includes('.containsBlock(column'));assert.ok(terrain.includes('playersNear(d,{x:x+.5,y:at.y,z:z+.5},4)'));
 // Real pre-damage subscription with a real dash controller, including
 // both engine orders (fall event before and after the ground tick).
 for(const groundFirst of [false,true]){

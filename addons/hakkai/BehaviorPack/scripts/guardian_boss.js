@@ -124,7 +124,7 @@ export function setupGuardianBoss({world,system,isEvading=()=>false,tryParry=()=
   const direction=guardianDirection(targets[0].location.x-origin.x,targets[0].location.z-origin.z);
   creatureWindup(e,guardianVisualAnimation(e,attack,'windup'));
   talentTell(e,{talent:'burst',realm},targets[0].location,design.shape==='circle'?'radial':'forward');
-  if(finisher)for(const p of e.dimension.getPlayers({location:origin,maxDistance:24}))try{p.sendMessage(`§c§l${design.name}§r §7— 3秒後に全周の大波。離れるか、波に合わせてパリィ・回避`);}catch{}
+  if(finisher)for(const p of e.dimension.getPlayers({location:origin,maxDistance:24}))try{p.sendMessage(`§c§l${design.name}§r §7― 3秒後に全周の大波。離れるか、波に合わせてパリィ・回避`);}catch{}
   s.pending={at:t+(finisher?GUARDIAN_FINISHER_WINDUP:40),attack,design,direction,dimensionId:e.dimension.id};
  }
  function tick(player,t){

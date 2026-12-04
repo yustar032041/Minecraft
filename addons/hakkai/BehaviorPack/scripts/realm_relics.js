@@ -196,7 +196,7 @@ export function createRealmRelics(ctx){
    const realms=realmsCleared(rec),earned=[];
    RELIC_MILESTONES.forEach((m,i)=>{if(realms>=m.n&&!(rec.m&(1<<i))){rec.m|=1<<i;products.push(...m.products);earned.push(m.name);}});
    deliver(p,products,rec,'大遺構の報酬');
-   if(earned.length)notice(p,`§d✦ 称号「${earned[earned.length-1]}」：${realms}つの界の大遺構を踏破しました`);
+   if(earned.length)notice(p,`§d★ 称号「${earned[earned.length-1]}」：${realms}つの界の大遺構を踏破しました`);
   }
  }
  // Keep the world matching the record (door open, seals lit) and announce

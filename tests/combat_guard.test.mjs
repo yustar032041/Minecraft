@@ -11,15 +11,16 @@ function fixture(){
 {
  const {p,enemy,g,s,particles,animations,guard}=fixture(),source={cause:EntityDamageCause.entityAttack,damagingEntity:enemy};
  assert.equal(guard.scale(p,g,source,0,20),20,'no free guard before paid tick');
- assert.equal(guard.tick(p,g,s,0),true);assert.equal(s.s,7);assert.equal(particles.length,8);assert.equal(animations.length,1);
+ assert.equal(guard.tick(p,g,s,0),true);assert.equal(s.s,8);assert.equal(particles.length,8);assert.equal(animations.length,1);
  assert.equal(guard.scale(p,g,source,1,20),6);assert.ok(guard.status(p,g,1).includes('防御中'));
- guard.tick(p,g,s,10);assert.equal(s.s,7,'charged only once a second');
- assert.equal(guard.scale(p,g,source,20,20),20,'no free guard beyond paid time');
- guard.tick(p,g,s,20);assert.equal(s.s,2);assert.equal(guard.scale(p,g,source,21,20),6);
- guard.tick(p,g,s,40);assert.equal(s.s,2);assert.equal(guard.scale(p,g,source,41,20),20);
- assert.ok(guard.status(p,g,41).includes('防御疲れ'));p.selectedSlotIndex=1;guard.invalidate(p.id);s.s=10;guard.tick(p,g,s,50);assert.equal(s.s,10,'exhaustion survives a slot change');
+ guard.tick(p,g,s,5);assert.equal(s.s,8,'charged once per half second');
+ assert.equal(guard.scale(p,g,source,10,20),20,'no free guard beyond paid time');
+ guard.tick(p,g,s,10);assert.equal(s.s,4);assert.equal(guard.scale(p,g,source,11,20),6);
+ guard.tick(p,g,s,20);assert.equal(s.s,0,'holding the guard drains 8 stamina a second');
+ guard.tick(p,g,s,30);assert.equal(s.s,0);assert.equal(guard.scale(p,g,source,31,20),20);
+ assert.ok(guard.status(p,g,31).includes('防御疲れ'));p.selectedSlotIndex=1;guard.invalidate(p.id);s.s=10;guard.tick(p,g,s,50);assert.equal(s.s,10,'exhaustion survives a slot change');
  p.selectedSlotIndex=0;s.s=2;
- p.isSneaking=false;assert.equal(guard.tick(p,g,s,60),false);s.s=10;p.isSneaking=true;guard.tick(p,g,s,70);assert.equal(s.s,5);
+ p.isSneaking=false;assert.equal(guard.tick(p,g,s,60),false);s.s=10;p.isSneaking=true;guard.tick(p,g,s,70);assert.equal(s.s,6);
 }
 {
  const {p,enemy,g,s,guard}=fixture();guard.tick(p,g,s,0);

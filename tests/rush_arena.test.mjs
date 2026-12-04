@@ -43,7 +43,7 @@ test('write failure is retried and crash checkpoint recovery cannot duplicate a 
 });
 test('all participants leaving ends the session; unexpected removal also terminates safely',()=>{
  const f=fixture();f.ctrl.start(f.a);f.ctrl.leave('a');f.ctrl.leave('b');f.setPlayers([]);f.tick(10);f.tick(20);assert.equal(f.ctrl.active(),false);
- const g=fixture();g.ctrl.start(g.a);g.tick(40);g.entities[0].isValid=false;g.tick(50);g.tick(60);assert.equal(g.ctrl.active(),false);assert.ok(g.messages.some(x=>x.includes('敵が消えた')));
+ const g=fixture();g.ctrl.start(g.a);g.tick(40);g.entities[0].isValid=false;g.tick(50);g.tick(60);assert.equal(g.ctrl.active(),true);g.tick(160);g.tick(170);assert.equal(g.ctrl.active(),false);assert.ok(g.messages.some(x=>x.includes('敵が消えた')));
 });
 test('remote players in the same dimension do not join or block the party',()=>{
  const f=fixture();f.b.location={x:100,y:80,z:0};f.b.getDynamicProperty=()=>0;

@@ -328,7 +328,7 @@ export function createSurfaceFrontier(ctx){
   if(!Number.isInteger(ix)||ix>=list.length)return;
   const s=list[ix],kind=FRONTIER_KINDS[s.k],e=v.sites[s.id];
   const where=s.k==='sky'?`X ${s.x} / Z ${s.z}${s.y?`、上空 Y${s.y}`:''}。風の柱は X ${s.x+12} / Z ${s.z} の地面（光の粒）で、立つと昇れます。飛行船でも行けます。`:s.k==='sea'?`X ${s.x} / Z ${s.z} の海底${s.y?`（Y${s.y}）`:''}。海面の灯りが目印です。船で向かいましょう。`:`X ${s.x} / Z ${s.z} の地下 Y${DEEP_Y-7}付近${s.lift?`。坑口：X ${s.lift.x} / Y ${s.lift.y} / Z ${s.lift.z}`:''}。`;
-  return form(p,kind.name,`${kind.desc}\n\n場所：${where}\n状態：${STATE[s.s]??'—'}\nあなた：記録${recordCount(e)}/3${e?.c?'・踏破':''}${e?.w?'・宝物受取済み':''}\n\n宝物：${REWARDS[s.k].map(([id,n])=>`${id.replace(/^\w+:/,'')}×${n}`).join('、')}\n初めて踏破されると、国があれば国庫に${KINGDOM_BONUS}届きます。`,[['戻る']]);
+  return form(p,kind.name,`${kind.desc}\n\n場所：${where}\n状態：${STATE[s.s]??'―'}\nあなた：記録${recordCount(e)}/3${e?.c?'・踏破':''}${e?.w?'・宝物受取済み':''}\n\n宝物：${REWARDS[s.k].map(([id,n])=>`${id.replace(/^\w+:/,'')}×${n}`).join('、')}\n初めて踏破されると、国があれば国庫に${KINGDOM_BONUS}届きます。`,[['戻る']]);
  }
 
  // ---------- events ----------

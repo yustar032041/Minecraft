@@ -68,7 +68,7 @@ test('a ship glides forward one block and turns back into identical blocks',()=>
  s.tick();
  assert.equal(s.get(P(2,63,0)).typeId,RESERVE,'hull cells are reserved while moving');assert.equal(s.get(P(3,64,0)).typeId,RESERVE);assert.equal(s.get(P(0,63,0)).typeId,RESERVE,'the stern stays covered until the hull has left it');
  assert.equal(pilot.vehicle?.typeId,VESSEL_ENTITY,'the pilot sits on the deck block under them');
- assert.equal(s.get(P(2,63,0)).permutation.getState('hakkai:solid'),true,'hull cells can be stood on');
+ assert.equal(s.get(P(2,63,0)).permutation.getState('hakkai:solid'),1,'hull cells can be stood on');
  assert.ok(s.props.has(RECORD_PREFIX+r.voyage.id),'voyage is recoverable');
  const helmEntity=stand.find(e=>e.getDynamicProperty('hakkai:block').includes(HELM));
  s.run();
@@ -187,7 +187,7 @@ test('every hull block has a stand-in appearance and the client assets match the
  const rc=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/render_controllers/vessel_block.render_controllers.json','utf8')).render_controllers;
  for(const c of Object.values(rc))assert.equal(c.arrays.textures['Array.tex'].length,VESSEL_TEXTURES.length);
  const reserve=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/vessel_reserve.json','utf8'))['minecraft:block'];
- assert.equal(reserve.components['minecraft:collision_box'],false);assert.equal(reserve.components['minecraft:selection_box'],false);assert.equal(reserve.permutations.length,16);assert.deepEqual(reserve.description.states['hakkai:solid'],[false,true]);
+ assert.equal(reserve.components['minecraft:collision_box'],false);assert.equal(reserve.components['minecraft:selection_box'],false);assert.equal(reserve.permutations.length,16);assert.deepEqual(reserve.description.states['hakkai:solid'],{values:{min:0,max:1}});
  const props=visualProperties(blockVisual('hakkai:shaft',perm('hakkai:shaft')));assert.equal(props['hakkai:shape'],1);assert.ok(props['hakkai:tex_n']>0);
  const lantern=blockVisual('minecraft:sea_lantern');assert.equal(lantern.strip,1);assert.equal(lantern.light,15);
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_reserve'",'voyage.onEntityLoad','playerInteractWithEntity','voyage.tick()'])assert.ok(main.includes(s),s);

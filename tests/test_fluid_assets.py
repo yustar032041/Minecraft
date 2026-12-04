@@ -12,7 +12,7 @@ for name in names:
  for c in [b['components']]+[p['components'] for p in b.get('permutations',[])]:
   for m in c.get('minecraft:material_instances',{}).values():
    tex=atlas[m['texture']]['textures'];assert (rp/f'{tex}.png').exists(),name
-b=load(bp/'blocks/fluid_tank.json')['minecraft:block'];assert b['description']['states']=={'hakkai:level':list(range(9)),'hakkai:fluid':[0,1,2]};assert len(b['permutations'])==16
+b=load(bp/'blocks/fluid_tank.json')['minecraft:block'];assert b['description']['states']=={'hakkai:level':{'values':{'min':0,'max':8}},'hakkai:fluid':{'values':{'min':0,'max':2}}};assert len(b['permutations'])==16
 assert 'minecraft:tick' not in b['components']
 assert 'minecraft:tick' not in load(bp/'blocks/fluid_pipe.json')['minecraft:block']['components']
 for name in names:

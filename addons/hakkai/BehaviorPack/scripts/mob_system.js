@@ -40,7 +40,7 @@ export function bossVisualAnimation(kind,phase){
 }
 
 export function setupMobSystem(ctx){
- const {ns,world,system,num,property,report,isEvading=()=>false,tryParry=()=>false,isGuarding=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
+ const {ns,world,system,num,property,report,markScripted=()=>{},isEvading=()=>false,tryParry=()=>false,isGuarding=()=>false,allowKingMelee=()=>true,isRushEnemy=()=>false,healthMultiplier=()=>1}=ctx;
  const mobStates=new Map(), bossStates=new Map(), lastBossTick=new Map();
  const footwork=setupMobFootwork();
  const targetMarks=createMobTargetMarks();
@@ -64,7 +64,7 @@ export function setupMobSystem(ctx){
   if(!validPlayer(target)||isEvading(target))return false;
   const profile=mobContent.get(source.typeId);
   const damage=profile?.temper==='hostile'?scaledMobDamage(amount,profile.realm):amount;
-  try{return Boolean(target.applyDamage(damage,{cause:EntityDamageCause.entityAttack,damagingEntity:source}));}catch{return false;}
+  try{if(profile?.temper==='hostile')markScripted(target);return Boolean(target.applyDamage(damage,{cause:EntityDamageCause.entityAttack,damagingEntity:source}));}catch{return false;}
  }
  function heal(entity,amount){
   try{const h=entity.getComponent('minecraft:health');if(h)h.setCurrentValue(Math.min(h.effectiveMax,h.currentValue+amount/Math.max(1,healthMultiplier(entity))));}catch{}
@@ -447,7 +447,7 @@ export function setupMobSystem(ctx){
   const mark=bossCenter?entity.location:target.location;
   const labels={melee:'近接攻撃',cleave:'八界断ち',starfall:'星骸落とし',time_snare:'時環封じ',eclipse_burst:'蝕光爆ぜ',summon:'影兵招来',guardian_summon:'八界守護の影',rift_wave:'時空裂波',roar:'終焉咆哮',rewind:'逆刻再編',star_collapse:'星蝕の収束'};
   const area=kind==='summon'?'予告円内に影兵出現':kind==='guardian_summon'?'予告円内に特別な守護獣が出現':`輪内・上下3ブロック${kind==='roar'||kind==='rewind'?'（外側は状態異常のみ）':''}`;
-  const text=`§c§l${labels[kind]}§r §7— ${windup/20}秒後に発動、${area}`;
+  const text=`§c§l${labels[kind]}§r §7― ${windup/20}秒後に発動、${area}`;
   // Capture recipients from the very same snapshot that receives the message.
   // A separate pre-message query could include a player who never got it.
   const warnedPlayers=[];let warned=true;

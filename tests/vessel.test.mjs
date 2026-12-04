@@ -90,7 +90,7 @@ test('opt-in joint clusters move a connected payload but never terrain beyond th
 test('assets, wiring and guide are present',()=>{
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');for(const s of ["ns+'vessel_helm'","ns+'motion_joint'",'voyage.tick()'])assert.ok(main.includes(s),s);
  for(const n of ['vessel_helm','vessel_propeller','vessel_balloon'])assert.ok(fs.existsSync(`addons/hakkai/BehaviorPack/blocks/${n}.json`));
- const helm=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/vessel_helm.json','utf8'))['minecraft:block'];assert.deepEqual(helm.description.states['hakkai:facing'],[0,1,2,3]);assert.ok(helm.components['hakkai:vessel_helm']);
+ const helm=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/blocks/vessel_helm.json','utf8'))['minecraft:block'];assert.deepEqual(helm.description.states['hakkai:facing'],{values:{min:0,max:3}});assert.ok(helm.components['hakkai:vessel_helm']);
  assert.ok(Object.values(VESSEL_ERRORS).every(x=>typeof x==='string'&&x.length));
  assert.ok(fs.readFileSync('addons/hakkai/BehaviorPack/scripts/industry_guide.js','utf8').includes('船の舵輪'));
 });

@@ -43,8 +43,8 @@ assert.ok(notices.some(x=>x[1].includes('風紋閃')));
 // doesn't cancel a paid guard window or grant an unpaid one.
 for(const t of [200,210,220]){system.currentTick=t;combatResonance.onHurt(p,target,g,2);}
 system.currentTick=230;s.cd.clear();p.isSneaking=true;const guard=setupCombatGuard({notice});
-const staminaBeforeGuard=s.s;guard.tick(p,g,s,230);assert.equal(s.s,staminaBeforeGuard-5);
-context.cast(p,g,true);assert.equal(s.s,staminaBeforeGuard-13);
+const staminaBeforeGuard=s.s;guard.tick(p,g,s,230);assert.equal(s.s,staminaBeforeGuard-4);
+context.cast(p,g,true);assert.equal(s.s,staminaBeforeGuard-12);
 assert.equal(guard.scale(p,g,{cause:EntityDamageCause.entityAttack,damagingEntity:target},231,10),3);
 assert.equal(guard.scale(p,g,{cause:EntityDamageCause.entityAttack,damagingEntity:target},250,10),10);
 // Two confirmed strikes lead to a charged finisher, independently of the

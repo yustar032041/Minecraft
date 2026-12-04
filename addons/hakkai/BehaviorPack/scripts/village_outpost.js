@@ -1,6 +1,7 @@
 import {Difficulty,GameMode} from '@minecraft/server';
 import {warPlan} from './village_war.js';
 import {safeBuilderGround} from './village_builders.js';
+import {settleMissing,isLive} from './war_missing.js';
 
 // One explicitly placed outpost per world. Construction never clears blocks;
 // all enemy forces and cleanup have their own tags and a durable battle marker.
@@ -80,8 +81,8 @@ export function setupVillageOutpost({world,system,getTown,readTown,saveTown,safe
    if(fight){
     const f=fight;if(f.outcome){finish();return;}const c=load();
     if(!c||c.id!==f.camp.id||!f.d.isChunkLoaded(c.at)||f.d.getBlock(c.at)?.typeId!=='minecraft:stone_bricks'||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline){end('interrupted');return;}
-    if(!f.d.getPlayers({location:c.at,maxDistance:40}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
-    for(const e of f.enemies.values())if(!e.isValid){end('interrupted');return;}
+    if(!f.d.getPlayers({location:c.at,maxDistance:80}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
+    if(settleMissing(world,f,t)){end('interrupted');return;} // 一時的に読み込み外れの敵は30秒待つ
     if(f.pending.length&&f.enemies.size<3&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
     if(!f.pending.length&&!f.enemies.size){if(f.wave===2){end('victory');return;}f.wave=2;const plan=warPlan(c.faction,1);f.pending=[...plan.forces[1].slice(0,3),plan.forces[2].at(-1)];f.next=t+100;tell(f,'§c守備隊の第二陣が5秒後に接近！');}return;
    }

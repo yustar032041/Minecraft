@@ -12,7 +12,7 @@ for r in range(8):
  assert f'entity.hakkai:{id}.name=' not in (rp/'texts/ja_JP.lang').read_text(encoding='utf8')
 # The actual published structures have at least five mutually separate, clear,
 # 7x7 plots with a one-block air buffer and a solid-looking existing floor.
-allowed={'minecraft:grass_block','minecraft:dirt','minecraft:stone','minecraft:gravel','minecraft:moss_block','minecraft:sandstone','minecraft:snow_block','minecraft:tuff','minecraft:deepslate','hakkai:cloudstone','hakkai:clockstone'}
+allowed={'minecraft:grass_block','minecraft:dirt','minecraft:stone','minecraft:gravel','minecraft:moss_block','minecraft:sandstone','minecraft:snow','minecraft:tuff','minecraft:deepslate','hakkai:cloudstone','hakkai:clockstone'}
 for id in [59,*range(61,69)]:
  n=nbtlib.load(bp/f'structures/hakkai/site_{id}.mcstructure',byteorder='little');size,height,_=map(int,n['size'])
  palette=n['structure']['palette']['default']['block_palette'];indices=n['structure']['block_indices'][0];half=size//2;limit=half-4

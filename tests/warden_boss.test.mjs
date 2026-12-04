@@ -130,7 +130,7 @@ for(let phase=0;phase<5;phase++){
  ctrl=setupWardenBoss({world:f.world,system:f.system,property:()=>{},report:()=>{},tryParry:(p,e)=>p.id==='p'&&parry.tryHit(p,gear,s,{cause:'entityAttack',damagingEntity:e},f.system.currentTick)});
  ctrl.tick(f.p,0);ctrl.tick(f.p,80);guard.tick(f.p,gear,s,114);parry.tick(f.p,gear,s,114);
  f.p.isSneaking=false;parry.tick(f.p,gear,s,118);f.system.currentTick=120;ctrl.tick(f.p,120);
- assert.deepEqual(f.damage,[]);assert.deepEqual(f.effects,[]);assert.deepEqual(hits,[9*WARDEN_DAMAGE_MULTIPLIER]);assert.deepEqual(effects,['slowness']);assert.equal(s.s,20);
+ assert.deepEqual(f.damage,[]);assert.deepEqual(f.effects,[]);assert.deepEqual(hits,[9*WARDEN_DAMAGE_MULTIPLIER]);assert.deepEqual(effects,['slowness']);assert.equal(s.s,21);
  const hp=f.health.currentValue;parry.flush(121);ctrl.tick(f.p,160);assert.equal(f.health.currentValue,hp,'release parry pauses warden healing');
 }
 // Distinct patterns are alternated within each phase. Boundary tests describe

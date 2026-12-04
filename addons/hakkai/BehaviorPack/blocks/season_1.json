@@ -35,18 +35,20 @@
         ],
         "looping": true
       },
-      "minecraft:collision_box": {
-        "origin": [
-          -8,
-          0,
-          -8
-        ],
-        "size": [
-          16,
-          6,
-          16
-        ]
-      },
+      "minecraft:collision_box": [
+        {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            16,
+            6,
+            16
+          ]
+        }
+      ],
       "minecraft:selection_box": {
         "origin": [
           -8,

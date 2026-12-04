@@ -205,7 +205,7 @@ export function weaponSheet(g,moves,traitName=x=>x){
  const weight=t.stamina>=2?'とても重い':t.stamina===1?'重い':t.stamina<0?'軽い':'普通';
  const base=weaponBaseDamage(g)??g?.damage;
  return [`連撃の基礎ダメージ ${base}　`+`攻撃速度 ${weaponSpeedLabel(avg)}（1段${(avg/20).toFixed(2)}秒）　衝撃 ${impact}（体幹×${t.impact}）　重さ ${weight}`,
-  `得意技 ${SLOT_NAMES[t.fav]??'—'}　苦手技 ${SLOT_NAMES[t.weak]??'—'}　固有 ${traitName(t.trait)}（${t.traitStage}段目）`,
+  `得意技 ${SLOT_NAMES[t.fav]??'―'}　苦手技 ${SLOT_NAMES[t.weak]??'―'}　固有 ${traitName(t.trait)}（${t.traitStage}段目）`,
   t.note??''].filter(Boolean);
 }
 // 装備の詳細画面用の文章（連撃3段の構え・隙・威力と、武器の性能表）。
@@ -213,6 +213,6 @@ export function weaponDetailLines(g){
  if(!WEAPON_TUNING[g?.id])return [];
  const moves=[1,2,3].map(st=>{try{return tuneStage(g,st,authoredMove(g,st));}catch{return undefined;}});
  const lines=weaponSheet(g,moves,t=>TRAITS[t]?.name??t);
- moves.forEach((m,i)=>{if(m)lines.push(`${i+1}段「${m.name??'—'}」構え${((m.windup??0)/20).toFixed(2)}秒・1段${((m.recovery??0)/20).toFixed(2)}秒・威力${(m.power??0)>=0?'+':''}${m.power??0}${m.maxTargets?`・最大${m.maxTargets}体`:''}`);});
+ moves.forEach((m,i)=>{if(m)lines.push(`${i+1}段「${m.name??'―'}」構え${((m.windup??0)/20).toFixed(2)}秒・1段${((m.recovery??0)/20).toFixed(2)}秒・威力${(m.power??0)>=0?'+':''}${m.power??0}${m.maxTargets?`・最大${m.maxTargets}体`:''}`);});
  return lines;
 }

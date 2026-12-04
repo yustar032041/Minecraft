@@ -7,12 +7,12 @@
         "category": "construction"
       },
       "states": {
-        "hakkai:direction": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "hakkai:direction": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        }
       }
     },
     "components": {

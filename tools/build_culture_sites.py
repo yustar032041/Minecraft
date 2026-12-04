@@ -7,9 +7,9 @@ SIZE,H,C=65,46,32
 OUT=Path(__file__).resolve().parents[1]/'addons/hakkai/BehaviorPack/structures/hakkai'
 THEMES=[
  ('minecraft:grass_block','minecraft:dirt','hakkai:windworn_sandstone','minecraft:oak_planks','hakkai:sky_crystal'),
- ('minecraft:moss_block','minecraft:rooted_dirt','minecraft:oak_log','minecraft:oak_planks','hakkai:glow_moss'),
+ ('minecraft:moss_block','minecraft:dirt_with_roots','minecraft:oak_log','minecraft:oak_planks','hakkai:glow_moss'),
  ('minecraft:sandstone','minecraft:sandstone','hakkai:red_dune_stone','hakkai:windworn_sandstone','minecraft:bone_block'),
- ('minecraft:snow_block','minecraft:packed_ice','hakkai:frost_stone','minecraft:packed_ice','hakkai:frost_crystal'),
+ ('minecraft:snow','minecraft:packed_ice','hakkai:frost_stone','minecraft:packed_ice','hakkai:frost_crystal'),
  ('minecraft:tuff','minecraft:stone','hakkai:thunderstone','minecraft:cut_copper','hakkai:storm_crystal'),
  ('minecraft:deepslate','minecraft:deepslate','hakkai:abyssal_stone','hakkai:moonstone','hakkai:glow_moss'),
  ('hakkai:cloudstone','hakkai:cloudstone','hakkai:aether_stone','minecraft:quartz_block','hakkai:sky_crystal'),

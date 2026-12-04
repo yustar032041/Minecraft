@@ -42,7 +42,7 @@ def render(geo, texture, anim, t, size=(420, 220), scale=9, hidden=()):
     bones = {b['name']: b for b in geo['bones']}
     tex = texture.convert('RGBA')
     def color(cube):
-        u, v = cube['uv']['north']['uv']; px = tex.getpixel((int(u * 8 + 64), int(v * 8 + 64)))
+        f = cube['uv']['north']; u, v = f['uv']; w, h = f['uv_size']; px = tex.getpixel((min(1023, int((u + w / 2) * 8)), min(1023, int((v + h / 2) * 8))))
         return px
     def transform(name, p):
         # Apply bone chain up to (and including) 'kick', skipping prop/weapon.

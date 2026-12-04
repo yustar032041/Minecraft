@@ -9,15 +9,18 @@ function fixture(g={id:'gear_016',kind:'剣',damage:10,cost:7}){
  vm.createContext(withEditionDefaults(c));vm.runInContext(main.slice(from,end),c);
  return {p,s,g,line:t=>c.hudLine(p,s,t),prompt:x=>prompt=x,follow:x=>follow=x,ultWait:x=>ultWait=x};
 }
-test('combo and skill cues share the actual HUD payload with truthful costs and cooldowns',()=>{
- const f=fixture();f.prompt('§a今 攻撃 → 2段目');f.follow(true);let x=f.line(10);assert.match(x,/今 攻撃 → 2段目/);assert.match(x,/連撃追撃/);assert.match(x,/通常技：使う/);assert.match(x,/スタミナ5・魔力7/);
- f.s.cd.set(f.g.id,70);x=f.line(10);assert.match(x,/武器技 再使用 3秒/);assert.doesNotMatch(x,/技の費用/);
- f.s.cd.clear();f.p.isSneaking=true;x=f.line(10);assert.match(x,/溜め技：使う/);assert.match(x,/スタミナ8・魔力10/);f.s.m=9;assert.match(f.line(10),/不足/);f.p.creative=true;assert.doesNotMatch(f.line(10),/不足/);f.p.creative=false;
- f.p.isSneaking=false;f.p.isOnGround=false;f.ultWait(41);x=f.line(10);assert.match(x,/必殺：使う/);assert.match(x,/必殺 再使用 3秒/);assert.match(x,/着地か、しゃがみ技/);
+test('short HUD: the combo prompt, the weapon-skill wait and a shortage warning only, no tutorial text',()=>{
+ const f=fixture();f.prompt('§a今 攻撃 → 2段目');f.follow(true);let x=f.line(10);assert.match(x,/今 攻撃 → 2段目/);
+ for(const word of [/連撃追撃/,/通常技：使う/,/技の費用/,/必殺：使う/])assert.doesNotMatch(x,word);
+ f.s.cd.set(f.g.id,70);x=f.line(10);assert.match(x,/武器技 3秒/);
+ f.s.cd.clear();f.p.isSneaking=true;x=f.line(10);assert.doesNotMatch(x,/武器技/);f.s.m=9;assert.match(f.line(10),/不足/);f.p.creative=true;assert.doesNotMatch(f.line(10),/不足/);f.p.creative=false;
+ f.s.m=100;f.p.isSneaking=false;f.p.isOnGround=false;f.ultWait(41);x=f.line(10);assert.doesNotMatch(x,/必殺|着地/);
+ assert.ok(x.split('\n').length<=3,'stamina, mana and at most one more line');
+ assert.doesNotMatch(x,/[■□]/,'no symbols the Japanese font draws as boxes');
 });
-test('bow and staff remain separate, without invented melee combo prompts',()=>{
- const bow=fixture({id:'gear_002',kind:'弓',damage:10,cost:6});bow.p.isSneaking=true;assert.match(bow.line(0),/引いて離す/);assert.match(bow.line(0),/スタミナ7・魔力9/);assert.doesNotMatch(bow.line(0),/今 攻撃/);
- const staff=fixture({id:'gear_003',kind:'杖',damage:10,cost:8});staff.p.isSneaking=true;assert.match(staff.line(0),/溜め技：使う/);assert.match(staff.line(0),/スタミナ7・魔力11/);
+test('bow and staff: no invented melee combo prompts, the same shortage warning',()=>{
+ const bow=fixture({id:'gear_002',kind:'弓',damage:10,cost:6});bow.p.isSneaking=true;assert.doesNotMatch(bow.line(0),/今 攻撃|引いて離す/);bow.s.m=5;assert.match(bow.line(0),/不足/);
+ const staff=fixture({id:'gear_003',kind:'杖',damage:10,cost:8});staff.p.isSneaking=true;staff.s.m=10;assert.match(staff.line(0),/不足/);staff.s.m=100;assert.doesNotMatch(staff.line(0),/不足/);
 });
 test('fast HUD refresh uses the same HUD router and is bounded to active combat',()=>{
  assert.match(main,/t%2===0&&t%10!==0/);assert.match(main,/actionCombat\?\.needsHudUpdate\(p,t\)/);assert.match(main,/const hud=hudLine\(p,s,t\);if\(hud!==undefined\)p\.onScreenDisplay\.setActionBar\(hud\)/);

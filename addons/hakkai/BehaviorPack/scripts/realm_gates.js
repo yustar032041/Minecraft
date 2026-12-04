@@ -35,7 +35,7 @@ export function createRealmGates({gateOf,travel,give=()=> 'error',notice=()=>{},
   write(p,{p:rec.p|(1<<r),f:rec.f|(1<<r)});
   if(first){
    const round=r===7;
-   notice(p,round?'§d✦ 刻還りの大門をくぐり、八界を一巡しました。すべての界が帰還石と旅の地図から選べます':`§d✦ ${g.name}をくぐった！「${nextName(r)}」が帰還石と旅の地図から選べるようになりました`);
+   notice(p,round?'§d★ 刻還りの大門をくぐり、八界を一巡しました。すべての界が帰還石と旅の地図から選べます':`§d★ ${g.name}をくぐった！「${nextName(r)}」が帰還石と旅の地図から選べるようになりました`);
    try{const res=give(p,round?[...GATE_REWARD,...ROUND_REWARD]:GATE_REWARD);if(res!=='ok')notice(p,'§e大門の記念品は持ち物がいっぱいで受け取れませんでした');}catch(err){report('大門の記念品',err);}
   }else notice(p,`§b${g.name}をくぐり、「${nextName(r)}」へ`);
   try{p.addEffect('slow_falling',100,{amplifier:0,showParticles:false});p.addEffect('resistance',100,{amplifier:4,showParticles:false});}catch{}
@@ -48,7 +48,7 @@ export function createRealmGates({gateOf,travel,give=()=> 'error',notice=()=>{},
    const d=Math.hypot(l.x-g.x,l.z-g.z);
    if(d<=SIGHT){
     const rec=read(p);
-    if(!(rec.f&(1<<r))){write(p,{p:rec.p,f:rec.f|(1<<r)});notice(p,`§6大門「${g.name}」を発見（X ${g.x} / Z ${g.z}）。光の柱の下をくぐると「${nextName(r)}」へ渡れます。同じ大門は界のあちこちに立っています`);}
+    if(!(rec.f&(1<<r))){write(p,{p:rec.p,f:rec.f|(1<<r)});notice(p,`§6大門「${g.name}」を見つけた。光の柱の下をくぐると「${nextName(r)}」へ渡れます`);}
    }
    if(d<=48&&t%8===0)try{
     for(let i=0;i<4;i++){const u=(Math.random()*2-1)*GATE_HALF,y=g.G+1+Math.random()*(GATE_OPEN-2);p.dimension.spawnParticle(i%2?'minecraft:endrod':'minecraft:basic_portal_particle',g.axis==='x'?{x:g.x+.5,y,z:g.z+.5+u}:{x:g.x+.5+u,y,z:g.z+.5});}

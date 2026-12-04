@@ -7,17 +7,18 @@
         "category": "construction"
       },
       "states": {
-        "hakkai:angle": [
-          0,
-          1,
-          2,
-          3
-        ],
-        "hakkai:motion": [
-          0,
-          1,
-          2
-        ]
+        "hakkai:angle": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        },
+        "hakkai:motion": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
       }
     },
     "components": {

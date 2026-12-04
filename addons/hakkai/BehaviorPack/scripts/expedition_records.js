@@ -2,7 +2,7 @@ import {setupExpeditionRoute} from './expedition_route.js';
 // Non-combat compatibility layer for the 72 expedition discoveries from v2.6.1.
 // Keeps discovery records and rewards, while leaving the old combat-contract hooks disabled.
 export function setupExpeditionRecords(ctx){
- const {ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery}=ctx;
+ const {ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery,pilgrim}=ctx;
  const offsets=[[22,0],[-18,19],[-20,-21]], nextScan=new Map();
  const baseNames=['風の道標','忘れられた野営地','見晴らしの岩棚'];
  const frontierNames=['古代の境界塔','風脈の渡り場','封印された見張り台'];
@@ -33,7 +33,12 @@ export function setupExpeditionRecords(ctx){
  const bitFor=id=>1<<(id%24);
  const has=(p,id)=>Boolean(num(p,keyFor(id))&bitFor(id));
  const total=p=>realms.reduce((n,s)=>n+(has(p,s.id)?1:0),0);
+ // 巡礼の大建築が建っていれば、その中心を地点の座標にする（記録もそこで取れる）。
  function coordinates(s){
+  try{const c=pilgrim?.center(s);if(c)return {x:c.x,z:c.z};}catch{}
+  return original(s);
+ }
+ function original(s){
   if(s.index<3){const base=places[s.realm+1];return {x:base.x+offsets[s.index][0],z:base.z+offsets[s.index][1]};}
   const pt=frontierWorlds?.siteCoords(s.realm,s.index);
   return pt?{x:pt[0],z:pt[1]}:undefined;
@@ -70,11 +75,21 @@ export function setupExpeditionRecords(ctx){
   if(s.index<3)return true;
   return Boolean(pt&&frontierWorlds?.isGenerated(s.realm,pt));
  }
+ // 建てる場所の基準。拠点のそばの3地点は、拠点の建物と重ならないよう外側へ出す。
+ const anchors=new Map();
+ function anchor(s){
+  if(anchors.has(s.id))return anchors.get(s.id);
+  let pt;try{pt=original(s);}catch{}
+  if(pt&&s.index<3){const base=places[s.realm+1],[ox,oz]=offsets[s.index],len=Math.hypot(ox,oz)||1;pt={x:Math.round(base.x+ox/len*46),z:Math.round(base.z+oz/len*46)};}
+  const v=pt&&Number.isFinite(pt.x)&&Number.isFinite(pt.z)?{id:s.id,realm:s.realm,index:s.index,name:s.name,x:pt.x,z:pt.z}:undefined;
+  anchors.set(s.id,v);return v;
+ }
  function tick(p,t){
   if(!p.dimension.id.startsWith(ns+'realm_')||t<(nextScan.get(p.id)??0))return;
   nextScan.set(p.id,t+20);
   const realm=Number(p.dimension.id.slice((ns+'realm_').length));
   if(!Number.isInteger(realm)||realm<0||realm>7)return;
+  if(pilgrim)try{pilgrim.tick(p,t,realms.filter(s=>s.realm===realm).map(anchor).filter(Boolean));}catch(err){report('巡礼の大建築',err);}
   // The old landmarks may not exist on new seeded terrain or in protected
   // chunks. Recording changes no blocks; do not require their generation bit.
   // Choose the nearest point including already-discovered ones, so overlapping
@@ -116,7 +131,7 @@ export function setupExpeditionRecords(ctx){
   const nearest=index===0?nearestCandidate(p):undefined;
   if(nearest?.reason)return simple(p,'近い未発見地点',nearest.reason+'\n安全な経路や地点の存在は保証しません。');
   const s=nearest?.s??realms[index-1];let pt;try{pt=nearest?.pt??coordinates(s);}catch{}const generated=ready(s,pt);
-  return simple(p,`${s.realmName}｜${s.name}`,`${has(p,s.id)?'§a発見済み':'§7未発見'}\n\n${s.clue}\n目標座標：X ${pt?.x??'不明'} / Z ${pt?.z??'不明'}。水平16ブロック以内、高さ24～152。建物や足場が必ずあるとは限りません。\n${approach(p,s,pt)}\n\n${s.index<3?'界の入口付近にある探索地点です。':s.index<6?(generated?'大遠征地の生成済み地点です。':'旧地形・対象区画の生成記録はありません。'):(generated?'外縁地帯の生成済み地点です。':'旧地形・対象区画の生成記録はありません。')}`);
+  return simple(p,`${s.realmName}｜${s.name}`,`${has(p,s.id)?'§a発見済み':'§7未発見'}\n\n${s.clue}\n目標座標：X ${pt?.x??'不明'} / Z ${pt?.z??'不明'}。水平16ブロック以内、高さ24～152。近づくと巡礼の大建築（塔・神殿・大門のどれか）が建ち、建った後はその中心が記録の場所になります。ほかの建物と重なる場所では建たないことがあります。\n${approach(p,s,pt)}\n\n${s.index<3?'界の入口付近にある探索地点です。':s.index<6?(generated?'大遠征地の生成済み地点です。':'旧地形・対象区画の生成記録はありません。'):(generated?'外縁地帯の生成済み地点です。':'旧地形・対象区画の生成記録はありません。')}`);
  }
  return {tick,journal,routeMenu:route.menu,routeHud:route.hud,count:total,clear:id=>{nextScan.delete(id);route.clear(id);}};
 }

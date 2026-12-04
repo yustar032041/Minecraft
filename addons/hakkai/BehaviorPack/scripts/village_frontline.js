@@ -1,5 +1,6 @@
 import {Difficulty,GameMode} from '@minecraft/server';
 import {WAR_FACTIONS,warPlan} from './village_war.js';
+import {settleMissing,isLive} from './war_missing.js';
 
 // One consented frontline in the world. Territory is a ledger result, not a
 // claim, force-loaded chunk, terrain modification or simulated offscreen fight.
@@ -69,8 +70,8 @@ export function setupFrontline({world,system,safeNear,otherActive=()=>false,noti
    if(battle){
     const f=battle;if(f.outcome){finish();return;}const x=load();
     if(!x||x.siteId!==f.front.siteId||x.phase!=='battle'||x.battleId!==f.id||!x.enabled||!f.d.isChunkLoaded(x.at)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline){end('interrupted');return;}
-    if(!f.d.getPlayers({location:x.at,maxDistance:40}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
-    for(const {entity} of f.enemies.values())if(!entity.isValid){end('interrupted');return;}
+    if(!f.d.getPlayers({location:x.at,maxDistance:80}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
+    if(settleMissing(world,f,t,{unwrap:u=>u.entity,rewrap:(u,e)=>({...u,entity:e})})){end('interrupted');return;} // 一時的に読み込み外れの兵は30秒待つ
     if(f.pending.length&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
     if(!f.pending.length){let a=0,b=0;for(const e of f.enemies.values())if(e.side==='a')a++;else b++;if(!a&&!b)end('interrupted');else if(!a)end('b');else if(!b)end('a');}return;
    }

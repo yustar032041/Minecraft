@@ -14,7 +14,7 @@ console.log('Final armor: exact slots, positive recovery bonus, parry healing ca
  const fs=await import('node:fs'),vm=await import('node:vm');const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const start=src.indexOf('     if(isCreative(p)){s.s=max;s.m=max;}else{',src.indexOf('const guarding=shieldStance'));
  const end=src.indexOf('     // The trial arena',start);assert.ok(start>0&&end>start);
- const s={s:50,m:50,campResting:false},player={...p,isSwimming:false,isSprinting:false};const ctx={p:player,s,max:100,guarding:false,isCreative:()=>false,bounds:(n,a,b)=>Math.max(a,Math.min(b,n)),hasUltimateArmor,ultimateRegen};
+ const s={s:50,m:50,campResting:false},player={...p,isSwimming:false,isSprinting:false};const ctx={t:0,shieldStance:false,poiseDown:false,p:player,s,max:100,guarding:false,isCreative:()=>false,bounds:(n,a,b)=>Math.max(a,Math.min(b,n)),hasUltimateArmor,ultimateRegen};
  vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);assert.equal(s.s,63.5);assert.ok(Math.abs(s.m-52.64)<1e-10);
  player.isSprinting=true;ctx.guarding=true;vm.runInContext(src.slice(start,end),ctx);assert.equal(s.s,63.5,'paid guard still blocks stamina regeneration');assert.ok(Math.abs(s.m-55.28)<1e-10);
  ctx.guarding=false;vm.runInContext(src.slice(start,end),ctx);assert.equal(s.s,77,'sprint regenerates with the final set');

@@ -155,7 +155,7 @@ export function cavernHangingPlan(cx,cz,hash){
 // engine biomes: valley beds and the moon grove take precedence in the caller.
 export const REALM_SURFACES=[
  ['minecraft:grass_block','hakkai:wind_soil'],
- ['minecraft:moss_block','minecraft:rooted_dirt'],
+ ['minecraft:moss_block','minecraft:dirt_with_roots'],
  ['minecraft:red_sand','hakkai:red_dune_stone'],
  ['minecraft:packed_ice','hakkai:mirror_ice'],
  ['hakkai:thunderstone','hakkai:copper_slate'],

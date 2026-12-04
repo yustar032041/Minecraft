@@ -72,7 +72,7 @@ test('ボスは崩れても短いひるみと立て直し期間、プレイヤ�
  f.hit(30);assert.deepEqual(f.bonus,[[18,'magic']]);
  f.system.currentTick+=BOSS_BREAK_TICKS+1;
  const before=f.ctrl.gauge('t').value;f.hit(40);assert.equal(f.ctrl.gauge('t').value,before,'recovery window ignores poise damage');
- assert.match(f.ctrl.hud(f.p,f.system.currentTick),/立て直し中/);
+ assert.equal(f.ctrl.hud(f.p,f.system.currentTick),'','the short HUD hides the recovery window');
  f.system.currentTick+=BOSS_RECOVER;f.hit(20);assert.ok(f.ctrl.gauge('t').value<f.ctrl.gauge('t').max);
  // Non-player damage and peaceful targets are ignored.
  const g=poiseFixture('minecraft:cow',10);g.target.getComponent=k=>k==='minecraft:health'?g.health:{hasTypeFamily:()=>false};
@@ -89,7 +89,7 @@ test('パリィは体幹を大きく削り、ロックオンは最後に当て�
  const g=poiseFixture('hakkai:foe_0_0',100);
  g.ctrl.note(g.p,g.target,{damage:10,kind:'ハンマー',stage:3});g.hit(10);
  assert.ok(Math.abs(g.ctrl.gauge('t').max-g.ctrl.gauge('t').value-poiseDamage({damage:10,kind:'ハンマー',stage:3}))<1e-9);
- assert.match(g.ctrl.hud(g.p,g.system.currentTick),/◎.*HP100%.*体幹/);
+ assert.match(g.ctrl.hud(g.p,g.system.currentTick),/HP100%.*体幹/);assert.doesNotMatch(g.ctrl.hud(g.p,g.system.currentTick),/[■□◎]/);
 });
 
 // ---------- ボスの吹き飛ばし ----------

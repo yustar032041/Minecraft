@@ -7,28 +7,18 @@
         "category": "none"
       },
       "states": {
-        "hakkai:light": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15
-        ],
-        "hakkai:solid": [
-          false,
-          true
-        ]
+        "hakkai:light": {
+          "values": {
+            "min": 0,
+            "max": 15
+          }
+        },
+        "hakkai:solid": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
       }
     },
     "components": {

@@ -102,7 +102,7 @@ export function wardenAttackDamage(attack,warded=false,phase=0){
 }
 export const WARDEN_RECOVERY_TICKS=20;
 // Every fifth selection belongs to the same source form. Final starts with its
-// own attack, then alternates through forms 1–4 before repeating that order.
+// own attack, then alternates through forms 1-4 before repeating that order.
 export function wardenPatterns(phase){
  const form=i=>[WARDEN_PHASES[i],WARDEN_ALTERNATES[i],...WARDEN_EXTRA[i],...WARDEN_MOVING[i],...WARDEN_NEW[i],...WARDEN_ADVANCED[i],...WARDEN_EXTRA_PATTERNS[i]];
  if(phase<3)return form(phase);

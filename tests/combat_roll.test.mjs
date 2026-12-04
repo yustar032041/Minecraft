@@ -14,7 +14,7 @@ function fixture(onStart=()=>{}){
 }
 function tap(f,t){f.set(0,1);f.ctrl.tick(f.p,f.s,t);f.set(0,0);f.ctrl.tick(f.p,f.s,t+1);f.set(0,1);f.ctrl.tick(f.p,f.s,t+2);}
 {
- const f=fixture();tap(f,10);assert.equal(f.s.s,40);assert.ok(Math.abs(f.p.location.x-1.25)<1e-8);
+ const f=fixture();tap(f,10);assert.equal(f.s.s,32);assert.ok(Math.abs(f.p.location.x-1.25)<1e-8);
  assert.equal(f.animations[0][0],'animation.hakkai.dodge_roll');assert.equal(f.particles.length,8);
  for(const cause of [Cause.entityAttack,Cause.projectile,Cause.entityExplosion,Cause.magic,Cause.sonicBoom])assert.equal(f.ctrl.blocks(f.p,{cause},12),true);
  assert.equal(f.ctrl.blocks(f.p,{cause:Cause.fall},12),false);assert.equal(f.ctrl.blocks(f.p,{cause:Cause.entityAttack},22),false);
@@ -23,8 +23,8 @@ function tap(f,t){f.set(0,1);f.ctrl.tick(f.p,f.s,t);f.set(0,0);f.ctrl.tick(f.p,f
  f.ctrl.tick(f.p,f.s,22);assert.equal(f.moves.length,4,'held input never repeats');
 }
 {
- const f=fixture();tap(f,0);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(f.s.s,40,'retry during cooldown is free');assert.equal(f.animations.length,1);assert.equal(f.ctrl.evading(f.p,12),false,'blocked retry did not extend immunity');
- f.set(0,0);f.ctrl.tick(f.p,f.s,7);tap(f,10);assert.equal(f.s.s,30,'at exactly ten ticks a new roll can start');assert.equal(f.animations.length,2);
+ const f=fixture();tap(f,0);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(f.s.s,32,'retry during cooldown is free');assert.equal(f.animations.length,1);assert.equal(f.ctrl.evading(f.p,12),false,'blocked retry did not extend immunity');
+ f.set(0,0);f.ctrl.tick(f.p,f.s,7);tap(f,10);assert.equal(f.s.s,14,'at exactly ten ticks a new roll can start');assert.equal(f.animations.length,2);
 }
 {
  const f=fixture();f.set(0,1);f.ctrl.tick(f.p,f.s,0);f.set(0,0);f.ctrl.tick(f.p,f.s,1);f.set(0,1);f.ctrl.tick(f.p,f.s,15);
@@ -34,7 +34,7 @@ for(const prepare of [f=>f.s.s=9,f=>f.p.getViewDirection=()=>({x:0,z:0})]){
  const f=fixture();prepare(f);const before=f.s.s;tap(f,0);assert.equal(f.s.s,before);assert.equal(f.ctrl.evading(f.p,2),false,'failed roll grants no immunity');
 }
 for(const prepare of [f=>f.d.isChunkLoaded=()=>false,f=>f.p.tryTeleport=()=>false,f=>f.p.clearVelocity=()=>{throw Error()}]){
- const f=fixture();prepare(f);tap(f,0);assert.equal(f.s.s,40);assert.equal(f.ctrl.evading(f.p,2),true,'blocked movement still activates in place');
+ const f=fixture();prepare(f);tap(f,0);assert.equal(f.s.s,32);assert.equal(f.ctrl.evading(f.p,2),true,'blocked movement still activates in place');
 }
 for(const prepare of [f=>f.p.isSneaking=false,f=>f.p.isSwimming=true,f=>f.p.isGliding=true,f=>f.p.isFlying=true,f=>f.p.getComponent=()=>({}),f=>f.p.getGameMode=()=>GameMode.Spectator,f=>f.s.menu=true,f=>f.s.busy=true,f=>f.p.inputInfo.getMovementVector=()=>{throw Error()},f=>f.p.inputPermissions.isPermissionCategoryEnabled=()=>false]){
  const f=fixture();prepare(f);tap(f,0);assert.equal(f.moves.length,0);assert.equal(f.s.s,50);
@@ -47,7 +47,7 @@ for(const prepare of [f=>f.p.isSneaking=false,f=>f.p.isSwimming=true,f=>f.p.isGl
 }
 {
  const f=fixture();f.p.isOnGround=false;tap(f,0);assert.equal(f.s.s,50);assert.equal(f.moves.length,0);assert.equal(f.ctrl.evading(f.p,2),false,'air cannot start a roll');
- f.p.isOnGround=true;f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(f.s.s,40);assert.equal(f.ctrl.evading(f.p,6),true,'fresh grounded double tap works after landing');
+ f.p.isOnGround=true;f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(f.s.s,32);assert.equal(f.ctrl.evading(f.p,6),true,'fresh grounded double tap works after landing');
 }
 {
  const f=fixture();f.set(0,1);f.ctrl.tick(f.p,f.s,0);f.set(0,0);f.ctrl.tick(f.p,f.s,1);f.p.isOnGround=false;f.set(0,1);f.ctrl.tick(f.p,f.s,2);assert.equal(f.s.s,50,'leaving ground before second tap cancels activation');
@@ -57,12 +57,12 @@ for(const prepare of [f=>f.p.isSneaking=false,f=>f.p.isSwimming=true,f=>f.p.isGl
 }
 {
  const a=fixture(),b=fixture();b.p.id='b';b.ctrl=a.ctrl;tap(a,0);tap(b,3);
- assert.equal(a.s.s,40);assert.equal(b.s.s,40);assert.equal(b.ctrl.evading(b.p,5),true,'cooldown is per-player');
- b.set(0,0);b.ctrl.tick(b.p,b.s,6);tap(b,7);assert.equal(b.s.s,40,'second player has their own cooldown');
+ assert.equal(a.s.s,32);assert.equal(b.s.s,32);assert.equal(b.ctrl.evading(b.p,5),true,'cooldown is per-player');
+ b.set(0,0);b.ctrl.tick(b.p,b.s,6);tap(b,7);assert.equal(b.s.s,32,'second player has their own cooldown');
 }
 {
  const f=fixture();f.s.s=9;tap(f,0);f.s.s=20;f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);
- assert.equal(f.s.s,10,'failed insufficient-stamina attempt starts no cooldown');
+ assert.equal(f.s.s,2,'failed insufficient-stamina attempt starts no cooldown');
 }
 {
  const f=fixture();f.p.getGameMode=()=>GameMode.Creative;tap(f,0);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);
@@ -70,22 +70,22 @@ for(const prepare of [f=>f.p.isSneaking=false,f=>f.p.isSwimming=true,f=>f.p.isGl
 }
 {
  const f=fixture();f.p.tryTeleport=()=>false;tap(f,0);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);
- assert.equal(f.s.s,40);assert.equal(f.animations.length,1,'stationary roll starts cooldown too');
- f.set(0,0);f.ctrl.tick(f.p,f.s,7);tap(f,10);assert.equal(f.s.s,30);assert.equal(f.animations.length,2);
+ assert.equal(f.s.s,32);assert.equal(f.animations.length,1,'stationary roll starts cooldown too');
+ f.set(0,0);f.ctrl.tick(f.p,f.s,7);tap(f,10);assert.equal(f.s.s,14);assert.equal(f.animations.length,2);
 }
 {
  const f=fixture();tap(f,0);f.ctrl.clear(f.p.id);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);
- assert.equal(f.s.s,30,'explicit session cleanup clears local cooldown');
+ assert.equal(f.s.s,14,'explicit session cleanup clears local cooldown');
 }
 // Ground dodges can now be deliberately aimed in every horizontal direction.
 for(const [x,y,expectedX,expectedZ] of [[0,-1,-1,0],[-1,0,0,-1],[1,0,0,1],[0,1,1,0]]){
  const f=fixture();f.set(x,y);f.ctrl.tick(f.p,f.s,0);f.set(0,0);f.ctrl.tick(f.p,f.s,1);f.set(x,y);f.ctrl.tick(f.p,f.s,2);
- assert.equal(f.s.s,40);assert.ok(Math.abs(f.p.location.x-(.5+expectedX*.75))<1e-8);assert.ok(Math.abs(f.p.location.z-(.5+expectedZ*.75))<1e-8);
+ assert.equal(f.s.s,32);assert.ok(Math.abs(f.p.location.x-(.5+expectedX*.75))<1e-8);assert.ok(Math.abs(f.p.location.z-(.5+expectedZ*.75))<1e-8);
 }
 {
  const f=fixture();f.set(0,1);f.ctrl.tick(f.p,f.s,0);f.set(0,0);f.ctrl.tick(f.p,f.s,1);f.set(0,-1);f.ctrl.tick(f.p,f.s,2);
  assert.equal(f.s.s,50,'reversing between taps must not trigger a dodge');
- f.set(0,0);f.ctrl.tick(f.p,f.s,3);f.set(0,-1);f.ctrl.tick(f.p,f.s,4);assert.equal(f.s.s,40,'new matching double tap works');
+ f.set(0,0);f.ctrl.tick(f.p,f.s,3);f.set(0,-1);f.ctrl.tick(f.p,f.s,4);assert.equal(f.s.s,32,'new matching double tap works');
 }
 {
  const f=fixture();tap(f,0);
@@ -106,16 +106,16 @@ console.log('Roll: four directions, checked 3-block target, stamina, attack immu
 }
 {
  const f=fixture();tap(f,0);f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,5);
- assert.equal(f.s.s,30,'a new roll is permitted five ticks after activation');
+ assert.equal(f.s.s,14,'a new roll is permitted five ticks after activation');
 }
 
 {
  const f=fixture();f.set(.45,.5);f.ctrl.tick(f.p,f.s,0);f.set(0,0);f.ctrl.tick(f.p,f.s,1);f.set(.45,.5);f.ctrl.tick(f.p,f.s,14);
- assert.equal(f.s.s,40,'diagonal moderate input and 14-tick tap accepted');
+ assert.equal(f.s.s,32,'diagonal moderate input and 14-tick tap accepted');
 }
 {
  const f=fixture();f.p.getViewDirection=()=>({x:0,y:1,z:0});f.p.getRotation=()=>({x:-90,y:0});tap(f,0);
- assert.equal(f.s.s,40);assert.ok(f.p.location.z>.5,'vertical view falls back to yaw');
+ assert.equal(f.s.s,32);assert.ok(f.p.location.z>.5,'vertical view falls back to yaw');
 }
 
 {let starts=0;const f=fixture(()=>starts++);f.s.s=9;tap(f,0);assert.equal(starts,0);f.s.s=20;f.set(0,0);f.ctrl.tick(f.p,f.s,3);tap(f,4);assert.equal(starts,1);}

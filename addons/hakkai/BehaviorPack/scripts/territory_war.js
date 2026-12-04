@@ -1,5 +1,6 @@
 import {Difficulty,GameMode} from '@minecraft/server';
 import {WAR_FACTIONS} from './village_war.js';
+import {settleMissing,isLive} from './war_missing.js';
 
 // A single, opt-in, persisted strategic map. Ownership is game data, never a
 // protection claim or a terrain edit. Battles only happen near a real player.
@@ -107,9 +108,9 @@ export function setupTerritoryWar({world,system,safeNear,otherActive=()=>false,n
  function tick(t){
   try{
    if(battle){const f=battle;if(f.outcome){finish();return;}const m=load();
-    if(!m||m.siteId!==f.map.siteId||m.phase!=='battle'||m.battleId!==f.id||!m.enabled||!f.d.isChunkLoaded(f.at)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline||world.getAllPlayers().some(p=>p.isValid&&p.dimension.id===f.map.dimension&&!cleared(p)&&[f.at,...Array.from(f.enemies.values(),v=>v.entity.location)].some(at=>dist(p.location,at)<80))){end('interrupted');return;}
-    if(!f.d.getPlayers({location:f.at,maxDistance:45}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
-    for(const {entity} of f.enemies.values())if(!entity.isValid){end('interrupted');return;}
+    if(settleMissing(world,f,t,{unwrap:u=>u.entity,rewrap:(u,e)=>({...u,entity:e})})){end('interrupted');return;} // 一時的に読み込み外れの兵は30秒待つ
+    if(!m||m.siteId!==f.map.siteId||m.phase!=='battle'||m.battleId!==f.id||!m.enabled||!f.d.isChunkLoaded(f.at)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline||world.getAllPlayers().some(p=>p.isValid&&p.dimension.id===f.map.dimension&&!cleared(p)&&[f.at,...Array.from(f.enemies.values()).filter(v=>isLive(v.entity)).map(v=>v.entity.location)].some(at=>dist(p.location,at)<80))){end('interrupted');return;}
+    if(!f.d.getPlayers({location:f.at,maxDistance:80}).some(p=>p.isValid&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
     if(f.pending.length&&f.enemies.size<6&&t>=f.next){if(!spawn(f,t)){f.next=t+40;if(++f.failures>=15)end('interrupted');}else f.failures=0;}
     if(!f.pending.length){let a=0,b=0;for(const e of f.enemies.values())if(e.side==='a')a++;else b++;if(!a&&!b)end('interrupted');else if(!a)end('b');else if(!b)end('a');}return;
    }

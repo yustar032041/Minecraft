@@ -32,8 +32,11 @@ DELAY = {'war_pistol': 12, 'war_shotgun': 24, 'war_rifle': 6, 'war_machine_gun':
 # Property values shared with war_firearms.js (GUN_ANIM).
 STATES = {'idle': 0, 'fire_a': 1, 'fire_b': 2, 'reload_out': 3, 'reload_in': 4, 'reload_rack': 5, 'empty': 6}
 MOD_BITS = {'optic': 1, 'brake': 2, 'mag_ext': 4, 'cycle': 8, 'tape': 16, 'rank': 32}
-PROP = "q.property('hakkai:gun_anim')"
-MODS = "q.property('hakkai:gun_mods')"
+# Guarded: an owner without the property (a mob, an armor stand, an item
+# frame, an edition without player.json) must not raise a Molang error, which
+# can stop the attachable's pose animation and leave the gun at head height.
+PROP = "(q.has_property('hakkai:gun_anim') ? q.property('hakkai:gun_anim') : 0)"
+MODS = "(q.has_property('hakkai:gun_mods') ? q.property('hakkai:gun_mods') : 0)"
 
 # ---------------------------------------------------------------- materials
 MAT = {name: i for i, name in enumerate([
@@ -62,90 +65,92 @@ def clamp(v):
 
 
 def atlas(name, index):
-    """1024px atlas of 8x8 swatches; geometry addresses it as 128x128 UV."""
+    """1024px atlas (128x128 UV, 8 px per UV unit) of 16-unit material swatches.
+
+    v7.2.3: drawn as pixel art in half-unit cells (4 px) so the guns match the
+    blocky look of the game, without the smooth gradients and per-face bevels
+    that were stretched across every cube face. Cube faces now sample a part of
+    the swatch as large as the face itself (cube()), so the density is even.
+    """
     pal = dict(BASE); pal.update(PALETTES[name])
     im = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     rng = random.Random(9187 + index * 131)
-    size = SW * PX
+    size = SW * PX; C = PX // 2; n = size // C
+    def cell(x0, y0, cx, cy, col, a=255):
+        d.rectangle((x0 + cx * C, y0 + cy * C, x0 + cx * C + C - 1, y0 + cy * C + C - 1), fill=(*col, a))
+    def shade(base, k):
+        return tuple(clamp(c * k) for c in base)
     for mat, slot in MAT.items():
         x0, y0 = (slot % 8) * size, (slot // 8) * size
         if mat == 'flash':
-            # Star-shaped transparent flame: white core, yellow and orange rays.
-            cx = cy = size / 2
-            for r, col in [(60, (255, 120, 30, 255)), (42, (255, 196, 70, 255)), (22, (255, 248, 210, 255))]:
-                pts = []
-                for k in range(16):
-                    a = k * math.pi / 8
-                    rr = r if k % 2 == 0 else r * .42
-                    pts.append((x0 + cx + math.cos(a) * rr, y0 + cy + math.sin(a) * rr))
-                d.polygon(pts, fill=col)
+            # Blocky star-shaped flame: white core, yellow and orange rays.
+            for cy in range(n):
+                for cx in range(n):
+                    dx, dy = cx - n / 2 + .5, cy - n / 2 + .5; r = math.hypot(dx, dy); a = math.atan2(dy, dx)
+                    ray = 1 + .55 * math.cos(a * 8)
+                    if r < 3.2 * ray: cell(x0, y0, cx, cy, (255, 248, 210))
+                    elif r < 5.5 * ray: cell(x0, y0, cx, cy, (255, 196, 70))
+                    elif r < 7.6 * ray: cell(x0, y0, cx, cy, (255, 120, 30))
             continue
         if mat == 'smoke':
-            for k in range(220):
-                rx, ry = rng.gauss(size / 2, size / 6), rng.gauss(size / 2, size / 6)
-                g = rng.randrange(80, 140)
-                d.ellipse((x0 + rx - 6, y0 + ry - 6, x0 + rx + 6, y0 + ry + 6), fill=(g, g, g, 150))
+            for cy in range(n):
+                for cx in range(n):
+                    r = math.hypot(cx - n / 2 + .5, cy - n / 2 + .5) + rng.uniform(-2, 2)
+                    if r < n * .42:
+                        g = rng.randrange(84, 132); cell(x0, y0, cx, cy, (g, g, g), 160)
             continue
         base = pal[mat]
-        for yy in range(size):
-            wave = 4 * math.sin(yy / 7 + slot) + 3 * math.sin(yy / 23)
-            if mat == 'wood':
-                wave = 14 * math.sin(yy / 5 + 2 * math.sin(yy / 17)) + 6 * math.sin(yy / 2.3)
-            col = tuple(clamp(c + wave) for c in base)
-            d.line((x0, y0 + yy, x0 + size - 1, y0 + yy), fill=(*col, 255))
-        # Speckle and wear.
-        for _ in range(260 if mat in ('polymer', 'rubber', 'glove', 'sleeve', 'tape') else 90):
-            xx, yy = x0 + rng.randrange(4, size - 4), y0 + rng.randrange(4, size - 4)
-            s = rng.randrange(-22, 22)
-            col = tuple(clamp(c + s) for c in base)
-            d.rectangle((xx, yy, xx + 1, yy + 1), fill=(*col, 255))
-        if mat in ('polymer', 'rubber', 'tape', 'knuckle'):
-            # Stippled grip texture.
-            for gx in range(8, size - 8, 8):
-                for gy in range(8, size - 8, 8):
-                    col = tuple(clamp(c - 18) for c in base)
-                    d.rectangle((x0 + gx, y0 + gy, x0 + gx + 3, y0 + gy + 3), fill=(*col, 255))
-        if mat == 'tape':
-            for k in range(-size, size, 18):
-                d.line((x0 + k, y0, x0 + k + size, y0 + size), fill=(*tuple(clamp(c + 26) for c in base), 255), width=5)
-        if mat == 'glove':
-            for k in range(0, size, 6):
-                d.line((x0, y0 + k, x0 + size, y0 + k), fill=(*tuple(clamp(c - 10) for c in base), 255), width=1)
-        if mat == 'vent':
-            for gx in range(14, size - 14, 22):
-                for gy in range(20, size - 20, 34):
-                    d.rounded_rectangle((x0 + gx, y0 + gy, x0 + gx + 12, y0 + gy + 24), 5, fill=(6, 6, 8, 255))
-        if mat in ('rail', 'serration'):
-            for gx in range(6, size - 6, 14):
-                d.rectangle((x0 + gx, y0 + 4, x0 + gx + 5, y0 + size - 4), fill=(*tuple(clamp(c - 26) for c in base), 255))
-        if mat in ('brass', 'gold', 'chrome', 'lens', 'glow'):
-            # Gradient highlight for polished parts.
-            for yy in range(size):
-                k = 1 - abs(yy - size * .35) / size
-                col = tuple(clamp(c * (.75 + .5 * k)) for c in base)
-                d.line((x0, y0 + yy, x0 + size - 1, y0 + yy), fill=(*col, 255))
-            if mat == 'lens':
-                d.ellipse((x0 + 20, y0 + 18, x0 + 52, y0 + 42), fill=(220, 240, 255, 255))
+        polished = mat in ('brass', 'gold', 'chrome', 'lens', 'glow')
+        for cy in range(n):
+            for cx in range(n):
+                k = 1 + rng.choice((-.06, -.03, 0, 0, 0, .03, .06))
+                if mat == 'wood':
+                    grain = math.sin(cy * .9 + 2.2 * math.sin(cx * .23 + index)) 
+                    k += .14 * (grain > .55) - .1 * (grain < -.7)
+                elif mat in ('gunmetal', 'steel', 'magsteel', 'serration', 'accent', 'accent2'):
+                    k += .06 * (cy % 6 == 0) - .04 * (cy % 6 == 3)       # machined lines
+                elif mat in ('polymer', 'rubber', 'knuckle', 'glove'):
+                    k -= .12 * (cx % 2 == 0 and cy % 2 == 0)            # grip stipple
+                elif mat == 'tape':
+                    k += .14 * ((cx + cy) % 6 < 2)
+                elif mat == 'sleeve':
+                    k -= .08 * (cy % 3 == 0)
+                elif mat in ('vent', 'rail'):
+                    k -= .45 * (cx % 4 in (1, 2) and 2 <= cy < n - 2)
+                if polished:
+                    k = (.82 + .42 * max(0, 1 - abs(cy - n * .3) / (n * .5))) * (1 + rng.choice((-.02, 0, .02)))
+                cell(x0, y0, cx, cy, shade(base, k))
+        if mat == 'lens':
+            for cy in range(3, 7):
+                for cx in range(4, 9 + (cy % 2)):
+                    cell(x0, y0, cx, cy, (220, 240, 255))
         if mat == 'shell':
-            d.rectangle((x0, y0 + size - 30, x0 + size, y0 + size), fill=(*BASE['brass'], 255))
-        if mat == 'accent':
-            # Painted finish with a fine stencil line.
-            d.line((x0 + 10, y0 + size - 22, x0 + size - 10, y0 + size - 22), fill=(*tuple(clamp(c + 40) for c in base), 255), width=3)
-        # Bevel: light top/left edge, dark bottom/right edge.
-        hi = tuple(clamp(c + 46) for c in base); lo = tuple(clamp(c * .45) for c in base)
-        d.line((x0, y0, x0 + size - 1, y0), fill=(*hi, 255), width=5)
-        d.line((x0, y0, x0, y0 + size - 1), fill=(*hi, 255), width=5)
-        d.line((x0, y0 + size - 3, x0 + size - 1, y0 + size - 3), fill=(*lo, 255), width=6)
-        d.line((x0 + size - 3, y0, x0 + size - 3, y0 + size - 1), fill=(*lo, 255), width=6)
+            for cy in range(n - 7, n):
+                for cx in range(n): cell(x0, y0, cx, cy, shade(BASE['brass'], 1 - .05 * (cx % 2)))
+        if mat == 'hole':
+            continue
         # Per-gun mark so the six atlases are distinct.
-        d.rectangle((x0 + 30 + index * 6, y0 + 60, x0 + 32 + index * 6, y0 + 63), fill=(*tuple(clamp(c + 12) for c in base), 255))
+        cell(x0, y0, 5 + index, n - 3, shade(base, 1.12))
     out = io.BytesIO(); im.save(out, format='PNG', optimize=True); return out.getvalue()
+
+
+def face_uv(u, v, w, h, salt):
+    """Part of a swatch as large as the face (at most the whole swatch)."""
+    w = max(.5, min(SW, round(w, 3))); h = max(.5, min(SW, round(h, 3)))
+    ou = (salt * 5) % max(1, int(SW - w) + 1); ov = (salt * 3) % max(1, int(SW - h) + 1)
+    return {'uv': [u + ou, v + ov], 'uv_size': [w, h]}
 
 
 def cube(origin, size, mat, rotation=None, pivot=None, inflate=None):
     u, v = (MAT[mat] % 8) * SW, (MAT[mat] // 8) * SW
-    c = {'origin': [round(x, 3) for x in origin], 'size': [round(x, 3) for x in size],
-         'uv': {face: {'uv': [u, v], 'uv_size': [SW, SW]} for face in ('north', 'south', 'east', 'west', 'up', 'down')}}
+    sx, sy, sz = size
+    if mat in ('flash', 'smoke'):
+        uv = {face: {'uv': [u, v], 'uv_size': [SW, SW]} for face in ('north', 'south', 'east', 'west', 'up', 'down')}
+    else:
+        salt = int(abs(origin[0]) * 7 + abs(origin[1]) * 3 + abs(origin[2]) * 5)
+        dims = {'north': (sx, sy), 'south': (sx, sy), 'east': (sz, sy), 'west': (sz, sy), 'up': (sx, sz), 'down': (sx, sz)}
+        uv = {face: face_uv(u, v, w, h, salt + k) for k, (face, (w, h)) in enumerate(dims.items())}
+    c = {'origin': [round(x, 3) for x in origin], 'size': [round(x, 3) for x in size], 'uv': uv}
     if rotation:
         c['rotation'] = rotation; c['pivot'] = pivot
     if inflate:

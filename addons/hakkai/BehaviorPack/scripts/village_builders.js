@@ -82,7 +82,7 @@ export function readBuilderProject(builder){
 }
 const save=(builder,job)=>builder.setDynamicProperty(KEY,JSON.stringify(job));
 // Never treat containers, mechanisms or decorative player flooring as a lot.
-const NATURAL_GROUND=new Set(['minecraft:grass_block','minecraft:dirt','minecraft:stone','minecraft:gravel','minecraft:moss_block','minecraft:sandstone','minecraft:snow_block','minecraft:tuff','minecraft:deepslate','hakkai:cloudstone','hakkai:clockstone']);
+const NATURAL_GROUND=new Set(['minecraft:grass_block','minecraft:dirt','minecraft:stone','minecraft:gravel','minecraft:moss_block','minecraft:sandstone','minecraft:snow','minecraft:tuff','minecraft:deepslate','hakkai:cloudstone','hakkai:clockstone']);
 // These are specifically chosen full-block foundations, not a general
 // replacement for the unsupported stable-API Block.isSolid property.
 export const safeBuilderGround=b=>Boolean(b&&NATURAL_GROUND.has(b.typeId)&&!b.isLiquid&&!b.isWaterlogged);

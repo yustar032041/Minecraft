@@ -15,7 +15,7 @@ function fixture(){
  return {p,s,roll,start,hit,notices,deferred,effects,sounds,enemy,flush:()=>deferred.splice(0).forEach(fn=>fn())};
 }
 test('a hit absorbed at the start of a roll is a just dodge with deferred rewards',()=>{
- const f=fixture();f.start(0);assert.equal(f.s.s,40);
+ const f=fixture();f.start(0);assert.equal(f.s.s,32);
  assert.equal(f.hit(2+JUST_DODGE.window),true);
  assert.equal(f.effects.length,0,'no world effects inside the before-event');assert.equal(f.deferred.length,1);
  f.flush();assert.equal(f.s.s,50,'stamina refunded');assert.equal(f.effects[0][0],'slowness');assert.ok(f.notices.some(m=>m.includes('ジャスト回避')));

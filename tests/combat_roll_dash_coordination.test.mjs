@@ -12,5 +12,5 @@ assert.equal(s.s,50);assert.equal(moves,0);assert.equal(impulses,0);assert.equal
 p.isSneaking=false;input=0;frame(4);input=1;frame(5);input=0;frame(6);input=1;frame(7);
 assert.equal(impulses,1);assert.equal(s.s,35);assert.equal(roll.evading(p,7),false,'air dash costs only its own stamina and gives no roll evasion');
 p.isOnGround=true;p.isSneaking=true;input=0;frame(8);input=1;frame(9);input=0;frame(10);input=1;frame(11);
-assert.equal(moves,1);assert.equal(s.s,25);assert.equal(roll.evading(p,11),true,'fresh grounded gesture works after air dash');
+assert.equal(moves,1);assert.equal(s.s,17);assert.equal(roll.evading(p,11),true,'fresh grounded gesture works after air dash');
 console.log('Ground roll and air dash: gesture, costs and evasion separation (mocked)');

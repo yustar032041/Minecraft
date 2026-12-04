@@ -33,7 +33,7 @@ test('three bounded waves finish only after actual deaths and save the shared re
  assert.equal(f.war.active(),false);assert.equal(f.enemies.filter(e=>e.tags.has(WAR_TAG)).length,warPlan('mixed',1).forces.flat().length);assert.ok(maximum<=7);assert.equal(f.read().warLast.outcome,'victory');assert.equal(f.read().warWins,1);assert.equal(f.read().goods,65);assert.equal(f.read().warBattle,undefined);
 });
 test('vanished enemies interrupt rather than granting victory',()=>{
- const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.enemies[0].isValid=false;f.tick(610);f.tick(620);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.enemies[0].isValid=false;f.tick(610);f.tick(620);assert.equal(f.read().warLast?.outcome,undefined);f.tick(1220);f.tick(1230);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
 });
 test('a direct enemy strike actually breaks a whitelisted adjacent block after warning',()=>{
  const f=fixture();f.war.start(f.town,f.p);f.tick(600);const e=f.enemies[0];e.location={x:0,y:80,z:1};const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');
@@ -46,11 +46,11 @@ test('changed blocks, chests, distant attacks and disabled mob griefing are neve
  assert.equal(WAR_BREAKABLE.has('minecraft:chest'),false);assert.equal(WAR_BREAKABLE.has('minecraft:barrel'),false);assert.equal(WAR_BREAKABLE.has('minecraft:bell'),false);
 });
 test('actual resident death is recognized and defeat consumes stock only once even after ambiguous save',()=>{
- const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies[0]}});f.v.isValid=false;f.tick(610);f.throwAfter();f.tick(620);assert.equal(f.war.active(),true);f.tick(630);
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies[0]}});f.v.isValid=false;f.tick(610);f.tick(700);assert.equal(f.war.active(),true,'村人がいない状態は10秒待つ');f.tick(810);f.throwAfter();f.tick(820);assert.equal(f.war.active(),true);f.tick(830);
  assert.equal(f.war.active(),false);assert.equal(f.read().warLast.outcome,'defeat');assert.equal(f.read().warLast.losses,1);assert.equal(f.read().goods,30);assert.equal(f.town.data.goods,30,'cache is synced after ambiguous write');assert.equal(f.enemies[0].isValid,false);
 });
-test('empty village ends in defeat after the grace period; disconnect does not grant victory',()=>{
- const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.p.isValid=false;f.tick(610);f.tick(1210);f.tick(1220);assert.equal(f.read().warLast.outcome,'defeat');assert.equal(f.read().goods,30);
+test('all defenders leaving interrupts (villagers remain, so never a defeat); disconnect does not grant victory',()=>{
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.p.isValid=false;f.tick(610);f.tick(1210);f.tick(1220);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
 });
 test('restart recovery records interruption and cleans loaded tagged attackers, including late loads',()=>{
  const f=fixture();f.war.start(f.town,f.p);f.tick(600);const e=f.enemies[0],fresh=setupVillageWar(f.args);
@@ -65,7 +65,7 @@ test('real entry points include both types of bell and hook spawn, death, and pe
 test('defense preparation limits actual breach damage and reduces defeat loss',()=>{
  const f=fixture();f.town.data.warFort=3;f.war.start(f.town,f.p);f.tick(600);const e=f.enemies[0];e.location={x:0,y:80,z:1};let t=610;
  for(let i=0;i<7;i++){const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t);f.tick(t+40);assert.equal(b.typeId,i<6?'minecraft:air':'minecraft:oak_planks',`breach ${i}`);t+=160;}
- f.v.isValid=false;f.tick(t);f.tick(t+10);assert.equal(f.read().warLast.broken,6);assert.equal(f.read().warFort,2);assert.equal(f.read().goods,39);
+ f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:e}});f.v.isValid=false;f.tick(t);f.tick(t+200);f.tick(t+210);assert.equal(f.read().warLast.broken,6);assert.equal(f.read().warFort,2);assert.equal(f.read().goods,39);
 });
 test('unavailable spawn sites abort and retain no invented kills or victory',()=>{
  const f=fixture();f.args.safeNear=()=>undefined;const war=setupVillageWar(f.args);war.start(f.town,f.p);for(let t=10;t<=1250;t+=10){f.system.currentTick=t;war.tick(t);}
@@ -86,8 +86,8 @@ test('a block write that mutates then throws interrupts without further destruct
  const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.enemies[0].location={x:0,y:80,z:1};const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');b.setType=x=>{b.typeId=x;throw Error('write after mutation');};
  f.tick(610);f.tick(650);assert.equal(b.typeId,'minecraft:air');f.tick(660);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().warLast.broken,1);
 });
-test('time limit resolves a battle with stuck enemies as defeat',()=>{
- const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.tick(13200);f.tick(13210);assert.equal(f.read().warLast.outcome,'defeat');assert.equal(f.enemies[0].isValid,false);
+test('time limit with surviving villagers counts as holding out; stuck enemies are removed',()=>{
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.tick(13200);f.tick(13210);assert.equal(f.read().warLast.outcome,'victory');assert.equal(f.enemies[0].isValid,false);
 });
 
 function container(type,count){
@@ -166,7 +166,7 @@ test('failed war target activation removes the failed spawn and interrupts rathe
 });
 test('realm war enemies can cause recorded villager deaths and the same bounded structure damage',()=>{
  const f=fixture();f.war.start(f.town,f.p,{faction:'realm_6'});f.tick(600);const e=f.enemies[0];e.location={x:0,y:80,z:1};const b=f.block({x:1,y:80,z:1},'minecraft:cobblestone');f.tick(610);f.tick(650);assert.equal(b.typeId,'minecraft:air');
- f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:e}});f.v.isValid=false;f.tick(660);f.tick(670);assert.equal(f.read().warLast.losses,1);assert.equal(f.read().warLast.broken,1);assert.equal(f.read().warLast.outcome,'defeat');
+ f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:e}});f.v.isValid=false;f.tick(660);f.tick(860);f.tick(870);assert.equal(f.read().warLast.losses,1);assert.equal(f.read().warLast.broken,1);assert.equal(f.read().warLast.outcome,'defeat');
 });
 test('realm selection confirms selected faction and prevents start on stale or canceled forms',async()=>{
  const vm=(await import('node:vm')).default,src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),code=src.slice(src.indexOf('async function townWarMenu('),src.indexOf('async function townMenu('));
@@ -195,7 +195,7 @@ test('voluntary defense has eight slots, proximity and identity checks, and clea
 test('each victory records only nearby voluntary surviving participants, without affecting the shared reward',async()=>{
  const key=await defenseKey();for(const [faction,bit] of [['mixed',1],['undead',2],['pandemic',4]]){
   const f=fixture();if(faction==='pandemic')continue;const friend=warFriend(f,'friend'),bystander=warFriend(f,'bystander'),left=warFriend(f,'left'),far=warFriend(f,'far');assert.equal(f.war.start(f.town,f.p,{faction,tier:1}),true);const id=f.war.partyView(f.town,f.p).id;
-  for(const p of [f.p,friend,left,far])assert.equal(f.war.changeParty(f.town,p,true,id),'joined');f.war.changeParty(f.town,left,false,id);far.location.x=60;friend.personal.set(key,4);finishWarThroughVictory(f);assert.equal(f.p.personal.has(key),false);f.tick(f.system.currentTick+10);
+  for(const p of [f.p,friend,left,far])assert.equal(f.war.changeParty(f.town,p,true,id),'joined');f.war.changeParty(f.town,left,false,id);far.location.x=100;friend.personal.set(key,4);finishWarThroughVictory(f);assert.equal(f.p.personal.has(key),false);f.tick(f.system.currentTick+10);
   assert.equal(f.p.personal.get(key),bit);assert.equal(friend.personal.get(key),4|bit);for(const p of [bystander,left,far])assert.equal(p.personal.has(key),false,p.id);assert.equal(f.read().goods,65);assert.equal(f.read().warLast.outcome,'victory');
  }
 });
@@ -217,7 +217,7 @@ test('live battle briefing reports bounded initial waves, damage and participati
 });
 
 test('interrupted and recovered wars never issue voluntary personal records',async()=>{
- const key=await defenseKey();for(const why of ['interrupted','restart']){const f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);f.tick(600);if(why==='interrupted'){f.enemies[0].isValid=false;f.tick(610);f.tick(620);}else setupVillageWar(f.args).recover(f.town);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.p.personal.has(key),false);assert.equal(f.read().goods,50);}
+ const key=await defenseKey();for(const why of ['interrupted','restart']){const f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);f.tick(600);if(why==='interrupted'){f.enemies[0].isValid=false;f.tick(610);f.tick(620);assert.equal(f.read().warLast?.outcome,undefined);f.tick(1220);f.tick(1230);}else setupVillageWar(f.args).recover(f.town);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.p.personal.has(key),false);assert.equal(f.read().goods,50);}
 });
 test('a concurrent personal history change is never overwritten by a stale snapshot',async()=>{
  const key=await defenseKey(),f=fixture();f.war.start(f.town,f.p);const view=f.war.partyView(f.town,f.p);f.war.changeParty(f.town,f.p,true,view.id);let reads=0;f.p.getDynamicProperty=function(k){if(k===key&&++reads===2)this.personal.set(k,4);return this.personal.get(k)};finishWarThroughVictory(f);f.tick(f.system.currentTick+10);assert.equal(f.p.personal.get(key),4);assert.equal(f.read().goods,65);
@@ -330,7 +330,7 @@ test('war fleet hooks: battle view with industry tiers, deck boarding and newcom
  }
  // A villager killed by the raiders becomes a newcomer slot after the battle.
  war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:f.enemies.find(e=>e.hasTag(WAR_TAG))}});f.v.isValid=false;
- for(let t=610;t<700&&war.active();t+=10){f.system.currentTick=t;war.tick(t);}
+ for(let t=610;t<900&&war.active();t+=10){f.system.currentTick=t;war.tick(t);}
  assert.equal(war.active(),false);assert.equal(f.read().warNewcomers,1);
  assert.deepEqual(finished,[[f.town.key,'defeat']]);
  assert.equal(war.battleInfo(),undefined);assert.equal(war.activeTown(),undefined);
@@ -359,7 +359,7 @@ test('the kingdom defence policy adds one fort level during the battle without b
  const f=fixture();f.war=setupVillageWar({...f.args,fortBonus:t=>t===f.town||t.key===f.town.key?1:0});f.tick=t=>{f.system.currentTick=t;f.war.tick(t)};
  f.town.data.warFort=2;f.war.start(f.town,f.p);f.tick(600);const e=f.enemies[0];e.location={x:0,y:80,z:1};let t=610;
  for(let i=0;i<7;i++){const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t);f.tick(t+40);assert.equal(b.typeId,i<6?'minecraft:air':'minecraft:oak_planks',`breach ${i}`);t+=160;}
- f.v.isValid=false;f.tick(t);f.tick(t+10);assert.equal(f.read().warLast.broken,6,'same as fort 3');assert.equal(f.read().warFort,1);assert.equal(f.read().goods,39);
+ f.war.onDeath({deadEntity:f.v,damageSource:{damagingEntity:e}});f.v.isValid=false;f.tick(t);f.tick(t+200);f.tick(t+210);assert.equal(f.read().warLast.broken,6,'same as fort 3');assert.equal(f.read().warFort,1);assert.equal(f.read().goods,39);
  const g=fixture();g.war=setupVillageWar({...g.args,fortBonus:()=>{throw Error('broken')}});assert.equal(g.war.start(g.town,g.p),true,'a failing bonus never blocks the war');
 });
 
@@ -399,4 +399,9 @@ test('siege units break walls faster than ordinary soldiers',()=>{
  const f=fixture();f.town.data.warWins=1;f.war.start(f.town,f.p,{tier:2});
  for(let t=600;t<3000;t+=10){f.tick(t);const siege=f.enemies.find(e=>e.isValid&&e.nameTag?.includes('攻城兵'));if(siege){for(const e of f.enemies)if(e!==siege&&e.isValid){f.war.onDeath({deadEntity:e});e.isValid=false;}siege.location={x:0,y:80,z:1};const b=f.block({x:1,y:80,z:1},'minecraft:oak_planks');f.tick(t+10);assert.ok(f.messages.some(m=>m.includes('1秒後')));f.tick(t+30);assert.equal(b.typeId,'minecraft:air');return;}for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}
  assert.fail('no siege unit appeared');
+});
+
+test('villagers up to 128 blocks away keep the war going; vanished (not killed) villagers interrupt instead of defeat',()=>{
+ const f=fixture();f.war.start(f.town,f.p);f.tick(600);f.v.location={x:100,y:80,z:0};f.tick(610);f.tick(900);assert.equal(f.war.active(),true);
+ f.v.isValid=false;f.tick(910);f.tick(1110);f.tick(1120);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
 });

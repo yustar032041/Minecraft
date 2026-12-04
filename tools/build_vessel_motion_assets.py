@@ -209,7 +209,7 @@ Image.new('RGBA', (16, 16), (0, 0, 0, 0)).save(rp / 'textures/entity/hakkai_vess
 # ---- invisible reservation block ----
 reserve = {'format_version': '1.26.60', 'minecraft:block': {
     'description': {'identifier': 'hakkai:vessel_reserve', 'menu_category': {'category': 'none'},
-                    'states': {'hakkai:light': list(range(16)), 'hakkai:solid': [False, True]}},
+                    'states': {'hakkai:light': {'values': {'min': 0, 'max': 15}}, 'hakkai:solid': {'values': {'min': 0, 'max': 1}}}},
     'components': {
         'minecraft:display_name': 'tile.hakkai:vessel_reserve.name',
         'minecraft:geometry': 'minecraft:geometry.full_block',

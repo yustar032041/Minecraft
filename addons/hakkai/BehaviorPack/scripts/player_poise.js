@@ -82,7 +82,7 @@ export function setupPlayerPoise({system,notice=()=>{},report=()=>{},isGuarding=
   if(s.value>=s.max)return '';
   const n=Math.max(0,Math.min(10,Math.round(s.value/s.max*10)));
   const color=n<=3?'§c':n<=6?'§e':'§f';
-  return `${color}体幹 ${'■'.repeat(n)}${'□'.repeat(10-n)}`;
+  return n>6?'':`${color}体幹 ${'|'.repeat(n)}§8${'|'.repeat(10-n)}`;
  }
  function value(p){const s=states.get(p?.id);return s?{value:s.value,max:s.max,broken:broken(p)}:{value:maximum(p),max:maximum(p),broken:false};}
  function clear(id){states.delete(id);}

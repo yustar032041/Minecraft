@@ -35,7 +35,7 @@ test('体幹が尽きると体勢崩れ：2秒続き、その後は半分まで�
  const f=poiseFixture();
  assert.equal(f.poise.hud(f.p),'','満タンでは表示しない');
  assert.equal(f.poise.absorb(f.p,10),false);assert.equal(f.poise.value(f.p).value,50);
- assert.match(f.poise.hud(f.p),/体幹 ■■■■■□□□□□/);
+ assert.match(f.poise.hud(f.p),/体幹 \|{5}§8\|{5}/);
  assert.equal(f.poise.absorb(f.p,10),true,'崩れた');assert.equal(f.queue.length,1,'演出は before-event の外で');
  f.queue.shift()();assert.ok(f.effects.some(([id])=>id==='slowness'));
  assert.equal(f.poise.broken(f.p),true);assert.match(f.poise.hud(f.p),/体勢崩れ 2\.0秒/);
@@ -104,7 +104,7 @@ test('main.js：体幹と武人の判定が被弾処理・HUD・行動制限に�
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  for(const s of ["import { setupPlayerPoise, PLAYER_POISE } from './player_poise.js';","playerPoise=gate('combat',()=>setupPlayerPoise(",'playerPoise?.absorb(victim,rawDamage,',
   "playerPoise?.hud?.(p,t)",'warDuelists.evading(victim)','warDuelists.blocks(victim,e.damageSource)','warDuelists?.totem(victim,e.damage)','const attackHit=',
-  "const guardless=hintHas('unblockable')||poiseBroken;",'!guardless&&customShield.blocks(','!guardless&&victim?.typeId===\'minecraft:player\'&&combatParry?.tryHit(',
+  "const guardless=hintHas('unblockable')||poiseBroken;",'customShield.blocks(victim,e.damageSource,system.currentTick)','!guardless&&(typeof shieldHasStamina','!guardless&&victim?.typeId===\'minecraft:player\'&&combatParry?.tryHit(',
   'stunned:p=>','recentlyHurt:(p,t)=>','targetEvading:e=>','threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true','playerBroken:p=>',
   'playerPoise?.restore(p,25)','playerPoise?.restore(p,20)','playerPoise?.clear(playerId)','actionCombat?.evading?.(p,system.currentTick)'])
   assert.ok(main.includes(s),s);

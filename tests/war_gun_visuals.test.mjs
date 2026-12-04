@@ -44,9 +44,12 @@ test('each attachable drives its parts from the synced state through one control
  const states={idle:0,fire_a:1,fire_b:2,reload_out:3,reload_in:4,reload_rack:5,empty:6};
  assert.deepEqual(Object.values(states),[GUN_ANIM.idle,GUN_ANIM.fireA,GUN_ANIM.fireB,GUN_ANIM.out,GUN_ANIM.in,GUN_ANIM.rack,GUN_ANIM.empty]);
  for(const [state,value] of Object.entries(states)){
-  for(const [other,v] of Object.entries(states))if(other!==state)assert.ok(ctrl.states[state].transitions.some(t=>t[other]===`q.property('${GUN_ANIM_PROPERTY}') == ${v}`),`${state}->${other}`);
+  for(const [other,v] of Object.entries(states))if(other!==state)assert.ok(ctrl.states[state].transitions.some(t=>t[other]===`(q.has_property('${GUN_ANIM_PROPERTY}') ? q.property('${GUN_ANIM_PROPERTY}') : 0) == ${v}`),`${state}->${other}`);
  }
  const vis=Object.assign({},...rc.part_visibility);
+ // v7.2.3: every property read is guarded, so an owner without the property
+ // never raises a Molang error that could stop the held pose (銃が頭に刺さる).
+ const all=JSON.stringify([ctrl,rc]);assert.equal((all.match(/q\.property\(/g)||[]).length,(all.match(/q\.has_property\('hakkai:gun_(?:anim|mods)'\) \? q\.property\(/g)||[]).length);
  assert.equal(vis.left_hand,'c.is_first_person');
  for(const [bone,bit] of [['optic',1],['brake',2],['mag_ext',4],['cycle',8],['tape',16],['rank',32]])assert.match(vis[bone],new RegExp(`/ ${bit}\\), 2\\) == 1`));
  for(const [id,g] of Object.entries(WAR_GUNS)){

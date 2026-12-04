@@ -1,3 +1,23 @@
+# v7.2.3（大門の空洞、銃の位置、大きな地上遺跡、無効なブロック名、敵の強さ）
+
+- 大門：`guarded_dimension.js` で空気の所にだけ書くようにし、`seeded_worlds.js` の永久スキップ記録をやめた（`_skip_v2` は書かない）。古いチャンクは近づいたとき地下と大門・遺物を作り直す（`seed_deep_*`／`seed_mon_*`）。
+- 界2〜8へは大門の通過が必要。大門の方角の文字表示（`realm_guide.js`）を削除し、`realm_compass.js` でスポーン地点を大門へ一時的に移す（コンパスが指す）。
+- 銃：アタッチャブルの `q.property` 読み取りを `q.has_property` で囲んだ（`tools/build_war_held_models.py`）。手持ちの絵とアイコンをドット絵にした（`tools/build_war_gun_icons.py`）。
+- 地上の調査遺構13種を 17×14×17 の遺跡に作り直した（`tools/build_overworld_ruins.py`、神殿・塔・中庭、バイオーム別、出現 1/700）。
+- 存在しないバニラのブロック名を直した（snow_block→snow、rooted_dirt→dirt_with_roots、terracotta→hardened_clay、dirt_path→grass_path、chain→iron_chain、dead_bush→deadbush、flowering_azalea_leaves→azalea_leaves_flowered、bricks→brick_block）。`tests/test_vanilla_block_ids.py` と `tests/schemas/bedrock/vanilla_block_ids_1.26.60.txt` を追加した。
+- 地下（`deep_underground.js`）と地下の敵（`underground_spawn.js`）を追加した。
+- 敵の強さ：`hostile_pressure.js`（防具貫通・最低ダメージ）、`realm_balance.js`（界ごとの倍率）。武人の攻撃力と体力を上げた。
+- 武人をプレイヤー型にし、`hakkai:look` で防具の有無を個体ごとに変えた（`tools/build_war_duelist_art.py`）。
+- ロール 18、ガード 10tick ごとに 4 のスタミナを使う。HUD の文字を減らした。表示できない記号を置き換えた（`tools/safe_glyphs.py`）。
+- ブロック定義を 1.26.60 のスキーマに合わせた（`tools/normalize_blocks.py`）。
+- 九世界戦争：村の鐘メニューに入口を追加。開始前は開始画面（`nineWorldWarStart`、`nine_world_war.js` の `startIssues`／`battleBlockers` で条件を表示）。手順は `world_war_guide.js`。
+- 博物館：かんたん登録（演台中心 25×25×14）、会場内のまとめて展示登録（最大24体）、素手で展示、演台をしゃがんで使うと管理画面、使い方（`kingdom_museum.js`）。
+- 旅商人：普通の interact で取引、持ち物の数と ◆ 表示、取引のしかた（`merchant_help.js`）。
+- 巡礼地点：`pilgrim_sites.js` で72地点に25×25の建造物（塔・神殿・大門）を建てる。地形の生成後、自然のブロック以外があればずらす（候補17か所）。大門・大遺構・探索地を避ける。`expedition_records.js` の地点座標は建造物の中心になる。
+- 兵の射撃：`war_gunners.js`。村の戦争・領土戦の battleInfo().units() から、射程内・視線が通る敵を撃つ（`worldShotFx`、命中72%、威力は対プレイヤー35%・対兵55%、銃の連射間隔の3倍＋ばらつきで次弾）。
+- 村の戦争の村人：数える範囲 32→128。不在10秒で判定し、敵による死亡がなければ中断。時間切れ・参加者不在は村人がいれば勝利・中断。鐘の未読込は30秒待つ。
+- 戦闘範囲：村の戦争の在場範囲 48→80、敵の呼び戻し（40ブロック）。読み込み外れの敵は30秒待つ（`war_missing.js`、前哨地・前線・領土戦・九世界戦争も）。各戦争の在場範囲 40〜45→80。エンドレスの場内 ±17・y76〜100、離脱の猶予10秒、消えた敵は5秒待つ。
+
 # v7.2.2（ガイド本・HUD・戦闘が動かない不具合、武器の持ち方、終刻のツルハシ）
 
 - スクリプトが読み込み中に止まっていた。`kingdom_museum.js` が、ワールドの読み込み前に `world.structureManager` を読んでいた（@minecraft/server 2.x では読み込み前に使えない）。main.js の5602行目で止まり、参加時のガイド本と帰還石の配布、HUD、戦闘の多くが動いていなかった。使うときに読むように変更した。

@@ -95,7 +95,7 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  const voyages=new Map(),activeHelms=new Set(),recovering=new Map();let serial=0,recordsLoaded=false;
  const claimed=new Map();// dim -> Set of reserved cell keys (active + recovering)
  function claim(dim,k,on){let s=claimed.get(dim);if(!s)claimed.set(dim,s=new Set());if(on)s.add(k);else s.delete(k);}
- const reservePermutation=(light,solid)=>{let p=resolve(RESERVE);if(light)p=p.withState('hakkai:light',light);if(solid)p=p.withState('hakkai:solid',true);return p;};
+ const reservePermutation=(light,solid)=>{let p=resolve(RESERVE);if(light)p=p.withState('hakkai:light',light);if(solid)p=p.withState('hakkai:solid',1);return p;};
  const waterPermutation=()=>resolve(WATER);
 
  // `cells` (recovery only): [{p,id}] blocks put back from the saved stand-ins.

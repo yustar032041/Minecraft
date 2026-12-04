@@ -31,7 +31,7 @@ test('expedition claims nearest point within widened boundary, even if target ch
  const r=setupExpeditionRecords({ns:'hakkai:',places,num:(p,k)=>props.get(`${p.id}:${k}`)??0,notice:()=>{},frontierWorlds:{siteCoords:(_r,i)=>i===3?[310,25]:[700+i*20,0],isGenerated:()=>false},claimDiscovery:(p,id,k,v)=>{awards.push(id);props.set(`${p.id}:${k}`,v);return 'ok';},paged:async()=>4,simple:(_p,_title,body)=>{detail=body;}});
  const p={id:'p',dimension:{id:'hakkai:realm_0',spawnParticle:()=>{}},location:{x:294,y:152,z:25},playSound:()=>{}};
  r.tick(p,0);assert.equal(r.count(p),1);assert.equal(awards[0],'hakkai:toki_crystal');
- await r.journal(p);assert.match(detail,/X 310 \/ Z 25/);assert.match(detail,/足場が必ずあるとは限りません/);
+ await r.journal(p);assert.match(detail,/X 310 \/ Z 25/);assert.match(detail,/ほかの建物と重なる場所では建たないことがあります/);
  p.location={x:118+16.01,y:88,z:0};r.tick(p,20);assert.equal(r.count(p),1);
  p.location={x:118+16,y:153,z:0};r.tick(p,40);assert.equal(r.count(p),1);
  p.location={x:118+16,y:152,z:0};r.tick(p,60);assert.equal(r.count(p),2);

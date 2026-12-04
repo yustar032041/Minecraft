@@ -19,7 +19,11 @@ RANKS = [
     # 将軍：黒漆と深紅、鍬形の兜と陣羽織
     dict(skin=(186,150,116), cloth=(34,30,34), plate=(28,26,30), trim=(176,32,40), belt=(70,20,24), boot=(30,28,30), helm=(24,22,26), steel=(228,232,240), wood=(60,36,26), red=(186,30,36), gold=(232,196,88), flag=(186,30,36), cape=(150,22,30)),
 ]
-MATS = ['skin','cloth','plate','trim','belt','boot','helm','steel','wood','red','gold','flag','cape']
+HAIR = [(46,34,26), (30,26,24), (58,40,30)]
+SHIRT = [(70,96,128), (60,72,58), (112,40,40)]
+for r, pal in enumerate(RANKS):
+    pal['hair'] = HAIR[r]; pal['shirt'] = SHIRT[r]
+MATS = ['skin','cloth','plate','trim','belt','boot','helm','steel','wood','red','gold','flag','cape','hair','shirt']
 for r, pal in enumerate(RANKS):
     for m in MATS:
         PALETTE[f'd{r}_{m}'] = pal[m]
@@ -49,30 +53,42 @@ def weapons(m):
     ]
 
 def design(r):
+    """Player proportions (head 8, body 8x12x4, arms and legs 4x12x4).
+
+    v7.2.3: the person underneath looks like a player (face, hair, shirt and
+    trousers); the armor is a set of separate bones (a_*) that the render
+    controller shows per individual (hakkai:look), so some duelists fight
+    unarmored, some in light armor and some in full armor. Captains and
+    generals are always fully armored.
+    """
     m = lambda k: f'd{r}_{k}'
     b = [
         # 腰の root（ロール用）。胴と脚はその子なので、既存の action_* もそのまま動く。
         bone('root', [0, 12, 0], []),
-        bone('body', [0, 24, 0], [c([-4, 12, -2], [8, 12, 4], m('cloth')), c([-4.4, 16.5, -2.5], [8.8, 6.5, 5], m('plate')),
-                                   c([-4.3, 12, -2.3], [8.6, 1.6, 4.6], m('belt')), c([-4.6, 9, -2.6], [9.2, 3.2, 5.2], m('plate'))], 'root'),
+        bone('body', [0, 24, 0], [c([-4, 12, -2], [8, 12, 4], m('shirt')), c([-4.25, 12, -2.25], [8.5, 1.5, 4.5], m('belt'))], 'root'),
         bone('head', [0, 24, 0], [c([-4, 24, -4], [8, 8, 8], m('skin'))], 'body'),
-        bone('helmet', [0, 28, 0], [c([-4.5, 29, -4.5], [9, 3.5, 9], m('helm')), c([-5, 28.6, -5], [10, .8, 10], m('trim')),
-                                     c([-4.7, 25, 2.4], [9.4, 4, 2.4], m('helm'))], 'head'),
-        bone('rightarm', [-5, 22, 0], [c([-8, 12, -2], [4, 12, 4], m('cloth')), c([-8.8, 19.5, -2.6], [5, 3.2, 5.2], m('plate')),
-                                        c([-8.2, 12, -2.2], [4.4, 3, 4.4], m('trim'))], 'body'),
-        bone('leftarm', [5, 22, 0], [c([4, 12, -2], [4, 12, 4], m('cloth')), c([3.8, 19.5, -2.6], [5, 3.2, 5.2], m('plate')),
-                                      c([3.8, 12, -2.2], [4.4, 3, 4.4], m('trim'))], 'body'),
-        bone('rightleg', [-1.9, 12, 0], [c([-3.9, 0, -2], [4, 12, 4], m('cloth')), c([-4.1, 0, -2.3], [4.4, 5, 4.6], m('boot')),
-                                          c([-4.2, 7, -2.4], [4.4, 3, 4.8], m('plate'))], 'root'),
-        bone('leftleg', [1.9, 12, 0], [c([-.1, 0, -2], [4, 12, 4], m('cloth')), c([-.3, 0, -2.3], [4.4, 5, 4.6], m('boot')),
-                                        c([-.2, 7, -2.4], [4.4, 3, 4.8], m('plate'))], 'root'),
+        bone('hair', [0, 24, 0], [c([-4.25, 31, -4.25], [8.5, 1.5, 8.5], m('hair')), c([-4.25, 25, 2.75], [8.5, 6, 1.5], m('hair')),
+                                   c([-4.25, 28.5, -4.25], [1, 2.5, 7], m('hair')), c([3.25, 28.5, -4.25], [1, 2.5, 7], m('hair'))], 'head'),
+        bone('rightarm', [-5, 22, 0], [c([-8, 12, -2], [4, 12, 4], m('shirt')), c([-8, 12, -2], [4, 3, 4], m('skin'))], 'body'),
+        bone('leftarm', [5, 22, 0], [c([4, 12, -2], [4, 12, 4], m('shirt')), c([4, 12, -2], [4, 3, 4], m('skin'))], 'body'),
+        bone('rightleg', [-1.9, 12, 0], [c([-3.9, 0, -2], [4, 12, 4], m('cloth')), c([-4.1, 0, -2.2], [4.4, 3, 4.4], m('boot'))], 'root'),
+        bone('leftleg', [1.9, 12, 0], [c([-.1, 0, -2], [4, 12, 4], m('cloth')), c([-.3, 0, -2.2], [4.4, 3, 4.4], m('boot'))], 'root'),
+        # 防具（個体ごとに表示）
+        bone('a_helmet', [0, 28, 0], [c([-4.6, 29, -4.6], [9.2, 3.6, 9.2], m('helm')), c([-5, 28.6, -5], [10, .8, 10], m('trim')),
+                                       c([-4.8, 25, 2.5], [9.6, 4, 2.4], m('helm')), c([-4.7, 24.2, -4.75], [9.4, 2, .5], m('helm'))], 'head'),
+        bone('a_chest', [0, 24, 0], [c([-4.5, 16.5, -2.6], [9, 7, 5.2], m('plate')), c([-4.6, 9, -2.7], [9.2, 3.4, 5.4], m('plate')),
+                                      c([-4.55, 12.6, -2.65], [9.1, 1.2, 5.3], m('trim'))], 'body'),
+        bone('a_rarm', [-5, 22, 0], [c([-8.8, 19.5, -2.6], [5, 3.4, 5.2], m('plate')), c([-8.3, 12.2, -2.3], [4.6, 3, 4.6], m('trim'))], 'rightarm'),
+        bone('a_larm', [5, 22, 0], [c([3.8, 19.5, -2.6], [5, 3.4, 5.2], m('plate')), c([3.7, 12.2, -2.3], [4.6, 3, 4.6], m('trim'))], 'leftarm'),
+        bone('a_rleg', [-1.9, 12, 0], [c([-4.2, 6.5, -2.4], [4.6, 3.5, 4.8], m('plate')), c([-4.2, 0, -2.4], [4.6, 5, 4.8], m('boot'))], 'rightleg'),
+        bone('a_lleg', [1.9, 12, 0], [c([-.4, 6.5, -2.4], [4.6, 3.5, 4.8], m('plate')), c([-.4, 0, -2.4], [4.6, 5, 4.8], m('boot'))], 'leftleg'),
     ]
     if r >= 1:
         # 隊長以上：背旗（指物）
         b.append(bone('banner', [0, 22, 2.5], [c([-.5, 18, 2.5], [1, 18, 1], m('wood')), c([.5, 27, 2.6], [6, 8, .4], m('flag'))], 'body'))
     if r == 2:
         # 将軍：鍬形と陣羽織
-        b.append(bone('crest', [0, 32, -4], [c([-3.5, 32, -4.9], [7, 3.5, .6], m('gold')), c([-.8, 30.5, -5.2], [1.6, 1.8, .6], m('red'))], 'helmet'))
+        b.append(bone('crest', [0, 32, -4], [c([-3.5, 32, -4.9], [7, 3.5, .6], m('gold')), c([-.8, 30.5, -5.2], [1.6, 1.8, .6], m('red'))], 'a_helmet'))
         b.append(bone('cape', [0, 23, 2.2], [c([-4.5, 6, 2.2], [9, 17, .6], m('cape')), c([-4.7, 21, 2.1], [9.4, 2, .8], m('trim'))], 'body'))
     return b + weapons(m)
 
@@ -94,7 +110,7 @@ def paint(mat, w, h, seed, face, part, ci):
         for x in (.3, .7):
             d.rectangle((w * (x - .1), h * .42, w * (x + .1), h * .54), fill=(232, 220, 196, 255)); d.rectangle((w * (x - .04), h * .44, w * (x + .04), h * .54), fill=(30, 26, 24, 255))
         d.line((w * .2, h * .36, w * .42, h * .4), fill=(40, 30, 26, 255), width=max(1, w // 30)); d.line((w * .58, h * .4, w * .8, h * .36), fill=(40, 30, 26, 255), width=max(1, w // 30))
-        d.rectangle((w * .25, h * .68, w * .75, h * .95), fill=(*tint(PALETTE[mat.split('_')[0] + '_helm'], 0), 255))  # 面頬
+        d.rectangle((w * .38, h * .74, w * .62, h * .8), fill=(*tint(base, -45), 255))  # 口
     return im
 
 def material(mat):

@@ -54,6 +54,24 @@
         },
         {
           "o_flask": "q.property('hakkai:tool') == 2"
+        },
+        {
+          "a_helmet": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 1"
+        },
+        {
+          "a_chest": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 1"
+        },
+        {
+          "a_rarm": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_larm": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_rleg": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_lleg": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
         }
       ]
     }

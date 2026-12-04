@@ -16,7 +16,9 @@ import { createGuardianMultiplayer } from './guardian_multiplayer.js';
 import { COOP_BOSS_REWARDS, awardCoopBoss } from './boss_rewards.js';
 import { RECIPE_INDEX, RECIPE_USES } from './recipe_index.js';
 import { JOBS, villagerJob, assignSettlementRole, workstationTick, releaseWorkstation, releaseDeadWorker } from './villager_jobs.js';
-import { inFactoryVillage, suppressVanillaSpawn, VANILLA_HOSTILES } from './hostile_spawn_rules.js';
+import { inFactoryVillage, suppressVanillaSpawn, VANILLA_HOSTILES, disallowHostileSpawn } from './hostile_spawn_rules.js';
+import { createUndergroundSpawns } from './underground_spawn.js';
+import { createHostilePressure } from './hostile_pressure.js';
 import { configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,playerAttacker } from './friendly_fire.js';
 import { placeRepeatSite } from './seeded_repeat_sites.js';
 import { setupBowTrail } from './combat_bow_trail.js';
@@ -65,6 +67,7 @@ import { setupDarkDungeon } from './dark_dungeon.js';
 import { darkBestForTrading, claimDarkReward, claimDarkDiscovery, claimDarkRouteReward } from './dark_progress.js';
 import {depthsForTrading} from './depths_discoveries.js';
 import { setupKingdomMuseum } from './kingdom_museum.js';
+import { WORLD_WAR_HOWTO } from './world_war_guide.js';
 import { setupMerchantVisit, VISIT_TYPE } from './kingdom_merchant_visit.js';
 import { validPlot, repairPlotStep, validRoute, readCarry, vanillaCarryStep, festivalGameStart, festivalGameAdvance, GAME_CORNERS, GAME_COURSES } from './village_projects.js';
 import { seasonAt, festivalAt, villageTier, requestStatus, contributeRequest, festivalJoin, donation, workDay, detectCrisis, recoverCrisis, addVillageMemory, depositToVillage, validWorkshop, workshopStep } from './village_life.js';
@@ -144,8 +147,8 @@ import { places, atlas, linkedRealms, attrs, home, pairs, guardians, catalog, an
 import { setupFrontierWorlds } from './frontier_worlds.js';
 import { isNaturalSite, initializeNaturalSitePlans, siteBounds, inSite } from './natural_sites.js';
 import { setupSeededWorlds } from './seeded_worlds.js';
-import { createRealmGuide } from './realm_guide.js';
-import { createRealmGates, readGates, realmOpen, passedCount, GATE_KEY, gatePassed, direction as gateDirection, nextName as gateNextName } from './realm_gates.js';
+import { createRealmCompass } from './realm_compass.js';
+import { createRealmGates, readGates, realmOpen, passedCount, GATE_KEY, gatePassed, nextName as gateNextName } from './realm_gates.js';
 import { createRealmRelics, RELIC_PERSONAL_KEY, readRelicPersonal, realmsCleared, KINGDOM_RELIC_BONUS } from './realm_relics.js';
 import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
 import { createLandmarkDiscovery, readFound as readLandmarksFound, LANDMARK_KEY } from './realm_landmark_discovery.js';
@@ -153,6 +156,9 @@ import { pickRealmWildlife, pickTimedRealmWildlife } from './wildlife_selection.
 import { spawnWildlife } from './wildlife_spawn.js';
 import { validWildlifeGround, possibleWildlifeSite } from './wildlife_ground.js';
 import { setupExpeditionRecords } from './expedition_records.js';
+import { setupPilgrimSites } from './pilgrim_sites.js';
+import { setupWarGunners, GUNNER_INTERVAL } from './war_gunners.js';
+import { worldShotFx } from './war_gun_effects.js';
 import { GUIDE_ENTRIES, GUIDE_ICONS, GUIDE_SECTIONS, selectGuidePage, creatureEntriesByRealm, gearKinds, filterGear, sortCombatFamilies, searchGuideEntries } from './guide_navigation.js';
 
 configureFriendlyFire(world);
@@ -795,8 +801,8 @@ async function buildDesertTerrain(){
    // オアシスの周囲にヤシ風の木と乾燥地の草木を配置。
    for(const [x,z] of [[54,-8],[62,-16]])desertPalm(d,x,z,desertSurfaceY(x,z));
    const dryPlants=[
-     [30,-10,'minecraft:dead_bush'],[36,16,'minecraft:dead_bush'],[42,-18,'minecraft:dead_bush'],
-     [50,17,'minecraft:dead_bush'],[64,-8,'minecraft:dead_bush'],[69,17,'minecraft:dead_bush'],
+     [30,-10,'minecraft:deadbush'],[36,16,'minecraft:deadbush'],[42,-18,'minecraft:deadbush'],
+     [50,17,'minecraft:deadbush'],[64,-8,'minecraft:deadbush'],[69,17,'minecraft:deadbush'],
      [31,12,'minecraft:cactus'],[67,-16,'minecraft:cactus']
    ];
    for(const [x,z,type] of dryPlants){
@@ -864,7 +870,7 @@ function icePine(d,x,z,surfaceY){
 
 const iceLandmarkKey='ice_landmarks_v1';
 const iceLandmarkSkippedKey='ice_landmarks_skipped_v1';
-const iceLandmarkAllowed=new Set(['minecraft:air','minecraft:stone','minecraft:packed_ice','minecraft:snow_block','minecraft:ice','minecraft:blue_ice','minecraft:clay','minecraft:water','hakkai:mirror_ice','hakkai:frost_stone']);
+const iceLandmarkAllowed=new Set(['minecraft:air','minecraft:stone','minecraft:packed_ice','minecraft:snow','minecraft:ice','minecraft:blue_ice','minecraft:clay','minecraft:water','hakkai:mirror_ice','hakkai:frost_stone']);
 async function ensureIceLandmarks(d){
  if(num(world,iceLandmarkKey)||num(world,iceLandmarkSkippedKey))return;
  // 湖面・雪道・既存の針葉樹・氷晶群に重ならない小区画を検査。
@@ -917,7 +923,7 @@ async function buildIceTerrain(){
    // 51×45の接続帯だけに、石の地盤と氷雪の表層を作る。
    d.fillBlocks(new BlockVolume({x:23,y:76,z:-22},{x:73,y:84,z:22}),'minecraft:stone');
    d.fillBlocks(new BlockVolume({x:23,y:85,z:-22},{x:73,y:87,z:22}),'minecraft:packed_ice');
-   d.fillBlocks(new BlockVolume({x:23,y:88,z:-22},{x:73,y:88,z:22}),'minecraft:snow_block');
+   d.fillBlocks(new BlockVolume({x:23,y:88,z:-22},{x:73,y:88,z:22}),'minecraft:snow');
 
    // 湖を避けた場所に低い雪嶺をつくり、地面を段差2ブロック以内に抑える。
    for(let x=26;x<=70;x++)for(let z=-19;z<=19;z++){
@@ -925,7 +931,7 @@ async function buildIceTerrain(){
      const top=iceSurfaceY(x,z);
      if(top>88){
        for(let y=88;y<top;y++)iceSet(d,x,y,z,'minecraft:packed_ice');
-       iceSet(d,x,top,z,((x*11+z*17)%7===0)?'hakkai:frost_stone':'minecraft:snow_block');
+       iceSet(d,x,top,z,((x*11+z*17)%7===0)?'hakkai:frost_stone':'minecraft:snow');
      }else if(Math.abs(z-icePathZ(x))>3){
        const n=Math.abs(x*23+z*19)%37;
        if(n===0||n===1)iceSet(d,x,88,z,'hakkai:frost_stone');
@@ -957,7 +963,7 @@ async function buildIceTerrain(){
      const center=icePathZ(x);
      for(let dz=-1;dz<=1;dz++){
        const z=center+dz;
-       iceSet(d,x,88,z,dz===0?'minecraft:polished_diorite':'minecraft:snow_block');
+       iceSet(d,x,88,z,dz===0?'minecraft:polished_diorite':'minecraft:snow');
      }
      for(const dz of [-2,2])iceSet(d,x,88,center+dz,'hakkai:mirror_ice');
    }
@@ -1231,7 +1237,7 @@ async function buildCaveTerrain(){
      }else if(Math.abs(z-cavePathZ(x))>4){
        const patch=Math.abs(x*19+z*23)%37;
        if(patch===0||patch===1)caveSet(d,x,88,z,'hakkai:glow_moss');
-       else if(patch===8)caveSet(d,x,88,z,'minecraft:rooted_dirt');
+       else if(patch===8)caveSet(d,x,88,z,'minecraft:dirt_with_roots');
      }
    }
 
@@ -1357,7 +1363,7 @@ async function ensureCliffLandmarks(d){
 const caveLandmarkKey='cave_landmarks_v1';
 let caveLandmarkTask;
 const caveLandmarkSkippedKey='cave_landmarks_skipped_v1';
-const caveLandmarkAllowed=new Set(['minecraft:air','minecraft:stone','minecraft:deepslate','minecraft:deepslate_bricks','minecraft:moss_block','minecraft:moss_carpet','minecraft:rooted_dirt','minecraft:fern','minecraft:spore_blossom','minecraft:hanging_roots','hakkai:abyssal_stone','hakkai:glow_moss','hakkai:moonstone','minecraft:dripstone_block']);
+const caveLandmarkAllowed=new Set(['minecraft:air','minecraft:stone','minecraft:deepslate','minecraft:deepslate_bricks','minecraft:moss_block','minecraft:moss_carpet','minecraft:dirt_with_roots','minecraft:fern','minecraft:spore_blossom','minecraft:hanging_roots','hakkai:abyssal_stone','hakkai:glow_moss','hakkai:moonstone','minecraft:dripstone_block']);
 async function ensureCaveLandmarks(d){
  if(num(world,caveLandmarkKey)||num(world,caveLandmarkSkippedKey))return;
  // 既存の泉・結晶群・遊歩道と重ならない北側の小区画を検査。
@@ -1541,8 +1547,8 @@ async function buildSkyTerrain(){
 
    // 島の縁に垂れる雲鎖。足元と通路を塞がない外周だけに配置。
    for(const [x,z,y] of [[29,-14,93],[41,-14,93],[35,-20,93],[42,14,99],[56,14,99],[49,22,99],[56,-14,93],[68,-14,93],[62,-20,93]]){
-     skySet(d,x,y,z,'minecraft:chain');
-     skySet(d,x,y-1,z,'minecraft:chain');
+     skySet(d,x,y,z,'minecraft:iron_chain');
+     skySet(d,x,y-1,z,'minecraft:iron_chain');
    }
    // 下層の雲棚を点在させ、落下時にも視覚的な奥行きをつくる。
    for(const [x,y,z,r] of [[29,86,10,2],[49,88,-18,3],[68,86,8,2]]){
@@ -1696,13 +1702,13 @@ function realmDiscoveryTick(p,site){
  if(distance>7||Math.abs(p.location.y-at.y)>16)return;
  mark(p,'realm_discoveries',i);
  const [realm,point]=realmDiscoveries[i];
- p.sendMessage(`§d✦ 発見：${point}§r`);
+ p.sendMessage(`§d★ 発見：${point}§r`);
  p.sendMessage(`§7${realm}の風記に新しい一頁が加わった。ガイド本の「八界の発見記録」で読み返せます。`);
  try{p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:at.x,y:p.location.y+1,z:at.z});p.playSound('random.orb',{volume:.65,pitch:1.15});}catch{}
  const count=realmDiscoveryCount(p);
  if(count===8&&!marked(p,'eight_discoveries_complete',0)){
    mark(p,'eight_discoveries_complete',0);
-   p.sendMessage('§6✧ 八界記念頁が解放されました！§r');
+   p.sendMessage('§6☆ 八界記念頁が解放されました！§r');
    p.sendMessage('§7八つの風記がそろい、旅の地図に新しい記憶が刻まれました。');
    try{p.playSound('random.orb',{volume:.85,pitch:1.35});}catch{}
  }
@@ -1769,7 +1775,7 @@ function claimRecordReward(p,products,key,index,extraMarks=[]){
 function realmTrialFinalReward(p){
  if(realmTrialCount(p)!==8||marked(p,'realm_trial_complete',0))return;
  if(!claimRecordReward(p,[[ns+'crystal_7',2]],'realm_trial_complete',0))return;
- p.sendMessage('§6✧ 八界の探索試練、すべて達成！記念結晶を2個受け取りました。§r');
+ p.sendMessage('§6☆ 八界の探索試練、すべて達成！記念結晶を2個受け取りました。§r');
  try{p.playSound('random.levelup',{volume:.9,pitch:1.25});}catch{}
 }
 function realmTrialTick(p,site){
@@ -1784,7 +1790,7 @@ function realmTrialTick(p,site){
  const d=Math.hypot(p.location.x-at.x,p.location.z-at.z);
  if(d>7||Math.abs(p.location.y-at.y)>16)return;
  if(!claimRecordReward(p,[[ns+`shard_${i}`,1]],'realm_trials',i))return;
- p.sendMessage(`§d✦ 探索試練達成：${realmTrialNames[i]}§r`);
+ p.sendMessage(`§d★ 探索試練達成：${realmTrialNames[i]}§r`);
  p.sendMessage(`§7${realmDiscoveries[i][0]}の属性の欠片を受け取りました。`);
  try{
   p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:at.x,y:at.y+1.1,z:at.z});
@@ -1823,7 +1829,7 @@ async function realmRuinPuzzle(p,i){
  if(marked(p,'realm_ruins',i)||!marked(p,'realm_trials',i))return notice(p,'§e遺跡の記録が変わりました');
  if(pick!==correct){notice(p,'§e遺跡の仕掛けは静かに閉じた。もう一度考えてみよう。');try{p.playSound('note.bass',{volume:.6,pitch:.8});}catch{}return;}
  if(!deliverMarked(p,[[ns+`crystal_${i}`,1]],'realm_ruins',i))return;
- p.sendMessage(`§6✧ 秘密遺跡を制覇：${name}§r`);
+ p.sendMessage(`§6☆ 秘密遺跡を制覇：${name}§r`);
  p.sendMessage(`§7答え：${solution}｜属性結晶を1個獲得しました。`);
  try{const at=realmRuinLocation(travelSites.get(i+1),i);p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:at.x,y:at.y+1.2,z:at.z});p.playSound('random.levelup',{volume:.8,pitch:1.1+.05*i});}catch{}
  realmRuinFinalReward(p,true);
@@ -1832,7 +1838,7 @@ function realmRuinFinalReward(p,notify=false){
  if(realmRuinCount(p)!==8||marked(p,'realm_ruins_complete',0))return;
  const key=markKey('realm_ruins_complete',0);
  const result=progressReward(p,[],[[ns+'crystal_7',4]],{[key]:num(p,key)|markBit(0)},{space,ItemStack,ns,report});
- if(result==='ok')p.sendMessage('§d✦ 八界の秘密遺跡をすべて制覇！時の結晶を4個獲得しました。§r');
+ if(result==='ok')p.sendMessage('§d★ 八界の秘密遺跡をすべて制覇！時の結晶を4個獲得しました。§r');
  else if(notify)p.sendMessage(result==='full'?'§e全遺跡制覇！持ち物に空きを作ると時の結晶4個を受け取れます。':'§e全遺跡の報酬を受け取れませんでした。持ち物と記録を確認してください。');
 }
 function realmRuinTick(p,site){
@@ -1889,7 +1895,7 @@ async function realmBonusPuzzle(p,i){
  if(!marked(p,'realm_ruins',i)||marked(p,'realm_bonus_riddles',i))return notice(p,'§e記録が変わりました');
  if(pick!==correct){notice(p,'§e記憶はまだ静かに眠っている。もう一度考えてみよう。');try{p.playSound('note.bass',{volume:.55,pitch:.85});}catch{}return;}
  if(!deliverMarked(p,[[ns+`shard_${i}`,1]],'realm_bonus_riddles',i))return;
- p.sendMessage(`§b✧ 追加謎解き達成：${realmRuinData[i][0]}§r`);
+ p.sendMessage(`§b☆ 追加謎解き達成：${realmRuinData[i][0]}§r`);
  p.sendMessage(`§7答え：${solution}｜属性の欠片を1個獲得しました。`);
  try{p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.orb',{volume:.7,pitch:1.15});}catch{}
 }
@@ -1902,7 +1908,7 @@ function realmEchoTick(p,site){
   const last=st.cd.get(`echo_hint_${i}`)??-1000;
   if(d<16&&Math.abs(p.location.y-echo.y)<=16&&system.currentTick-last>120){st.cd.set(`echo_hint_${i}`,system.currentTick);recordPointHint(p,i,echo);}
   if(p.isSneaking&&d<=4.5&&Math.abs(p.location.y-echo.y)<=16){
-   if(claimRecordReward(p,[[ns+'chronicle_fragment',1]],'realm_echoes',i)){p.sendMessage(`§d✧ 八界の余韻：${realmEchoLore[i][0]}§r`);p.sendMessage(`§7${realmEchoLore[i][1]}`);try{p.playSound('random.orb',{volume:.65,pitch:1.05});}catch{}}
+   if(claimRecordReward(p,[[ns+'chronicle_fragment',1]],'realm_echoes',i)){p.sendMessage(`§d☆ 八界の余韻：${realmEchoLore[i][0]}§r`);p.sendMessage(`§7${realmEchoLore[i][1]}`);try{p.playSound('random.orb',{volume:.65,pitch:1.05});}catch{}}
   }
  }
  // 遺跡制覇地点で、通常の謎解きに続く第二の問いを解放。
@@ -1913,7 +1919,7 @@ function realmEchoTick(p,site){
   if(p.isSneaking&&rd<=5.5&&Math.abs(p.location.y-ruin.y)<=16){const busy=st.cd.get(`bonus_busy_${i}`)??-1000;if(system.currentTick-busy>90){st.cd.set(`bonus_busy_${i}`,system.currentTick);system.run(()=>realmBonusPuzzle(p,i).catch(e=>report('遺跡の追加謎解き',e)));}}
  }
  if(realmEchoCount(p)===8&&!marked(p,'realm_echoes_complete',0)){
-  mark(p,'realm_echoes_complete',0);p.sendMessage('§d✦ 八界の余韻をすべて記録しました。ガイド本に最後の物語が加わりました。§r');
+  mark(p,'realm_echoes_complete',0);p.sendMessage('§d★ 八界の余韻をすべて記録しました。ガイド本に最後の物語が加わりました。§r');
  }
 }
 async function realmEchoBook(p){
@@ -1944,7 +1950,7 @@ async function realmSanctumStory(p){
  const result=await simple(p,'八界の記憶聖域',text+'\n\n記念の遺物を受け取りますか？');
  if(result===undefined||!p.isValid||realmMemoryCount(p)!==24||marked(p,'realm_sanctum',0))return;
  if(!deliverMarked(p,[[ns+'relic_key',1]],'realm_sanctum',0))return;
- p.sendMessage('§d✦ 八界の記憶聖域を発見！記念の遺物を受け取りました。§r');
+ p.sendMessage('§d★ 八界の記憶聖域を発見！記念の遺物を受け取りました。§r');
  try{p.dimension.spawnParticle('hakkai:climate_7',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.levelup',{volume:1,pitch:1.25});}catch{}
 }
 function realmMemoryTick(p,site){
@@ -1963,12 +1969,12 @@ function realmMemoryTick(p,site){
   }
   if(!p.isSneaking||d>4||Math.abs(p.location.y-at.y)>16)continue;
   if(!claimRecordReward(p,[[ns+'chronicle_fragment',1]],'realm_relics',k))continue;
-  p.sendMessage(`§b✧ 記憶の欠片：${realmMemoryNames[i][0]}（${j+1}/3）§r`);
+  p.sendMessage(`§b☆ 記憶の欠片：${realmMemoryNames[i][0]}（${j+1}/3）§r`);
   p.sendMessage(`§7${realmMemoryNames[i][1]}`);
   try{p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:at.x,y:p.location.y+1.2,z:at.z});p.playSound('random.orb',{volume:.55,pitch:1.2});}catch{}
  }
  if(realmMemoryCount(p)===24&&!marked(p,'realm_memory_complete',0)){
-  mark(p,'realm_memory_complete',0);p.sendMessage('§d✦ 24個すべての記憶の欠片が集まりました。第八界に現れた聖域を探そう。§r');
+  mark(p,'realm_memory_complete',0);p.sendMessage('§d★ 24個すべての記憶の欠片が集まりました。第八界に現れた聖域を探そう。§r');
  }
  if(realmMemoryCount(p)!==24||site.id!==8||marked(p,'realm_sanctum',0))return;
  const at=realmSanctumLocation(site),d=Math.hypot(p.location.x-at.x,p.location.z-at.z);
@@ -2011,8 +2017,8 @@ function realmSeasonalEventTick(p,site){
  if(!p.isSneaking||d>4.5||Math.abs(p.location.y-at.y)>16)return;
  const newStory=!marked(p,'realm_season_stories',i);
  if(!claimRecordReward(p,[[ns+`shard_${i}`,1]],'realm_seasonal_events',key,newStory?[['realm_season_stories',i]]:[]))return;
- if(newStory){realmJourneyLog(p,`${realmSeasonStories[i][0]}が年鑑に加わった`);p.sendMessage(`§d✧ 季節の物語が解放：${realmSeasonStories[i][0]}§r`);}
- p.sendMessage(`§d✧ ${era()}の季節イベントを記録：${realmRuinData[i][0]}§r`);
+ if(newStory){realmJourneyLog(p,`${realmSeasonStories[i][0]}が年鑑に加わった`);p.sendMessage(`§d☆ 季節の物語が解放：${realmSeasonStories[i][0]}§r`);}
+ p.sendMessage(`§d☆ ${era()}の季節イベントを記録：${realmRuinData[i][0]}§r`);
  p.sendMessage('§7季節の光から属性の欠片を1個受け取りました。');
  try{p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.orb',{volume:.65,pitch:1.25});}catch{}
 }
@@ -2024,7 +2030,7 @@ function realmHiddenRouteTick(p,site){
  if(d<16&&Math.abs(p.location.y-at.y)<16){const last=st.cd.get(`hidden_hint_${i}`)??-1000;if(system.currentTick-last>120){st.cd.set(`hidden_hint_${i}`,system.currentTick);recordPointHint(p,i,at);}}
  if(!p.isSneaking||d>5.5||Math.abs(p.location.y-at.y)>16)return;
  if(!claimRecordReward(p,[[ns+'chronicle_fragment',1]],'realm_hidden_routes',i))return;
- p.sendMessage(`§b✧ 隠しルート発見：${realmHiddenLore[i][0]}§r`);
+ p.sendMessage(`§b☆ 隠しルート発見：${realmHiddenLore[i][0]}§r`);
  p.sendMessage(`§7${realmHiddenLore[i][1]}`);
  try{p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:at.x,y:p.location.y+1,z:at.z});p.playSound('random.levelup',{volume:.65,pitch:1.05});}catch{}
 }
@@ -2084,7 +2090,7 @@ function realmProgressScore(p){
 function realmRankIndex(p){const score=realmProgressScore(p);let rank=0;for(let i=0;i<realmRanks.length;i++)if(score>=realmRanks[i][0])rank=i;return rank;}
 function realmRankUpdate(p){
  const next=realmRankIndex(p),old=Math.max(0,Math.floor(num(p,'realm_rank',0)));
- if(next>old){property(p,'realm_rank',next);const [_,name]=realmRanks[next];p.sendMessage(`§d✦ 冒険者ランク昇格：${name}！§r`);try{p.dimension.spawnParticle('hakkai:climate_7',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.levelup',{volume:.8,pitch:1.05+next*.04});}catch{}}
+ if(next>old){property(p,'realm_rank',next);const [_,name]=realmRanks[next];p.sendMessage(`§d★ 冒険者ランク昇格：${name}！§r`);try{p.dimension.spawnParticle('hakkai:climate_7',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.levelup',{volume:.8,pitch:1.05+next*.04});}catch{}}
  return next;
 }
 function realmShowpieceUnlocked(p,i){
@@ -2108,7 +2114,7 @@ async function realmShowcaseMenu(p,at){
  slots[key]=choice+1;property(p,'realm_showcase_slots',JSON.stringify(slots));
  realmGalleryTitle(p);
  try{realmGalleryPulse(p,{x:at.x,y:at.y,z:at.z},choice);p.playSound('random.levelup',{volume:.65,pitch:1.1+choice*.03});}catch{}
- p.sendMessage(`§d✦ この展示台に${realmShowpieces[choice][0]}を飾りました。§r`);
+ p.sendMessage(`§d★ この展示台に${realmShowpieces[choice][0]}を飾りました。§r`);
 }
 async function realmShowcaseBook(p){
  const slots=realmShowcaseSlots(p),count=Object.keys(slots).filter(k=>Number.isInteger(slots[k])&&slots[k]>=1&&slots[k]<=8).length,displayed=realmGalleryDisplayed(p);
@@ -2126,7 +2132,7 @@ function realmGalleryTitle(p){
  if(!realmGalleryComplete(p))return false;
  if(!marked(p,'realm_gallery_title',0)){
   mark(p,'realm_gallery_title',0);
-  p.sendMessage('§d✦ 特別称号「八界の展示館守」を獲得しました！§r');
+  p.sendMessage('§d★ 特別称号「八界の展示館守」を獲得しました！§r');
   p.sendMessage('§7八つの記念品がそろい、展示館に八界の光が満ちました。');
   try{for(let i=0;i<8;i++)p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x,y:p.location.y+1+(i%2)*.35,z:p.location.z});p.playSound('random.levelup',{volume:1,pitch:1.25});}catch{}
  }
@@ -2184,7 +2190,7 @@ function realmGalleryHiddenStory(p,score){
  const unlocked=realmGalleryDisplayed(p).size===8&&score>=70;
  if(unlocked&&!marked(p,'realm_gallery_secret_story',0)){
   mark(p,'realm_gallery_secret_story',0);
-  p.sendMessage('§d✦ 展示館の奥に、まだ読まれていない記録が現れました。ガイド本を確認してください。§r');
+  p.sendMessage('§d★ 展示館の奥に、まだ読まれていない記録が現れました。ガイド本を確認してください。§r');
  }
  return unlocked;
 }
@@ -2258,7 +2264,7 @@ function realmMuseumTitle(p){
  const data=realmMuseumProgress(p);let rank=0;
  for(let i=0;i<realmMuseumTitles.length;i++)if(data.score>=realmMuseumTitles[i][0])rank=i+1;
  const old=Math.max(0,Math.floor(num(p,'realm_museum_title',0)));
- if(rank>old){property(p,'realm_museum_title',rank);p.sendMessage(`§d✦ 記念館称号「${realmMuseumTitles[rank-1][1]}」を獲得！§r`);try{p.dimension.spawnParticle('hakkai:climate_7',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.levelup',{volume:.85,pitch:1.15});}catch{}}
+ if(rank>old){property(p,'realm_museum_title',rank);p.sendMessage(`§d★ 記念館称号「${realmMuseumTitles[rank-1][1]}」を獲得！§r`);try{p.dimension.spawnParticle('hakkai:climate_7',{x:p.location.x,y:p.location.y+1,z:p.location.z});p.playSound('random.levelup',{volume:.85,pitch:1.15});}catch{}}
  return {data,rank};
 }
 async function realmMuseumEncyclopedia(p){
@@ -2321,7 +2327,7 @@ async function realmArenaMenu(p){
 勝利記録：${wins}/4　｜　累計試合：${rec.matches}
 連勝中：${rec.streak}　｜　最高連勝：${rec.bestStreak}
 現在の戦術：${realmArenaStyles[style][0]}
-難易度：${realmArenaDifficulties[difficulty][0]} — ${realmArenaDifficulties[difficulty][1]}
+難易度：${realmArenaDifficulties[difficulty][0]} ― ${realmArenaDifficulties[difficulty][1]}
 
 【記念館との連動】
 総合達成度：${data.score}/100　｜　解放記念品：${data.collection}/8
@@ -2373,7 +2379,7 @@ async function realmArenaRecordMenu(p){
 async function realmArenaHallOfFame(p){
  const r=realmArenaRecord(p),wins=r.wins;
  const title=wins===4?'八界の記念館守護者':wins===3?'八界の幻影覇者':wins===2?'三界の挑戦者':wins===1?'幻影の新星':'闘技場の見習い';
- if(wins===4&&!marked(p,'realm_arena_hall_title',0)){mark(p,'realm_arena_hall_title',0);p.sendMessage('§d✦ 記念館に優勝記録が刻まれました。称号「八界の幻影覇者」を獲得！§r');try{for(let i=0;i<8;i++)p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x,y:p.location.y+1+(i%2)*.35,z:p.location.z});p.playSound('random.levelup',{volume:.8,pitch:1.25});}catch{}}
+ if(wins===4&&!marked(p,'realm_arena_hall_title',0)){mark(p,'realm_arena_hall_title',0);p.sendMessage('§d★ 記念館に優勝記録が刻まれました。称号「八界の幻影覇者」を獲得！§r');try{for(let i=0;i<8;i++)p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x,y:p.location.y+1+(i%2)*.35,z:p.location.z});p.playSound('random.levelup',{volume:.8,pitch:1.25});}catch{}}
  return simple(p,'八界の幻影闘技場・優勝記念展示',`【記念館に刻まれた戦績】
 
 現在の称号：${title}
@@ -2464,11 +2470,11 @@ ${stage===3?`記念品共鳴：展示 ${displayBonus}/8（共鳴攻撃に追加�
   if(streak>realmArenaRecord(p).bestStreak)property(p,'realm_arena_best_streak',streak);
   if(difficulty===2&&!marked(p,'realm_arena_hard_clear',stage)){
    const key=markKey('realm_arena_hard_clear',stage);
-   if(deliverTrial(p,[],[[ns+'crystal_7',1]],{[key]:num(p,key)|markBit(stage),realm_arena_hard_wins:realmArenaRecord(p).hardWins+1}))p.sendMessage('§d✦ 高難度初回勝利：時鐘の結晶×1！§r');
+   if(deliverTrial(p,[],[[ns+'crystal_7',1]],{[key]:num(p,key)|markBit(stage),realm_arena_hard_wins:realmArenaRecord(p).hardWins+1}))p.sendMessage('§d★ 高難度初回勝利：時鐘の結晶×1！§r');
    else notice(p,'§e高難度報酬を受け取れませんでした。持ち物と記録を確認して再挑戦してください');
   }
   if(first)realmRankUpdate(p);
-  p.sendMessage(`§d✦ 幻影闘技場勝利：${name}§r`);
+  p.sendMessage(`§d★ 幻影闘技場勝利：${name}§r`);
   p.sendMessage(`§a連勝記録：${streak}回　｜　最高連勝：${realmArenaRecord(p).bestStreak}回`);
   p.sendMessage(first?(stage===3&&realmGalleryComplete(p)?'§a八界の展示完成報酬：時鐘の結晶×3':'§a初回報酬を受け取りました。'):'§7この試合の勝利記録は登録済みです。');
   try{for(let i=0;i<8;i++)p.dimension.spawnParticle(`hakkai:climate_${(style+i)%8}`,{x:p.location.x,y:p.location.y+1+(i%3)*.3,z:p.location.z});p.playSound('random.levelup',{volume:.8,pitch:1.05+style*.025});}catch{}
@@ -2481,7 +2487,7 @@ ${stage===3?`記念品共鳴：展示 ${displayBonus}/8（共鳴攻撃に追加�
 async function realmMuseumGrandStory(p){
  const {data,rank}=realmMuseumTitle(p);
  if(data.score<75)return simple(p,'大記念館・最終記録',`この記録はまだ完成していません。\n\n総合達成度：${data.score}/100\n解放条件：総合達成度75%以上\n\n八界を巡り、記念品を集め、展示館にそれぞれの世界の光を灯しましょう。`);
- if(!marked(p,'realm_museum_grand_story',0)){mark(p,'realm_museum_grand_story',0);p.sendMessage('§d✦ 大記念館の最終記録が解放されました。§r');}
+ if(!marked(p,'realm_museum_grand_story',0)){mark(p,'realm_museum_grand_story',0);p.sendMessage('§d★ 大記念館の最終記録が解放されました。§r');}
  return simple(p,'八界の大記念館・最後の頁',`【風記を受け継ぐ場所】\n\n八つの世界を巡った旅人は、やがて帰る場所をつくった。そこには風の徽章があり、苔灯のランタンがあり、砂紋の羅針盤や氷鏡の結晶が並んでいる。雷炉の歯車は静かに時を刻み、月影の雫は遠い水脈を思い出させ、雲海の羽飾りは空への道を示し、時鐘の砂時計は次の旅の始まりを告げる。\n\n記念館は旅の終わりではない。訪れた誰かが展示品を見て、新しい世界へ歩き出すための入口だ。\n\nあなたが残した風記は、次の旅人の最初の一頁になる。`);
 }
 
@@ -2490,7 +2496,7 @@ function checkEightRealmMemory(p){
  const count=realmIds.filter(id=>visited(p,id)).length;
  if(count===realmIds.length&&!marked(p,'eight_realms_memory',0)){
    mark(p,'eight_realms_memory',0);
-   p.sendMessage('§d✦ 八界の記憶がひとつにつながった！§r');
+   p.sendMessage('§d★ 八界の記憶がひとつにつながった！§r');
    p.sendMessage('§7八つの世界を巡った旅の記録が完成しました。ガイド本の旅の記録から、これまでの出会いを読み返せます。');
  }
  return count;
@@ -2520,6 +2526,9 @@ async function buildSeededSite(site){
 }
 async function arrive(p,site){
  if(isNaturalSite(site)){notice(p,'§eこの場所には各界を歩いて向かってください');return false;}
+ // One gate check for every way of travelling (map, return stone, train,
+ // trails, pearls...): a realm opens only through the gate of the realm before.
+ if(site.kind!=='era'&&!unlocked(p,site)){notice(p,`§eまだ大門をくぐっていないため「${site.name}」へは渡れません`);return false;}
  const s=state(p);
  if(s.busy||!p.isValid)return false;
  if(system.currentTick<s.arrival){notice(p,'§e風が静まるまで待ってね');return;}
@@ -2546,12 +2555,28 @@ async function arrive(p,site){
  }catch(err){if(p.isValid){p.sendMessage('§e風の道を開けなかった。少し待って、もう一度お試しください。');report('移動',err);}return false;}
  finally{s.busy=false;}
 }
+// While the compass points to a gate (realm_compass.js) the world spawn is
+// moved; a player who (re)spawns there in the overworld is sent back to the
+// original spawn.
+async function compassRespawn(p){
+ try{
+  const at=realmCompass?.shifted?.(),o=realmCompass?.origin?.();
+  if(!at||!o||p.dimension.id!=='minecraft:overworld'||Math.hypot(p.location.x-at.x,p.location.z-at.z)>64)return;
+  const d=world.getDimension('minecraft:overworld');
+  await loaded(d,{x:o.x-6,y:Math.max(-60,Math.min(300,o.y)-6),z:o.z-6},{x:o.x+6,y:Math.max(-60,Math.min(300,o.y))+6,z:o.z+6},async()=>{
+   if(!p.isValid)return;
+   let pos=o.y<320?safeNear(d,o):undefined;
+   if(!pos){const top=d.getTopmostBlock({x:o.x,z:o.z});if(top)pos=safeNear(d,{...top.location,y:top.location.y+1});}
+   if(pos)p.tryTeleport(pos,{dimension:d,checkForBlocks:true});
+  });
+ }catch(err){report('初期スポーンへの復帰',err);}
+}
 async function returnNatural(p,kind){
  const s=state(p);if(s.busy||!p.isValid)return;
  if(system.currentTick<s.arrival){notice(p,'§e風が静まるまで待ってね');return;}
  const saved=kind==='bed'?p.getSpawnPoint():parsePoint(p,kind);
  if(kind==='bed'&&!saved){notice(p,'§eベッドのリスポーン地点が登録されていない');return;}
- const dest=saved??world.getDefaultSpawnLocation();
+ const dest=saved??realmCompass?.origin()??world.getDefaultSpawnLocation();
  const id=saved?('id' in saved?saved.id:saved.dimension.id):'minecraft:overworld';
  const d=world.getDimension(id);
  s.busy=true;
@@ -2653,7 +2678,7 @@ async function buildTimeTerrain(){
        const z=z0<0?-11:11;
        timeSet(d,x,89,z,'minecraft:moss_block');
        timeSet(d,x,90,z,'minecraft:azalea');
-       timeSet(d,x+1,89,z,'minecraft:flowering_azalea_leaves');
+       timeSet(d,x+1,89,z,'minecraft:azalea_leaves_flowered');
        timeSet(d,x-1,89,z,'hakkai:timeglass');
      }
    }
@@ -3002,7 +3027,7 @@ const chapters=[
  ['八界の暮らしと名所','八界の人々が残した風車・文庫・隊商の迷路・氷宮・鍛冶場・地下庭・空の観測庭・待合駅があります。名所にある記録石を使うと、その土地の約束と歴史を読み、旅の記録にも残せます。欠片付きの記録石は持ち物が満杯だと記録できないので、空きを作ってもう一度使いましょう。名所ではモブ生成が有効なら語り手が各2人まで一度だけ現れます。しゃがんで話しかけると土地の話、立って話しかけると通常の取引です。予定地は新規の空き区画に限られます。'],
  ['八界の大景観','新しい空き区画では、草原の風車の飾り・森の巨木・砂の石門や化石・氷晶塔・雷石の尖塔・地下の光る茸や天井の鍾乳状の石・空の雲の塔・時の時計飾りなどが現れます。各界の丘や地表の色も違います。飾りの風車や時計は動きません。シードと地形により出現しない場所もあり、旧地形や建物は改造しません。'],
  ['工場村と観測遺跡','風車工場村は草原の界、雷雲の観測遺跡は雷の界の新しい探索地です。手引きで選ぶと予定座標を表示します。工場村では鐘が動く間に住人が少しずつ現れます。破砕機と製材機の西側の樽に素材を入れ、東側の樽に空きを作ると、風力で加工し、成功した生産量が集落の備蓄に加わります。備蓄は住人の維持や成長に使います。生成条件が合わない場合は現れません。'],
- ['最初のサバイバル','①ガイド本から旅の地図を開き、始まりの草原へ。②木・石・食料を集め、作業台とかまどを用意。③畑・釣り・牧場・採集を使って食料を確保。④通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。⑤魔法を使うと魔力を消費するので、使いどころを考えよう。⑥ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。各界の大門をくぐると次の界が旅の地図と帰還石で解放され（始まりの草原は最初から）、後の界ほど敵は強くなります。守護獣を倒さなくても大門は通れ、後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
+ ['最初のサバイバル','(1)ガイド本から旅の地図を開き、始まりの草原へ。(2)木・石・食料を集め、作業台とかまどを用意。(3)畑・釣り・牧場・採集を使って食料を確保。(4)通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。(5)魔法を使うと魔力を消費するので、使いどころを考えよう。(6)ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。各界の大門をくぐると次の界が旅の地図と帰還石で解放され（始まりの草原は最初から）、後の界ほど敵は強くなります。守護獣を倒さなくても大門は通れ、後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
  ['戦闘とスタミナ','通常ダッシュはスタミナを使いません。風記の近接5種のアクション攻撃は消費します。泳ぎ・ロール・空中ダッシュ・空中攻撃・防御・パリィ・武器技などは消費し、泳ぎや防御をやめると回復します。バニラの空腹消費は別です。装備スキルや属性魔法を使えます。ガイド本の「八界の幻影闘技場」では、体力・魔力・相手の予告を見ながら行動を選ぶターン制ミニゲームに挑戦できます。記念館の達成度と記念品の収集が進むと、特別な第4戦が解放されます。闘技場はゲーム内の幻影戦で、実際のプレイヤーや建築物にはダメージを与えません。'],
@@ -3260,9 +3285,11 @@ async function details(p){
 function unlocked(p,site){
  if(site.kind==='era')return false;
  if(site.id===0||site.id===1||isCreative(p))return true;
- if(site.id<=8||site.kind==='frontier')return realmUnlocked(p,site.dim);
- if(visited(p,site.id))return true;
- return realmUnlocked(p,site.dim)&&total(space(p),ns+'travel_pass')>0;
+ // Every place in a realm needs that realm opened by its great gate, even if
+ // it was visited before (older versions let players skip the gates).
+ if(!realmUnlocked(p,site.dim))return false;
+ if(site.id<=8||site.kind==='frontier'||visited(p,site.id))return true;
+ return total(space(p),ns+'travel_pass')>0;
 }
 // The realms open by their great gates (realm_gates.js): realm 0 always,
 // realm d once the gate of realm d-1 has been passed.
@@ -3284,10 +3311,10 @@ async function map(p){
 async function realmList(p){
  const list=places.filter(x=>x.id>=1&&x.id<=8),rec=gateRecord(p);
  const chosen=await form(p,'八つの界','◆ 記録済み　◇ 未踏　× 未解放（一つ前の界の大門をくぐると解放）',
-   list.map(s=>[`${visited(p,s.id)?'◆':unlocked(p,s)?'◇':'×'}  ${s.name}${gatePassed(rec,s.dim)?'  §a大門通過§r':''}${marked(p,'realm_discoveries',s.id-1)?'  §d✦発見済§r':'  §7◇記憶未発見§r'}\n${s.description}`]));
+   list.map(s=>[`${visited(p,s.id)?'◆':unlocked(p,s)?'◇':'×'}  ${s.name}${gatePassed(rec,s.dim)?'  §a大門通過§r':''}${marked(p,'realm_discoveries',s.id-1)?'  §d★発見済§r':'  §7◇記憶未発見§r'}\n${s.description}`]));
  if(chosen===undefined)return;
  const site=list[chosen];
- if(!unlocked(p,site))return simple(p,'まだ風の道がない',`「${MONUMENT_REALMS[site.dim-1]??'前の界'}」の大門をくぐると、この界へ渡れるようになります。大門は界の中心から640〜1360ブロックの場所に1つ（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。旅帳の「探索の導き」をオンにするかコンパスを持つと、画面に最寄りの大門の方角が出ます。`);
+ if(!unlocked(p,site))return simple(p,'まだ風の道がない',`「${MONUMENT_REALMS[site.dim-1]??'前の界'}」の大門をくぐると、この界へ渡れるようになります。大門は界の中心から640〜1360ブロックの場所に1つ（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。`);
  await arrive(p,site);
 }
 async function quest(p){
@@ -3298,7 +3325,7 @@ async function quest(p){
   const nearby=id?(guardianMultiplayer.active(site,p.dimension)||!!p.dimension.getEntities({type:id,location:coords(site),maxDistance:32,closest:1}).length):undefined;
   hint=guardianChallengeHint({site,location:p.location,peaceful:world.getDifficulty()===Difficulty.Peaceful,remaining:Math.max(0,(state(p).cd.get('guard')??0)-system.currentTick),nearby,name:id?guardians[aspect(site)]:undefined});
  }catch{}
- const ix=await form(p,'風見台の依頼帳',`守護獣を倒した界：${guardians.filter((_,i)=>cleared&(1<<i)).length}/8\n村の信頼度：${num(p,'trust')}\n${hint}\n\n【守護獣への挑戦】①旅の地図で風見台以外の地点へ移動 ②地点の中心から25ブロック以内でガイド本→暮らしと準備→依頼帳を開き「近くの守護獣に挑む」を選ぶ。ピースフル不可。地点の中心から32ブロック以内の同じ守護獣や、足場が塞がっている時・周囲を確認できない時は挑戦できません。召喚者は次の召喚まで18秒待ちます。召喚結果が確認できない場合も周囲を確認して18秒待ってください。同じ地点で出した守護獣を追跡中は、仲間も重ねて召喚できません。追跡は再起動で消え、未読込の個体は検出できない場合があります。\nマルチでは討伐時に同じディメンションの64ブロック以内にいて、過去5分以内に守護獣へダメージを与えた人それぞれに討伐記録と守護核1個。観戦・離れた人・攻撃していない人・ログアウト中の人は対象外です。支援だけでは記録されません。参加記録は再起動で消えるので戦闘中に再起動したら再度攻撃してください。倒した後は再召喚でき、守護核も毎回獲得できます。持ち物が満杯なら自分の足元に落ち、他の人も拾えます。持ち物の書込失敗時は二重配布を避けて落とさず、持ち物と記録の確認を案内します。依頼帳の結晶報酬は各人の初討伐後に1回です。守護獣は界ごとに異なる扇・双閃・直線・十字などの波を、構えた後に自身から広げます。波は壁で遮れます。見える波を避け、防具・食料と帰還石を用意しよう。八界王は八体討伐後にガイド本→戦いと挑戦。時空の管理者は八種のパールとFUSHIのトーテムで作る時空の挑戦印を使用。別々の挑戦です。`,[
+ const ix=await form(p,'風見台の依頼帳',`守護獣を倒した界：${guardians.filter((_,i)=>cleared&(1<<i)).length}/8\n村の信頼度：${num(p,'trust')}\n${hint}\n\n【守護獣への挑戦】(1)旅の地図で風見台以外の地点へ移動 (2)地点の中心から25ブロック以内でガイド本→暮らしと準備→依頼帳を開き「近くの守護獣に挑む」を選ぶ。ピースフル不可。地点の中心から32ブロック以内の同じ守護獣や、足場が塞がっている時・周囲を確認できない時は挑戦できません。召喚者は次の召喚まで18秒待ちます。召喚結果が確認できない場合も周囲を確認して18秒待ってください。同じ地点で出した守護獣を追跡中は、仲間も重ねて召喚できません。追跡は再起動で消え、未読込の個体は検出できない場合があります。\nマルチでは討伐時に同じディメンションの64ブロック以内にいて、過去5分以内に守護獣へダメージを与えた人それぞれに討伐記録と守護核1個。観戦・離れた人・攻撃していない人・ログアウト中の人は対象外です。支援だけでは記録されません。参加記録は再起動で消えるので戦闘中に再起動したら再度攻撃してください。倒した後は再召喚でき、守護核も毎回獲得できます。持ち物が満杯なら自分の足元に落ち、他の人も拾えます。持ち物の書込失敗時は二重配布を避けて落とさず、持ち物と記録の確認を案内します。依頼帳の結晶報酬は各人の初討伐後に1回です。守護獣は界ごとに異なる扇・双閃・直線・十字などの波を、構えた後に自身から広げます。波は壁で遮れます。見える波を避け、防具・食料と帰還石を用意しよう。八界王は八体討伐後にガイド本→戦いと挑戦。時空の管理者は八種のパールとFUSHIのトーテムで作る時空の挑戦印を使用。別々の挑戦です。`,[
    ['近くの守護獣に挑む'],['初討伐の報酬を受け取る'],['村守りの報酬を受け取る'],['見回りを頼む'],['閉じる']
  ]);
  if(ix===undefined||ix===4)return;
@@ -3736,7 +3763,7 @@ async function realmAdventureEvent(p,i){
  if(rank>=5)items.push([ns+'crystal_7',1]);
  if(!deliverMarked(p,items,'realm_journey_events',i))return;
  try{realmJourneyLog(p,`${realm}の旅先イベントを達成`);}catch(err){report('冒険年鑑の保存',err);}
- p.sendMessage(`§d✦ 旅先イベント達成：${realm}§r`);
+ p.sendMessage(`§d★ 旅先イベント達成：${realm}§r`);
  p.sendMessage(`§7${solution}`);
  p.sendMessage(`§a属性の欠片×2${rank>=3?'・古文書の欠片×1':''}${rank>=5?'・時の結晶×1':''}を獲得しました。`);
  try{for(let n=0;n<3;n++)p.dimension.spawnParticle(`hakkai:climate_${i}`,{x:p.location.x+(n-1)*.55,y:p.location.y+1+n*.25,z:p.location.z});p.playSound('random.levelup',{volume:.7,pitch:1.08+i*.025});}catch{}
@@ -3756,7 +3783,7 @@ async function realmAdventureRequest(p,i){
  if(!r.check(p))return notice(p,'§e依頼条件がまだそろっていません。冒険を続けましょう。');
  if(!p.isValid||!deliverMarked(p,r.reward,'realm_journey_requests',i))return;
  try{realmJourneyLog(p,`特別依頼「${r.name}」を達成`);}catch(err){report('冒険年鑑の保存',err);}
- p.sendMessage(`§d✦ 特別依頼達成：${r.name}§r`);p.sendMessage(`§7${r.text}`);
+ p.sendMessage(`§d★ 特別依頼達成：${r.name}§r`);p.sendMessage(`§7${r.text}`);
  realmRankUpdate(p);
 }
 async function realmAdventureRequestBoard(p){
@@ -4221,7 +4248,7 @@ async function guardianLegacyForge(p){
   if((num(p,'guardian_legacy_claims',0)&255)!==255)return notice(p,'§e先に守護継承鎧を8種類すべて完成させてください');
   const costs=Array.from({length:8},(_,i)=>[ns+`gear_${204+i}`,1]);
   if(!deliverTrial(p,costs,[[ns+'gear_212',1]],{guardian_legacy_complete:1}))return;
-  notice(p,'§d✦ 八界統合装・風記の継承鎧が完成しました！');
+  notice(p,'§d★ 八界統合装・風記の継承鎧が完成しました！');
   try{p.playSound('ui.toast.challenge_complete',{volume:1,pitch:0.8});p.dimension.spawnParticle('minecraft:totem_particle',{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
   return;
  }
@@ -4233,9 +4260,9 @@ async function guardianLegacyForge(p){
  const updates={guardian_legacy_claims:current|bit};
  if((current|bit)===255&&!num(p,'guardian_legacy_all_complete'))updates.guardian_legacy_all_complete=1;
  if(!deliverTrial(p,costs,[[ns+item,1]],updates))return;
- notice(p,`§d✦ ${label}を完成させました！`);
+ notice(p,`§d★ ${label}を完成させました！`);
  try{p.playSound('random.levelup',{volume:1,pitch:1.1+pick*.025});p.dimension.spawnParticle(`hakkai:climate_${idx}`,{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
- if(updates.guardian_legacy_all_complete)try{p.sendMessage('§6✦ 八界守護継承者：8種類すべての守護継承鎧を完成させました！');}catch{}
+ if(updates.guardian_legacy_all_complete)try{p.sendMessage('§6★ 八界守護継承者：8種類すべての守護継承鎧を完成させました！');}catch{}
 }
 function applyGuardianLegacyEffects(p){
  try{
@@ -4274,7 +4301,7 @@ async function finalAwakeningTrial(p){
  const products=first?[[ns+'gear_213',1],[ns+'wind_legacy_memorial',1]]:[[ns+'gear_213',1]];
  const updates=first?{final_awakening_complete:1,final_title_unlocked:1}:{};
  if(!deliverTrial(p,costs,products,updates))return;
- notice(p,'§d✦ 八界統合装・風記の永劫鎧が完成！');
+ notice(p,'§d★ 八界統合装・風記の永劫鎧が完成！');
  if(first)p.sendMessage('§6称号獲得：八界永劫の継承者');
  try{p.playSound('ui.toast.challenge_complete',{volume:1,pitch:0.72});p.dimension.spawnParticle('minecraft:totem_particle',{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
 }
@@ -4325,7 +4352,7 @@ async function guardianCoreArchive(p){
  const bits=num(p,'guardian_core_claims',0),guards=num(p,'guards',0),rows=guardianCoreNames.map((name,i)=>[`${bits&(1<<i)?'§a◆':guards&(1<<i)?'§e◇':'§7◇'} ${name}\n${bits&(1<<i)?'収集済み':guards&(1<<i)?'過去の討伐記録あり・受取可能':'未獲得｜守護者：'+guardians[i]}`]);
  const count=guardianCoreNames.filter((_,i)=>bits&(1<<i)).length;
  const pick=await form(p,'八界の守護核・収集年鑑',`守護者の討伐時、5分以内に攻撃し同じディメンションの64ブロック以内にいる参加者は、それぞれ守護核を1個獲得できます。初回の配布に失敗し未受取なら、ここから受け取れます。書込に失敗した時は先に持ち物と記録を確認してください。討伐時は満杯なら足元に落ち他の人も拾えますが、年鑑からの受取には持ち物の空きが必要です。\n\n収集状況：${count}/8\n八つの守護核は八界統合の記念品です。`,[...rows,['閉じる']]);
- if(Number.isInteger(pick)&&pick>=0&&pick<8&&p.isValid){const bit=1<<pick;if(num(p,'guardian_core_claims',0)&bit)return simple(p,guardianCoreNames[pick],'収集済みです。');if(!(num(p,'guards',0)&bit))return simple(p,guardianCoreNames[pick],'対応する守護者を討伐すると獲得できます。');const item=ns+`guardian_core_${pick}`;if(!deliverTrial(p,[],[[item,1]],{guardian_core_claims:num(p,'guardian_core_claims',0)|bit}))return;notice(p,`§d✦ ${guardianCoreNames[pick]}を受け取りました！`);return;}
+ if(Number.isInteger(pick)&&pick>=0&&pick<8&&p.isValid){const bit=1<<pick;if(num(p,'guardian_core_claims',0)&bit)return simple(p,guardianCoreNames[pick],'収集済みです。');if(!(num(p,'guards',0)&bit))return simple(p,guardianCoreNames[pick],'対応する守護者を討伐すると獲得できます。');const item=ns+`guardian_core_${pick}`;if(!deliverTrial(p,[],[[item,1]],{guardian_core_claims:num(p,'guardian_core_claims',0)|bit}))return;notice(p,`§d★ ${guardianCoreNames[pick]}を受け取りました！`);return;}
 }
 
 // --- v4.7.0：八界覚醒鎧・極進化と固有能力 ---
@@ -4343,9 +4370,9 @@ async function realmAscensionBoard(p){
  const costs=[[ns+prev,1],[ns+`crystal_${idx}`,6],[ns+`shard_${idx}`,12],['minecraft:emerald',24],['minecraft:diamond',1]],updates={realm_ascended_claims:current|bit};
  if((current|bit)===255&&!num(p,'realm_ascension_complete'))updates.realm_ascension_complete=1;
  if(!deliverTrial(p,costs,[[ns+item,1]],updates))return;
- notice(p,`§d✦ ${label}へ極進化しました！`);
+ notice(p,`§d★ ${label}へ極進化しました！`);
  try{p.playSound('random.levelup',{volume:1,pitch:1.2});p.dimension.spawnParticle(`hakkai:gear_${188+pick}`,{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
- if(updates.realm_ascension_complete)try{p.sendMessage('§6✦ 八界統合の極継承者：八界すべての覚醒鎧を極進化させました！');}catch{}
+ if(updates.realm_ascension_complete)try{p.sendMessage('§6★ 八界統合の極継承者：八界すべての覚醒鎧を極進化させました！');}catch{}
 }
 function applyRealmAwakenedEffects(p){
  try{const chest=p.getComponent('minecraft:equippable')?.getEquipment(EquipmentSlot.Chest);if(!chest)return;const i=realmAscendedGear.findIndex(x=>chest.typeId===ns+x[2]||chest.typeId===ns+x[3]);if(i<0)return;const effect=realmAscendedGear[i][6];const amp=chest.typeId===ns+realmAscendedGear[i][2]?1:0;refreshArmorEffect(p,effect,140,amp);}catch{}
@@ -4365,7 +4392,7 @@ async function realmAwakeningBoard(p){
  if(realmRankIndex(p)<need)return notice(p,`§e冒険者ランク「${realmRanks[need][1]}」以上が必要です`);
  const costs=[[ns+`crystal_${idx}`,4],[ns+`shard_${idx}`,8],['minecraft:emerald',16],['minecraft:diamond',1]];
  if(!deliverTrial(p,costs,[[ns+item,1]],{realm_awakened_claims:current|bit}))return;
- notice(p,`§d✦ ${label}を継承しました！`);
+ notice(p,`§d★ ${label}を継承しました！`);
  try{p.playSound('random.levelup',{volume:1,pitch:1.05+pick*.04});p.dimension.spawnParticle(`hakkai:gear_${188+pick}`,{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
 }
 function applyRealmAwakenedVisual(p){
@@ -4397,7 +4424,7 @@ ${already?'覚醒は達成済みです。同じ条件と素材で再製作でき
  if((num(p,'guards',0)&255)!==255)return notice(p,'§e八界の守護者8体すべての討伐記録が必要です');
  const updates=num(p,'nightwalker_awakened',0)?{}:{nightwalker_awakened:1,nightwalker_awakened_at:system.currentTick};
  if(!deliverTrial(p,costs,[[ns+'gear_187',1]],updates))return;
- notice(p,'§d✦ 夜渡り装・終章の鎧が覚醒した！');
+ notice(p,'§d★ 夜渡り装・終章の鎧が覚醒した！');
  try{p.playSound('random.levelup',{volume:1,pitch:.72});p.dimension.spawnParticle('hakkai:gear_187',{x:p.location.x,y:p.location.y+1,z:p.location.z});}catch{}
 }
 function applyNightwalkerAwakeningVisual(p){
@@ -4495,7 +4522,7 @@ async function openCreatureGuide(p){
    const found=entries.filter(({profile})=>marked(p,'sight',wildlifeIndex.get(profile.id))).length;
    return [`§b第${realm+1}界 §r${places[realm+1].name}\n§7観察 ${found}/${entries.length}`,itemTexture(`guardian_core_${realm}`)];
   });
-  rows.push(['§d界渡りとFUSHIについて',itemTexture('pearl_7')],['§8↩ 本を閉じる']);
+  rows.push(['§d界渡りとFUSHIについて',itemTexture('pearl_7')],['§8← 本を閉じる']);
   const realm=await form(p,'§6生き物・素材・技図鑑','§7調べたい界を選択。◆ は観察済み、◇ は未観察です。\n§7敵対種はピースフルでは出現しません。通常の追加MOBは足元の種類ではなく、地形帯と出現位置の明るさで選ばれます。敵対種は明るさ0～7、おとなしい・中立種は8～15。安全な足場と空間、出現上限は必要です。界渡りとFUSHIは別の希少出現条件です。\n§b追加の生き物はプレイヤーの攻撃で倒すと経験値玉を落とす試作です。玉は参加者別ではなく、近くにいる人が拾えます。',rows);
   if(realm===undefined||realm===9)return;
   if(realm===8){
@@ -4515,7 +4542,7 @@ async function openCreatureGuide(p){
    if(result.back)break;
    page=result.page;
    const entry=entries[result.index];if(!entry)continue;
-   const detail=await form(p,`§6${entry.profile.name}`,mobSystem.fieldGuide(p,entry.index),[['§b↩ 生き物の一覧へ'],['§8本を閉じる']]);
+   const detail=await form(p,`§6${entry.profile.name}`,mobSystem.fieldGuide(p,entry.index),[['§b← 生き物の一覧へ'],['§8本を閉じる']]);
    if(detail!==0)return;
   }
  }
@@ -5255,7 +5282,7 @@ async function chooseCampaignFaction(p,allowFront=false){
 async function frontlineMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
  let f;try{f=villageFront.load();}catch(err){report('前線の記録',err);return notice(p,'§e前線の記録を読み取れません');}
- const body=f?`${WAR_FACTIONS[f.a]} ${f.winsA}勝 ↔ ${WAR_FACTIONS[f.b]} ${f.winsB}勝\n制圧：${f.owner?WAR_FACTIONS[f.owner]:'まだなし'}\n${f.enabled?'自動交戦 有効':'停止中'} ${f.at.x},${f.at.y},${f.at.z}（${f.dimension}）\n制圧は前線の戦況記録で、地形や領地保護の変更ではありません。`:'登録された前線はありません。ワールドに1地点、八界の2軍で争います。';
+ const body=f?`${WAR_FACTIONS[f.a]} ${f.winsA}勝 ⇔ ${WAR_FACTIONS[f.b]} ${f.winsB}勝\n制圧：${f.owner?WAR_FACTIONS[f.owner]:'まだなし'}\n${f.enabled?'自動交戦 有効':'停止中'} ${f.at.x},${f.at.y},${f.at.z}（${f.dimension}）\n制圧は前線の戦況記録で、地形や領地保護の変更ではありません。`:'登録された前線はありません。ワールドに1地点、八界の2軍で争います。';
  const ix=await form(p,'§c勢力同士の前線',body,[['前線を登録'],['自動交戦を停止'],['自動交戦を再開'],['前線の登録を解除'],['戻る']]);if(!near())return;
  if(ix===0){
   if(f)return notice(p,'§eすでに前線が登録されています');
@@ -5318,7 +5345,9 @@ async function nineWorldWarMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
  let atlas;try{atlas=nineWorldWar.load();}catch(err){report('九世界の戦況',err);return notice(p,'§e九世界の記録を読み取れません');}
  const intro=atlas?`${atlas.enabled?'§c戦争稼働':'§a停止中'}　${atlas.phase==='battle'?'実戦中':atlas.enabled?'台帳進行中':'台帳停止中'}\n9世界、11勢力。中心戦域の外は読み込み地点付近の探索区画が広がり、再訪時に無人戦をまとめて反映します。敗退軍も再起。探索状況の記録には限界があります。\n同盟工業：段階${industryTier(atlas.industry?.alliance??0)}（${atlas.industry?.alliance??0}）／侵略者工業：段階${industryTier(atlas.industry?.raiders??0)}（${atlas.industry?.raiders??0}）\n段階1〜4は工業値8／25／50／80で解放。`:'未作成。時空の管理者の個人討伐記録がある人だけが開始できます。八界8軍、アンデッド、侵略者、村人・プレイヤー同盟の11勢力が9世界で戦います。';
- const ix=await form(p,'§4九世界の総力戦',intro,[['九世界戦争を作成'],['世界地図と戦況'],['戦争を停止'],['戦争を再開'],['戦況を消去'],['旧戦域を拡張'],['戻る']]);if(!near())return;
+ if(!atlas)return nineWorldWarStart(p,t,near);
+ const ix=await form(p,'§4九世界の総力戦',intro,[['九世界戦争を作成'],['世界地図と戦況'],['戦争を停止'],['戦争を再開'],['戦況を消去'],['旧戦域を拡張'],['戻る'],['始め方と遊び方']]);if(!near())return;
+ if(ix===7)return worldWarHowto(p,t);
  if(ix===0){if(atlas)return notice(p,'§e九世界戦争はすでに作成済みです');if(!bossCleared(p))return notice(p,'§e時空の管理者の個人討伐記録が必要です');
   const ok=await form(p,'§4九世界の高難度戦争を開始？','§c各世界の中心441区画と、読み込み地点付近から広がる探索戦域に全11軍をランダム配置。本拠も奪取可能、全領土を失った軍は再起。中心では無人でも台帳が進み、探索戦域では再訪時に経過分を制限付きで反映します（実敵や建物被害は発生しません）。読み込まれた場所を漏れなく記録できる保証はありません。工業発展で両軍が銃を使います。条件が整うと60秒予告後に最大6体の実戦。村人・ゴーレムも戦い、倒されます。周囲のプレイヤーや村人にも被害があります。討伐記録のない人が近いと実戦は中断しますが、巻き込みを完全には防げません。地形変更・保護なし。全員の了承とバックアップが必要です。',[['§4了承して作成'],['戻る']]);
   if(ok===0&&near()&&bossCleared(p)){try{notice(p,nineWorldWar.create(p,t)?'§c九世界の戦争が始まりました':'§e作成できません。討伐記録・鐘・他の戦闘を確認');}catch(err){report('九世界戦争の作成',err);}}return;
@@ -5337,6 +5366,34 @@ async function nineWorldWarMenu(p,t){
  if(ix===2||ix===3){if(ix===3&&!bossCleared(p))return notice(p,'§e再開には時空の管理者の個人討伐記録が必要です');try{notice(p,nineWorldWar.enable(ix===3,atlas.id,p)?(ix===2?'§a戦争を停止しました。実戦中なら中断します':'§c戦争を再開しました'):'§e戦闘中か、記録・討伐条件が変わりました');}catch(err){report('九世界戦争の設定',err);}return;}
  if(ix===4){const ok=await form(p,'九世界の戦況を消去？','9世界すべての領土と戦況を消します。停止後、実戦の中断処理が終わってから消去してください。地形には触れません。',[['消去する'],['戻る']]);if(ok!==0||!near())return;try{notice(p,nineWorldWar.clear(atlas.id)?'§a消去を開始しました。探索戦域の削除は段階的に進みます':'§e停止・実戦終了・記録変更を確認');}catch(err){report('九世界戦況の消去',err);}return;}
  if(ix===5){if(atlas.enabled||atlas.phase!=='ready'||!bossCleared(p))return notice(p,'§e停止・実戦中断後、管理者討伐済みの人が操作してください');const ok=await form(p,'§4旧戦域を拡張？','各世界を480×480から2016×2016に拡張します。旧25区画と本拠・履歴を保ち、外側の領土を新規配置します。新領域も戦況が進み、有人地点で予告後に実戦が起こり得ます。地形の保護はありません。全員の了承とバックアップが必要です。世界端に近い記録や不正な履歴は拡張できません。',[['§4了承して拡張'],['戻る']]);if(ok!==0||!near()||!bossCleared(p))return;try{notice(p,nineWorldWar.expand(atlas.id,p)?'§a戦域を拡張しました。再開するまで停止中です':'§e拡張できません。停止状態・記録と位置を確認してください');}catch(err){report('九世界の拡張',err);}}
+}
+// 九世界戦争の始め方（未作成のとき）。足りない条件をそのまま表示し、1回の確認で始める。
+async function nineWorldWarStart(p,t,near){
+ let issues=[],blockers=[];try{issues=nineWorldWar.startIssues(p,t);blockers=nineWorldWar.battleBlockers();}catch(err){report('九世界戦争の条件',err);}
+ const check=issues.length?`§c始めるには次が必要です：§r\n${issues.map(x=>`§c× §r${x}`).join('\n')}`:'§a◆ 今すぐ始められます。§r';
+ const body=`八界の8軍・アンデッド軍・侵略者軍・村人とプレイヤーの同盟、11の軍が9つの世界で領土を取り合う戦争です。この鐘の村が同盟の本拠になります。\n\n${check}${blockers.length?`\n§e${blockers.join('\n')}§r`:''}\n\n始め方：時空の管理者を倒した人が、鐘の近くで「九世界戦争を始める」を選ぶだけです。`;
+ const ix=await form(p,'§4九世界戦争',body,[[issues.length?'§7九世界戦争を始める（条件が足りません）':'§4九世界戦争を始める'],['始め方と遊び方'],['戻る']]);
+ if(!near())return;
+ if(ix===1)return worldWarHowto(p,t);
+ if(ix!==0)return;
+ try{issues=nineWorldWar.startIssues(p,t);}catch{}
+ if(issues.length)return simple(p,'§e九世界戦争を始められません',`${issues.map(x=>`× ${x}`).join('\n')}\n\n「始め方と遊び方」で手順を確認できます。`);
+ const ok=await form(p,'§4九世界戦争を始める？','§c高難度の戦争です。§r\n・9つの世界に11の軍がランダムに置かれ、時間とともに領土を取り合います（無人の所は台帳の計算だけ）。\n・敵の区画の隣に討伐済みの人がいると、60秒の予告のあと実戦（最大6体）。周りのプレイヤーや村人も攻撃を受けることがあります。\n・土地の保護はありません。いつでも停止・消去できます。\nマルチプレイでは全員の了承をとり、バックアップしてから始めてください。',[['§4始める'],['やめる']]);
+ if(ok!==0||!near())return;
+ if(!bossCleared(p)){notice(p,'§e時空の管理者を倒した人だけが九世界戦争を始められます');return;}
+ try{
+  const done=nineWorldWar.create(p,t);
+  if(done)return notice(p,'§c九世界戦争が始まりました。戦況は「世界地図と戦況」か九世界戦況表で見られます',160);
+  const why=nineWorldWar.startIssues(p,t);notice(p,`§e始められませんでした：${why[0]??'もう一度試してください'}`,160);
+ }catch(err){report('九世界戦争の作成',err);notice(p,'§e始められませんでした。もう一度試してください');}
+}
+async function worldWarHowto(p,t){
+ for(;;){
+  const ix=await form(p,'九世界戦争の始め方と遊び方','知りたい項目を選んでください。',[...WORLD_WAR_HOWTO.map(([title])=>[title]),['戻る']]);
+  if(!Number.isInteger(ix)||ix<0||ix>=WORLD_WAR_HOWTO.length)return;
+  await simple(p,WORLD_WAR_HOWTO[ix][0],WORLD_WAR_HOWTO[ix][1]);
+  if(!p.isValid)return;
+ }
 }
 async function warStrategyMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
@@ -5529,7 +5586,7 @@ async function townWarMenu(p,t){
  if(!near()||!Number.isInteger(tacticChoice)||tacticChoice<0||tacticChoice>=tacticIds.length)return;
  const options={faction,tier:tierChoice+1,tactic:tacticIds[tacticChoice]},confirmedRecord=world.getDynamicProperty(ns+t.key),maxBreak=12+tierChoice*4;
  let planned;try{planned=warPlan(faction,options.tier,{tactic:options.tactic});}catch{return;}
- const confirm=await form(p,'§4本当に戦争を始めますか？',`§c${WAR_FACTIONS[faction]}（難度${options.tier}・作戦「${WAR_TACTICS[options.tactic].name}」）が${options.tactic==='ambush'?15:30}秒後に${planned.forces.length}陣・計${planned.forces.flat().length}体で襲来し、${Math.round(planned.deadline/1200)}分以内に撃退できなければ敗北です。${planned.general?'最終陣には敵将が控え、武器を振るう武人や攻城兵も加わります。':''}村人は実際に死亡・変化します。mobGriefing有効なら敵は木材・石材・柵・壁を最大${maxBreak}ブロック直接破壊します（防衛準備で減少）。プレイヤーの建築も壊れます。チェストや機械は直接対象外ですが、周辺被害は防げません。修復は限定的で、失った村人や品は戻りません。バックアップと全員の了承が必要です。`,[['§4了承して開始'],['§8戻る']]);
+ const confirm=await form(p,'§4本当に戦争を始めますか？',`§c${WAR_FACTIONS[faction]}（難度${options.tier}・作戦「${WAR_TACTICS[options.tactic].name}」）が${options.tactic==='ambush'?15:30}秒後に${planned.forces.length}陣・計${planned.forces.flat().length}体で襲来し、${Math.round(planned.deadline/1200)}分のあいだ村人を守ります（時間切れでも村人が残っていれば勝利。鐘から128ブロック以内の村人が敵に倒されて全員いなくなると敗北）。${planned.general?'最終陣には敵将が控え、武器を振るう武人や攻城兵も加わります。':''}村人は実際に死亡・変化します。mobGriefing有効なら敵は木材・石材・柵・壁を最大${maxBreak}ブロック直接破壊します（防衛準備で減少）。プレイヤーの建築も壊れます。チェストや機械は直接対象外ですが、周辺被害は防げません。修復は限定的で、失った村人や品は戻りません。バックアップと全員の了承が必要です。`,[['§4了承して開始'],['§8戻る']]);
  if(confirm===0&&near()){if(world.getDynamicProperty(ns+t.key)!==confirmedRecord)return notice(p,'§e村の状況が変わりました。台帳を開き直してください');villageWar.start(t,p,options);}
 }
 async function kingdomNameInput(p,title='国名を入力',label='国名（1〜16文字）',example='例：風見の国'){
@@ -5551,7 +5608,7 @@ async function townMenu(p,ref){
 守り ${score}/12　備蓄 ${info.goods}/200
 ${info.work+2400>world.getAbsoluteTime()?'工場出荷あり':'工場出荷が途絶えている'}　${festival?`${era()}の祭り開催中`:'祭りは守り4・備蓄6以上の季節2日目'}
 壁4個ごとに加点。鐘より3〜5ブロック高い標、足止め罠、加工機と出荷も加点されます。村人は日ごとに備蓄を消費します。`,[
-   ['季節の収穫市'],['備蓄から品物を交換する'],['祭りの記念章を受け取る'],['見回りを頼む'],['日替わりの納品依頼'],['集落の発展計画'],...(t.factoryVillage?[['風車村の暮らしと約束']]:[]),...(lifeDimension(t.d.id)?[[hasFeature('realms')?'八界の村の暮らし':'村の暮らしと掲示板']]:[]),...(hasFeature('war')?[['§c村の戦争と復興'],['§6国の台帳']]:[])
+   ['季節の収穫市'],['備蓄から品物を交換する'],['祭りの記念章を受け取る'],['見回りを頼む'],['日替わりの納品依頼'],['集落の発展計画'],...(t.factoryVillage?[['風車村の暮らしと約束']]:[]),...(lifeDimension(t.d.id)?[[hasFeature('realms')?'八界の村の暮らし':'村の暮らしと掲示板']]:[]),...(hasFeature('war')?[['§c村の戦争と復興'],['§6国の台帳'],['§4九世界戦争（始め方・戦況）']]:[])
  ]);
  if(ix===undefined||!near())return;
  if(ix===0)return harvestMarket(p);
@@ -5559,6 +5616,7 @@ ${info.work+2400>world.getAbsoluteTime()?'工場出荷あり':'工場出荷が�
  if(ix===4)return townOrder(p,t);
  if(ix===5)return townDevelopment(p,t);
  if(ix===6+(t.factoryVillage?1:0)+(lifeDimension(t.d.id)?1:0))return townWarMenu(p,t);
+ if(ix===8+(t.factoryVillage?1:0)+(lifeDimension(t.d.id)?1:0)&&hasFeature('war'))return nineWorldWarMenu(p,t);
  if(ix===7+(t.factoryVillage?1:0)+(lifeDimension(t.d.id)?1:0))return kingdomMenu(p,t,{world,form,nameInput:kingdomNameInput,near,townRecord,townScore,war:nineWorldWar,openDevelopment:townDevelopment,openRebuild:rebuildMenu,openWar:nineWorldWarMenu,openLife:villageLifeMenu,openPandemic:(p,t)=>villagePandemic.open(p,t),openMuseum:(p,t)=>kingdomMuseum.openAtBell(p,t),openMerchant:(p,t)=>merchantVisit.openAtBell(p,t),openManage:kingdomManageOpen,isMember:kingdomIsMember,trade:townTrade,notice,report});
  if(ix===(t.factoryVillage?7:6)&&lifeDimension(t.d.id))return villageLifeMenu(p,t);
  if(ix===6&&t.factoryVillage)return simple(p,'風車村の暮らしと約束','風は皆で分けるもの。粉砕係と製材係は朝から工房へ向かい、畑守は作物へ、灯守は鐘の周りへ向かいます。\n\n朝〜昼の作業時間に、担当の大人が対応する機械から6ブロック以内にいて、実際の加工が成功すると、通常の生産分に加えて備蓄が1増えます。機械の材料は村人が運ぶわけではありません。備蓄は日々の暮らしや発展・祭りを支えます。');
@@ -5587,6 +5645,9 @@ const waterSkiff=gate('town',()=>setupWaterSkiff({system,state,notice,report}));
 const nineWorldWar=gate('war',()=>setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report}));
 const warSentry=gate('war',()=>setupWarSentry({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report}));
 const warFirearms=gate('war',()=>setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report}));
+// v7.2.3: 村の戦争・領土戦で、侵略者・各軍の兵・村人・軍船の乗組員が実際に銃を撃つ（九世界戦争は元から銃兵あり）。
+const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotFx,battles:()=>[villageWar?.battleInfo?.(),villageTerritory?.battleInfo?.()].filter(Boolean)}));
+if(hasFeature('war'))system.runInterval(()=>{try{warGunners.tick(system.currentTick);}catch(err){report('兵の射撃',err);}},GUNNER_INTERVAL);
 const villageCampaign=gate('war',()=>setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report}));
 const villagePandemic=gate('war',()=>setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const kingdomDepths=gate('war',()=>setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
@@ -5805,7 +5866,7 @@ safeSub('world','before','playerInteractWithBlock',e=>{
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&realmRelicsCache?.isPoint(b.dimension.id,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>realmRelicsCache.interact(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&surfaceFrontierCache?.isAnchor(b.dimension.id,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>surfaceFrontierCache.interact(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&e.itemStack?.typeId===ns+'relic_key'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};if(p.dimension.id===ns+'realm_5'&&(b.y===-36||b.y>=0)&&b.x%64===0&&b.z%64===0)menu(p,p=>darkDungeon.openAt(p,at));else menu(p,p=>kingdomDepths.open(p,at));return;}
- if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lectern'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.isDesk(p,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>kingdomMuseum.visit(p,at));return;}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lectern'&&typeof kingdomMuseum!=='undefined'&&kingdomMuseum.isDesk(p,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>kingdomMuseum.visit(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&state(p).warSelection){state(p).museumSelection=undefined;e.cancel=true;const at={x:b.x,y:b.y,z:b.z},id=b.dimension.id;system.run(()=>warSelectionHit(p,at,id));return;}
  if(e.isFirstEvent&&p.isSneaking&&state(p).museumSelection){if(state(p).warSelection||state(p).villageBarrelPick)state(p).museumSelection=undefined;else{e.cancel=true;const at={x:b.x,y:b.y,z:b.z},id=b.dimension.id;system.run(()=>kingdomMuseum.select(p,at,id));return;}}
  if(e.isFirstEvent&&p.isSneaking&&typeof villageOutpost!=='undefined'&&villageOutpost.nearAnchor(p,b.location)){e.cancel=true;menu(p,p=>outpostMenu(p));return;}
@@ -6395,7 +6456,7 @@ function kingdomManageOpen(p,t,charter){
 // ---------- Overworld three-layer exploration (surface_frontier.js) ----------
 let surfaceFrontierCache,surfaceFrontierStarted=false;
 let skySafety;
-let realmGates,realmRelicsCache,landmarkFinds,realmGuide;
+let realmGates,realmRelicsCache,landmarkFinds,realmCompass,undergroundSpawns;
 function frontierBlocked(d,c,r){
  for(const t of townCache.values())if(t.d.id===d.id&&Math.hypot(t.l.x-c.x,t.l.z-c.z)<r)return true;
  try{const s=kingdomStateNow();if(s&&s.members.some(m=>m.dim===d.id&&Math.hypot(m.x-c.x,m.z-c.z)<r))return true;}catch{}
@@ -6413,16 +6474,13 @@ function relicReward(site,name){
 // Gate records: where each realm's gate stands and who has passed it.
 async function realmGatesJournal(p){
  const rec=gateRecord(p),m=/^hakkai:realm_([0-7])$/.exec(p.dimension.id),r=m?Number(m[1]):-1;
- const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}${rec.f&(1<<i)&&g?`（中心近くの大門 X ${g.x} / Z ${g.z}）`:''}`;}).join('\n');
- let here='';
- if(r>=0&&seededWorlds){const l=p.location,g=seededWorlds.monuments.nearestGate(r,l.x,l.z,9),c=seededWorlds.monuments.gate(r);if(g)here=`\n\n【最寄りの大門】${g.name}：${gateDirection(l,g)} 約${Math.round(Math.hypot(g.x-l.x,g.z-l.z))}ブロック（X ${g.x} / Z ${g.z}）\n【中心近くの大門】${gateDirection(l,c)} 約${Math.round(Math.hypot(c.x-l.x,c.z-l.z))}ブロック（道の幹線が続きます）`;}
- return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見え、「探索の導き」をオンにするかコンパスを持つと、画面に最寄りの大門の方角が出ます。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}${here}`);
+ const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}`;}).join('\n');
+ return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見えます。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}`);
 }
 async function realmMonumentsMenu(p){
- const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と位置'],['八界の大遺構｜封印・番人・記念報酬'],['探索の導き｜大門・大遺構の方角を画面に表示'],['閉じる']]);
+ const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と通過記録'],['八界の大遺構｜封印・番人・記念報酬'],['閉じる']]);
  if(ix===0)return realmGatesJournal(p);
  if(ix===1)return realmRelicsCache?realmRelicsCache.journal(p):simple(p,'八界の大遺構','準備中です。少し待ってから開いてください。');
- if(ix===2)return realmGuide?realmGuide.menu(p):simple(p,'探索の導き','準備中です。少し待ってから開いてください。');
 }
 function surfaceFrontierSystem(){
  if(surfaceFrontierStarted)return;surfaceFrontierStarted=true;skySafety=createSkySafety({notice,report});
@@ -6758,6 +6816,7 @@ function wildlifeTick(p,b,site){
 
 }
 safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})=>{
+ try{if(e?.typeId==='minecraft:player')hostilePressure.afterPlayerHurt(e,damage);}catch{}
  try{guardianMultiplayer.record(e,source,damage,system.currentTick);bossMultiplayer.record(e,source,damage,system.currentTick);}catch(err){report('ボスの参加記録',err);}
  try{if(typeof villageWar!=='undefined')villageWar.onHurt?.({hurtEntity:e,damageSource:source});}catch(err){report('疫禍の攻撃判定',err);}
  try{if(typeof warDuelists!=='undefined'&&e?.typeId==='hakkai:war_duelist')warDuelists?.onHurt({hurtEntity:e,damageSource:source,damage});}catch(err){report('武人の被弾',err);}
@@ -6836,8 +6895,8 @@ try{world.afterEvents.playerDimensionChange?.subscribe(({player})=>{handTiming?.
 safeSub('world','after','entityDie',({deadEntity})=>{if(deadEntity?.typeId==='minecraft:player'){realmGates?.clear(deadEntity.id);if(typeof warFirearms!=='undefined')warFirearms.clear(deadEntity);handTiming?.clear(deadEntity.id);customShield.clear(deadEntity.id);wardenBoss?.clearMusic(deadEntity.id);combatResonance?.clear(deadEntity.id);combatGuard?.clear(deadEntity.id);combatRoll?.clear(deadEntity.id);combatParry?.clear(deadEntity.id);airDash?.clear(deadEntity.id);airStrike?.clear(deadEntity.id);combatUltimate?.clear(deadEntity.id);combatCharge?.clear(deadEntity.id);weaponTrace?.clear(deadEntity.id);bowTrail?.clear(deadEntity.id);actionCombat?.clear(deadEntity.id);}});
 safeSub('world','before','playerInteractWithEntity',e=>{
  const p=e.player;
- if(typeof VISIT_TYPE!=='undefined'&&e.target.typeId===VISIT_TYPE){e.cancel=true;if(p.isSneaking&&e.itemStack?.typeId===ns+'relic_key'&&typeof merchantVisit!=='undefined'&&merchantVisit.canInteract(p,e.target)){const target=e.target;menu(p,p=>merchantVisit.trade(p,target));}return;}
- if(p.isSneaking&&typeof kingdomMuseum!=='undefined'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.canInteract(p,e.target)){e.cancel=true;const target=e.target;menu(p,p=>kingdomMuseum.exhibit(p,target));return;}
+ if(typeof VISIT_TYPE!=='undefined'&&e.target.typeId===VISIT_TYPE){e.cancel=true;if(typeof merchantVisit!=='undefined'&&merchantVisit.canInteract(p,e.target)){const target=e.target;menu(p,p=>merchantVisit.trade(p,target));}return;}
+ if(p.isSneaking&&typeof kingdomMuseum!=='undefined'&&(!e.itemStack||e.itemStack.typeId===ns+'relic_key')&&kingdomMuseum.canInteract(p,e.target)){e.cancel=true;const target=e.target;menu(p,p=>kingdomMuseum.exhibit(p,target));return;}
  if(p.isSneaking&&typeof kingdomMuseum!=='undefined'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.canCapture(p,e.target)){e.cancel=true;const target=e.target;menu(p,p=>kingdomMuseum.capture(p,target));return;}
  if(p.isSneaking&&['minecraft:villager','minecraft:villager_v2'].includes(e.target.typeId)&&typeof e.target.nameTag==='string'&&e.target.nameTag.startsWith('§d風記の案内人§r｜')){
    e.cancel=true;
@@ -6923,7 +6982,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
    const seasonalVillageLine=villageLine?`${villageLine} ${era()}の暮らしも皆で支えよう。`:undefined;
    const line=seasonalVillageLine??({'若き駅長ハル':'「いつか風車の力で、町中の工房を回してみせるよ。」','工房見習いミナ':'「選別が終わるまで、いつも手が粉だらけ。機械があれば早く帰れるのに。」','駅村の子':'「線路のむこうって、どんな町なの？」'})[name]??(elder?`「${era()}のような日は、はじめてこの村に灯りがともった日のことを思い出すよ。」`:undefined);
    const ix=await form(p,name||'村人との会話',`${line?line+'\n\n':''}村の信頼度：${trust}\n村人の近くで敵を倒すと信頼度が上がります。立ったまま会話すると通常の交易を使えます。`,[
-     [trust>=3?'金のインゴット1個 ↔ 風の欠片2個':'信頼度3で風記の交易を解放'],['剣への属性刻印'],['見回りを頼む'],['村の集落台帳'],['閉じる']
+     [trust>=3?'金のインゴット1個 ⇔ 風の欠片2個':'信頼度3で風記の交易を解放'],['剣への属性刻印'],['見回りを頼む'],['村の集落台帳'],['閉じる']
    ]);
    if(ix===0&&trust>=3&&p.isValid&&villagerNear(p,7)&&exchange(p,'minecraft:gold_ingot',1,ns+'shard_0',2))notice(p,'§a風の欠片を受け取った');
    if(ix===1)return runeForge(p);
@@ -6933,6 +6992,13 @@ safeSub('world','before','playerInteractWithEntity',e=>{
 });
 // Scale tracked rush damage before guard, shield wear and FUSHI's lethal-hit
 // reservation. This callback remains inert until the arena is initialized.
+// 盾・しゃがみガードで受けた一撃はスタミナを削る（v7.2.3）。
+function shieldHasStamina(p){try{return isCreative(p)||!(state(p).s<1);}catch{return true;}}
+function guardStaminaHit(p,damage){try{if(isCreative(p))return;const s=state(p);s.s=Math.max(0,s.s-(4+Math.min(20,(Number(damage)||0)*.6)));}catch{}}
+// 雑魚敵の火力（防具貫通）と終盤の界ほど強い敵（hostile_pressure.js）。
+const hostilePressure=createHostilePressure({now:()=>system.currentTick,
+ isHostile:e=>{try{if(creatureVisualProfiles.get(e.typeId)?.temper==='hostile'||VANILLA_HOSTILES.has(e.typeId)||e.typeId==='hakkai:war_duelist')return true;return e.getComponent('minecraft:type_family')?.hasTypeFamily('monster')===true;}catch{return false;}},
+ exempt:e=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(e.id));}catch{return false;}}});
 let rushHurtAvailable=false;
 try{const signal=world.beforeEvents.entityHurt;if(signal){signal.subscribe(e=>rushArena?.onHurt(e));rushHurtAvailable=true;}}catch(err){report('エンドレス被害イベント',err);}
 safeSub('world','before','entityHurt',e=>{
@@ -6953,7 +7019,7 @@ safeSub('world','before','entityHurt',e=>{
  let poiseBroken=false;try{poiseBroken=playerVictim&&typeof playerPoise!=='undefined'&&playerPoise?.broken(victim,system.currentTick)===true;}catch{}
  const hintHas=id=>typeof hasTrait==='function'&&hasTrait(hurtHint,id);
  const guardless=hintHas('unblockable')||poiseBroken;
- try{if(!guardless&&customShield.blocks(victim,e.damageSource,system.currentTick)&&shieldWear.reserve(victim,customShield.equipped(victim),e.damage)){e.cancel=true;deferShieldArrow({system,player:victim,source:e.damageSource});const broken=customShield.recordBlock(victim,e.damageSource,system.currentTick);try{system.run(()=>{if(victim.isValid){try{victim.playSound(broken?'item.shield.break':'item.shield.block',{volume:.5});}catch{}if(broken)notice(victim,'§e盾の構えが崩れた（約5秒）',60);}});}catch{}return;}}catch{}
+ try{if(!guardless&&(typeof shieldHasStamina!=='function'||shieldHasStamina(victim))&&customShield.blocks(victim,e.damageSource,system.currentTick)&&shieldWear.reserve(victim,customShield.equipped(victim),e.damage)){e.cancel=true;try{guardStaminaHit(victim,e.damage);}catch{}deferShieldArrow({system,player:victim,source:e.damageSource});const broken=customShield.recordBlock(victim,e.damageSource,system.currentTick);try{system.run(()=>{if(victim.isValid){try{victim.playSound(broken?'item.shield.break':'item.shield.block',{volume:.5});}catch{}if(broken)notice(victim,'§e盾の構えが崩れた（約5秒）',60);}});}catch{}return;}}catch{}
  try{if(e.damageSource?.cause===EntityDamageCause.entityAttack&&combatParry?.isStaggered(e.damageSource.damagingEntity,system.currentTick)){e.cancel=true;return;}}catch{}
  try{if(!guardless&&victim?.typeId==='minecraft:player'&&combatParry?.tryHit(victim,gear.get(selected(victim)?.typeId),sessions.get(victim.id),e.damageSource,system.currentTick)){e.cancel=true;return;}}catch{}
  if(victim?.typeId==='minecraft:player'&&!isCreative(victim)&&[EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(e.damageSource.cause)){
@@ -6963,11 +7029,13 @@ safeSub('world','before','entityHurt',e=>{
    const g=gear.get(selected(victim)?.typeId);
    const rawDamage=e.damage;let guarded=false;
    if(!guardless){try{e.damage=combatGuard?.scale(victim,g,e.damageSource,system.currentTick,e.damage)??e.damage;}catch{}try{guarded=e.damage<rawDamage-1e-6;}catch{}}
+   try{if(guarded)guardStaminaHit(victim,rawDamage);}catch{}
    // 体幹（自分）：体勢崩れ中は被ダメージ増、強靭の技の最中は減。削れる量はガード前のダメージから。
    if(poiseBroken)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.brokenDamage:1.25;
    let armored=false;try{armored=typeof actionCombat!=='undefined'&&actionCombat?.armored?.(victim,system.currentTick)===true;}catch{}
    if(armored)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.armoredDamage:.8;
    try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
+   try{hostilePressure.beforePlayerHurt(e);}catch{}
  }
  const p=e.damageSource.damagingEntity;
  if(p?.typeId==='minecraft:player'&&e.damageSource.cause===EntityDamageCause.entityAttack&&!isCreative(p)){
@@ -6977,6 +7045,7 @@ safeSub('world','before','entityHurt',e=>{
    e.damage+=Math.min(2,Math.floor(num(p,`affinity_${id.slice(10)}`)/35));
   }
  }
+ try{if(e.hurtEntity?.typeId!=='minecraft:player')hostilePressure.beforeMobHurt(e);}catch{}
  try{fushiTotem?.before(e);}catch{}
 });
 const _melee=/_(sword|axe)$/;
@@ -7085,6 +7154,7 @@ safeSub('world','after','entityHitEntity',({damagingEntity:p,hitEntity})=>{
 safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
  system.runTimeout(()=>{
    if(!p.isValid)return;
+   compassRespawn(p);
    const s=state(p);
    if(!initialSpawn){combatResonance?.clear(p.id);s.s=100;s.m=100;persist(p,s);}
    if(!num(p,'onboard')||!initialSpawn){
@@ -7095,8 +7165,9 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);realmGuide?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
-const bar=n=>'■'.repeat(Math.floor(n/20))+'□'.repeat(5-Math.floor(n/20));
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);realmCompass?.clear(playerId);hostilePressure.clear(playerId);undergroundSpawns?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+// ASCII only: the Switch/Japanese font draws ■□ as empty boxes.
+const bar=n=>{const k=Math.max(0,Math.min(10,Math.round(n/10)));return '|'.repeat(k)+'§8'+'|'.repeat(10-k);};
 // Keep HUD control codes out of the extra player-facing text. Consecutive
 // reset+color pairs are redundant; a full base marker ends in reset. Replacing
 // these invisible sequences preserves modeled formatting and prevents the UI
@@ -7123,23 +7194,24 @@ function normalizeHudRouting(text){
 }
 function hudLine(p,s,t){
  const pale=num(p,'hud_color'),st=Math.floor(s.s),mana=Math.floor(s.m),show=t<s.until,mode=num(p,'hud_pos');
- const held=gear.get(selected(p)?.typeId),boss=mobSystem?.bossHudLine(p,t),marks=combatResonance?.level(p,held,t)??0,guard=combatGuard?.status(p,held,t);
+ const held=gear.get(selected(p)?.typeId),boss=mobSystem?.bossHudLine(p,t),marks=combatResonance?.level(p,held,t)??0;
  const remaining=held?Math.max(0,(s.cd.get(held.id)??0)-t):0;
  const actionHint=typeof actionCombat!=='undefined'?actionCombat?.prompt?.(p,t):'';
- const follow=held&&typeof actionCombat!=='undefined'&&actionCombat?.followup?.(p,held,t);
  const canTrace=isTraceWeapon(held),charged=!!p.isSneaking,skillCost=canTrace?held.cost+(charged?3:0):0,skillEffort=charged?(['剣','斧','槍'].includes(held?.kind)?8:7):5;
- const ultWait=typeof combatUltimate!=='undefined'?(combatUltimate?.cooldown?.(p,t)??0):0;
- const hint=canTrace?(charged?(held.kind==='弓'?'§b溜め撃ち：引いて離す':'§b溜め技：使う'):p.isOnGround?'§b通常技：使う｜必殺：跳んで使う':'§6必殺：使う（スタミナ20・魔力10）'):undefined;
- const skillInfo=canTrace&&(p.isOnGround||charged)?(remaining?`§7武器技 再使用 ${Math.ceil(remaining/20)}秒`:`§7技の費用 スタミナ${skillEffort}・魔力${skillCost}${!(typeof isCreative==='function'&&isCreative(p))&&(!Number.isFinite(s.s)||!Number.isFinite(s.m)||s.s<skillEffort||s.m<skillCost)?' §c不足':''}`):canTrace&&ultWait?`§7必殺 再使用 ${Math.ceil(ultWait/20)}秒`:undefined;
- const followHint=follow?(p.isOnGround||charged?'§d連撃追撃：武器技の威力+25%':'§d連撃追撃：着地か、しゃがみ技'):undefined;
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
  const hidden=Boolean(num(p,'hide_hud'));
- const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
- const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',typeof playerPoise!=='undefined'?playerPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
+ // Keep the HUD short (v7.2.3): no route/direction line, no tutorial hints,
+ // no cooldown lists. Only what needs attention now.
+ // 武器技は「待ち時間」と「力が足りない」時だけ短く出す（使い方はガイド本）。
+ const short=canTrace&&(p.isOnGround||charged);
+ const shortSkill=!short?undefined:remaining?`§7武器技 ${Math.ceil(remaining/20)}秒`:!(typeof isCreative==='function'&&isCreative(p))&&(!Number.isFinite(s.s)||!Number.isFinite(s.m)||s.s<skillEffort||s.m<skillCost)?'§c武器技 スタミナか魔力が不足':undefined;
+ // 巡礼ルート案内は本人が開始した時だけ出る（大門の方角表示は廃止）。
+ const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||''):'';
+ const extraRaw=[rushHud,boss,routeHud,typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',typeof playerPoise!=='undefined'?playerPoise?.hud?.(p,t):'',typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,shortSkill,marks===3?'§b風紋 解放可能':undefined,show?s.action:undefined].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden||!hasFeature('combat'))return extra||undefined;
  if(mode===2){
-   const line=`${pale?'§f':'§c'}スタミナ ${bar(st)} ${st}§r  ${pale?'§7':'§b'}魔力 ${bar(mana)} ${mana}§r`;
+   const line=`${pale?'§f':'§c'}スタミナ ${bar(st)}${pale?'§f':'§c'} ${st}§r  ${pale?'§7':'§b'}魔力 ${bar(mana)}${pale?'§7':'§b'} ${mana}§r`;
    return extra?`${line}\n${extra}`:line;
  }
  let code=hudTokens.base;
@@ -7148,11 +7220,12 @@ function hudLine(p,s,t){
  if(st<=35)code+=hudTokens.low;
  if(Math.floor(t/10)%(st<=35?2:4)===0)code+=hudTokens.pulse;
  if(mana<=33)code+=hudTokens.dim;else if(mana<=66)code+=hudTokens.small;
- return `${code}${pale?'§f':'§c'}スタミナ ${bar(st)} ${st}§r\n${pale?'§7':'§b'}魔力 ${bar(mana)} ${mana}§r${extra?`\n${extra}`:''}`;
+ return `${code}${pale?'§f':'§c'}スタミナ ${bar(st)}${pale?'§f':'§c'} ${st}§r\n${pale?'§7':'§b'}魔力 ${bar(mana)}${pale?'§7':'§b'} ${mana}§r${extra?`\n${extra}`:''}`;
 }
 let cooldownSweep=0;
 system.runInterval(()=>{
  const t=system.currentTick;
+ hostilePressure.tick();
  if(t>=cooldownSweep){cooldownSweep=t+60;for(const [id,end] of tempCooldown)if(t>=end)tempCooldown.delete(id);guardianMultiplayer.prune(t);bossMultiplayer.prune(t);}
  for(const p of world.getAllPlayers()){
    try{
@@ -7191,7 +7264,12 @@ system.runInterval(()=>{
      const guarding=shieldStance&&!poiseDown?true:aimingGun||poiseDown?false:(combatGuard?.tick(p,gear.get(selected(p)?.typeId),s,t)??false);
      if(isCreative(p)){s.s=max;s.m=max;}else{
        const finalSet=hasUltimateArmor(p);
-       if(!guarding)s.s=bounds(s.s+ultimateRegen(p.isSwimming?-1.4:(s.campResting?4.5:2.5)*4.5,finalSet),0,max);
+       // 盾を構えている間も少しずつ減る。スタミナを使った直後（ロール・ガード・技）は
+       // 1.5秒回復しないので、消費がはっきり見える（v7.2.3）。
+       if(shieldStance&&!poiseDown)s.s=Math.max(0,s.s-2);
+       if(Number.isFinite(s.lastStamina)&&s.s<s.lastStamina-.01)s.regenAt=t+30;
+       if(!guarding&&t>=(s.regenAt??0))s.s=bounds(s.s+ultimateRegen(p.isSwimming?-1.4:(s.campResting?4.5:2.5)*4.5,finalSet),0,max);
+       s.lastStamina=s.s;
        s.m=bounds(s.m+ultimateRegen((s.campResting?2.2:1.1)*2,finalSet),0,max);
      }
      // The trial arena keeps its own HUD and persistence path.
@@ -7390,7 +7468,12 @@ system.runInterval(()=>{
 
 // v5.2.0: integrate the non-combat frontier terrain and 72 expedition records.
 frontierWorlds=gate('realms',()=>setupFrontierWorlds({ns,world,system,num,property,report}));
-expeditionRecords=gate('realms',()=>setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})}));
+// v7.2.3: 巡礼帳の72地点に大きな建造物を建てる（地形の生成が済んだ所だけ・自然の地形以外があれば建てない）。
+const pilgrimSites=gate('realms',()=>setupPilgrimSites({world,system,BlockVolume,report,notice,ns,
+ surfaceHeight:(r,x,z)=>seededWorlds?.surfaceHeight?.(r,x,z)??-1,waterLevel:r=>seededWorlds?.waterLevel?.(r),
+ landmarksWithin:(r,x0,z0,x1,z1)=>seededWorlds?.landmarksWithin?.(r,x0,z0,x1,z1)??[],sites:r=>places.filter(s=>s.dim===r),
+ generated:(r,x,z,h)=>{for(let cx=Math.floor((x-h)/16);cx<=Math.floor((x+h)/16);cx++)for(let cz=Math.floor((z-h)/16);cz<=Math.floor((z+h)/16);cz++)if(!num(world,`seed_land_${r}_${cx}_${cz}_v1`)&&!frontierWorlds?.isGenerated?.(r,{x:cx*16+8,z:cz*16+8}))return false;return true;}}));
+expeditionRecords=gate('realms',()=>setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,pilgrim:pilgrimSites,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})}));
 
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
@@ -7409,9 +7492,11 @@ safeSub('world','after','worldLoad',()=>{
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),
    drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward});
   system.runInterval(()=>realmRelicsCache.tick(),1);
-  realmGuide=createRealmGuide({ns,nearestGate:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z),relicDone:(p,c)=>Boolean(realmRelicsCache?.record(p)?.c?.[c.key]),gatePassed:(p,r)=>gatePassed(gateRecord(p),r),held:p=>selected(p)?.typeId,form,notice:(p,m)=>notice(p,m,160),report});
+  realmCompass=createRealmCompass({world,ns,gateFor:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),report});
+  undergroundSpawns=createUndergroundSpawns({ns,peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,
+   blocked:(d,at)=>places.slice(0,9).some(s=>dimID(s.dim)===d.id&&Math.hypot(at.x-s.x,at.z-s.z)<24)||disallowHostileSpawn(d,at,hostileSpawnContext()),report});
   landmarkFinds=createLandmarkDiscovery({near:(r,x,z)=>seededWorlds.landmarkNear(r,x,z),notice:(p,m)=>notice(p,m,120),report});
-  system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(t%40<4)realmGuide.playerTick(p);if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
+  system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));
@@ -7448,7 +7533,7 @@ combatParry=gate('combat',()=>setupCombatParry({guard:combatGuard,onSuccess:({p,
 const tryScriptParry=(p,attacker)=>{try{return combatParry?.tryHit(p,gear.get(selected(p)?.typeId),sessions.get(p.id),{cause:EntityDamageCause.entityAttack,damagingEntity:attacker},system.currentTick)??false;}catch{return false;}};
 const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUltimate?.active(p,system.currentTick)||actionCombat?.evading?.(p,system.currentTick));
 const isGuarding=p=>{try{if(typeof playerPoise!=='undefined'&&playerPoise?.broken(p))return false;return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
-mobSystem=gate('realms',()=>setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1}));
+mobSystem=gate('realms',()=>setupMobSystem({ns,world,system,num,property,report,markScripted:t=>hostilePressure.markScripted(t),isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1}));
 realmEnders=gate('realms',()=>setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry}));
 var warDuelists;try{warDuelists=gate('war',()=>setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear,threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true,playerBroken:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true}));}catch(err){report('武人',err);}
 // 体幹（自分）：被弾で削れ、尽きると体勢崩れ。弾き・ジャスト回避で戻る（player_poise.js）。

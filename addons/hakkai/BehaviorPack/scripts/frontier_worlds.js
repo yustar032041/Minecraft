@@ -10,7 +10,7 @@ const SURFACES=[
  ['minecraft:grass_block','minecraft:dirt','minecraft:stone'],
  ['minecraft:moss_block','minecraft:podzol','minecraft:stone'],
  ['minecraft:sand','minecraft:red_sand','minecraft:sandstone'],
- ['minecraft:snow_block','minecraft:packed_ice','minecraft:stone'],
+ ['minecraft:snow','minecraft:packed_ice','minecraft:stone'],
  ['minecraft:andesite','minecraft:copper_ore','minecraft:stone'],
  ['minecraft:moss_block','minecraft:amethyst_block','minecraft:deepslate'],
  ['minecraft:calcite','minecraft:quartz_block','minecraft:stone'],
