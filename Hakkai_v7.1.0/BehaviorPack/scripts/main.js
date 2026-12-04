@@ -24,6 +24,8 @@ import { tomeSpells, tomeCurrent, tomeNext, tomeCrouchTick } from './spell_tome.
 import { VILLAGE_GUIDE_CHAPTERS } from './village_guide.js';
 import { setupVillageWar, WAR_REALMS, WAR_FACTIONS, WAR_TACTICS, warPlan, renownLevel, RENOWN_NAMES, RENOWN_STEPS } from './village_war.js';
 import { setupWarDuelists, DUELIST_TYPE } from './war_duelist.js';
+import { setupPlayerPoise, PLAYER_POISE } from './player_poise.js';
+import { peekHint, hasTrait } from './combat_hints.js';
 import {manageDefenseParty,showDefenseGallery,showDefenseBrief,defenseForTrading} from './village_defense_records.js';
 import {showDefensePlanning,prepareDefenseBatch,showDefenseDamageSurvey} from './village_defense_preparation.js';
 import {restoreDefenseBatch} from './village_recovery_batch.js';
@@ -6748,7 +6750,7 @@ safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})
 // Suppress newly naturally spawned vanilla hostiles, never loaded entities.
 safeSub('world','after','entitySpawn',e=>{if(!surfaceFrontierCache?.isEnemy(e.entity)&&!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(e.entity)&&!kingdomDepths.isSpawning()&&!kingdomDepths.isEnemy(e.entity)&&!villageWar.isSpawning()&&!villageWar.isEnemy(e.entity)&&!villageOutpost.isSpawning()&&!villageOutpost.isEnemy(e.entity)&&!villageFront.isSpawning()&&!villageFront.isEnemy(e.entity)&&!villageTerritory.isSpawning()&&!villageTerritory.isEnemy(e.entity)&&!nineWorldWar.isSpawning()&&!nineWorldWar.isEnemy(e.entity)&&(typeof warMech==='undefined'||!warMech.isSpawning()&&!warMech.isMech(e.entity))&&(typeof warSentry==='undefined'||!warSentry.isSpawning()&&!warSentry.isSentry(e.entity))&&!realmRelicsCache?.isSpawning()&&!realmRelicsCache?.isEnemy(e.entity))suppressVanillaSpawn(e,hostileSpawnContext());});
 safeSub('world','after','playerBreakBlock',({block,brokenBlockPermutation})=>{if(brokenBlockPermutation.type.id.startsWith(ns+'workstation_'))releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);});
-safeSub('world','after','entityDie',({deadEntity})=>{try{if(typeof combatPoise!=='undefined')combatPoise?.forget(deadEntity?.id);}catch{}releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
+safeSub('world','after','entityDie',({deadEntity})=>{try{if(typeof combatPoise!=='undefined')combatPoise?.forget(deadEntity?.id);}catch{}try{if(deadEntity?.typeId==='minecraft:player'&&typeof playerPoise!=='undefined')playerPoise?.clear(deadEntity.id);}catch{}releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
 safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  if(typeof rushArena!=='undefined'&&rushArena?.isEnemy(deadEntity.id))return;
  const t=deadEntity.typeId;
@@ -6906,15 +6908,31 @@ safeSub('world','before','entityHurt',e=>{
  try{if(fushiTotem?.isReplaying(victim))return;}catch{}
  try{if(e.damageSource?.cause===EntityDamageCause.fall&&airDash?.blocksFall(victim,system.currentTick)){e.cancel=true;return;}}catch{}
  try{if(combatRoll?.blocks(victim,e.damageSource,system.currentTick)||combatUltimate?.blocks(victim,e.damageSource,system.currentTick)){e.cancel=true;return;}}catch{}
- try{if(customShield.blocks(victim,e.damageSource,system.currentTick)&&shieldWear.reserve(victim,customShield.equipped(victim),e.damage)){e.cancel=true;deferShieldArrow({system,player:victim,source:e.damageSource});const broken=customShield.recordBlock(victim,e.damageSource,system.currentTick);try{system.run(()=>{if(victim.isValid){try{victim.playSound(broken?'item.shield.break':'item.shield.block',{volume:.5});}catch{}if(broken)notice(victim,'§e盾の構えが崩れた（約5秒）',60);}});}catch{}return;}}catch{}
+ // 武人：ロール中はすり抜け、盾受け・見切り構えで防ぎ、将軍は身代わりの護符で1度踏みとどまる。
+ const attackHit=[EntityDamageCause.entityAttack,EntityDamageCause.projectile,EntityDamageCause.magic,EntityDamageCause.entityExplosion].includes(e.damageSource?.cause)&&!!(e.damageSource?.damagingEntity||e.damageSource?.damagingProjectile);
+ try{if(attackHit&&victim?.typeId===DUELIST_TYPE&&typeof warDuelists!=='undefined'&&warDuelists){if(warDuelists.evading(victim)){e.cancel=true;return;}const b=warDuelists.blocks(victim,e.damageSource);if(b==='block'||b==='riposte'){e.cancel=true;return;}}}catch{}
+ try{if(victim?.typeId===DUELIST_TYPE&&typeof warDuelists!=='undefined'&&warDuelists?.totem(victim,e.damage)){e.cancel=true;return;}}catch{}
+ // プレイヤー：技の特徴「見切り」の構え中はすり抜ける。危（ガード不可）と体勢崩れは、盾・弾き・ガードを無効にする。
+ const playerVictim=victim?.typeId==='minecraft:player',hurtHint=playerVictim&&typeof peekHint==='function'?peekHint(victim.id,system.currentTick,e.damageSource?.damagingEntity?.id):undefined;
+ try{if(attackHit&&playerVictim&&typeof actionCombat!=='undefined'&&actionCombat?.evading?.(victim,system.currentTick)){e.cancel=true;return;}}catch{}
+ let poiseBroken=false;try{poiseBroken=playerVictim&&typeof playerPoise!=='undefined'&&playerPoise?.broken(victim,system.currentTick)===true;}catch{}
+ const hintHas=id=>typeof hasTrait==='function'&&hasTrait(hurtHint,id);
+ const guardless=hintHas('unblockable')||poiseBroken;
+ try{if(!guardless&&customShield.blocks(victim,e.damageSource,system.currentTick)&&shieldWear.reserve(victim,customShield.equipped(victim),e.damage)){e.cancel=true;deferShieldArrow({system,player:victim,source:e.damageSource});const broken=customShield.recordBlock(victim,e.damageSource,system.currentTick);try{system.run(()=>{if(victim.isValid){try{victim.playSound(broken?'item.shield.break':'item.shield.block',{volume:.5});}catch{}if(broken)notice(victim,'§e盾の構えが崩れた（約5秒）',60);}});}catch{}return;}}catch{}
  try{if(e.damageSource?.cause===EntityDamageCause.entityAttack&&combatParry?.isStaggered(e.damageSource.damagingEntity,system.currentTick)){e.cancel=true;return;}}catch{}
- try{if(victim?.typeId==='minecraft:player'&&combatParry?.tryHit(victim,gear.get(selected(victim)?.typeId),sessions.get(victim.id),e.damageSource,system.currentTick)){e.cancel=true;return;}}catch{}
+ try{if(!guardless&&victim?.typeId==='minecraft:player'&&combatParry?.tryHit(victim,gear.get(selected(victim)?.typeId),sessions.get(victim.id),e.damageSource,system.currentTick)){e.cancel=true;return;}}catch{}
  if(victim?.typeId==='minecraft:player'&&!isCreative(victim)&&[EntityDamageCause.entityAttack,EntityDamageCause.projectile].includes(e.damageSource.cause)){
    const worn=armorItems(victim);
    const points=worn.reduce((n,item)=>n+Math.floor(num(victim,`affinity_${item.typeId.slice(10)}`)/30),0);
    if(points>0)e.damage*=1-Math.min(.12,points*.015);
    const g=gear.get(selected(victim)?.typeId);
-   try{e.damage=combatGuard?.scale(victim,g,e.damageSource,system.currentTick,e.damage)??e.damage;}catch{}
+   const rawDamage=e.damage;let guarded=false;
+   if(!guardless){try{e.damage=combatGuard?.scale(victim,g,e.damageSource,system.currentTick,e.damage)??e.damage;}catch{}try{guarded=e.damage<rawDamage-1e-6;}catch{}}
+   // 体幹（自分）：体勢崩れ中は被ダメージ増、強靭の技の最中は減。削れる量はガード前のダメージから。
+   if(poiseBroken)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.brokenDamage:1.25;
+   let armored=false;try{armored=typeof actionCombat!=='undefined'&&actionCombat?.armored?.(victim,system.currentTick)===true;}catch{}
+   if(armored)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.armoredDamage:.8;
+   try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
  }
  const p=e.damageSource.damagingEntity;
  if(p?.typeId==='minecraft:player'&&e.damageSource.cause===EntityDamageCause.entityAttack&&!isCreative(p)){
@@ -7042,7 +7060,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);realmGates?.clear(playerId);realmGuide?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);realmGuide?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 const bar=n=>'■'.repeat(Math.floor(n/20))+'□'.repeat(5-Math.floor(n/20));
 // Keep HUD control codes out of the extra player-facing text. Consecutive
 // reset+color pairs are redundant; a full base marker ends in reset. Replacing
@@ -7082,7 +7100,7 @@ function hudLine(p,s,t){
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
  const hidden=Boolean(num(p,'hide_hud'));
  const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
- const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
+ const extraRaw=[rushHud,typeof combatPoise!=='undefined'?combatPoise?.hud?.(p,t):'',typeof playerPoise!=='undefined'?playerPoise?.hud?.(p,t):'',routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',typeof villageWar!=='undefined'?villageWar?.hud?.(p):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden)return extra||undefined;
  if(mode===2){
@@ -7133,7 +7151,9 @@ system.runInterval(()=>{
      const aimingGun=isHoldingWarGun(p);
      const shieldStance=!aimingGun&&shieldHeld&&p.isSneaking&&!p.isSwimming;
      if(aimingGun)combatGuard?.invalidate(p.id);else if(shieldStance)combatGuard?.clear(p.id);
-     const guarding=shieldStance?true:aimingGun?false:(combatGuard?.tick(p,gear.get(selected(p)?.typeId),s,t)??false);
+     // 体勢崩れ中はガードできない（構えもスタミナ消費もしない）。
+     const poiseDown=typeof playerPoise!=='undefined'&&playerPoise?.broken(p,t)===true;
+     const guarding=shieldStance&&!poiseDown?true:aimingGun||poiseDown?false:(combatGuard?.tick(p,gear.get(selected(p)?.typeId),s,t)??false);
      if(isCreative(p)){s.s=max;s.m=max;}else{
        const finalSet=hasUltimateArmor(p);
        if(!guarding)s.s=bounds(s.s+ultimateRegen(p.isSwimming?-1.4:(s.campResting?4.5:2.5)*4.5,finalSet),0,max);
@@ -7351,7 +7371,7 @@ safeSub('world','after','worldLoad',()=>{
   system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(t%40<4)realmGuide.playerTick(p);if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
-combatRoll=setupCombatRoll({notice,safe,suppressed:isHoldingWarGun,onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state});
+combatRoll=setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state});
 airDash=setupAirDash({notice,onStart:p=>handTiming?.clear(p.id)});
 airStrike=setupAirStrike({notice,visibleFrom});
 fushiTotem=setupFushiTotem({system,notice,report});
@@ -7362,12 +7382,13 @@ let weaponSwingAvailable=false;
 try{const signal=world.afterEvents.playerSwingStart;if(signal){signal.subscribe(e=>{if(staminaGate.blocked(e.player))return;if(e.swingSource==='Attack')handTiming?.clear(e.player.id);if(actionCombat?.controls(e.player))actionCombat.swing(e);else{weaponTrace?.swing(e);vanillaSwingMotion(e,selected,state);}});weaponSwingAvailable=true;}}catch(err){report('武器の振りイベント',err);}
 weaponTrace=setupWeaponTrace({system,gear,selected,state,visibleFrom,airAttack:(p,s,g,t)=>airStrike?.beginSwing(p,s,g,t)??false,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,enabled:weaponSwingAvailable,report});
 try{const signal=world.beforeEvents.entityHurt;if(signal){signal.subscribe(e=>actionCombat?.cancelNative(e));actionHurtAvailable=true;}}catch(err){report('試作戦闘のダメージイベント',err);}
-actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p)});
+actionCombat=setupActionCombat({system,gear,selected,state,visibleFrom,enabled:()=>weaponSwingAvailable&&actionHurtAvailable,onHit:(p,e,g,damage)=>combatResonance?.onHurt(p,e,g,damage),notice,hasCounter:(p,t)=>combatRoll?.hasCounter(p,t)??false,counterScale:(p,t)=>combatRoll?.counterScale?.(p,t)??1,consumeCounter:(p,t)=>combatRoll?.consumeCounter(p,t)??false,report,beforeHit:(p,e,info)=>combatPoise?.note(p,e,info),assist:p=>combatPoise?.locked(p),stunned:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,recentlyHurt:(p,t)=>typeof playerPoise!=='undefined'&&playerPoise?.recentlyHurt(p,t)===true,targetEvading:e=>typeof warDuelists!=='undefined'&&warDuelists?.evading(e)===true});
 bowTrail=setupBowTrail({system,gear,selected,state,airAttack:(p,s,g,t,options)=>airStrike?.beginSwing(p,s,g,t,options)??false});
 safeSub('world','after','entitySpawn',({entity})=>bowTrail?.spawned(entity));
 combatGuard=setupCombatGuard({notice,allowMotion:p=>!handTiming?.pending(p.id)});
 combatParry=setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})=>{
  ultimateParryHeal(p);
+ try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,20);}catch{}
  if(typeof handTiming!=='undefined')handTiming?.clear(p.id);
  notice(p,near?'§bパリィ成功！ 近くの敵をひるませた':'§bパリィ成功！',45);
  try{p.playSound('random.anvil_land',{volume:.35,pitch:1.7});}catch{}
@@ -7382,11 +7403,13 @@ combatParry=setupCombatParry({guard:combatGuard,onSuccess:({p,attacker,near,at})
  }
 }});
 const tryScriptParry=(p,attacker)=>{try{return combatParry?.tryHit(p,gear.get(selected(p)?.typeId),sessions.get(p.id),{cause:EntityDamageCause.entityAttack,damagingEntity:attacker},system.currentTick)??false;}catch{return false;}};
-const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUltimate?.active(p,system.currentTick));
-const isGuarding=p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
+const isEvading=p=>Boolean(combatRoll?.evading(p,system.currentTick)||combatUltimate?.active(p,system.currentTick)||actionCombat?.evading?.(p,system.currentTick));
+const isGuarding=p=>{try{if(typeof playerPoise!=='undefined'&&playerPoise?.broken(p))return false;return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}};
 mobSystem=setupMobSystem({ns,world,system,num,property,report,isEvading,isGuarding,tryParry:tryScriptParry,isRushEnemy:e=>rushArena?.isEnemy(e.id)??false,healthMultiplier:e=>rushArena?.healthMultiplier(e.id)??1});
 realmEnders=setupRealmEnders({world,system,report,safe,isEvading,tryParry:tryScriptParry});
-var warDuelists;try{warDuelists=setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear});}catch(err){report('武人',err);}
+var warDuelists;try{warDuelists=setupWarDuelists({world,system,report,isEvading,tryParry:tryScriptParry,findFloor:safeNear,threatened:p=>actionCombat?.threat?.(p,system.currentTick)===true,playerBroken:p=>typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true});}catch(err){report('武人',err);}
+// 体幹（自分）：被弾で削れ、尽きると体勢崩れ。弾き・ジャスト回避で戻る（player_poise.js）。
+var playerPoise;try{playerPoise=setupPlayerPoise({system,notice,report,isGuarding:p=>{try{return combatGuard?.isActive(p,gear.get(selected(p)?.typeId),system.currentTick)??false;}catch{return false;}}});}catch(err){report('体幹（自分）',err);}
 safeSub('world','after','entitySpawn',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
 safeSub('world','after','entityLoad',({entity})=>{try{if(entity?.typeId===DUELIST_TYPE)warDuelists?.adopt(entity);}catch{}});
 fushiSystem=setupFushiSystem({world,system,report,isEvading,tryParry:tryScriptParry});

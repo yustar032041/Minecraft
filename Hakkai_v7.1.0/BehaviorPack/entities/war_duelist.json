@@ -23,6 +23,20 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "hakkai:tool": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "hakkai:shield": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },

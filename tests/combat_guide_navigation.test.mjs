@@ -5,10 +5,10 @@ import vm from 'node:vm';
 import {COMBAT_GUIDE_SECTIONS,COMBAT_GUIDE_FOOTER} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_guide.js';
 const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');
 test('combat guide sections retain essential instructions in bounded, distinct pages',()=>{
- assert.equal(COMBAT_GUIDE_SECTIONS.length,12);assert.equal(new Set(COMBAT_GUIDE_SECTIONS.map(p=>p.title)).size,12);
+ assert.equal(COMBAT_GUIDE_SECTIONS.length,14);assert.equal(new Set(COMBAT_GUIDE_SECTIONS.map(p=>p.title)).size,14);
  assert.ok(COMBAT_GUIDE_SECTIONS.every(p=>p.body.length<500));
  const all=COMBAT_GUIDE_SECTIONS.map(p=>p.body).join('\n');
- for(const token of ['風紋','二連終撃','70%','盾','巻物','角笛','回避ロール','空中ダッシュ','武器の軌跡','必殺','パリィ','体幹','致命の一撃','ロックオン','時間停止','絶対審判','突進技','構え技','昇り技','派生技','武人','将軍'])assert.ok(all.includes(token),token);
+ for(const token of ['風紋','二連終撃','70%','盾','巻物','角笛','回避ロール','空中ダッシュ','武器の軌跡','必殺','パリィ','体幹','致命の一撃','ロックオン','時間停止','絶対審判','突進技','構え技','昇り技','派生技','武人','将軍','特徴が2〜3個','体勢崩れ','危','見切り構え','身代わりの護符'])assert.ok(all.includes(token),token);
  assert.match(COMBAT_GUIDE_FOOTER,/マナ/);assert.match(main,/if\(i===11\)return combatGuide\(p\)/);
 });
 test('actual menu opens the selected page and returns to selection until closed',async()=>{

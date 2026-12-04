@@ -25,10 +25,12 @@ export function poiseMax(typeId,maxHealth){
  return Math.round(Math.max(12,Math.min(80,hp*.8)));
 }
 // Poise damage of one accepted hit. `source` refines the multiplier.
-export function poiseDamage({damage=0,kind,stage=1,aerial=false,counter=false,source='hit'}={},max=60,major=false){
+export function poiseDamage({damage=0,kind,stage=1,aerial=false,counter=false,source='hit',poiseScale=1}={},max=60,major=false){
  if(source==='parry')return Math.ceil(max*(major?.25:.4));
  let v=Math.max(0,Math.min(60,damage))*.6*(KIND_POISE[kind]??1);
  if(stage===3)v*=1.5;if(aerial)v*=1.4;if(counter)v*=1.5;if(source==='ultimate')v*=2;if(source==='skill')v*=1.25;
+ // 技の特徴（重撃・崩し・昏倒）による倍率。異常値は無視して最大2.5倍。
+ if(Number.isFinite(poiseScale)&&poiseScale>0)v*=Math.min(2.5,poiseScale);
  return Math.round(v*10)/10;
 }
 // Bonus damage of a 致命の一撃 (critical hit on a broken guard).

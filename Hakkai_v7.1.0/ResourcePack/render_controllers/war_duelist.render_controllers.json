@@ -32,19 +32,28 @@
           "*": true
         },
         {
-          "w_sword": "q.property('hakkai:arms') == 0"
+          "w_sword": "q.property('hakkai:arms') == 0 && q.property('hakkai:tool') == 0"
         },
         {
-          "w_axe": "q.property('hakkai:arms') == 1"
+          "w_axe": "q.property('hakkai:arms') == 1 && q.property('hakkai:tool') == 0"
         },
         {
-          "w_spear": "q.property('hakkai:arms') == 2"
+          "w_spear": "q.property('hakkai:arms') == 2 && q.property('hakkai:tool') == 0"
         },
         {
-          "w_hammer": "q.property('hakkai:arms') == 3"
+          "w_hammer": "q.property('hakkai:arms') == 3 && q.property('hakkai:tool') == 0"
         },
         {
-          "w_fan": "q.property('hakkai:arms') == 4"
+          "w_fan": "q.property('hakkai:arms') == 4 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_bow": "q.property('hakkai:tool') == 1"
+        },
+        {
+          "o_shield": "q.property('hakkai:shield') && q.property('hakkai:tool') != 1 && q.property('hakkai:arms') != 3"
+        },
+        {
+          "o_flask": "q.property('hakkai:tool') == 2"
         }
       ]
     }

@@ -8,6 +8,9 @@ import {handcraftedCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_ha
 import {authoredMove} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_movesets.js';
 import {meleeAirStyle} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_melee_air_styles.js';
 import {setupActionCombat} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_action.js';
+import {moveTraits,traitTargetBonus} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_traits.js';
+// 技の特徴「呼吸」は命中した技ごとにスタミナを4戻す。
+const refundGain=(g,upto=3)=>[1,2,3].filter(st=>st<=upto&&moveTraits(authoredMove(g,st),g,st).includes('refund')).length*4;
 import {actionManaCost} from '../Hakkai_v7.1.0/BehaviorPack/scripts/combat_weapon_mana.js';
 const melee=catalog.filter(g=>['剣','斧','槍','ハンマー','扇'].includes(g.kind)),weapons=[...melee,...WARDEN_BLADES,...ULTIMATE_WEAPONS];
 const clips=Object.assign({},...['action_handcrafted.animation.json','action_handcrafted_series.animation.json','action_handcrafted_special.animation.json'].map(n=>JSON.parse(fs.readFileSync('Hakkai_v7.1.0/ResourcePack/animations/'+n)).animations));
@@ -36,7 +39,7 @@ test('every air style has its actual shape and range on the delayed four-tick st
  for(const g of weapons){const f=fixture(g),a=meleeAirStyle(g),targets=points.map(([x,z],i)=>f.target(String(i),x,z));f.setTargets(targets);f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true,g.id);assert.equal(f.animations[0],`animation.hakkai.${handcraftedCombat(g).airAnimation}`);assert.equal(f.s.s,91);assert.equal(f.s.m,100-actionManaCost(g,1));
   f.advance(13);assert.equal(f.hits.length,0);f.advance(14);
   const inner=a.inner??.25,cone=['spin','ring'].includes(a.shape)?-1:a.shape==='thrust'?.86:.35,turns=a.shape==='cross'?[.38,-.38]:[a.angle??0];
-  const expected=targets.filter(e=>{const x=e.location.x,z=e.location.z,r=Math.hypot(x,z);return r>=inner&&r<=a.reach&&turns.some(t=>(x*Math.cos(t)+z*Math.sin(t))/r>=cone)}).sort((a,b)=>Math.hypot(a.location.x,a.location.z)-Math.hypot(b.location.x,b.location.z)).slice(0,a.maxTargets??3).map(e=>e.id);
+  const expected=targets.filter(e=>{const x=e.location.x,z=e.location.z,r=Math.hypot(x,z);return r>=inner&&r<=a.reach&&turns.some(t=>(x*Math.cos(t)+z*Math.sin(t))/r>=cone)}).sort((a,b)=>Math.hypot(a.location.x,a.location.z)-Math.hypot(b.location.x,b.location.z)).slice(0,(a.maxTargets??3)+traitTargetBonus(moveTraits(a,g,1))).map(e=>e.id);
   assert.ok(expected.length,g.id);assert.deepEqual(f.hits.map(x=>x[0]),expected,g.id);assert.equal(new Set(f.hits.map(x=>x[0])).size,f.hits.length,g.id+' no double hit');assert.ok(f.notes.some(n=>n.includes(a.name)));
  }
 });
@@ -54,7 +57,7 @@ test('pending impacts cancel on identity, movement, mode, health, menu or line-o
 test('effects and knockback apply only to accepted safe hits and do not override strong statuses or pin bosses',()=>{
  for(const g of weapons){const a=meleeAirStyle(g);if(!a.effect&&!a.push)continue;
   for(const mode of ['ok','rejected','boss','strong','swap_on_hit','move_on_hit','move_inside_on_hit','friend_on_hit']){const f=fixture(g),e=f.target('front',2);if(mode==='boss')e.typeId='minecraft:wither';if(mode==='strong')e.getEffect=()=>({amplifier:1,duration:100});if(mode==='rejected')e.applyDamage=n=>(f.hits.push(['front',n]),false);if(['swap_on_hit','move_on_hit','move_inside_on_hit','friend_on_hit'].includes(mode))e.applyDamage=n=>{f.hits.push(['front',n]);if(mode==='swap_on_hit')f.swap();if(mode==='move_on_hit')e.location.x=40;if(mode==='move_inside_on_hit')e.location.z=1;if(mode==='friend_on_hit')f.friend(true);return true;};f.setTargets([e]);f.action.tick(f.p);f.p.isOnGround=false;assert.equal(f.swing(),true);f.advance(14);
-   assert.equal(f.hits.length,1,g.id+'/'+mode);assert.equal(f.effects.length,mode==='ok'&&a.effect?1:0,g.id+'/'+mode);assert.equal(f.pushes.length,(mode==='ok'||mode==='strong')&&a.push?1:0,g.id+'/'+mode);
+   assert.equal(f.hits.length,1,g.id+'/'+mode);const tr=moveTraits(a,g,1);assert.equal(f.effects.length,mode==='ok'?(a.effect?1:0)+(tr.includes('stun')?1:0):0,g.id+'/'+mode);assert.equal(f.pushes.length,(mode==='ok'||mode==='strong')?(a.push?1:0)+(tr.includes('wind')?1:0)+(tr.includes('launch')&&!a.lift?1:0):0,g.id+'/'+mode);
   }
  }
 });
@@ -108,7 +111,7 @@ test('real skill cast spends follow-up only after successful scheduling and boos
 });
 
 test('all 69 melee weapons apply stage bonuses to actual hits without changing mana and stamina costs',()=>{
- for(const g of weapons){const f=fixture(g);f.action.tick(f.p);let t=10,totalMana=0;for(let stage=1;stage<=3;stage++){const m=authoredMove(g,stage),before=f.hits.length;assert.ok(m,g.id);assert.equal(f.swing(),true,g.id+'/'+stage);totalMana+=actionManaCost(g,stage);assert.equal(f.s.m,100-totalMana,g.id);assert.equal(f.s.s,100-[0,6,14,26][stage],g.id);f.advance(t+m.windup);assert.ok(f.hits.length>before,g.id+'/'+stage);const base=Math.max(1,Math.min(40,g.damage)+(stage-1)*3+(m.power??0));const sweet=['剣','斧','ハンマー'].includes(g.kind);const expected=base+(stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0)+(sweet?Math.ceil(base*.25):0);assert.equal(f.hits[before][1],expected,g.id+'/'+stage);const recovery=Math.max(m.recovery,m.windup+Math.max(...(m.pulses??[0]))+1);t+=recovery;f.advance(t);}}
+ for(const g of weapons){const f=fixture(g);f.action.tick(f.p);let t=10,totalMana=0;for(let stage=1;stage<=3;stage++){const m=authoredMove(g,stage),before=f.hits.length;assert.ok(m,g.id);assert.equal(f.swing(),true,g.id+'/'+stage);totalMana+=actionManaCost(g,stage);assert.equal(f.s.m,100-totalMana,g.id);assert.equal(f.s.s,100-[0,6,14,26][stage]+refundGain(g,stage-1),g.id);f.advance(t+m.windup);assert.ok(f.hits.length>before,g.id+'/'+stage);const base=Math.max(1,Math.min(40,g.damage)+(stage-1)*3+(m.power??0));const sweet=['剣','斧','ハンマー'].includes(g.kind);const expected=base+(stage===2?Math.ceil(base*.25):stage===3?Math.ceil(base*.5):0)+(sweet?Math.ceil(base*.25):0);const sundered=[1,2].some(st=>st<stage&&moveTraits(authoredMove(g,st),g,st).includes('sunder'));assert.equal(f.hits[before][1],sundered?Math.max(1,Math.round(expected*1.15)):expected,g.id+'/'+stage);const recovery=Math.max(m.recovery,m.windup+Math.max(...(m.pulses??[0]))+1);t+=recovery;f.advance(t);}}
 });
 
 test('all 69 handcrafted normal skills gain bounded attack-stat power on their real delayed cast',async()=>{
