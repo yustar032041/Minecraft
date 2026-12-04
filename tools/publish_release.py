@@ -95,11 +95,13 @@ def publish_from_ci(config, tag):
 
 
 def delete_others(slug, tag):
-    listed = json.loads(gh('release', 'list', '--limit', '200', '--json', 'tagName').stdout)
-    for item in listed:
-        if item['tagName'] != tag:
-            gh('release', 'delete', item['tagName'], '--yes', '--cleanup-tag')
-            print('deleted release', item['tagName'])
+    # One "<id> <tag>" line per release; works with old gh versions too.
+    out = gh('api', '--paginate', f'repos/{slug}/releases?per_page=100',
+             '--jq', '.[] | "\\(.id) \\(.tag_name)"').stdout
+    for item in ({'id': ln.split(' ', 1)[0], 'tag_name': ln.split(' ', 1)[1]} for ln in out.splitlines() if ln.strip()):
+        if item['tag_name'] != tag:
+            gh('api', '-X', 'DELETE', f"repos/{slug}/releases/{item['id']}")
+            print('deleted release', item['tag_name'])
     for ref in git('ls-remote', '--tags', 'origin').splitlines():
         name = ref.split('refs/tags/')[-1].removesuffix('^{}')
         if name != tag and gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{name}', check=False).returncode == 0:
