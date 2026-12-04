@@ -4,10 +4,21 @@ import {showDepthsGallery} from './depths_discoveries.js';
 import {showDefenseGallery} from './village_defense_records.js';
 import {showDarkMuseumRecord} from './dark_progress.js';
 
-// This registry never moves, cages, renames, tags, removes, spawns or modifies
-// an entity or block. Players bring living mobs to their own enclosures. IDs
-// are stored as opaque values and missing/unloaded is never treated as death.
+// The registry never writes blocks. Registered individuals inside the venue are
+// kept from despawning (wild mobs lose their despawn group, vanilla hostiles
+// get a name tag only when unnamed) and, while protection is on, receive
+// short damage/fire immunity effects and are walked back if they wander just
+// outside. The founder can also take a living mob into the museum's holding
+// room: the single entity is saved to a world structure (all its data), the
+// record is written, and only then the original is removed; releasing places
+// it back exactly once. Unloaded is never treated as death.
 export const MUSEUM_KEY='hakkai:kingdom_museum_v1';
+export const VAULT_MAX=12,EXHIBIT_MAX=24,GUARD_RANGE=32,MUSEUM_INCOME_MAX=30;
+const VAULT_ID=/^hakkai:mv_\d{1,9}$/;
+export const DESPAWNING=Object.freeze(new Set(['minecraft:zombie','minecraft:husk','minecraft:skeleton','minecraft:spider','minecraft:creeper','minecraft:enderman','minecraft:slime']));
+export const EXHIBIT_HINTS=Object.freeze({
+ 'minecraft:cow':'草原','minecraft:pig':'草原','minecraft:sheep':'草原','minecraft:chicken':'草原','minecraft:rabbit':'砂漠・雪原','minecraft:fox':'タイガ','minecraft:wolf':'森・タイガ','minecraft:cat':'村・沼地の小屋','minecraft:horse':'平原・サバンナ','minecraft:donkey':'平原','minecraft:goat':'山の斜面','minecraft:panda':'竹林のジャングル','minecraft:parrot':'ジャングル','minecraft:frog':'沼地','minecraft:turtle':'砂浜','minecraft:axolotl':'繁茂した洞窟の水','minecraft:bee':'花の森','minecraft:camel':'砂漠の村','minecraft:sniffer':'海底遺跡の卵から','minecraft:zombie':'夜の地上','minecraft:husk':'夜の砂漠','minecraft:skeleton':'夜の地上','minecraft:spider':'夜の地上','minecraft:creeper':'夜の地上','minecraft:enderman':'夜の地上・ジ・エンド','minecraft:slime':'沼地・スライムチャンク'
+});
 const EXCLUDED_TAGS=['hakkai_village_war_enemy','hakkai_war_outpost_enemy','hakkai_frontline_enemy','hakkai_territory_enemy','hakkai_worldwar_enemy','hakkai_rush_enemy','hakkai_depths_enemy','hakkai_dark_dungeon_enemy'];
 export const VANILLA_EXHIBITS=Object.freeze({
  'minecraft:cow':'ウシ','minecraft:pig':'ブタ','minecraft:sheep':'ヒツジ','minecraft:chicken':'ニワトリ','minecraft:rabbit':'ウサギ','minecraft:fox':'キツネ','minecraft:wolf':'オオカミ','minecraft:cat':'ネコ','minecraft:horse':'ウマ','minecraft:donkey':'ロバ','minecraft:goat':'ヤギ','minecraft:panda':'パンダ','minecraft:parrot':'オウム','minecraft:frog':'カエル','minecraft:turtle':'カメ','minecraft:axolotl':'ウーパールーパー','minecraft:bee':'ミツバチ','minecraft:camel':'ラクダ','minecraft:sniffer':'スニッファー','minecraft:zombie':'ゾンビ','minecraft:husk':'ハスク','minecraft:skeleton':'スケルトン','minecraft:spider':'クモ','minecraft:creeper':'クリーパー','minecraft:enderman':'エンダーマン','minecraft:slime':'スライム'
@@ -22,14 +33,17 @@ export function museumBounds(a,b){
  if(x<9||x>64||z<9||z>64||y<5||y>32)return;
  return {min,max};
 }
-export function setupKingdomMuseum({world,system,form,menu,state,labels={},observe=()=>{},notice=()=>{},report=()=>{}}){
- const names={...VANILLA_EXHIBITS,...labels};
+export function setupKingdomMuseum({world,system,form,menu,state,labels={},observe=()=>{},notice=()=>{},report=()=>{},structures=world.structureManager,space=p=>p.getComponent?.('minecraft:inventory')?.container,credit=()=>false,records=()=>undefined,realmNames=[]}){
+ const names={...VANILLA_EXHIBITS,...labels},lastInside=new Map();
  function load(){
   const raw=world.getDynamicProperty(MUSEUM_KEY);if(raw===undefined)return;
   if(typeof raw!=='string')throw Error('invalid museum record');const c=JSON.parse(raw);
   if(!c||c.v!==1||typeof c.charter!=='string'||c.charter.length>1024||typeof c.owner!=='string'||!c.owner||c.owner.length>256||typeof c.dimension!=='string'||!c.dimension||c.dimension.length>128||!coord(c.bell)||!coord(c.desk)||!coord(c.min)||!coord(c.max)||!Array.isArray(c.exhibits)||c.exhibits.length>24)throw Error('invalid museum');
   const bounds=museumBounds(c.min,c.max);if(!bounds||!['x','y','z'].every(k=>c.min[k]===bounds.min[k]&&c.max[k]===bounds.max[k])||!inside(c.desk,c)||dist(c.desk,c.bell)>256||dist(c.min,c.bell)>256||dist(c.max,c.bell)>256)throw Error('invalid museum area');
   const ids=new Set();for(const x of c.exhibits){if(!x||typeof x.id!=='string'||!x.id||x.id.length>256||typeof x.type!=='string'||!Object.hasOwn(names,x.type)||ids.has(x.id))throw Error('invalid museum exhibit');ids.add(x.id);}
+  if(c.guard!==undefined&&typeof c.guard!=='boolean')throw Error('invalid museum guard');
+  for(const k of ['paid','seq'])if(c[k]!==undefined&&(!Number.isSafeInteger(c[k])||c[k]<0))throw Error('invalid museum '+k);
+  if(c.vault!==undefined){if(!Array.isArray(c.vault)||c.vault.length>VAULT_MAX)throw Error('invalid museum vault');const keys=new Set();for(const x of c.vault){if(!x||typeof x.s!=='string'||!VAULT_ID.test(x.s)||keys.has(x.s)||typeof x.type!=='string'||!Object.hasOwn(names,x.type))throw Error('invalid museum vault item');keys.add(x.s);}}
   return c;
  }
  const save=c=>world.setDynamicProperty(MUSEUM_KEY,c===undefined?undefined:JSON.stringify(c));
@@ -64,19 +78,24 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
    // The old nature journal remains authoritative; only observing the actual
    // nearby entity can award its existing record, not a remote ledger view.
    try{observe(p,e);}catch(err){report('博物館の自然観察',err);}
-   await form(p,'§b展示中の生き物',`${label(e.typeId)}\n今、登録した実物を会場内で確認しています。通常の挙動や敵対性は変わりません。`,[['閉じる']]);return;
+   persist(e);await form(p,'§b展示中の生き物',`${label(e.typeId)}\n今、登録した実物を会場内で確認しています。通常の挙動や敵対性は変わりません。`,[['閉じる']]);return;
   }
   if(!founder(p,c))return notice(p,'§e未登録です。展示の登録は国の登録者が行います');
-  if(c.exhibits.length>=24)return notice(p,'§e展示記録は24件までです');
-  const answer=await form(p,'§b生き物を展示登録？',`${label(e.typeId)}を博物館の展示に記録します。個体は移動・固定・保存されません。逃走、死亡、デスポーンや敵からの被害は防げません。囲いと名札は各自で用意し、他の人の生き物を無断で登録しないでください。`,[['この個体を登録'],['戻る']]);
+  if(c.exhibits.length>=EXHIBIT_MAX)return notice(p,'§e展示記録は24件までです');
+  const answer=await form(p,'§b生き物を展示登録？',`${label(e.typeId)}を博物館の展示に記録します。登録した個体はデスポーンしなくなります（野生の敵は名札が付く場合があります）。展示の保護がオンなら、会場内では傷や炎を受けず、会場のすぐ外（${GUARD_RANGE}ブロック以内）へ出ると最後にいた会場内へ戻ります。囲いは各自で用意し、他の人の生き物を無断で登録しないでください。`,[['この個体を登録'],['戻る']]);
   if(answer!==0||world.getDynamicProperty(MUSEUM_KEY)!==raw||!founder(p,c)||!canInteract(p,e)||c.exhibits.some(x=>x.id===e.id))return;
-  save({...c,exhibits:[...c.exhibits,{id:e.id,type:e.typeId}]});try{observe(p,e);}catch(err){report('博物館の自然観察',err);}notice(p,'§a展示を登録しました。実際の個体はそのままです');
+  save({...c,exhibits:[...c.exhibits,{id:e.id,type:e.typeId}]});persist(e);try{observe(p,e);}catch(err){report('博物館の自然観察',err);}notice(p,'§a展示を登録しました。実際の個体はそのままです');
  }catch(err){report('博物館の展示',err);notice(p,'§e展示を登録できません。記録を確認してください');}}
  async function visit(p,desk){try{
   const c=load(),raw=world.getDynamicProperty(MUSEUM_KEY);if(!c||!sameCharter(c)||!atDesk(p,c)||dist(desk,c.desk)!==0)return;
   const rows=c.exhibits.map(x=>status(x,c)),present=rows.filter(x=>x.entity).length;
-  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大24件）。未読込と消失は区別できません。展示の生物は固定・保護されません。実物の近くで時渡りの羅針盤を持ってしゃがみ、使うと観察・展示登録ができます。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料'],['自分の防衛記録'],['闇の地下迷宮の記録']]);
+  const vault=c.vault??[],w=wanted(c);
+  const answer=await form(p,'§6生き物博物館',`会場内で確認できる展示 ${present}/${c.exhibits.length}体（最大${EXHIBIT_MAX}件）・展示した種類 ${w.have}/${w.total}。未読込と消失は区別できません。\n展示の保護：${guardOn(c)?'オン（会場内で無敵・すぐ外から連れ戻す）':'オフ'}｜収容庫 ${vault.length}/${VAULT_MAX}\n実物の近くで時渡りの羅針盤を持ってしゃがみ、使うと観察・展示登録ができます。会場の外の生き物には、同じ操作とリード1本で収容できます（国の登録者）。展示が会場内にいると、1日1回入館料が国庫に入ります（最大${MUSEUM_INCOME_MAX}）。`,[['展示一覧'],['展示記録を外す'],['戻る'],['種類別の展示状況'],['近くの登録個体'],['地下遠征の発見資料'],['自分の防衛記録'],['闇の地下迷宮の記録'],[`収容庫から放す（${vault.length}/${VAULT_MAX}）`],[guardOn(c)?'展示の保護をオフにする':'展示の保護をオンにする'],['八界の発見展示'],['次に展示したい生き物']]);
   if(!atDesk(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw||!sameCharter(c))return;
+  if(answer===8){if(!founder(p,c))return notice(p,'§e収容庫は国の登録者が扱います');return await release(p,c,raw);}
+  if(answer===9){if(!founder(p,c))return notice(p,'§e保護の切り替えは国の登録者が行います');save({...c,guard:!guardOn(c)});return notice(p,guardOn(c)?'§a展示の保護をオフにしました':'§a展示の保護をオンにしました');}
+  if(answer===10)return form(p,'§6八界の発見展示',`${p.name??'あなた'}の旅の記録\n${discoveryText(p)}\n\n記録は旅商人の「探索と展示の取引」「豪華な品」の条件にもなります。`,[['戻る']]);
+  if(answer===11)return form(p,'次に展示したい生き物',`展示した種類 ${w.have}/${w.total}。まだ展示していない生き物と、見つかりやすい場所です。\n${w.rows.join('\n')||'すべての種類を展示しました！'}`,[['戻る']]);
   if(answer===5)return await showDepthsGallery(p,{form,notice,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
   if(answer===6)return await showDefenseGallery(p,{form,notice,report,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
   if(answer===7)return await showDarkMuseumRecord(p,{form,notice,eligible:()=>atDesk(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)});
@@ -105,6 +124,106 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
   const confirm=await form(p,'展示記録を外す？',`${label(c.exhibits[selected].type)}の記録だけを外します。生き物は消えません。`,[['記録を外す'],['戻る']]);
   if(confirm===0&&atDesk(p,c)&&founder(p,c)&&world.getDynamicProperty(MUSEUM_KEY)===raw){save({...c,exhibits:c.exhibits.filter((_,i)=>i!==selected)});notice(p,'§a展示記録を外しました');}
  }catch(err){report('博物館の台帳',err);notice(p,'§e博物館の台帳を開けません');}}
+ // Keep a registered individual from despawning. Wild realm animals lose
+ // their natural-spawn despawn group; vanilla hostiles get a name tag only
+ // when they have none (a named mob does not despawn). Others are untouched.
+ function persist(e){try{
+  if(!e?.isValid)return;
+  if(/^hakkai:wild_[0-7]_[0-2]$/.test(e.typeId))e.triggerEvent('hakkai:exhibit');
+  else if(DESPAWNING.has(e.typeId)&&!e.nameTag)e.nameTag=`展示・${label(e.typeId)}`;
+ }catch(err){report('展示の消失防止',err);}}
+ const guardOn=c=>c.guard!==false;
+ // Owner checks for a mob the founder wants to take in. Pets of someone
+ // else, ridden, riding or leashed animals and combat enemies are refused.
+ function captureIssue(p,e){try{
+  if(!e?.isValid||typeof e.id!=='string'||!Object.hasOwn(names,e.typeId))return '博物館で扱えない生き物です';
+  if(EXCLUDED_TAGS.some(tag=>e.hasTag(tag)))return '戦闘中の敵は収容できません';
+  const tame=e.getComponent?.('minecraft:tameable');if(tame?.isTamed&&tame.tamedToPlayerId&&tame.tamedToPlayerId!==p.id)return 'ほかの人のペットは収容できません';
+  if(e.getComponent?.('minecraft:rideable')?.getRiders?.().length||e.getComponent?.('minecraft:riding'))return '騎乗中の生き物は収容できません';
+  if(e.getComponent?.('minecraft:leashable')?.isLeashed)return 'リードを外してから収容してください';
+  if(e.dimension.id!==p.dimension.id||dist(p.location,e.location)>6)return '生き物に近づいてください';
+  return '';
+ }catch{return '生き物を確認できません';}}
+ function canCapture(p,e){try{const c=load();return !!(c&&sameCharter(c)&&founder(p,c)&&!(e.dimension.id===c.dimension&&inside(e.location,c))&&Object.hasOwn(names,e?.typeId));}catch{return false;}}
+ const cellOf=l=>({x:Math.floor(l.x),y:Math.floor(l.y),z:Math.floor(l.z)});
+ function countLeads(p){try{const inv=space(p);let n=0;for(let i=0;i<inv.size;i++){const it=inv.getItem(i);if(it?.typeId==='minecraft:lead')n+=it.amount;}return n;}catch{return 0;}}
+ function takeLead(p){const inv=space(p);for(let i=0;i<inv.size;i++){const it=inv.getItem(i);if(it?.typeId!=='minecraft:lead')continue;if(it.amount>1){it.amount-=1;inv.setItem(i,it);}else inv.setItem(i,undefined);return true;}return false;}
+ async function capture(p,e){try{
+  const c=load(),raw=world.getDynamicProperty(MUSEUM_KEY);if(!c||!sameCharter(c)||!canCapture(p,e))return;
+  const issue=captureIssue(p,e);if(issue)return notice(p,`§e${issue}`);
+  const vault=c.vault??[];if(vault.length>=VAULT_MAX)return notice(p,`§e博物館の収容庫がいっぱいです（${VAULT_MAX}体）。演台で放してください`);
+  if(countLeads(p)<1)return notice(p,'§e収容にはリード1本が必要です');
+  const type=e.typeId,answer=await form(p,'§b博物館へ収容？',`${label(type)}を博物館の収容庫へ送ります（${vault.length}/${VAULT_MAX}）。リード1本を使います。\\n個体のデータ（色・名前・持ち物など）はそのまま保存され、博物館の演台の「収容庫から放す」で会場に出せます。ほかの人の生き物は了承を得てから収容してください。`,[['収容する'],['やめる']]);
+  if(answer!==0)return;
+  const ready=()=>world.getDynamicProperty(MUSEUM_KEY)===raw&&sameCharter(c)&&canCapture(p,e)&&!captureIssue(p,e)&&e.typeId===type&&countLeads(p)>0;
+  if(!ready())return notice(p,'§e状況が変わったため収容を中止しました');
+  // The saved cell must hold this entity alone, so nothing else is copied.
+  const d=e.dimension,cell=cellOf(e.location);
+  const others=d.getEntities({location:cell,volume:{x:1,y:1,z:1}}).filter(x=>x.id!==e.id&&x.typeId!=='minecraft:player');
+  if(others.length)return notice(p,'§eほかの生き物や物が重なっています。少し離してから収容してください');
+  const seq=(c.seq??0)+1,sid=`hakkai:mv_${seq}`;
+  try{structures.delete(sid);}catch{}
+  structures.createFromWorld(sid,d,cell,cell,{includeBlocks:false,includeEntities:true,saveMode:'World'});
+  if(!structures.get(sid))throw Error('holding structure unavailable');
+  if(!ready()){try{structures.delete(sid);}catch{}return notice(p,'§e状況が変わったため収容を中止しました');}
+  const next=JSON.stringify({...c,seq,vault:[...vault,{s:sid,type}]});
+  world.setDynamicProperty(MUSEUM_KEY,next);
+  try{if(world.getDynamicProperty(MUSEUM_KEY)!==next)throw Error('museum record changed');e.remove();if(e.isValid)throw Error('mob still present');}
+  catch(err){try{if(world.getDynamicProperty(MUSEUM_KEY)===next)world.setDynamicProperty(MUSEUM_KEY,raw);}catch{}try{structures.delete(sid);}catch{}throw err;}
+  try{takeLead(p);}catch(err){report('収容のリード',err);}
+  notice(p,`§a${label(type)}を博物館の収容庫へ送りました（${vault.length+1}/${VAULT_MAX}）`);
+ }catch(err){report('博物館への収容',err);notice(p,'§e収容できませんでした。生き物はそのままです');}}
+ async function release(p,c,raw){
+  const vault=c.vault??[];if(!vault.length)return form(p,'収容庫','収容庫は空です。会場の外の生き物に時渡りの羅針盤を持ってしゃがんで使うと、リード1本で収容できます（国の登録者のみ）。',[['戻る']]);
+  const pick=await form(p,`収容庫（${vault.length}/${VAULT_MAX}）`,'選んだ生き物を、いま立っている場所に放します。会場の中に立ってください。空きがあれば自動で展示登録します。',[...vault.map((x,i)=>[`${i+1}. ${label(x.type)}`]),['戻る']]);
+  if(!Number.isInteger(pick)||pick<0||pick>=vault.length||!atDesk(p,c)||!founder(p,c)||world.getDynamicProperty(MUSEUM_KEY)!==raw)return;
+  if(!inside(p.location,c))return notice(p,'§e会場の中に立ってから放してください');
+  const x=vault[pick],d=p.dimension,cell=cellOf(p.location),near=()=>d.getEntities({type:x.type,location:{x:cell.x+.5,y:cell.y,z:cell.z+.5},maxDistance:4});
+  const before=new Set(near().map(e=>e.id));
+  // Remove the capsule from the record first: a structure that was placed is
+  // never offered again, so a failure can lose a release but cannot copy it.
+  const rest={...c,vault:vault.filter((_,i)=>i!==pick)},restRaw=JSON.stringify(rest);
+  world.setDynamicProperty(MUSEUM_KEY,restRaw);if(world.getDynamicProperty(MUSEUM_KEY)!==restRaw)return;
+  try{structures.place(x.s,d,cell,{includeBlocks:false,includeEntities:true});}
+  catch(err){if(world.getDynamicProperty(MUSEUM_KEY)===restRaw)world.setDynamicProperty(MUSEUM_KEY,raw);report('収容庫から放す',err);return notice(p,'§e放せませんでした。収容庫に残っています');}
+  try{structures.delete(x.s);}catch(err){report('収容庫の整理',err);}
+  const e=near().find(e=>!before.has(e.id));
+  if(!e)return notice(p,`§e${label(x.type)}を放しましたが、個体を確認できませんでした`);
+  persist(e);
+  const now=load();if(now&&now.exhibits.length<EXHIBIT_MAX&&canShow(e,now)&&!now.exhibits.some(y=>y.id===e.id)){save({...now,exhibits:[...now.exhibits,{id:e.id,type:e.typeId}]});lastInside.set(e.id,{x:e.location.x,y:e.location.y,z:e.location.z});return notice(p,`§a${label(x.type)}を放し、展示に登録しました`);}
+  notice(p,`§a${label(x.type)}を放しました${now&&now.exhibits.length>=EXHIBIT_MAX?'（展示記録が満員のため未登録）':''}`);
+ }
+ function wanted(c){
+  const have=new Set(c.exhibits.map(x=>x.type));const rows=[];
+  for(const type of Object.keys(names)){if(have.has(type))continue;const m=type.match(/^hakkai:wild_([0-7])_/);rows.push(`・${label(type)}｜${m?`${realmNames[+m[1]]??'八界'}の野生`:EXHIBIT_HINTS[type]??'各地'}`);}
+  return {have:have.size,total:Object.keys(names).length,rows};
+ }
+ function discoveryText(p){
+  const r=records(p);if(!r)return '記録を読めません。';
+  const line=(name,n,max)=>`${name}：${n}${max?`/${max}`:''}`;
+  return [line('八界巡礼帳の地点',r.discoveries??0,72),line('八界の名所',r.landmarks??0),line('三層探検（浮島・海底・大空洞）',r.frontier??0,3),line('大門の通過',r.gates??0,8),line('大遺構を踏破した界',r.relics??0,8),line('地下遠征の階',r.depthFloors??0,3),line('闇の地下迷宮の最高危険度',r.dark??0)].join('\n');
+ }
+ // Every 100 ticks from main. Only acts near players (venue loaded), only on
+ // registered individuals of this charter's museum.
+ function tick(day){try{
+  const c=load();if(!c||!sameCharter(c))return;
+  if(!world.getAllPlayers().some(p=>{try{return p.dimension.id===c.dimension&&dist(p.location,c.desk)<128;}catch{return false;}}))return;
+  const species=new Set();let present=0;
+  for(const x of c.exhibits){let e;try{e=world.getEntity(x.id);}catch{continue;}
+   if(!e?.isValid||e.typeId!==x.type||e.dimension.id!==c.dimension)continue;
+   const l=e.location;
+   if(inside(l,c)){present++;species.add(x.type);lastInside.set(x.id,{x:l.x,y:l.y,z:l.z});
+    if(guardOn(c))try{e.addEffect('resistance',140,{amplifier:4,showParticles:false});e.addEffect('fire_resistance',140,{amplifier:0,showParticles:false});}catch{}
+    continue;}
+   const back=lastInside.get(x.id);
+   if(guardOn(c)&&back&&['x','y','z'].every(k=>l[k]>=c.min[k]-GUARD_RANGE&&l[k]<c.max[k]+1+GUARD_RANGE))try{e.teleport(back);}catch{}
+  }
+  if(Number.isSafeInteger(day)&&day>=0&&present&&(c.paid===undefined||day>c.paid)){
+   const amount=Math.min(MUSEUM_INCOME_MAX,species.size*3+present);
+   const fresh=world.getDynamicProperty(MUSEUM_KEY);save({...c,paid:day});
+   if(world.getDynamicProperty(MUSEUM_KEY)!==fresh)try{credit(amount,species.size,present);}catch(err){report('博物館の入館料',err);}
+  }
+ }catch(err){report('博物館の見回り',err);}}
  function isDesk(p,b){try{const c=load();return !!(c&&sameCharter(c)&&p.dimension.id===c.dimension&&dist(b,c.desk)===0);}catch{return false;}}
  async function openAtBell(p,t){try{
   if(!atBell(p,t))return;const {raw:charter,value}=readKingdomCharter(world);if(!value||value.dimension!==t.d.id||!['x','y','z'].every(k=>t.l[k]===value.bell[k]))return notice(p,'§e国の本拠で開いてください');
@@ -129,5 +248,5 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
  // This is registered type diversity, not a live census: missing or unloaded
  // individual IDs are intentionally still records until the founder removes them.
  function registeredSpecies(charter){const c=load();if(!c||c.charter!==charter||!sameCharter(c))return 0;return new Set(c.exhibits.map(x=>x.type)).size;}
- return {load,openAtBell,select,isDesk,canInteract,exhibit,visit,registeredSpecies};
+ return {load,openAtBell,select,isDesk,canInteract,exhibit,visit,registeredSpecies,canCapture,capture,tick};
 }

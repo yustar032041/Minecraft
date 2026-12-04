@@ -5536,8 +5536,16 @@ const villageCampaign=setupVillageCampaign({world,system,read:freshWarTown,save:
 const villagePandemic=setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const kingdomDepths=setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report});
 const darkDungeon=setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible})});
-const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report});
-const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:(p,charter)=>({discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths:depthsForTrading(p,report),defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length,gates:passedCount(gateRecord(p)),relics:realmsCleared(readRelicPersonal(p.getDynamicProperty(ns+RELIC_PERSONAL_KEY)))}),notice,report});
+// Personal travel records (and the country's museum/member counts) used by
+// the merchant's trade conditions and the museum's discovery exhibit.
+function travelRecords(p,charter){
+ let members=0;try{members=Math.min(12,kingdomStateNow()?.members.length??0);}catch{}
+ const depths=depthsForTrading(p,report);
+ return {discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths,depthFloors:[0,1,2].filter(i=>depths&(1<<i)).length,defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length,gates:passedCount(gateRecord(p)),relics:realmsCleared(readRelicPersonal(p.getDynamicProperty(ns+RELIC_PERSONAL_KEY))),members};
+}
+function museumIncome(amount){const s=kingdomStateNow();if(!s||!(amount>0))return false;const before=s.treasury;s.treasury=Math.min(TREASURY_MAX,s.treasury+amount);if(s.treasury===before)return false;kingdomSave(s);return true;}
+const kingdomMuseum=setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report,space,credit:museumIncome,records:p=>{try{return travelRecords(p,readKingdomCharter(world).raw);}catch(err){report('博物館の発見展示',err);}},realmNames:MONUMENT_REALMS});
+const merchantVisit=setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress:travelRecords,notice,report});
 const recoveryBuild=setupRecoveryBuild({world,read:freshWarTown,save:townSave,busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const villageRebuild=setupVillageRebuild({world,read:freshWarTown,save:townSave,resolve:(id,states)=>BlockPermutation.resolve(id,states),busy:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),report});
 const fieldChronicles=[
@@ -6773,6 +6781,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
  const p=e.player;
  if(typeof VISIT_TYPE!=='undefined'&&e.target.typeId===VISIT_TYPE){e.cancel=true;if(p.isSneaking&&e.itemStack?.typeId===ns+'relic_key'&&typeof merchantVisit!=='undefined'&&merchantVisit.canInteract(p,e.target)){const target=e.target;menu(p,p=>merchantVisit.trade(p,target));}return;}
  if(p.isSneaking&&typeof kingdomMuseum!=='undefined'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.canInteract(p,e.target)){e.cancel=true;const target=e.target;menu(p,p=>kingdomMuseum.exhibit(p,target));return;}
+ if(p.isSneaking&&typeof kingdomMuseum!=='undefined'&&e.itemStack?.typeId===ns+'relic_key'&&kingdomMuseum.canCapture(p,e.target)){e.cancel=true;const target=e.target;menu(p,p=>kingdomMuseum.capture(p,target));return;}
  if(p.isSneaking&&['minecraft:villager','minecraft:villager_v2'].includes(e.target.typeId)&&typeof e.target.nameTag==='string'&&e.target.nameTag.startsWith('§d風記の案内人§r｜')){
    e.cancel=true;
    const match=e.target.nameTag.match(/§d風記の案内人§r｜(\d+)｜/);
@@ -7265,6 +7274,7 @@ system.runInterval(()=>{
  try{if(typeof waterSkiff!=='undefined')waterSkiff.tick();}catch(err){report('小舟の進行',err);}
  if(t%10===0)try{if(typeof rushArena!=='undefined')rushArena?.tick(t);}catch(err){report('エンドレス進行',err);}
  if(t%20===0)try{if(typeof merchantVisit!=='undefined')merchantVisit.tick();}catch(err){report('旅商人の期限',err);}
+ if(t%100===50)try{if(typeof kingdomMuseum!=='undefined')kingdomMuseum.tick(Math.floor(world.getAbsoluteTime()/24000));}catch(err){report('博物館の見回り',err);}
  if(t%10===0)try{if(typeof darkDungeon!=='undefined')darkDungeon.tick(t);}catch(err){report('闇の地下迷宮進行',err);}
  if(t%10===0)try{if(typeof kingdomDepths!=='undefined')kingdomDepths.tick(t);}catch(err){report('地下遠征進行',err);}
  if(t%80===0)try{if(typeof villagePandemic!=='undefined')villagePandemic.globalTick();}catch(err){report('疫禍の進行',err);}

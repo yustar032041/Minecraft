@@ -6,7 +6,11 @@ export const MERCHANT_KEY='hakkai:kingdom_merchant_v1';
 export const MERCHANT_OFFERS=Object.freeze([
  Object.freeze({id:'swift_sneak',label:'スニーク速度上昇 III',level:3,emeralds:40}),
  Object.freeze({id:'soul_speed',label:'ソウルスピード III',level:3,emeralds:36}),
- Object.freeze({id:'wind_burst',label:'ウィンドバースト I',level:1,emeralds:48})
+ Object.freeze({id:'wind_burst',label:'ウィンドバースト I',level:1,emeralds:48}),
+ // Appended: earlier daily stock bits stay assigned to the first three books.
+ Object.freeze({id:'mending',label:'修繕',level:1,emeralds:44}),
+ Object.freeze({id:'breach',label:'防具貫通 IV',level:4,emeralds:52}),
+ Object.freeze({id:'density',label:'高密度 V',level:5,emeralds:52})
 ]);
 function stock(world,charter){
  const raw=world.getDynamicProperty(MERCHANT_KEY),time=world.getAbsoluteTime();
@@ -32,14 +36,15 @@ function bookFromLoot(world,offer){
  if(!Array.isArray(enchants)||enchants.length!==1||enchants[0]?.type?.id?.replace(/^minecraft:/,'')!==offer.id||enchants[0].level!==offer.level)throw Error('unexpected book enchantment');
  return item;
 }
-export async function kingdomMerchant(p,{world,charter,eligible,form,space,notice=()=>{},report=()=>{},visitor=false,openSupplies}){
+export async function kingdomMerchant(p,{world,charter,eligible,form,space,notice=()=>{},report=()=>{},visitor=false,openSupplies,openLuxury}){
  try{
   if(!eligible())return;
   const first=stock(world,charter);
   const choice=await form(p,visitor?'§6旅商人の珍本':'§6珍本の仮取引窓口',`${visitor?'旅商人との仮取引です。':'国台帳から利用する仮窓口です。'}各品はワールド共有でゲーム日ごとに1冊。エメラルドと通常の本を支払います。対応しない環境では交換しません。`,[
-   ...MERCHANT_OFFERS.map((x,i)=>[`${x.label}｜エメラルド ${x.emeralds} + 本 1${first.sold&(1<<i)?'｜本日売切れ':''}`]),...(typeof openSupplies==='function'?[['探索と展示の取引']]:[]),['戻る']]);
+   ...MERCHANT_OFFERS.map((x,i)=>[`${x.label}｜エメラルド ${x.emeralds} + 本 1${first.sold&(1<<i)?'｜本日売切れ':''}`]),...(typeof openSupplies==='function'?[['探索と展示の取引']]:[]),...(typeof openLuxury==='function'?[['§5豪華な品（希少品）']]:[]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||!eligible())return;
   if(choice===MERCHANT_OFFERS.length&&typeof openSupplies==='function')return openSupplies(p);
+  if(typeof openLuxury==='function'&&choice===MERCHANT_OFFERS.length+(typeof openSupplies==='function'?1:0))return openLuxury(p);
   if(choice>=MERCHANT_OFFERS.length)return;
   const current=stock(world,charter);if(current.sold&(1<<choice))return notice(p,'§e本日は売り切れです');
   const offer=MERCHANT_OFFERS[choice];

@@ -2,6 +2,7 @@ import {GameMode} from '@minecraft/server';
 import {KINGDOM_KEY,readKingdomCharter} from './kingdom_charter.js';
 import {kingdomMerchant} from './kingdom_merchant.js';
 import {kingdomMerchantSupplies} from './kingdom_merchant_supplies.js';
+import {kingdomMerchantLuxury,luxuryAvailable} from './kingdom_merchant_luxury.js';
 
 // Explicit, temporary visitor; not a natural-spawning villager. Never modifies
 // terrain or removes anything except our tagged merchant entity. An unloaded
@@ -12,11 +13,14 @@ export const VISIT_TAG='hakkai_merchant_visit';
 export const VISIT_TYPE='hakkai:kingdom_merchant';
 export const VISIT_DURATION=6000;
 export const VISIT_AUTO_KEY='hakkai:merchant_auto_visit_v1';
+// A day whose automatic visit found no free floor is retried after this many
+// ticks (of tick() calls at 20-tick spacing) instead of being given up.
+export const AUTO_RETRY=1200;
 const modes=[GameMode.Survival,GameMode.Adventure,GameMode.Creative];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999000);
 export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgress,notice=()=>{},report=()=>{}}){
- let spawning=false,inviting=false;
+ let spawning=false,inviting=false,retryAt=0,clock=0;const spaceWarned=new Set();
  function load(){
   const raw=world.getDynamicProperty(VISIT_KEY);if(raw===undefined)return;
   if(typeof raw!=='string')throw Error('invalid visit');const c=JSON.parse(raw);
@@ -85,7 +89,7 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   const raw=world.getDynamicProperty(VISIT_KEY),autoRaw=world.getDynamicProperty(VISIT_AUTO_KEY),auto=loadAuto(),autoEnabled=auto?.charter===charter,c=load(),active=validVisit(c),owner=value.owner===p.id;
   const status=active&&matching(t,c)?`訪問記録の残り約${Math.max(0,Math.ceil((c.expires-now())/20))}秒。実際の商人が読込中・生存中とは限りません。近くの商人に時渡りの羅針盤を持ってしゃがんで使います。`:'現在は訪問していません。';
   if(!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw)return;
-  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。自動訪問は${autoEnabled?'有効':'無効'}。有効時は登録者が鐘の近くにいる日に最大1回訪問します。建物やブロックは変更しません。敵からの保護や安全の保証はありません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る'],[autoEnabled?'自動訪問を停止':'自動訪問を許可']]);
+  const answer=await form(p,'§6珍本の旅商人',`${status}\n国の登録者が本拠に招待できます。鐘の近くの空いている床に1人現れ、5分後に帰ります。自動訪問は${autoEnabled?'有効':'無効'}。有効時は登録者が鐘の近くにいる日に1回訪問し、空き床がなければ1分後に再び試みます。商人は傷や炎を受けず、建物やブロックは変更しません。`,[active?['訪問を終了する']:['旅商人を招く'],['戻る'],[autoEnabled?'自動訪問を停止':'自動訪問を許可']]);
   if(!owner||!home(p,t)||world.getDynamicProperty(KINGDOM_KEY)!==charter||world.getDynamicProperty(VISIT_KEY)!==raw||world.getDynamicProperty(VISIT_AUTO_KEY)!==autoRaw)return;
   if(answer===2){
    const yes=await form(p,autoEnabled?'自動訪問を停止？':'自動訪問を許可？',autoEnabled?'今後の自動訪問を停止します。現在の訪問は終了しません。':'登録者が鐘の近くにいる日に最大1回、空き床へ旅商人が現れます。他の人の建物内も候補になります。あらかじめ全員の了承を得てください。',[['実行する'],['戻る']]);
@@ -106,21 +110,22 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
    if(world.getDynamicProperty(VISIT_KEY)!==undefined)return;
    return notice(p,'§a旅商人の訪問を終了しました');
   }
-  const result=invite(p,t,charter);notice(p,result==='ok'?'§a旅商人が本拠に到着しました':result==='space'?'§e鐘の近くに空いている安全な床がありません':'§e旅商人を招けません。登録や訪問状況を確認してください');
+  const result=invite(p,t,charter);notice(p,result==='ok'?`§a旅商人が本拠に到着しました${luxuryLine(p,charter)}`:result==='space'?'§e鐘の近くに空いている安全な床がありません':'§e旅商人を招けません。登録や訪問状況を確認してください');
  }catch(err){report('旅商人の訪問',err);notice(p,'§e旅商人の状態を確認できません');}}
  function canInteract(p,e){try{
   const c=load();return !!(validVisit(c)&&sameTarget(e,c)&&player(p)&&p.dimension.id===c.dimension&&e.dimension.id===c.dimension&&distance(e.location,c.bell)<24&&distance(p.location,e.location)<=6);
  }catch{return false;}}
  async function trade(p,e){
   try{const c=load();if(!canInteract(p,e))return;
-   await kingdomMerchant(p,{world,charter:c.charter,eligible:()=>canInteract(p,e),form,space,notice,report,visitor:true,openSupplies:(p)=>kingdomMerchantSupplies(p,{world,charter:c.charter,eligible:()=>canInteract(p,e),form,space,ItemStack,getProgress,notice,report})});
+   await kingdomMerchant(p,{world,charter:c.charter,eligible:()=>canInteract(p,e),form,space,notice,report,visitor:true,openSupplies:(p)=>kingdomMerchantSupplies(p,{world,charter:c.charter,eligible:()=>canInteract(p,e),form,space,ItemStack,getProgress,notice,report}),openLuxury:(p)=>kingdomMerchantLuxury(p,{world,charter:c.charter,eligible:()=>canInteract(p,e),form,space,ItemStack,getProgress,notice,report})});
   }catch(err){report('旅商人との取引',err);notice(p,'§e取引を開けません');}
  }
+ function luxuryLine(p,charter){try{const n=luxuryAvailable(world,charter,getProgress(p,charter));return n?`（豪華な品 ${n}点を取引できます）`:'';}catch{return '';}}
  function onLoad(e){try{if(spawning||!e?.isValid||e.typeId!==VISIT_TYPE||!e.hasTag(VISIT_TAG))return;const c=load();if(!validVisit(c)||!sameTarget(e,c))retire(e);}catch(err){report('旅商人の読込',err);}}
  function tick(){try{
   const c=load();if(c&&!validVisit(c)){const e=find(c);if(e)retire(e);}
   const autoRaw=world.getDynamicProperty(VISIT_AUTO_KEY),auto=loadAuto();if(!auto||world.getDynamicProperty(KINGDOM_KEY)!==auto.charter)return;
-  const day=Math.floor(now()/24000);if(day<=auto.day||c&&validVisit(c))return;
+  clock+=20;const day=Math.floor(now()/24000);if(day<=auto.day||c&&validVisit(c)||clock<retryAt)return;
   const {raw,value}=readKingdomCharter(world);if(raw!==auto.charter||!value)return;
   const p=world.getAllPlayers().find(x=>x.id===value.owner&&player(x)&&x.dimension.id===value.dimension&&distance(x.location,value.bell)<24);if(!p)return;
   const t={d:p.dimension,l:value.bell};if(!home(p,t))return;
@@ -131,7 +136,13 @@ export function setupMerchantVisit({world,form,space,safeNear,ItemStack,getProgr
   world.setDynamicProperty(VISIT_AUTO_KEY,JSON.stringify({...auto,day}));
   const reserved=JSON.stringify({...auto,day});
   if(world.getDynamicProperty(VISIT_AUTO_KEY)!==reserved||world.getDynamicProperty(VISIT_KEY)!==visitRaw||world.getDynamicProperty(KINGDOM_KEY)!==raw)return;
-  const result=invite(p,t,raw,()=>world.getDynamicProperty(VISIT_AUTO_KEY)===reserved&&Math.floor(now()/24000)===day);if(result==='ok')notice(p,'§a旅商人が自動で訪問しました');
+  const result=invite(p,t,raw,()=>world.getDynamicProperty(VISIT_AUTO_KEY)===reserved&&Math.floor(now()/24000)===day);if(result==='ok')notice(p,`§a旅商人が自動で訪問しました${luxuryLine(p,raw)}`);
+  else if(result==='space'&&world.getDynamicProperty(VISIT_AUTO_KEY)===reserved){
+   // Nothing was spawned: no free floor near the bell. Release today's
+   // reservation and try again a minute later, instead of losing the day.
+   world.setDynamicProperty(VISIT_AUTO_KEY,autoRaw);retryAt=clock+AUTO_RETRY;
+   if(!spaceWarned.has(day)){spaceWarned.add(day);notice(p,'§e旅商人が来ようとしましたが、鐘の近くに空いた床がありません。鐘から4ブロックほどの床を空けてください');}
+  }
  }catch(err){report('旅商人の期限・自動訪問',err);}}
  return {load,loadAuto,invite,openAtBell,canInteract,trade,onLoad,tick};
 }

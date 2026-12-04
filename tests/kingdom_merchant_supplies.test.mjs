@@ -119,7 +119,7 @@ test('depth progress and visitor eligibility are rechecked through forms and inv
  }
 });
 test('main wires the actual personal property into merchant progress',async()=>{
- const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/depths:depthsForTrading\(p,report\)/);assert.match(main,/from '\.\/depths_discoveries\.js'/);
+ const fs=await import('node:fs');const main=fs.readFileSync('Hakkai_v7.1.0/BehaviorPack/scripts/main.js','utf8');assert.match(main,/depths=depthsForTrading\(p,report\)/);assert.match(main,/getProgress:travelRecords/);assert.match(main,/from '\.\/depths_discoveries\.js'/);
 });
 test('corrupt personal depths data blocks only depth-specific offers, not existing trades',async()=>{
  const {depthsForTrading}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/depths_discoveries.js');const f=fixture();f.p.getDynamicProperty=()=>{throw Error('unavailable')};f.deps.getProgress=p=>({discoveries:9,species:2,depths:depthsForTrading(p,(...a)=>f.reports.push(a))});f.answers([7,0]);await f.run();assert.equal(f.props.size,0);assert.ok(f.reports.length);f.answers([0,0]);await f.run();assert.equal(f.slots[2].typeId,'minecraft:iron_ingot');

@@ -84,6 +84,13 @@
             "hakkai:wild"
           ]
         }
+      },
+      "hakkai:exhibit": {
+        "remove": {
+          "component_groups": [
+            "hakkai:wild"
+          ]
+        }
       }
     }
   }

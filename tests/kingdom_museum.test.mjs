@@ -51,8 +51,8 @@ test('real handlers connect both country and desk, selection precedence and actu
 test('selecting the same lectern twice cancels area selection without editing the world',async()=>{
  const f=fixture();f.setChoices([0,0]);await f.museum.openAtBell(f.p,f.town);f.move(f.desk);f.museum.select(f.p,f.desk,f.d.id);assert.ok(f.state(f.p).museumSelection.first);f.museum.select(f.p,f.desk,f.d.id);assert.equal(f.state(f.p).museumSelection,undefined);assert.equal(f.museum.load(),undefined);assert.match(f.notes.at(-1),/中止/);
 });
-test('guide does not promise automatic capture, protection, or reliable death detection',async()=>{
- const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='生き物博物館');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/デスポーン/);assert.match(page[1],/未読込と不在/);assert.match(page[1],/未検証/);
+test('guide explains despawn prevention, protection and holding room without promising death detection',async()=>{
+ const {VILLAGE_GUIDE_CHAPTERS}=await import('../Hakkai_v7.1.0/BehaviorPack/scripts/village_guide.js');const page=VILLAGE_GUIDE_CHAPTERS.find(([title])=>title==='生き物博物館');assert.ok(page);assert.ok(page[1].length<500);assert.match(page[1],/デスポーン/);assert.match(page[1],/収容庫/);assert.match(page[1],/未読込と不在/);assert.match(page[1],/未検証/);
 });
 test('trade linkage counts distinct registered species, not live entity count, and belongs to the same charter',async()=>{
  const f=fixture();await f.prepare();f.move(f.entity.location);f.setChoices([0]);await f.museum.exhibit(f.p,f.entity);const charter=f.props.get(KINGDOM_KEY);assert.equal(f.museum.registeredSpecies(charter),1);
