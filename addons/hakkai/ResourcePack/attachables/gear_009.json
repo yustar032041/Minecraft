@@ -25,8 +25,8 @@
         ]
       },
       "animations": {
-        "first": "animation.hakkai.equipment.first",
-        "third": "animation.hakkai.equipment.third"
+        "first": "animation.hakkai.held.gear_009.first",
+        "third": "animation.hakkai.held.gear_009.third"
       },
       "render_controllers": [
         "controller.render.item_default"

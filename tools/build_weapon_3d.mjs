@@ -49,10 +49,13 @@ for(const g of all){
  const model={description:{identifier:`geometry.hakkai.weapon_3d_${g.id}`,texture_width:128,texture_height:128,visible_bounds_width:4,visible_bounds_height:4,visible_bounds_offset:[0,1,0]},bones:[{name:'prop',binding:'q.item_slot_to_bone_name(c.item_slot)',pivot:[0,24,0]},{name:'weapon',parent:'prop',pivot:[0,24,0],rotation:[0,0,g.kind==='盾'?0:45],cubes}]};
  if(g.kind==='弓')for(let frame=0;frame<4;frame++)geos.push(bowFrame(model,g.id,frame));else geos.push(model);
  const a=structuredClone(template),d=a['minecraft:attachable'].description;d.identifier=`hakkai:${g.id}`;d.textures.default=texture;d.geometry.default=`geometry.hakkai.weapon_3d_${g.id}`;
+ // Per-item hand pose solved from this geometry by tools/build_held_poses.py.
+ d.animations.first=`animation.hakkai.held.${g.id}.first`;d.animations.third=`animation.hakkai.held.${g.id}.third`;d.scripts.animate=[{first:'context.is_first_person'},{third:'!context.is_first_person'}];
  if(g.kind==='弓'){
   for(let frame=1;frame<4;frame++)d.geometry[`pull_${frame}`]=`geometry.hakkai.weapon_3d_${g.id}_pull_${frame}`;
   d.animations.draw_first='animation.hakkai.bow.draw_first';
-  d.scripts.animate.push({draw_first:'query.main_hand_item_use_duration > 0.0 && context.is_first_person'});
+  // While drawing, the draw pose replaces the idle first-person pose (poses are not additive).
+  d.scripts.animate=[{first:'context.is_first_person && query.main_hand_item_use_duration <= 0.0'},{third:'!context.is_first_person'},{draw_first:'query.main_hand_item_use_duration > 0.0 && context.is_first_person'}];
   d.render_controllers=['controller.render.hakkai_bow'];
  }
 

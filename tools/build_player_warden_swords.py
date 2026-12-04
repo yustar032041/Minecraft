@@ -33,7 +33,7 @@ for i in range(8):
   if 'pivot' in c:c['pivot']=[round(c['pivot'][0]*.7,4),round(24+(c['pivot'][1]-3.5)*.7,4),round(c['pivot'][2]*.7,4)]
  geo['bones'].insert(0,{'name':'prop','binding':'q.item_slot_to_bone_name(c.item_slot)','pivot':[0,24,0]})
  write(RP/'models/entity'/f'{name}.geo.json',g)
- a=copy.deepcopy(json.loads((RP/'attachables/gear_008.json').read_text(encoding='utf8')));d=a['minecraft:attachable']['description'];d['identifier']=ident;d['textures']['default']=f'textures/entity/hakkai_player_warden_blade_{i}';d['geometry']['default']='geometry.hakkai.'+name;d['animations']['motion']='animation.hakkai.warden_blade.motion';d['scripts']['animate'].append('motion');write(RP/'attachables'/f'{name}.json',a)
+ a=copy.deepcopy(json.loads((RP/'attachables/gear_008.json').read_text(encoding='utf8')));d=a['minecraft:attachable']['description'];d['identifier']=ident;d['textures']['default']=f'textures/entity/hakkai_player_warden_blade_{i}';d['geometry']['default']='geometry.hakkai.'+name;d['animations']['motion']='animation.hakkai.warden_blade.motion';d['animations']['first']=f'animation.hakkai.held.{name}.first';d['animations']['third']=f'animation.hakkai.held.{name}.third';d['scripts']['animate']=[{'first':'context.is_first_person'},{'third':'!context.is_first_person'}];d['scripts']['animate'].append('motion');write(RP/'attachables'/f'{name}.json',a)
  # Compact inventory art derived from the boss material atlas rather than an
  # extra large client texture. This is only the icon, not the held model.
  # Draw a recognizable inventory silhouette in the realm's blade colours.

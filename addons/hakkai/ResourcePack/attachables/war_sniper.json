@@ -26,8 +26,8 @@
         ]
       },
       "animations": {
-        "first": "animation.hakkai.equipment.first",
-        "third": "animation.hakkai.equipment.third",
+        "first": "animation.hakkai.held.war_sniper.first",
+        "third": "animation.hakkai.held.war_sniper.third",
         "parts": "controller.animation.hakkai.war_gun_parts",
         "fire_a": "animation.hakkai.gun_part.sniper.fire_a",
         "fire_b": "animation.hakkai.gun_part.sniper.fire_b",

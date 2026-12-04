@@ -9,7 +9,7 @@ for part,damage in [('sword',29),('axe',30)]:
  assert c['minecraft:durability']['max_durability']==5000 and c['minecraft:enchantable']['slot']==part
  assert c['minecraft:use_modifiers']['use_duration']==15 and 'hakkai:use' in c
  assert {'minecraft:is_'+part,'minecraft:is_tool','minecraft:netherite_tier'}<=set(c['minecraft:tags']['tags'])
- if part=='axe':assert c['minecraft:digger']['destroy_speeds'][0]['block']['tags']=="q.any_tag('minecraft:is_axe_item_destructible')"
+ if part=='axe':assert c['minecraft:digger']['destroy_speeds'][0]['block']['tags']=="q.any_tag('minecraft:is_axe_item_destructible','wood','log','pumpkin')" and c['minecraft:digger']['destroy_speeds'][0]['speed']>=24
  r=json.loads((bp/'recipes'/f'{name}.json').read_text())['minecraft:recipe_shapeless']
  assert {i['item'] for i in r['ingredients']}=={'minecraft:netherite_'+part,'hakkai:warden_core','hakkai:crystal_7','hakkai:shard_9'} and r['result']['item']==ident
  assert name not in progress['planned_art_only'] and name in progress['derived_extra_existing']

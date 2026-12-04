@@ -15,7 +15,7 @@
       "minecraft:icon": "hakkai_ult_pickaxe",
       "minecraft:max_stack_size": 1,
       "minecraft:hand_equipped": true,
-      "minecraft:damage": 7,
+      "minecraft:damage": 9,
       "minecraft:durability": {
         "max_durability": 5000
       },
@@ -36,89 +36,89 @@
         "destroy_speeds": [
           {
             "block": {
-              "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible')"
+              "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible','stone','metal','rail','minecraft:stone_tier_destructible','minecraft:iron_tier_destructible','minecraft:diamond_tier_destructible')"
             },
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_0",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_1",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_2",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_3",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_4",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_5",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_6",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_7",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_8",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_9",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_10",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_11",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_12",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_13",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_14",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_15",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_16",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_17",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_18",
-            "speed": 10
+            "speed": 30
           },
           {
             "block": "hakkai:ore_19",
-            "speed": 10
+            "speed": 30
           }
         ]
       },

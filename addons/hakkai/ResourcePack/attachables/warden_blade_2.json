@@ -26,8 +26,8 @@
         ]
       },
       "animations": {
-        "first": "animation.hakkai.equipment.first",
-        "third": "animation.hakkai.equipment.third",
+        "first": "animation.hakkai.held.warden_blade_2.first",
+        "third": "animation.hakkai.held.warden_blade_2.third",
         "motion": "animation.hakkai.warden_blade.motion"
       },
       "render_controllers": [

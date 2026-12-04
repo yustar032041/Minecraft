@@ -20,7 +20,7 @@
       "scripts": {
         "animate": [
           {
-            "first": "context.is_first_person"
+            "first": "context.is_first_person && query.main_hand_item_use_duration <= 0.0"
           },
           {
             "third": "!context.is_first_person"
@@ -31,8 +31,8 @@
         ]
       },
       "animations": {
-        "first": "animation.hakkai.equipment.first",
-        "third": "animation.hakkai.equipment.third",
+        "first": "animation.hakkai.held.gear_034.first",
+        "third": "animation.hakkai.held.gear_034.third",
         "draw_first": "animation.hakkai.bow.draw_first"
       },
       "render_controllers": [

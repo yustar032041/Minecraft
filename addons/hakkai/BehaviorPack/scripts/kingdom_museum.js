@@ -33,7 +33,10 @@ export function museumBounds(a,b){
  if(x<9||x>64||z<9||z>64||y<5||y>32)return;
  return {min,max};
 }
-export function setupKingdomMuseum({world,system,form,menu,state,labels={},observe=()=>{},notice=()=>{},report=()=>{},structures=world.structureManager,space=p=>p.getComponent?.('minecraft:inventory')?.container,credit=()=>false,records=()=>undefined,realmNames=[]}){
+export function setupKingdomMuseum({world,system,form,menu,state,labels={},observe=()=>{},notice=()=>{},report=()=>{},structures:structureSource,space=p=>p.getComponent?.('minecraft:inventory')?.container,credit=()=>false,records=()=>undefined,realmNames=[]}){
+ // world.structureManager cannot be read while scripts are still loading
+ // (early execution in @minecraft/server 2.x); read it only when used.
+ const structures=structureSource??{delete:(...a)=>world.structureManager.delete(...a),createFromWorld:(...a)=>world.structureManager.createFromWorld(...a),get:(...a)=>world.structureManager.get(...a),place:(...a)=>world.structureManager.place(...a)};
  const names={...VANILLA_EXHIBITS,...labels},lastInside=new Map();
  function load(){
   const raw=world.getDynamicProperty(MUSEUM_KEY);if(raw===undefined)return;

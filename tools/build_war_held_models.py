@@ -577,7 +577,7 @@ def attachable(name):
         'textures': {'default': f'textures/items/hakkai_{name}_held', 'enchanted': 'textures/misc/enchanted_item_glint'},
         'geometry': {'default': f'geometry.hakkai.{name}_held'},
         'scripts': {'animate': [{'first': 'context.is_first_person'}, {'third': '!context.is_first_person'}, 'parts']},
-        'animations': {'first': 'animation.hakkai.equipment.first', 'third': 'animation.hakkai.equipment.third',
+        'animations': {'first': f'animation.hakkai.held.{name}.first', 'third': f'animation.hakkai.held.{name}.third',  # tools/build_held_poses.py
                        'parts': 'controller.animation.hakkai.war_gun_parts',
                        **{state: f'animation.hakkai.gun_part.{short}.{state}' for state in STATES if state != 'idle'}},
         'render_controllers': ['controller.render.hakkai.war_gun']}}}
