@@ -43,9 +43,9 @@ Python 3.11 以上と Node.js 22 以上を使います。
 python tools/build_editions.py
 python tools/build_editions.py --edition town --stage-only   # 1つの版を、zip せずにフォルダだけ作る
 
-# GitHub に公開する（1つのリリースに4つの版を添付し、本文にダウンロードリンクを書く）
-python tools/publish_release.py --dry-run      # 本文を確かめる
-python tools/publish_release.py                # v<版番号> を公開する
+# GitHub に公開する（タグ v<版番号> を push すると、GitHub Actions が4版を組み立てて1つのリリースに添付する）
+python tools/publish_release.py --dry-run      # 手元の build/editions/ でリリース本文を確かめる
+python tools/publish_release.py                # タグを push して公開する
 python tools/publish_release.py --replace      # 同じ版番号のリリースを作り直す（上げ直し）
 ```
 
@@ -55,6 +55,7 @@ python tools/publish_release.py --replace      # 同じ版番号のリリース�
 2. 版番号を上げる場合は、`addons/hakkai/editions.json` の `release` と、両方の `manifest.json` の version（header・modules・dependencies）を同じ番号にする。
 3. `docs/hakkai/release_notes/RELEASE_NOTES_v<版番号>.md` を書く（リリース本文に入る）。
 4. コミットして push し、`python tools/publish_release.py` を実行する。版番号を変えないときは `--replace` を付ける。
+5. Actions の「Release」が終わると、リリースに4つの .mcaddon が付く（20分ほど）。失敗したら Actions のログを見る。
 
 **単体版の仕組み**
 

@@ -2,18 +2,18 @@
 """8界風記のリリースを GitHub に公開する（1つのリリースに全版を添付する）。
 
     python tools/publish_release.py --dry-run          # 本文を表示するだけ
-    python tools/publish_release.py                    # 全版を組み立てて v<release> を公開
-    python tools/publish_release.py --replace          # 同じ版番号のリリースを作り直す（上げ直し）
-    python tools/publish_release.py --skip-build       # build/editions/ の .mcaddon をそのまま使う
+    python tools/publish_release.py                    # タグ v<release> を HEAD に付けて push する
+    python tools/publish_release.py --replace          # 同じ版番号のリリースとタグを消して作り直す（上げ直し）
     python tools/publish_release.py --delete-others    # ほかのリリースとタグをすべて削除する
 
+タグを push すると、GitHub Actions（.github/workflows/release.yml）が全版を組み立て、
+起動テストを通してから、リリースを作って .mcaddon を添付する（--ci モード）。
 版番号は addons/hakkai/editions.json の release と manifest の version で決まる。
-不具合修正で上げ直すときは、manifest と editions.json の版番号を上げて公開するか、
-同じ版番号のまま --replace で添付ファイルを差し替える。
-タグはいま push 済みのコミット（HEAD）に付ける。push していないと失敗する。
+不具合修正で上げ直すときは、版番号を上げて公開するか、同じ版番号のまま --replace を付ける。
 """
 import argparse
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -65,58 +65,84 @@ def release_body(config, slug, archives):
     return '\n'.join(lines) + '\n'
 
 
+def collect_archives(config):
+    archives = {}
+    for edition_id in config['editions']:
+        path = build_editions.OUT_ROOT / build_editions.Edition(config, edition_id).archive_name()
+        if not path.exists():
+            raise SystemExit(f'missing archive: {path}')
+        archives[edition_id] = path
+    return archives
+
+
+def publish_from_ci(config, tag):
+    """Run inside GitHub Actions for a pushed tag: build, test, attach."""
+    if os.environ.get('GITHUB_REF') != f'refs/tags/{tag}':
+        raise SystemExit(f"tag {os.environ.get('GITHUB_REF')} does not match editions.json release {tag}")
+    build_editions.build_all()
+    archives = collect_archives(config)
+    slug = os.environ['GITHUB_REPOSITORY']
+    body_file = build_editions.OUT_ROOT / f'release_body_{tag}.md'
+    body_file.write_text(release_body(config, slug, archives), encoding='utf-8')
+    title = f'8界風記 {tag}（完成版＋単体版3種）'
+    if gh('release', 'view', tag, check=False).returncode == 0:
+        gh('release', 'upload', tag, *map(str, archives.values()), '--clobber', capture=False)
+        gh('release', 'edit', tag, '--title', title, '--notes-file', str(body_file), '--latest', capture=False)
+    else:
+        gh('release', 'create', tag, *map(str, archives.values()), '--verify-tag',
+           '--title', title, '--notes-file', str(body_file), '--latest', capture=False)
+    print(f'published {tag}: https://github.com/{slug}/releases/tag/{tag}')
+
+
+def delete_others(slug, tag):
+    listed = json.loads(gh('release', 'list', '--limit', '200', '--json', 'tagName').stdout)
+    for item in listed:
+        if item['tagName'] != tag:
+            gh('release', 'delete', item['tagName'], '--yes', '--cleanup-tag')
+            print('deleted release', item['tagName'])
+    for ref in git('ls-remote', '--tags', 'origin').splitlines():
+        name = ref.split('refs/tags/')[-1].removesuffix('^{}')
+        if name != tag and gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{name}', check=False).returncode == 0:
+            print('deleted tag', name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--dry-run', action='store_true', help='公開せず本文だけ表示する')
-    parser.add_argument('--skip-build', action='store_true', help='組み立てずに build/editions/ の .mcaddon を使う')
-    parser.add_argument('--replace', action='store_true', help='同じタグのリリースがあれば削除して作り直す')
+    parser.add_argument('--dry-run', action='store_true', help='公開せず本文だけ表示する（build/editions/ の .mcaddon を使う）')
+    parser.add_argument('--replace', action='store_true', help='同じタグのリリースとタグを消してから作り直す')
     parser.add_argument('--delete-others', action='store_true', help='このリリース以外のリリースとタグを削除する')
+    parser.add_argument('--ci', action='store_true', help='GitHub Actions 用：組み立てて添付する')
     args = parser.parse_args()
 
     config = build_editions.load_config()
     tag = f"v{config['release']}"
-    if not args.skip_build:
-        build_editions.build_all()
-    archives = {}
-    for edition_id in config['editions']:
-        edition = build_editions.Edition(config, edition_id)
-        path = build_editions.OUT_ROOT / edition.archive_name()
-        if not path.exists():
-            raise SystemExit(f'missing archive: {path}（--skip-build を外して組み立ててください）')
-        archives[edition_id] = path
+    if args.ci:
+        return publish_from_ci(config, tag)
     slug = repo_slug()
-    body = release_body(config, slug, archives)
     if args.dry_run:
-        print(body)
+        print(release_body(config, slug, collect_archives(config)))
         return
+    if args.delete_others and not (args.replace or gh('release', 'view', tag, check=False).returncode):
+        # Only cleaning up: the current release already exists.
+        return delete_others(slug, tag)
 
     head = git('rev-parse', 'HEAD')
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     remote = git('ls-remote', 'origin', f'refs/heads/{branch}').split()
     if not remote or remote[0] != head:
         raise SystemExit(f'HEAD {head[:8]} is not pushed to origin/{branch}; push first')
-
-    exists = gh('release', 'view', tag, check=False).returncode == 0
-    if exists and not args.replace:
+    remote_tag = git('ls-remote', 'origin', f'refs/tags/{tag}')
+    if remote_tag and not args.replace:
         raise SystemExit(f'{tag} already exists; use --replace to rebuild it')
-    if exists:
-        gh('release', 'delete', tag, '--yes', '--cleanup-tag')
-    body_file = build_editions.OUT_ROOT / f'release_body_{tag}.md'
-    body_file.write_text(body, encoding='utf-8')
-    gh('release', 'create', tag, *map(str, archives.values()), '--target', head,
-       '--title', f'8界風記 {tag}（完成版＋単体版3種）', '--notes-file', str(body_file), '--latest', capture=False)
-    print(f'published {tag}: https://github.com/{slug}/releases/tag/{tag}')
-
+    if remote_tag:
+        gh('release', 'delete', tag, '--yes', check=False)
+        gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{tag}', check=False)
+    subprocess.run(['git', 'tag', '-f', tag, head], cwd=ROOT, check=True, capture_output=True)
+    subprocess.run(['git', 'push', 'origin', f'refs/tags/{tag}'], cwd=ROOT, check=True)
+    print(f'pushed {tag} at {head[:8]}; GitHub Actions builds and attaches the editions:')
+    print(f'  https://github.com/{slug}/actions/workflows/release.yml')
     if args.delete_others:
-        listed = json.loads(gh('release', 'list', '--limit', '200', '--json', 'tagName').stdout)
-        for item in listed:
-            if item['tagName'] != tag:
-                gh('release', 'delete', item['tagName'], '--yes', '--cleanup-tag')
-                print('deleted release', item['tagName'])
-        for ref in git('ls-remote', '--tags', 'origin').splitlines():
-            name = ref.split('refs/tags/')[-1].removesuffix('^{}')
-            if name != tag and gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{name}', check=False).returncode == 0:
-                print('deleted tag', name)
+        delete_others(slug, tag)
 
 
 if __name__ == '__main__':
