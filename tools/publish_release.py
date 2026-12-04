@@ -15,6 +15,7 @@
 import argparse
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -49,7 +50,7 @@ def release_body(config, slug, archives):
         path = archives[edition_id]
         size = path.stat().st_size / 1024 / 1024
         url = f'https://github.com/{slug}/releases/download/{tag}/{path.name}'
-        features = '・'.join(config['features'][f].split('（')[0] for f in spec['features'])
+        features = '・'.join(re.sub(r'（[^）]*）', '', config['features'][f]).replace('、', '・') for f in spec['features'])
         lines.append(f"| **{spec['short']}** | {features} | [{path.name}]({url}) | {size:.0f} MB |")
     lines += ['']
     for spec in config['editions'].values():
