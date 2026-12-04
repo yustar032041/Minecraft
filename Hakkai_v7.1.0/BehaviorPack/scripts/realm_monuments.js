@@ -16,6 +16,12 @@ export const REALM_NAMES=Object.freeze(['始まりの草原','霧の森','砂の
 export const GATE_MIN=640,GATE_MAX=1360,GATE_PAD=17,GATE_BLEND=14,GATE_HALF=6,GATE_OPEN=24,GATE_DEPTH=4,GATE_TOP=36;
 // ROAD_CLEAR: road shoulder (realm_roads ROAD_REACH 4.5) plus a margin.
 export const ROAD_CLEAR=7;
+// More gates of the same kind repeat over the endless realm, one in each
+// GATE_CELL square (seed position, at least GATE_EDGE inside the square), so
+// a gate is never far away. The cell around the realm centre holds the main
+// gate (the one the trunk road leads to); the others keep GATE_SPACING away
+// from it.
+export const GATE_CELL=1280,GATE_EDGE=320,GATE_SPACING=800;
 export const RELIC_CELL=1536,RELIC_PAD=33,RELIC_BLEND=16,RELIC_MIN=420,RELIC_WALL=30,RELIC_TOP=11;
 // Gate i leads to realm i+1; the last gate returns to the hub (-1).
 export const gateNext=r=>r>=0&&r<7?r+1:-1;
@@ -75,7 +81,7 @@ export function insideGate(g,l){
 // protection, avoid(r,x,z,radius) -> true where another system owns the
 // ground (built repeat sites).
 export function createMonuments({hash,places=[],records=[],level=()=>null,raw,bare=(r,x,z,h)=>h,avoid=()=>false}){
- const gates=new Map(),cells=new Map();
+ const gates=new Map(),cells=new Map(),gateCells=new Map();
  const placeList=r=>places.filter(s=>s.dim===r&&Number.isFinite(s.x)&&Number.isFinite(s.z));
  function farFrom(r,x,z,site,record){
   for(const s of placeList(r))if(Math.hypot(s.x-x,s.z-z)<site+(Number(s.size)||45)/2)return false;
@@ -104,15 +110,55 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
   }
   if(!best){const a=hash(0,r,r,9601)*TAU,d=GATE_MIN+hash(0,r,r,9603)*(GATE_MAX-GATE_MIN);best={x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d)};
    if(raw&&r!==6)best.G=bare(r,best.x,best.z,raw(r,best.x,best.z));}
-  const v=Object.freeze({kind:'gate',r,x:best.x,z:best.z,G:levelG(r,best.G,GATE_MAX_G[r],7),axis:hash(r,7,r,9605)<.5?'x':'z',pad:GATE_PAD,blend:GATE_BLEND,next:gateNext(r),key:`gate:${r}`,name:GATE_STYLE[r].name,style:GATE_STYLE[r]});
+  const v=Object.freeze({kind:'gate',r,x:best.x,z:best.z,G:levelG(r,best.G,GATE_MAX_G[r],7),axis:hash(r,7,r,9605)<.5?'x':'z',pad:GATE_PAD,blend:GATE_BLEND,next:gateNext(r),key:`gate:${r}`,main:true,gx:0,gz:0,name:GATE_STYLE[r].name,style:GATE_STYLE[r]});
   gates.set(r,v);return v;
+ }
+ const gateCellOf=v=>Math.floor(v/GATE_CELL+.5);
+ // The gate of a GATE_CELL square (the main gate for the centre square;
+ // undefined when the square has no dry, moderate ground for one).
+ function gateCell(r,gx,gz){
+  if(!Number.isInteger(r)||r<0||r>7)return undefined;
+  if(gx===0&&gz===0)return gate(r);
+  const key=`${r}:${gx},${gz}`;if(gateCells.has(key))return gateCells.get(key);
+  const main=gate(r),span=1-2*GATE_EDGE/GATE_CELL;let best,flat;
+  for(let i=0;i<40&&!best;i++){
+   const x=Math.round((gx+(hash(gx*32+i,gz,r,9641)-.5)*span)*GATE_CELL),z=Math.round((gz+(hash(gx,gz*32+i,r,9643)-.5)*span)*GATE_CELL);
+   if(Math.hypot(x-main.x,z-main.z)<GATE_SPACING)continue;
+   if(!farFrom(r,x,z,240,150)||avoid(r,x,z,GATE_PAD+GATE_BLEND))continue;
+   const g=ground(r,x,z,22,GATE_MAX_G[r]-2);
+   if(!g.ok){if(g.spread!==undefined&&g.spread<=30&&(!flat||g.spread<flat.spread))flat={x,z,G:g.G,spread:g.spread};continue;}
+   best={x,z,G:g.G};
+  }
+  best??=flat;
+  const v=best?Object.freeze({kind:'gate',r,x:best.x,z:best.z,G:levelG(r,best.G,GATE_MAX_G[r],gx*37+gz*11+7),axis:hash(gx,gz,r,9645)<.5?'x':'z',pad:GATE_PAD,blend:GATE_BLEND,next:gateNext(r),key:`gate:${r}:${gx},${gz}`,main:false,gx,gz,name:GATE_STYLE[r].name,style:GATE_STYLE[r]}):undefined;
+  gateCells.set(key,v);if(gateCells.size>4096)gateCells.clear();return v;
+ }
+ // Gates that may lie within ~GATE_EDGE of (x,z): the main gate and the
+ // gate of the square holding (x,z).
+ function gatesAt(r,x,z){const g=gate(r),c=gateCell(r,gateCellOf(x),gateCellOf(z));return c&&c!==g?[g,c]:[g];}
+ // The nearest gate to (x,z): the squares around it (wider when empty).
+ // budget: at most this many squares not planned yet are planned in this
+ // call (each costs some terrain samples); the others are skipped this time,
+ // so a per-tick caller spreads the work and gets the exact answer within a
+ // few calls (the square holding (x,z) comes first).
+ function nearestGate(r,x,z,budget=Infinity){
+  if(!Number.isInteger(r)||r<0||r>7||!Number.isFinite(x)||!Number.isFinite(z))return undefined;
+  const gx=gateCellOf(x),gz=gateCellOf(z);let best=gate(r),bd=Math.hypot(best.x-x,best.z-z),missing=false;
+  const look=(cx,cz)=>{if(cx===0&&cz===0)return best;if(!gateCells.has(`${r}:${cx},${cz}`)){if(budget<=0){missing=true;return undefined;}budget--;}return gateCell(r,cx,cz);};
+  const consider=c=>{if(!c)return;const d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;best=c;}};
+  consider(look(gx,gz));
+  for(let R=1;R<=3;R++){
+   for(let dx=-R;dx<=R;dx++)for(let dz=-R;dz<=R;dz++)if(Math.max(Math.abs(dx),Math.abs(dz))===R)consider(look(gx+dx,gz+dz));
+   // A gate in a farther ring is at least R*CELL+EDGE away.
+   if(missing||bd<=R*GATE_CELL+GATE_EDGE)break;
+  }
+  return best;
  }
  function relicCell(r,gx,gz){
   const key=`${r}:${gx},${gz}`;if(cells.has(key))return cells.get(key);
   let v;
   const centre=gx===0&&gz===0;
   if(centre||hash(gx,gz,r,9621)<.6){
-   const g=gate(r);
    // The centre cell is guaranteed one relic near the start when any dry
    // free ground exists: 48 tries, then the flattest dry candidate (the
    // levelling pad absorbs the slope).
@@ -124,7 +170,7 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
      barrels:Object.freeze(VAULT_BARRELS.map(([dx,dz])=>Object.freeze({x:x+dx,y:G+1,z:z+dz})))});
    for(let i=0;i<tries&&!v;i++){
     const x=Math.round((gx-.5+.12+hash(gx*32+i,gz,r,9623)*.76)*RELIC_CELL),z=Math.round((gz-.5+.12+hash(gx,gz*32+i,r,9625)*.76)*RELIC_CELL);
-    if(Math.hypot(x,z)<RELIC_MIN||Math.hypot(x-g.x,z-g.z)<RELIC_PAD+GATE_PAD+260)continue;
+    if(Math.hypot(x,z)<RELIC_MIN||gatesAt(r,x,z).some(g=>Math.hypot(x-g.x,z-g.z)<RELIC_PAD+GATE_PAD+260))continue;
     if(!farFrom(r,x,z,230,150)||avoid(r,x,z,RELIC_PAD+RELIC_BLEND))continue;
     const gr=ground(r,x,z,30,RELIC_MAX_G[r]-2);
     if(!gr.ok){if(centre&&gr.spread!==undefined&&(!best||gr.spread<best.spread))best={x,z,G:gr.G,spread:gr.spread};continue;}
@@ -137,14 +183,16 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
  const cellOf=v=>Math.floor(v/RELIC_CELL+.5);
  function relicsNear(r,x,z){const gx=cellOf(x),gz=cellOf(z),out=[];for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const c=relicCell(r,gx+dx,gz+dz);if(c)out.push(c);}return out;}
  function within(r,x0,z0,x1,z1){
-  const out=[];const g=gate(r);if(g&&g.x>=x0&&g.x<=x1&&g.z>=z0&&g.z<=z1)out.push(g);
+  const out=[],seen=new Set(),inBox=m=>m&&m.x>=x0&&m.x<=x1&&m.z>=z0&&m.z<=z1;
+  const g=gate(r);if(inBox(g)){out.push(g);seen.add(g);}
+  for(let gx=gateCellOf(x0)-1;gx<=gateCellOf(x1)+1;gx++)for(let gz=gateCellOf(z0)-1;gz<=gateCellOf(z1)+1;gz++){const c=gateCell(r,gx,gz);if(inBox(c)&&!seen.has(c)){out.push(c);seen.add(c);}}
   for(let gx=cellOf(x0)-1;gx<=cellOf(x1)+1;gx++)for(let gz=cellOf(z0)-1;gz<=cellOf(z1)+1;gz++){const c=relicCell(r,gx,gz);if(c&&c.x>=x0&&c.x<=x1&&c.z>=z0&&c.z<=z1)out.push(c);}
   return out;
  }
  // The monument whose levelled ground covers (x,z) (pad plus blend).
  function near(r,x,z,extra=0){
   if(!Number.isInteger(r)||r<0||r>7)return undefined;
-  const g=gate(r);if(Math.abs(g.x-x)<=g.pad+g.blend+extra&&Math.abs(g.z-z)<=g.pad+g.blend+extra&&Math.hypot(g.x-x,g.z-z)<=g.pad+g.blend+extra)return g;
+  for(const g of gatesAt(r,x,z))if(Math.abs(g.x-x)<=g.pad+g.blend+extra&&Math.abs(g.z-z)<=g.pad+g.blend+extra&&Math.hypot(g.x-x,g.z-z)<=g.pad+g.blend+extra)return g;
   // Relics sit at least 184 blocks inside their cell, beyond any reach.
   const c=relicCell(r,cellOf(x),cellOf(z));
   return c&&Math.hypot(c.x-x,c.z-z)<=c.pad+c.blend+extra?c:undefined;
@@ -178,7 +226,8 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
  // Keep-out circles for roads: pad plus the road's shoulder, so neither
  // the road surface nor its smoothing reaches the paved ground.
  function obstacles(r){
-  const g=gate(r),out=[{x:g.x,z:g.z,R:g.pad+ROAD_CLEAR}];
+  const out=[];
+  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const g=gateCell(r,gx,gz);if(g)out.push({x:g.x,z:g.z,R:g.pad+ROAD_CLEAR});}
   for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const c=relicCell(r,gx,gz);if(c)out.push({x:c.x,z:c.z,R:c.pad+ROAD_CLEAR});}
   return out;
  }
@@ -259,5 +308,5 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
   const i=c.seals.findIndex(s=>s.x===x&&s.y===y&&s.z===z);
   return i>=0?{relic:c,role:'seal',index:i}:undefined;
  }
- return {gate,relicCell,relicsNear,within,near,maskAt,shape,skyBias,stops,obstacles,gateEntry,relicEntry,onPad,openSky,touches,column,relicPoint};
+ return {gate,gateCell,nearestGate,relicCell,relicsNear,within,near,maskAt,shape,skyBias,stops,obstacles,gateEntry,relicEntry,onPad,openSky,touches,column,relicPoint};
 }

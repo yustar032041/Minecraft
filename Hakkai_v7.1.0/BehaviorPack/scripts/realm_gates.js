@@ -1,6 +1,7 @@
 // Walking through the great gates (八界の大門) and the realms they unlock.
 //
-// Each realm's gate (realm_monuments.js) leads to the next realm; the gate of
+// Each realm's gates (realm_monuments.js: the main gate near the centre and
+// the same gate repeated over the endless realm) lead to the next realm; the gate of
 // 時の終着駅 leads back to 風見台. Passing a gate once records it for that
 // player, and the next realm then opens in the return stone and the travel
 // map. The first realm (始まりの草原) is always open.
@@ -21,7 +22,7 @@ export const nextName=r=>{const n=gateNext(r);return n<0?'風見台':REALM_NAMES
 export const GATE_REWARD=Object.freeze([['minecraft:experience_bottle',8],['hakkai:chronicle_fragment',2]]);
 export const ROUND_REWARD=Object.freeze([['minecraft:diamond',3],['minecraft:experience_bottle',16]]);
 
-// ctx: gateOf(r) -> gate plan, travel(p,next) -> Promise (next = realm index
+// ctx: gateOf(r,x,z) -> the gate nearest to (x,z), travel(p,next) -> Promise (next = realm index
 // or -1 for the hub), give(p,products) -> 'ok'|..., notice(p,msg), report.
 export function createRealmGates({gateOf,travel,give=()=> 'error',notice=()=>{},report=()=>{}}){
  const last=new Map(),cool=new Map();
@@ -43,11 +44,11 @@ export function createRealmGates({gateOf,travel,give=()=> 'error',notice=()=>{},
  function playerTick(p,t){
   try{
    const r=realmOf(p.dimension?.id);if(r<0){last.delete(p.id);return undefined;}
-   const g=gateOf(r);if(!g)return undefined;
-   const l=p.location,d=Math.hypot(l.x-g.x,l.z-g.z);
+   const l=p.location,g=gateOf(r,l.x,l.z);if(!g)return undefined;
+   const d=Math.hypot(l.x-g.x,l.z-g.z);
    if(d<=SIGHT){
     const rec=read(p);
-    if(!(rec.f&(1<<r))){write(p,{p:rec.p,f:rec.f|(1<<r)});notice(p,`§6大門「${g.name}」を発見（X ${g.x} / Z ${g.z}）。光の柱の下をくぐると「${nextName(r)}」へ渡れます`);}
+    if(!(rec.f&(1<<r))){write(p,{p:rec.p,f:rec.f|(1<<r)});notice(p,`§6大門「${g.name}」を発見（X ${g.x} / Z ${g.z}）。光の柱の下をくぐると「${nextName(r)}」へ渡れます。同じ大門は界のあちこちに立っています`);}
    }
    if(d<=48&&t%8===0)try{
     for(let i=0;i<4;i++){const u=(Math.random()*2-1)*GATE_HALF,y=g.G+1+Math.random()*(GATE_OPEN-2);p.dimension.spawnParticle(i%2?'minecraft:endrod':'minecraft:basic_portal_particle',g.axis==='x'?{x:g.x+.5,y,z:g.z+.5+u}:{x:g.x+.5+u,y,z:g.z+.5});}

@@ -10,7 +10,7 @@
 // smoothed profile, cross water on bridges, and carry a lantern post every
 // POST_EVERY blocks.
 export const ROAD_REALMS=Object.freeze([0,1,2,3,4,5,7]);
-export const ROAD_HALF=1.6, ROAD_REACH=4.5, POST_EVERY=72, CELL=64;
+export const ROAD_HALF=1.6, ROAD_REACH=4.5, POST_EVERY=72, CELL=64, NODE_CLEAR=24, PARALLEL_RUN=3, PARALLEL_FREE=40;
 export const ROAD_TOP=Object.freeze(['minecraft:dirt_path','minecraft:packed_mud','minecraft:smooth_sandstone','minecraft:polished_diorite','minecraft:polished_tuff','minecraft:polished_deepslate',null,'minecraft:waxed_cut_copper']);
 export const ROAD_DECK=Object.freeze(['minecraft:stone_bricks','minecraft:mud_bricks','minecraft:smooth_sandstone','minecraft:spruce_planks','minecraft:polished_tuff','minecraft:polished_deepslate',null,'minecraft:waxed_cut_copper']);
 export const ROAD_POST=Object.freeze(['minecraft:oak_fence','minecraft:dark_oak_fence','minecraft:acacia_fence','minecraft:spruce_fence','minecraft:mangrove_fence','minecraft:warped_fence',null,'minecraft:cherry_fence']);
@@ -73,9 +73,43 @@ export function linkNetwork(r,stops,hash,obstacles=[]){
   const bend=Math.max(-120,Math.min(120,(hash(e.a.x+e.b.x,e.a.z+e.b.z,r,9301)-.5)*.25*L)),phase=hash(e.a.x,e.b.z,r,9307)*6.28;
   const steps=Math.max(2,Math.ceil(L/6)),pts=[];
   for(let k=0;k<=steps;k++){const t=k/steps,end=t===0||t===1,off=end?0:Math.sin(Math.PI*t)*bend+Math.sin(t*L/70+phase)*5*Math.sin(Math.PI*t);pts.push({x:e.a.x+dx*t+nx*off,z:e.a.z+dz*t+nz*off});}
-  e.id=i;e.points=detour(pts,obstacles);
+  // Other junctions are kept out too: a road passing right beside a
+  // junction would meet its roads where they cannot match its height.
+  e.points=detour(pts,[...obstacles,...nodes.filter(n=>n!==e.a&&n!==e.b).map(n=>({x:n.x,z:n.z,R:NODE_CLEAR}))]);
  });
- return {nodes,edges};
+ // Two roads running side by side for a stretch (away from any junction) would have to share one height along it, which the terrain may
+ // not allow: the later one is dropped when the network stays connected
+ // without it (trunk roads always stay).
+ const segDist=(p,a,b)=>{const vx=b.x-a.x,vz=b.z-a.z,l2=vx*vx+vz*vz||1,t=Math.max(0,Math.min(1,((p.x-a.x)*vx+(p.z-a.z)*vz)/l2));return Math.hypot(p.x-(a.x+vx*t),p.z-(a.z+vz*t));};
+ const D=ROAD_REACH*2+1,G=new Map(),cell=(x,z)=>`${Math.floor(x/16)},${Math.floor(z/16)}`;
+ edges.forEach((e,ei)=>{for(let k=1;k<e.points.length;k++){const a=e.points[k-1],b=e.points[k];
+  for(let gx=Math.floor((Math.min(a.x,b.x)-D)/16);gx<=Math.floor((Math.max(a.x,b.x)+D)/16);gx++)for(let gz=Math.floor((Math.min(a.z,b.z)-D)/16);gz<=Math.floor((Math.max(a.z,b.z)+D)/16);gz++){const k2=`${gx},${gz}`;if(!G.has(k2))G.set(k2,[]);G.get(k2).push([ei,a,b]);}}});
+ const sideBySide=new Set();
+ edges.forEach((B,bj)=>{
+  const runs=new Map();
+  for(const p of B.points){
+   const near=new Set();for(const [ei,a,b] of G.get(cell(p.x,p.z))??[])if(ei!==bj&&!near.has(ei)&&segDist(p,a,b)<=D)near.add(ei);
+   for(const ei of runs.keys())if(!near.has(ei))runs.set(ei,0);
+   for(const ei of near){
+    const A=edges[ei];
+    if(nodes.some(n=>Math.hypot(p.x-n.x,p.z-n.z)<PARALLEL_FREE)){runs.set(ei,0);continue;}
+    const c=(runs.get(ei)??0)+1;runs.set(ei,c);if(c>=PARALLEL_RUN)sideBySide.add(Math.min(ei,bj)+','+Math.max(ei,bj));
+   }
+  }
+ });
+ const connected=list=>{if(!nodes.length)return true;const adj=new Map(nodes.map(n=>[n,[]]));for(const e of list){adj.get(e.a).push(e.b);adj.get(e.b).push(e.a);}const seen=new Set([nodes[0]]),stack=[nodes[0]];while(stack.length)for(const m of adj.get(stack.pop()))if(!seen.has(m)){seen.add(m);stack.push(m);}return seen.size===nodes.length;};
+ // Of each side-by-side pair the longer road goes (the shorter one plus the
+ // next road from its end make the same journey).
+ let kept=edges.slice();
+ const len=e=>Math.hypot(e.b.x-e.a.x,e.b.z-e.a.z);
+ const order=[...sideBySide].map(k=>k.split(',').map(Number)).sort((p,q)=>Math.max(len(edges[q[0]]),len(edges[q[1]]))-Math.max(len(edges[p[0]]),len(edges[p[1]]))||p[0]-q[0]||p[1]-q[1]);
+ for(const [i,j] of order){
+  const A=edges[i],B=edges[j];if(!kept.includes(A)||!kept.includes(B))continue;
+  const cands=[A,B].filter(e=>e.kind!=='trunk').sort((p,q)=>len(q)-len(p));
+  for(const e of cands){const without=kept.filter(x=>x!==e);if(connected(without)){kept=without;break;}}
+ }
+ kept.forEach((e,i)=>{e.id=i;});
+ return {nodes,edges:kept};
 }
 
 // Road grade: at most GRADE blocks of rise per block along the road, so the
@@ -99,6 +133,7 @@ export function gradeProfile(heights,step=PROFILE_STEP,grade=GRADE,pins=[]){
  let k=0;
  return q.map((v,i)=>{while(k<fix.length-2&&i>fix[k+1].i)k++;const a=fix[k],b=fix[k+1],t=(i-a.i)/((b.i-a.i)||1);return v+a.d+(b.d-a.d)*t;});
 }
+const MEET=6;
 export function createRoads({stopsOf,hash,level=()=>null,obstaclesOf=()=>[]}){
  const nets=new Map(),grids=new Map(),profiles=new Map(),crossMaps=new Map();
  // Where two roads cross: edgeId -> [{s,x,z}] (away from the end nodes).
@@ -107,13 +142,13 @@ export function createRoads({stopsOf,hash,level=()=>null,obstaclesOf=()=>[]}){
  // [{s, other edge, os (distance along the other)}].
  function crossings(r){
   if(crossMaps.has(r))return crossMaps.get(r);
-  const out=new Map(),seen=new Set();
+  const raw=[],seen=new Set();
   // m: how far from an edge's ends a contact may pin it (crossings 4,
   // side-by-side passes 24; nearer a junction the shared node height rules).
   const add=(A,t,B,u,pass)=>{
    const sa=A.s+A.len*t,sb=B.s+B.len*u,m=pass?24:4;
    const key=`${A.edge}:${B.edge}:${Math.round(sa/PROFILE_STEP)}`;if(seen.has(key))return;seen.add(key);
-   for(const [g,sg,o,so] of [[A,sa,B,sb],[B,sb,A,sa]]){if(!out.has(g.edge))out.set(g.edge,[]);out.get(g.edge).push({s:sg,other:o.edge,os:so,m});}
+   raw.push({x:A.p.x+(A.q.x-A.p.x)*t,z:A.p.z+(A.q.z-A.p.z)*t,a:A.edge,sa,b:B.edge,sb,m});
   };
   const proj=(px,pz,S)=>{const vx=S.q.x-S.p.x,vz=S.q.z-S.p.z,l2=vx*vx+vz*vz||1,t=Math.max(0,Math.min(1,((px-S.p.x)*vx+(pz-S.p.z)*vz)/l2));return {t,d:Math.hypot(px-(S.p.x+vx*t),pz-(S.p.z+vz*t))};};
   for(const list of grid(r).values())for(let a=0;a<list.length;a++)for(let b=a+1;b<list.length;b++){
@@ -129,6 +164,23 @@ export function createRoads({stopsOf,hash,level=()=>null,obstaclesOf=()=>[]}){
    if(best.d>ROAD_REACH*2)continue;
    const end=best.P===A.p||best.P===B.p?0:1;
    if(best.fromA)add(A,end,B,best.t,true);else add(A,best.t,B,end,true);
+  }
+  // Meeting points: contacts within MEET blocks of a point's first contact
+  // form one meeting (two or three roads crossing, or a stretch of a side-
+  // by-side pass). Each meeting gets ONE shared height (meetHeight), used
+  // by every road in it, so their surfaces agree where they blend.
+  const meets=[],cells=new Map(),out=new Map();
+  for(const c of raw){
+   const cx=Math.floor(c.x/MEET),cz=Math.floor(c.z/MEET);let hit;
+   for(let dx=-1;dx<=1&&!hit;dx++)for(let dz=-1;dz<=1&&!hit;dz++)for(const m of cells.get(`${cx+dx},${cz+dz}`)??[])if(Math.hypot(m.x-c.x,m.z-c.z)<=MEET){hit=m;break;}
+   if(!hit){hit={r,x:c.x,z:c.z,list:[],h:undefined};meets.push(hit);const k=`${cx},${cz}`;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(hit);}
+   hit.list.push(c);
+  }
+  for(const meet of meets){
+   const mem=new Map();
+   for(const c of meet.list)for(const [e,sv] of [[c.a,c.sa],[c.b,c.sb]]){const v=mem.get(e)??{sum:0,n:0,m:0};v.sum+=sv;v.n++;v.m=Math.max(v.m,c.m);mem.set(e,v);}
+   meet.members=[...mem].map(([edge,v])=>({edge,s:v.sum/v.n,m:v.m}));delete meet.list;
+   for(const x of meet.members){if(!out.has(x.edge))out.set(x.edge,[]);out.get(x.edge).push({meet,s:x.s,m:x.m});}
   }
   crossMaps.set(r,out);return out;
  }
@@ -195,30 +247,41 @@ export function createRoads({stopsOf,hash,level=()=>null,obstaclesOf=()=>[]}){
   return out;
  }
  const along=(p,s)=>{const f=Math.max(0,Math.min(p.q.length-1,s/p.step)),i=Math.floor(f),j=Math.min(p.q.length-1,i+1);return p.q[i]+(p.q[j]-p.q[i])*(f-i);};
+ // Heights a road can take at s: its own profile height, moved by at most
+ // MEET_GRADE per block of the distance to its nearer end beyond the level
+ // plateau (PLATEAU blocks each way). The pin's correction ramps linearly to
+ // nothing at the ends, so the road stays within GRADE+MEET_GRADE (under one
+ // block per block, also diagonally: no step along it).
+ const PLATEAU=6,MEET_GRADE=.15,STEEP_GRADE=GRADE+MEET_GRADE;
+ const reach=(o,s)=>{const h=along(o,s),span=MEET_GRADE*Math.max(0,Math.min(s,o.L-s)-PLATEAU);return [h-span,h+span];};
+ // The shared height of a meeting: the mean of the roads' own heights
+ // there, kept within what every one of them can reach from its two
+ // (fixed) ends at the grade limit, so none fails to meet it.
+ function meetHeight(meet,sample){
+  if(meet.h!==undefined)return meet.h;
+  let lo=-Infinity,hi=Infinity,sum=0;
+  for(const x of meet.members){const o=bareProfile(meet.r,x.edge,sample);sum+=along(o,x.s);const [a,b]=reach(o,x.s);lo=Math.max(lo,a);hi=Math.min(hi,b);}
+  const mean=sum/meet.members.length;
+  return meet.h=lo<=hi?Math.max(lo,Math.min(hi,mean)):(lo+hi)/2;
+ }
  // Touching roads share one height there: the mean of their own profiles
  // (both grade-limited, so the mean is too).
  function profile(r,edgeId,sample){
   const key=`${r}:${edgeId}`;if(profiles.has(key))return profiles.get(key);
   const own=bareProfile(r,edgeId,sample),L=own.L,pins=[];
-  // Contacts within 6 blocks along this road form one meeting point (three
-  // roads may cross at once). All pinnable: the mean of every road there,
-  // the same value each of them computes. A road near its own junction is
-  // not pinned, so the others take its height.
+  // Each meeting this road takes part in pins it to the meeting's shared
+  // height, with a short level plateau (about PLATEAU blocks each way) so
+  // the roads agree across the whole area where their surfaces blend. A
+  // road near its own junction end is not pinned (the meeting's height is
+  // already within what it can reach there).
   const list=(crossings(r).get(edgeId)??[]).filter(c=>c.s>=c.m&&c.s<=L-c.m).sort((a,b)=>a.s-b.s);
-  for(let k=0;k<list.length;){
-   const group=[list[k]];let j=k+1;while(j<list.length&&list[j].s-list[k].s<=6)group.push(list[j++]);k=j;
-   const fixed=[],free=[];
-   for(const c of group){const o=bareProfile(r,c.other,sample),h=along(o,c.os);(c.os>=c.m&&c.os<=o.L-c.m?free:fixed).push(h);}
-   const s0=group.reduce((a,c)=>a+c.s,0)/group.length;
-   const h=fixed.length?fixed.reduce((a,b)=>a+b,0)/fixed.length:(along(own,s0)+free.reduce((a,b)=>a+b,0))/(free.length+1);
-   // A short level plateau (about 6 blocks each way) so the roads agree
-   // across the whole area where their surfaces blend.
-   const i0=Math.round(s0/own.step),w=Math.max(1,Math.round(6/own.step));
+  for(const c of list){
+   const h=meetHeight(c.meet,sample),i0=Math.round(c.s/own.step),w=Math.max(1,Math.round(PLATEAU/own.step));
    for(let i=i0-w;i<=i0+w;i++)pins.push({i,h});
   }
   // Pins close together can disagree; the envelope again keeps the grade
   // (identity where the pinned profile is already within it).
-  const out={L,step:own.step,q:pins.length?gradeProfile(gradeProfile(own.q,own.step,GRADE,pins),own.step):own.q};
+  const out={L,step:own.step,q:pins.length?gradeProfile(gradeProfile(own.q,own.step,GRADE,pins),own.step,STEEP_GRADE):own.q};
   profiles.set(key,out);if(profiles.size>1024)profiles.delete(profiles.keys().next().value);
   return out;
  }

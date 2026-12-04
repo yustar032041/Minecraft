@@ -52,7 +52,7 @@ test('waterPass dams unsafe columns and opens neighbours later; shore materials'
  assert.equal(shoreSurface(0,0,1800,WATER_LEVEL[0]+1,.5).top,'minecraft:mud');
 });
 
-test('great gates: one per realm 640-1360 blocks out, crossed only through the opening',()=>{
+test('main great gates: one per realm 640-1360 blocks out, crossed only through the opening',()=>{
  const {height,shape}=seedFunctions('731',places);height(0,0,0);
  const M=shape.monuments,seen=new Set();
  for(let r=0;r<8;r++){
@@ -216,7 +216,8 @@ test('road networks: connected, loops, a trunk to the great gate, none in the sk
  for(const r of ROAD_REALMS){
   const stops=places.filter(p=>p.dim===r&&p.id!==0);
   const net=roadNetwork(r,stops,hash);
-  assert.ok(net.edges.some(e=>e.kind==='ring'));assert.equal(net.edges.filter(e=>e.kind==='trunk').length,0,'no gate stop given');
+  // Side-by-side duplicates are dropped, but loops remain (more roads than a tree).
+  assert.ok(net.edges.length>=net.nodes.length,`realm ${r} has a loop`);assert.equal(net.edges.filter(e=>e.kind==='trunk').length,0,'no gate stop given');
   const withGate=roadNetwork(r,[...stops,{x:900,z:400,gate:true}],hash);
   assert.ok(withGate.edges.some(e=>e.a.gate||e.b.gate));assert.ok(withGate.edges.filter(e=>e.kind==='trunk').length<=1);
   for(const e of net.edges)for(let k=1;k<e.points.length;k++)assert.ok(Math.hypot(e.points[k].x-e.points[k-1].x,e.points[k].z-e.points[k-1].z)<12);
@@ -232,7 +233,7 @@ test('survival audit: 72 records and all places on dry reachable ground; roads m
  const out=auditSeed('731');
  assert.deepEqual(out.problems,[]);
  assert.equal(out.points.filter(p=>p.index!==undefined).length,72);
- for(const r of out.roads){assert.ok(r.worst<=1,`realm ${r.r}`);assert.ok(r.length>10000);}
+ for(const r of out.roads){assert.ok(r.worst<=1,`realm ${r.r}`);assert.ok(r.length>5000);}
  assert.ok(out.sky.reached>300000);assert.equal(out.sky.unreached,0);
 });
 

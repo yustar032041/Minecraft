@@ -137,6 +137,7 @@ import { places, atlas, linkedRealms, attrs, home, pairs, guardians, catalog, an
 import { setupFrontierWorlds } from './frontier_worlds.js';
 import { isNaturalSite, initializeNaturalSitePlans, siteBounds, inSite } from './natural_sites.js';
 import { setupSeededWorlds } from './seeded_worlds.js';
+import { createRealmGuide } from './realm_guide.js';
 import { createRealmGates, readGates, realmOpen, passedCount, GATE_KEY, gatePassed, direction as gateDirection, nextName as gateNextName } from './realm_gates.js';
 import { createRealmRelics, RELIC_PERSONAL_KEY, readRelicPersonal, realmsCleared, KINGDOM_RELIC_BONUS } from './realm_relics.js';
 import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
@@ -3278,7 +3279,7 @@ async function realmList(p){
    list.map(s=>[`${visited(p,s.id)?'◆':unlocked(p,s)?'◇':'×'}  ${s.name}${gatePassed(rec,s.dim)?'  §a大門通過§r':''}${marked(p,'realm_discoveries',s.id-1)?'  §d✦発見済§r':'  §7◇記憶未発見§r'}\n${s.description}`]));
  if(chosen===undefined)return;
  const site=list[chosen];
- if(!unlocked(p,site))return simple(p,'まだ風の道がない',`「${MONUMENT_REALMS[site.dim-1]??'前の界'}」の大門をくぐると、この界へ渡れるようになります。大門は界の中心から640〜1360ブロックの場所にあり、光の柱と道が目印です。`);
+ if(!unlocked(p,site))return simple(p,'まだ風の道がない',`「${MONUMENT_REALMS[site.dim-1]??'前の界'}」の大門をくぐると、この界へ渡れるようになります。大門は界の中心から640〜1360ブロックの場所に1つ（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。旅帳の「探索の導き」をオンにするかコンパスを持つと、画面に最寄りの大門の方角が出ます。`);
  await arrive(p,site);
 }
 async function quest(p){
@@ -6331,7 +6332,7 @@ function kingdomManageOpen(p,t,charter){
 // ---------- Overworld three-layer exploration (surface_frontier.js) ----------
 let surfaceFrontierCache,surfaceFrontierStarted=false;
 let skySafety;
-let realmGates,realmRelicsCache,landmarkFinds;
+let realmGates,realmRelicsCache,landmarkFinds,realmGuide;
 function frontierBlocked(d,c,r){
  for(const t of townCache.values())if(t.d.id===d.id&&Math.hypot(t.l.x-c.x,t.l.z-c.z)<r)return true;
  try{const s=kingdomStateNow();if(s&&s.members.some(m=>m.dim===d.id&&Math.hypot(m.x-c.x,m.z-c.z)<r))return true;}catch{}
@@ -6349,15 +6350,16 @@ function relicReward(site,name){
 // Gate records: where each realm's gate stands and who has passed it.
 async function realmGatesJournal(p){
  const rec=gateRecord(p),m=/^hakkai:realm_([0-7])$/.exec(p.dimension.id),r=m?Number(m[1]):-1;
- const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}${rec.f&(1<<i)&&g?`（X ${g.x} / Z ${g.z}）`:''}`;}).join('\n');
+ const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}${rec.f&(1<<i)&&g?`（中心近くの大門 X ${g.x} / Z ${g.z}）`:''}`;}).join('\n');
  let here='';
- if(r>=0&&seededWorlds){const g=seededWorlds.monuments.gate(r);here=`\n\n【この界の大門】${g.name}：${gateDirection(p.location,g)} 約${Math.round(Math.hypot(g.x-p.location.x,g.z-p.location.z))}ブロック（頂に光の柱。道の幹線が続いています）`;}
- return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックの場所にシードで決まった大門が1つ立ち、くぐると次の界へ渡れます（時の終着駅の大門は風見台へ）。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}${here}`);
+ if(r>=0&&seededWorlds){const l=p.location,g=seededWorlds.monuments.nearestGate(r,l.x,l.z,9),c=seededWorlds.monuments.gate(r);if(g)here=`\n\n【最寄りの大門】${g.name}：${gateDirection(l,g)} 約${Math.round(Math.hypot(g.x-l.x,g.z-l.z))}ブロック（X ${g.x} / Z ${g.z}）\n【中心近くの大門】${gateDirection(l,c)} 約${Math.round(Math.hypot(c.x-l.x,c.z-l.z))}ブロック（道の幹線が続きます）`;}
+ return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見え、「探索の導き」をオンにするかコンパスを持つと、画面に最寄りの大門の方角が出ます。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}${here}`);
 }
 async function realmMonumentsMenu(p){
- const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と位置'],['八界の大遺構｜封印・番人・記念報酬'],['閉じる']]);
+ const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と位置'],['八界の大遺構｜封印・番人・記念報酬'],['探索の導き｜大門・大遺構の方角を画面に表示'],['閉じる']]);
  if(ix===0)return realmGatesJournal(p);
  if(ix===1)return realmRelicsCache?realmRelicsCache.journal(p):simple(p,'八界の大遺構','準備中です。少し待ってから開いてください。');
+ if(ix===2)return realmGuide?realmGuide.menu(p):simple(p,'探索の導き','準備中です。少し待ってから開いてください。');
 }
 function surfaceFrontierSystem(){
  if(surfaceFrontierStarted)return;surfaceFrontierStarted=true;skySafety=createSkySafety({notice,report});
@@ -7011,7 +7013,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);realmGates?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);realmGates?.clear(playerId);realmGuide?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 const bar=n=>'■'.repeat(Math.floor(n/20))+'□'.repeat(5-Math.floor(n/20));
 // Keep HUD control codes out of the extra player-facing text. Consecutive
 // reset+color pairs are redundant; a full base marker ends in reset. Replacing
@@ -7050,7 +7052,7 @@ function hudLine(p,s,t){
  const followHint=follow?(p.isOnGround||charged?'§d連撃追撃：武器技の威力+25%':'§d連撃追撃：着地か、しゃがみ技'):undefined;
  const rushHud=typeof rushArena!=='undefined'?rushArena?.hudLine?.(p,t):'';
  const hidden=Boolean(num(p,'hide_hud'));
- const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?expeditionRecords?.routeHud?.(p,t):'';
+ const routeHud=!hidden&&!boss&&!rushHud&&!actionHint&&typeof expeditionRecords!=='undefined'?(expeditionRecords?.routeHud?.(p,t)||realmGuide?.hud(p,t)||''):'';
  const extraRaw=[rushHud,routeHud,typeof warFirearms!=='undefined'?warFirearms?.status?.(p,t):'',typeof warSentry!=='undefined'?warSentry?.status?.(p,t):'',typeof warMech!=='undefined'?warMech?.status?.(p,t):'',typeof waterSkiff!=='undefined'?waterSkiff?.status?.(p,t):'',actionHint,followHint,hint,skillInfo,customShield.cooldown(p,t)>0?`§e盾の構え直し ${Math.ceil(customShield.cooldown(p,t)/20)}秒`:undefined,combatCharge?.status(p,t),combatUltimate?.status(p,t),combatParry?.status(p,t),combatRoll?.status(p,t),airDash?.status(p),guard,marks?`§b風紋 ${'◆'.repeat(marks)}${'◇'.repeat(3-marks)}${marks===3?' 解放可能':marks===2?' 溜め終撃可能':''}`:undefined,show?s.action:undefined,boss].filter(Boolean).join('\n');
  const extra=hidden||mode===2?normalizeHudRouting(extraRaw):normalizeHudPayload(extraRaw);
  if(hidden)return extra||undefined;
@@ -7306,14 +7308,15 @@ safeSub('world','after','worldLoad',()=>{
   seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created});
   // The realms are endless; each realm's great gate leads to the next one
   // and unlocks it (realm_gates.js). Relic sites (realm_relics.js).
-  realmGates=createRealmGates({gateOf:r=>seededWorlds.monuments.gate(r),travel:(p,next)=>arrive(p,places[next<0?0:next+1]),give:(p,products)=>progressReward(p,[],products,{},{space,ItemStack,ns,report}),notice:(p,m)=>notice(p,m,120),report});
+  realmGates=createRealmGates({gateOf:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),travel:(p,next)=>arrive(p,places[next<0?0:next+1]),give:(p,products)=>progressReward(p,[],products,{},{space,ItemStack,ns,report}),notice:(p,m)=>notice(p,m,120),report});
   realmRelicsCache=createRealmRelics({world,ns,plan:{relicPoint:(r,l)=>seededWorlds.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z)},form,notice:(p,m)=>notice(p,m,120),report,
    tell:(d,l,msg)=>{try{for(const p of d.getPlayers({location:l,maxDistance:96}))if(p.isValid)p.sendMessage(msg);}catch{}},
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),
    drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward});
   system.runInterval(()=>realmRelicsCache.tick(),1);
+  realmGuide=createRealmGuide({ns,nearestGate:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z),relicDone:(p,c)=>Boolean(realmRelicsCache?.record(p)?.c?.[c.key]),gatePassed:(p,r)=>gatePassed(gateRecord(p),r),held:p=>selected(p)?.typeId,form,notice:(p,m)=>notice(p,m,160),report});
   landmarkFinds=createLandmarkDiscovery({near:(r,x,z)=>seededWorlds.landmarkNear(r,x,z),notice:(p,m)=>notice(p,m,120),report});
-  system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}},4);
+  system.runInterval(()=>{const t=system.currentTick;for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(t%40<4)realmGuide.playerTick(p);if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=setupCombatRoll({notice,safe,suppressed:isHoldingWarGun,onStart:p=>handTiming?.clear(p.id)});

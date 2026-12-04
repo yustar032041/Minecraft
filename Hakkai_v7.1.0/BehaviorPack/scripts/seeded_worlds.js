@@ -833,6 +833,7 @@ export function setupSeededWorlds(ctx){
   // Great gates and relic sites (realm_monuments.js), warmed like the others.
   monuments:Object.freeze({
    gate:r=>{heightFor(r,0,0);return shapeWorld.monuments.gate(r);},
+   nearestGate:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.monuments.nearestGate(r,Math.floor(x),Math.floor(z),budget);},
    relicPoint:(r,l)=>{heightFor(r,Math.floor(l.x),Math.floor(l.z));return shapeWorld.monuments.relicPoint(r,l);},
    relicsNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.monuments.relicsNear(r,Math.floor(x),Math.floor(z));},
    within:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.monuments.within(r,x0,z0,x1,z1);},
