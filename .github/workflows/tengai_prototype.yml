@@ -1,21 +1,24 @@
-# 天蓋戦争の試作版：addons/tengai を変えて push すると、試験して組み立て、
-# 今あるリリース（1つだけの決まり）に Tengai-Prototype.mcaddon として載せ替える。
-# 新しいリリースは作らない。八界風記を出し直したあとは、もう一度このワークフローを動かす。
-name: Tengai prototype
+# 天蓋戦争：addons/tengai を変えて push すると、試験して組み立て、
+# 天蓋戦争だけのリリース（タグ tengai-vX.Y.Z）を作り直す。
+# 八界風記のリリース（タグ vX.Y.Z）には触らない。天蓋戦争のリリースも常に1つだけ残す。
+# 版の番号は addons/tengai/BehaviorPack/manifest.json の header.version から取る。
+name: Tengai release
 on:
   push:
     paths:
       - 'addons/tengai/**'
       - 'tests/tengai_*'
       - 'tests/stubs/tengai_world.mjs'
+      - 'docs/tengai/RELEASE_NOTES.md'
       - '.github/workflows/tengai_prototype.yml'
+  workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: tengai-prototype
+  group: tengai-release
   cancel-in-progress: true
 jobs:
-  build-and-attach:
+  build-and-release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,15 +34,30 @@ jobs:
       - name: Test
         run: >-
           node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs
-          --experimental-default-type=module --test
-          tests/tengai_core.test.mjs tests/tengai_mirror_runtime.test.mjs
+          --experimental-default-type=module --test tests/tengai_*.test.mjs
       - name: Build
-        run: python tools/build_mcaddon.py --pack-root addons/tengai --output build/Tengai-Prototype.mcaddon
-      - name: Attach to the current release
+        id: build
+        run: |
+          ver=$(python -c "import json;print('.'.join(map(str,json.load(open('addons/tengai/BehaviorPack/manifest.json'))['header']['version'])))")
+          echo "ver=$ver" >> "$GITHUB_OUTPUT"
+          python tools/build_mcaddon.py --pack-root addons/tengai --output "build/Tengai-v$ver.mcaddon"
+      - name: Publish the Tengai release (only one)
         env:
           GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.build.outputs.ver }}
         run: |
-          tag=$(gh release list --limit 1 --json tagName --jq '.[0].tagName')
-          if [ -z "$tag" ]; then echo "リリースがありません"; exit 1; fi
-          gh release upload "$tag" build/Tengai-Prototype.mcaddon --clobber
-          echo "載せ替えました: $tag / Tengai-Prototype.mcaddon"
+          tag="tengai-v$VER"
+          # 同じ版は作り直す（タグを今のコミットに合わせるため）
+          gh release delete "$tag" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "build/Tengai-v$VER.mcaddon" \
+            --target "$GITHUB_SHA" \
+            --title "天蓋戦争 v$VER（試作）" \
+            --notes-file docs/tengai/RELEASE_NOTES.md \
+            --prerelease --latest=false
+          # 天蓋戦争の古いリリースだけを消す（八界風記の vX.Y.Z には触らない）
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name | startswith("tengai-")) | .tag_name' |
+          while read -r old; do
+            if [ "$old" != "$tag" ]; then gh release delete "$old" -y --cleanup-tag; echo "消しました: $old"; fi
+          done
+          echo "公開しました: $tag / Tengai-v$VER.mcaddon"

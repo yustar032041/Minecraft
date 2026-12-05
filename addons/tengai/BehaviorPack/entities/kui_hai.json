@@ -1,0 +1,146 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:kui_hai",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "tengai_kui",
+          "tengai_giant",
+          "tengai_boss",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 2000,
+        "max": 2000
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "lava",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire_tick",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "block_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "entity_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "magma",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:boss": {
+        "name": "灰の巨人",
+        "hud_range": 160,
+        "should_darken_sky": false
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/tengai/entities/giant_hai.json"
+      },
+      "minecraft:collision_box": {
+        "width": 5,
+        "height": 12
+      },
+      "minecraft:attack": {
+        "damage": 16
+      },
+      "minecraft:experience_reward": {
+        "on_death": "300"
+      },
+      "minecraft:nameable": {}
+    },
+    "component_groups": {
+      "tengai:elder_1": {
+        "minecraft:health": {
+          "value": 2700,
+          "max": 2700
+        }
+      },
+      "tengai:elder_2": {
+        "minecraft:health": {
+          "value": 3400,
+          "max": 3400
+        }
+      },
+      "tengai:elder_3": {
+        "minecraft:health": {
+          "value": 4100,
+          "max": 4100
+        }
+      }
+    },
+    "events": {
+      "tengai:elder_1": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_1"
+          ]
+        }
+      },
+      "tengai:elder_2": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_2"
+          ]
+        }
+      },
+      "tengai:elder_3": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_3"
+          ]
+        }
+      }
+    }
+  }
+}

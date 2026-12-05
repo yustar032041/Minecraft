@@ -94,17 +94,21 @@ def publish_from_ci(config, tag):
     print(f'published {tag}: https://github.com/{slug}/releases/tag/{tag}')
 
 
+HAKKAI_TAG = re.compile(r'^v\d+\.\d+\.\d+$')
+
+
 def delete_others(slug, tag):
     # One "<id> <tag>" line per release; works with old gh versions too.
     out = gh('api', '--paginate', f'repos/{slug}/releases?per_page=100',
              '--jq', '.[] | "\\(.id) \\(.tag_name)"').stdout
     for item in ({'id': ln.split(' ', 1)[0], 'tag_name': ln.split(' ', 1)[1]} for ln in out.splitlines() if ln.strip()):
-        if item['tag_name'] != tag:
+        # 八界風記のリリース（v7.2.6 など）だけを消す。天蓋戦争（tengai-v...）などほかのアドオンは残す
+        if item['tag_name'] != tag and HAKKAI_TAG.match(item['tag_name']):
             gh('api', '-X', 'DELETE', f"repos/{slug}/releases/{item['id']}")
             print('deleted release', item['tag_name'])
     for ref in git('ls-remote', '--tags', 'origin').splitlines():
         name = ref.split('refs/tags/')[-1].removesuffix('^{}')
-        if name != tag and gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{name}', check=False).returncode == 0:
+        if name != tag and HAKKAI_TAG.match(name) and gh('api', '-X', 'DELETE', f'repos/{slug}/git/refs/tags/{name}', check=False).returncode == 0:
             print('deleted tag', name)
 
 

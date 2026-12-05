@@ -1,0 +1,282 @@
+// 落ちてくる裏界（M1 のつくり直し・M3）。
+// 裏界はふだんは空に出さない。落ちてくるときだけ、その場所の地形を上下さかさまにして
+// 「裏の色」にした塊を、見た目が同じエンティティ（tengai:falling_block）で落とす。
+// 着地したら、エンティティと同じ見た目のブロックを置き（＝地形になる）、クレーターを作り、
+// 中から反転軍が湧く。
+import { system, world } from '@minecraft/server';
+import { ISLAND_SIZES, fallY, landingBoxes, planIsland, variantIndex } from './core/island_core.js';
+import { planCrater, planTransform } from './core/destruction_core.js';
+import { needsStates } from './core/mirror_core.js';
+import { getSettings, getStory, getWorld, saveWorld } from './store.js';
+import { enqueue } from './destruction.js';
+import {
+  OVERWORLD, currentDay, dim, dist2, findSpot, hostileTo, loadFactor, soundAll, spawn, storyPlayers, surfaceY, titleAll,
+} from './common.js';
+import { regionAt, regionEvent } from './world_change.js';
+import { elderEvent, spawnInvaders } from './spawner.js';
+import { shares } from './core/regions.js';
+import { islandsTonight } from './core/world_state.js';
+
+const FALL_TICKS = 90;
+const OMEN_TICKS = 160;
+const active = [];
+let lastAmbient = 0;
+
+export function activeIslands() {
+  return active.length;
+}
+
+// その場所の地形を上から下へ読む（裏界の写し方と同じ読み方。重いので runJob で少しずつ）
+function* sampleColumns(dimension, center, size, out) {
+  const { cube, radius } = size;
+  for (let i = -radius; i <= radius; i++) {
+    for (let j = -radius; j <= radius; j++) {
+      if (i * i + j * j > radius * radius + radius) continue;
+      const x = Math.floor(center.x) + i * cube, z = Math.floor(center.z) + j * cube;
+      const cells = [];
+      try {
+        let b = dimension.getTopmostBlock({ x, z });
+        for (let k = 0; b && k < 26; k++) {
+          const id = b.typeId;
+          if (id !== 'minecraft:air') cells.push({ y: b.y, id, states: needsStates(id) ? b.permutation.getAllStates() : undefined });
+          b = b.below();
+        }
+      } catch { /* 読み込まれていない列は空のまま */ }
+      out.push({ i, j, cells });
+      yield;
+    }
+  }
+}
+
+/**
+ * 島を落とす。target を省くと、地上にいるプレイヤーの近くに落とす。
+ * 戻り値：落とし始めたら true
+ */
+export function dropIsland(target, opts = {}) {
+  const dimension = dim(OVERWORLD);
+  let land = target;
+  if (!land) {
+    const players = storyPlayers(OVERWORLD);
+    if (!players.length) return false;
+    const p = players[Math.floor(Math.random() * players.length)];
+    land = findSpot(dimension, p.location, 28, 64, 10);
+    if (!land) return false;
+  }
+  const ground = surfaceY(dimension, Math.floor(land.x), Math.floor(land.z));
+  if (ground === undefined) return false;
+  const size = { ...(ISLAND_SIZES[getSettings().scale] ?? ISLAND_SIZES.large) };
+  size.maxCubes = Math.max(20, Math.round(size.maxCubes * loadFactor() * (opts.small ? 0.4 : 1)));
+  if (opts.small) size.radius = Math.max(2, size.radius - 3);
+  const center = { x: Math.floor(land.x) + 0.5, y: ground, z: Math.floor(land.z) + 0.5 };
+  const flip = getWorld().threat !== 'inversion'; // 世界の裏返りのあとは、かつての表の世界（ふつうの色）が落ちてくる
+  const isl = { center, size, cubes: [], entities: [], phase: 'omen', t: 0, flip, ref: ground };
+  active.push(isl);
+  // 予兆：空の赤い光と地鳴り
+  titleAll('§c空が落ちてくる', '§7裏界のかけらが近づいている', OVERWORLD, center, 220);
+  soundAll('ambient.weather.thunder', OVERWORLD, center, 220, { volume: 1, pitch: 0.6 });
+  soundAll('mob.enderdragon.growl', OVERWORLD, center, 220, { volume: 0.5, pitch: 0.5 });
+  system.runJob(prepare(dimension, isl));
+  return true;
+}
+
+function* prepare(dimension, isl) {
+  const columns = [];
+  yield* sampleColumns(dimension, isl.center, isl.size, columns);
+  isl.cubes = planIsland(columns, { ...isl.size, ref: isl.ref, flip: isl.flip });
+}
+
+function omen(dimension, isl) {
+  if (isl.t % 10 !== 0) return;
+  const { x, z } = isl.center;
+  for (let y = isl.ref + 10; y < Math.min(300, isl.ref + 160); y += 18) {
+    try {
+      dimension.spawnParticle('minecraft:mobflame_emitter', { x, y, z });
+      if (y % 36 === 0) dimension.spawnParticle('minecraft:campfire_tall_smoke_particle', { x, y, z });
+    } catch { /* 読み込まれていない */ }
+  }
+}
+
+function spawnCubes(dimension, isl) {
+  const { cube } = isl.size;
+  isl.fromY = Math.min(300, isl.ref + 150);
+  const minLevel = isl.cubes.length ? Math.min(...isl.cubes.map(c => c.level)) : 0;
+  for (const c of isl.cubes) {
+    const off = { x: c.i * cube, y: (c.level - minLevel) * cube, z: c.j * cube };
+    try {
+      const e = dimension.spawnEntity('tengai:falling_block', { x: isl.center.x + off.x, y: isl.fromY + off.y, z: isl.center.z + off.z });
+      e.setProperty('tengai:look', c.variant ?? variantIndex('deepslate') ?? 0);
+      e.setProperty('tengai:size', cube);
+      isl.entities.push({ e, off });
+    } catch { /* 出せなかった立方体は見た目だけ欠ける */ }
+  }
+}
+
+function moveCubes(isl) {
+  const y = fallY(isl.t, FALL_TICKS, isl.fromY, isl.ref - isl.size.cube);
+  for (const { e, off } of isl.entities) {
+    try {
+      if (e.isValid) e.teleport({ x: isl.center.x + off.x, y: y + off.y, z: isl.center.z + off.z });
+    } catch { /* 消えたものは放っておく */ }
+  }
+}
+
+function land(dimension, isl) {
+  for (const { e } of isl.entities) {
+    try { if (e.isValid) e.remove(); } catch { /* 消えていた */ }
+  }
+  const { cube, radius } = isl.size;
+  const r = Math.max(5, Math.round(radius * cube * 0.95));
+  const c = isl.center;
+  // 着地の衝撃：周りの者を吹き飛ばす（反転軍は巻き込まない）
+  try {
+    dimension.spawnParticle('minecraft:huge_explosion_emitter', { x: c.x, y: c.y + 2, z: c.z });
+    for (const e of dimension.getEntities({ location: c, maxDistance: r * 1.2, excludeFamilies: ['tengai_fx', 'tengai_han'] })) {
+      try {
+        e.applyDamage(e.typeId === 'minecraft:player' ? 8 : 14);
+        const dx = e.location.x - c.x, dz = e.location.z - c.z;
+        const len = Math.max(1, Math.hypot(dx, dz));
+        e.applyKnockback({ x: (dx / len) * 1.6, z: (dz / len) * 1.6 }, 0.7);
+      } catch { /* 吹き飛ばせない者もいる */ }
+    }
+  } catch { /* 読み込まれていない */ }
+  soundAll('random.explode', OVERWORLD, c, 200, { volume: 1, pitch: 0.5 });
+  const crater = planCrater({ x: c.x, y: c.y, z: c.z }, r, Math.floor(c.x * 31 + c.z));
+  const depth = Math.round(r * 0.5 * 0.8);
+  const boxes = landingBoxes(isl.cubes, { x: c.x, y: c.y - depth + cube, z: c.z }, cube)
+    .map(b => ({ k: 'box', from: b.from, to: b.to, b: b.block }));
+  const top = boxes.length ? Math.max(...boxes.map(b => b.to.y)) : c.y;
+  const coreOp = { k: 'set', x: Math.floor(c.x), y: top + 1, z: Math.floor(c.z), b: 'tengai:rift_core' };
+  enqueue(OVERWORLD, [...crater, ...boxes, coreOp], {
+    label: '落ちてきた島', front: true, source: c, retry: true,
+    onDone: () => {
+      const { region } = regionAt(OVERWORLD, c.x, c.z);
+      spawnInvaders(dimension, { x: c.x, y: top + 2, z: c.z }, region, { size: 1 + shares(region).han * 2 });
+      // 第一章からは、ときどき「裏の自分」が島に乗ってくる
+      const story = getStory();
+      const near = storyPlayers(OVERWORLD).filter(p => dist2(p.location, c) < 96 * 96);
+      if (story.chapter >= 1 && near.length && Math.random() < 0.3) {
+        const who = near[Math.floor(Math.random() * near.length)];
+        const e = spawn(dimension, 'tengai:ura_self', { x: c.x, y: top + 2, z: c.z }, { event: elderEvent(story.cycle), name: `裏の${who.name}` });
+        if (e) titleAll(`§5裏の${who.name}`, '§7もう一人のあなたが、島から降りてきた', OVERWORLD, c, 120);
+      }
+    },
+  });
+  regionEvent(OVERWORLD, c, { type: 'island' });
+  const w = getWorld();
+  saveWorld({ ...w, islands: (w.islands ?? 0) + 1 });
+}
+
+function tick() {
+  for (let i = active.length - 1; i >= 0; i--) {
+    const isl = active[i];
+    const dimension = dim(OVERWORLD);
+    isl.t++;
+    if (isl.phase === 'omen') {
+      omen(dimension, isl);
+      if (isl.t >= OMEN_TICKS && isl.cubes.length) {
+        isl.phase = 'fall';
+        isl.t = 0;
+        spawnCubes(dimension, isl);
+        soundAll('mob.wither.spawn', OVERWORLD, isl.center, 200, { volume: 0.6, pitch: 0.5 });
+      } else if (isl.t > OMEN_TICKS + 400) {
+        active.splice(i, 1); // 地形を読めなかった（読み込みの外に出た）
+      }
+    } else if (isl.phase === 'fall') {
+      moveCubes(isl);
+      if (isl.t % 8 === 0) {
+        try { dimension.spawnParticle('minecraft:lava_particle', { x: isl.center.x, y: fallY(isl.t, FALL_TICKS, isl.fromY, isl.ref), z: isl.center.z }); } catch { /* 演出だけ */ }
+      }
+      if (isl.t >= FALL_TICKS) {
+        land(dimension, isl);
+        active.splice(i, 1);
+      }
+    }
+  }
+}
+
+// ---- 隕石（崩天竜の災害と、ときどき落ちてくる小さなかけら） ---------------
+
+const meteors = [];
+export function dropMeteor(dimId, at, { size = 2, radius = 3, damage = 10 } = {}) {
+  const dimension = dim(dimId);
+  try {
+    const fromY = Math.min(300, at.y + 60);
+    const e = dimension.spawnEntity('tengai:falling_block', { x: at.x, y: fromY, z: at.z });
+    e.setProperty('tengai:look', variantIndex(Math.random() < 0.5 ? 'netherrack' : 'obsidian') ?? 0);
+    e.setProperty('tengai:size', size);
+    meteors.push({ e, dimId, at, fromY, t: 0, radius, damage });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function tickMeteors() {
+  for (let i = meteors.length - 1; i >= 0; i--) {
+    const m = meteors[i];
+    m.t++;
+    const T = 30;
+    try {
+      const y = fallY(m.t, T, m.fromY, m.at.y);
+      if (m.e.isValid) m.e.teleport({ x: m.at.x, y, z: m.at.z });
+      if (m.t % 4 === 0) m.e.dimension.spawnParticle('minecraft:basic_flame_particle', { x: m.at.x, y: y + 1, z: m.at.z });
+    } catch { /* 消えた */ }
+    if (m.t < T) continue;
+    meteors.splice(i, 1);
+    const dimension = dim(m.dimId);
+    try { if (m.e.isValid) m.e.remove(); } catch { /* 消えていた */ }
+    try {
+      dimension.spawnParticle('minecraft:large_explosion', m.at);
+      for (const e of dimension.getEntities({ location: m.at, maxDistance: m.radius + 2, excludeFamilies: ['tengai_fx', 'tengai_kui'] })) {
+        if (hostileTo(e) && e.typeId !== 'minecraft:player') continue;
+        try { e.applyDamage(m.damage); e.setOnFire(3, true); } catch { /* 当たらない */ }
+      }
+    } catch { /* 読み込まれていない */ }
+    soundAll('random.explode', m.dimId, m.at, 96, { volume: 0.7, pitch: 0.8 });
+    const seed = Math.floor(m.at.x * 7 + m.at.z);
+    // 隕石の跡には、天鉱の鉱石がまじる
+    enqueue(m.dimId, [
+      ...planCrater(m.at, m.radius, seed, { depthRatio: 0.6, clearAbove: 6 }),
+      ...(m.radius >= 2 ? planTransform({ x: m.at.x, y: m.at.y, z: m.at.z }, m.radius, 'tenkou', seed, { depth: 2, chance: 0.5 }) : []),
+    ], { label: '隕石', source: m.at });
+  }
+}
+
+// 夜ごとに落ちる島の予定と、ときどき落ちてくる小さなかけら
+let lastNightDay = -1;
+let tonight = [];
+function timeOfDay() {
+  try { return world.getTimeOfDay(); } catch { return 0; }
+}
+
+function schedule() {
+  const story = getStory();
+  const players = storyPlayers(OVERWORLD);
+  if (!story.started || !players.length) return;
+  const time = timeOfDay();
+  const day = currentDay();
+  if (time >= 13000 && time < 13400 && lastNightDay !== day) {
+    lastNightDay = day;
+    const p = players[0];
+    const { region } = regionAt(OVERWORLD, p.location.x, p.location.z);
+    const n = islandsTonight(shares(region).han, story.chapter, getWorld());
+    tonight = Array.from({ length: n }, (_, i) => 13600 + i * 2400 + Math.floor(Math.random() * 1200));
+  }
+  if (tonight.length && time >= tonight[0]) {
+    tonight.shift();
+    dropIsland();
+  }
+  // 第一章からは、昼でもときどき小さなかけらが落ちてくる
+  if (story.chapter >= 1 && system.currentTick - lastAmbient > 20 * 240 && Math.random() < 0.35) {
+    lastAmbient = system.currentTick;
+    const p = players[Math.floor(Math.random() * players.length)];
+    const spot = findSpot(dim(OVERWORLD), p.location, 20, 48, 6);
+    if (spot) dropMeteor(OVERWORLD, { x: spot.x, y: spot.y - 1, z: spot.z }, { size: 2, radius: 3 });
+  }
+}
+
+export function initIslands() {
+  system.runInterval(tick, 1);
+  system.runInterval(tickMeteors, 1);
+  system.runInterval(schedule, 100);
+}

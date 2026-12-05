@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:part_kame",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:part_kame.name"
+      },
+      "minecraft:icon": "tengai_part_kame",
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:kui_uzu",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "tengai_kui",
+          "tengai_giant",
+          "tengai_boss",
+          "monster",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 1600,
+        "max": 1600
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "lava",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire_tick",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "block_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "entity_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "magma",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:boss": {
+        "name": "渦の王",
+        "hud_range": 160,
+        "should_darken_sky": false
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/tengai/entities/giant_uzu.json"
+      },
+      "minecraft:collision_box": {
+        "width": 6,
+        "height": 6
+      },
+      "minecraft:attack": {
+        "damage": 16
+      },
+      "minecraft:experience_reward": {
+        "on_death": "300"
+      },
+      "minecraft:nameable": {}
+    },
+    "component_groups": {
+      "tengai:elder_1": {
+        "minecraft:health": {
+          "value": 2160,
+          "max": 2160
+        }
+      },
+      "tengai:elder_2": {
+        "minecraft:health": {
+          "value": 2720,
+          "max": 2720
+        }
+      },
+      "tengai:elder_3": {
+        "minecraft:health": {
+          "value": 3279,
+          "max": 3279
+        }
+      }
+    },
+    "events": {
+      "tengai:elder_1": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_1"
+          ]
+        }
+      },
+      "tengai:elder_2": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_2"
+          ]
+        }
+      },
+      "tengai:elder_3": {
+        "add": {
+          "component_groups": [
+            "tengai:elder_3"
+          ]
+        }
+      }
+    }
+  }
+}

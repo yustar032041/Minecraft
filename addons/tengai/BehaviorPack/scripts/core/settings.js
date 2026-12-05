@@ -24,7 +24,7 @@ export const DEFAULTS = Object.freeze({
   protect: 'none',  // 地形破壊の守り（全てを破壊しつくす終末世界）
   link: 'deep',     // 八界風記との連動の深さ
   rifts: 'normal',  // 裏界の裂け目（光が差しこむ穴）の多さ
-  mirror: true,     // 裏界を作るか（重いときに止められるように）
+  mirror: false,    // 空の裏界を常に出すか（重く、地上が暗くなるので初期は出さない。裏界は落ちてくるときだけ現れる）
   fog: true,        // 裏界の霧
 });
 

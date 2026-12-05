@@ -4,6 +4,57 @@
   "texture_data": {
     "tengai_book": {
       "textures": "textures/items/tengai_book"
+    },
+    "tengai_part_kame": {
+      "textures": "textures/items/tengai_part_kame"
+    },
+    "tengai_part_houten": {
+      "textures": "textures/items/tengai_part_houten"
+    },
+    "tengai_part_hai": {
+      "textures": "textures/items/tengai_part_hai"
+    },
+    "tengai_part_uzu": {
+      "textures": "textures/items/tengai_part_uzu"
+    },
+    "tengai_part_uro": {
+      "textures": "textures/items/tengai_part_uro"
+    },
+    "tengai_tenkou": {
+      "textures": "textures/items/tengai_tenkou"
+    },
+    "tengai_ura_shard": {
+      "textures": "textures/items/tengai_ura_shard"
+    },
+    "tengai_sigil_kame": {
+      "textures": "textures/items/tengai_sigil_kame"
+    },
+    "tengai_sigil_houten": {
+      "textures": "textures/items/tengai_sigil_houten"
+    },
+    "tengai_sigil_hai": {
+      "textures": "textures/items/tengai_sigil_hai"
+    },
+    "tengai_sigil_uzu": {
+      "textures": "textures/items/tengai_sigil_uzu"
+    },
+    "tengai_sigil_uro": {
+      "textures": "textures/items/tengai_sigil_uro"
+    },
+    "tengai_sigil_tenkou": {
+      "textures": "textures/items/tengai_sigil_tenkou"
+    },
+    "tengai_sigil_ura": {
+      "textures": "textures/items/tengai_sigil_ura"
+    },
+    "tengai_ura_record": {
+      "textures": "textures/items/tengai_ura_record"
+    },
+    "tengai_tenkou_blade": {
+      "textures": "textures/items/tengai_tenkou_blade"
+    },
+    "tengai_kusabi_hammer": {
+      "textures": "textures/items/tengai_kusabi_hammer"
     }
   }
 }

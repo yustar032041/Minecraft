@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "tengai:fog_balanced"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.6,
+        "fog_end": 1.0,
+        "fog_color": "#8a7a80",
+        "render_distance_type": "render"
+      },
+      "weather": {
+        "fog_start": 0.39999999999999997,
+        "fog_end": 0.9,
+        "fog_color": "#6a5a60",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

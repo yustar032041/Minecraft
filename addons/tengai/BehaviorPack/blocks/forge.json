@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tengai:forge",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.tengai:forge.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tengai_forge",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#ff8020",
+      "minecraft:light_emission": 14,
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600000
+      },
+      "minecraft:destructible_by_mining": false
+    }
+  }
+}

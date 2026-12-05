@@ -2,6 +2,7 @@
 import { world } from '@minecraft/server';
 import { SETTINGS_KEY, normalizeSettings } from './core/settings.js';
 import { STORY_KEY, normalizeStory } from './core/story_core.js';
+import { WORLD_KEY, normalizeWorld } from './core/world_state.js';
 
 export function readJson(key, fallback) {
   try {
@@ -60,4 +61,28 @@ export function saveStory(next) {
   storyCache = normalizeStory(next);
   writeJson(STORY_KEY, storyCache);
   return storyCache;
+}
+
+let worldCache;
+function seedOf() {
+  try {
+    return Number(world.seed) | 0;
+  } catch {
+    return 0;
+  }
+}
+// 物語全体の状態（楔・天喰い・ウィザーの首・逆さ城など）
+export function getWorld() {
+  worldCache ??= normalizeWorld(readJson(WORLD_KEY, undefined), seedOf());
+  return worldCache;
+}
+export function saveWorld(next) {
+  worldCache = normalizeWorld(next, seedOf());
+  writeJson(WORLD_KEY, worldCache);
+  return worldCache;
+}
+export function _resetStoreForTest() {
+  settingsCache = undefined;
+  storyCache = undefined;
+  worldCache = undefined;
 }

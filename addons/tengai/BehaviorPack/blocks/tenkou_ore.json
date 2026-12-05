@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tengai:tenkou_ore",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.tengai:tenkou_ore.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tengai_tenkou_ore",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#2a3a48",
+      "minecraft:light_emission": 4,
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 9
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4.5
+      },
+      "minecraft:loot": "loot_tables/tengai/blocks/tenkou_ore.json"
+    }
+  }
+}

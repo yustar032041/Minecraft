@@ -1,27 +1,50 @@
 # 天蓋戦争 資料の索引
 
-八界風記とは別の新しいアドオンです。本体は `addons/tengai/` にあり、いまは試作の段階（M1：空の裏界）です。
+八界風記とは別の新しいアドオンです。本体は `addons/tengai/` にあります。
 
 - [天蓋戦争_設計書](天蓋戦争_設計書.md)：物語・終わりなき周期・勢力・災害級の敵・規模・ネザーとエンド・ウィザーとエンダードラゴン・八界風記との同時導入・世界変動のしくみ・試作の順番
-- [試作M1_確かめ方](試作M1_確かめ方.md)：ゲームの中で確かめてほしいことと、その手順
+- [RELEASE_NOTES](RELEASE_NOTES.md)：いまのリリースの説明（GitHub のリリースにもこの文が載ります）
+- [試作M1_確かめ方](試作M1_確かめ方.md)：最初の試作（空の裏界）の確かめ方。いまは空の裏界は設定で出したときだけです
 
 ## 組み立てと試験
 
 ```
+python tools/tengai_gen.py      # MOB・ブロック・アイテム・見た目を作り直す（生成物は直接いじらない）
 python tools/build_mcaddon.py --pack-root addons/tengai --output build/tengai.mcaddon
-node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --experimental-default-type=module --test tests/tengai_core.test.mjs tests/tengai_mirror_runtime.test.mjs
+node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --experimental-default-type=module --test tests/tengai_*.test.mjs
 ```
 
-`addons/tengai/` を変えて push すると、GitHub Actions（`.github/workflows/tengai_prototype.yml`）が試験と組み立てを行い、今あるリリースに `Tengai-Prototype.mcaddon` として載せ替えます。
+`addons/tengai/` を変えて push すると、GitHub Actions（`.github/workflows/tengai_prototype.yml`）が試験と組み立てを行い、
+天蓋戦争だけのリリース（タグ `tengai-vX.Y.Z`、プレリリース）を作り直します。八界風記のリリース（`vX.Y.Z`）には触りません。
+版の番号は `addons/tengai/BehaviorPack/manifest.json` の `header.version` です。
 
 ## スクリプトの構成（`addons/tengai/BehaviorPack/scripts/`）
 
 | ファイル | 中身 |
 |---|---|
-| `main.js` | 入口。天蓋の書、確認用の scriptevent |
-| `story.js` | 3日目の物語の始まり、裏界の霧 |
-| `mirror.js` | 空の裏界づくり（runJob で少しずつ） |
-| `menu.js` | 天蓋の書の画面（状況・設定・試作用の操作） |
-| `store.js` | ワールドへの保存 |
+| `main.js` | 入口。天蓋の書・印・裏の記録のアイテム、確認用の scriptevent |
+| `common.js` | 共通の小さな道具（地表の高さ・出現・勢力の判定・重さの自動調整） |
+| `story.js` | 物語の始まり・章の進み方・結末と次の周期・裏の記録 |
+| `world_change.js` | 地域ごとの勢力（保存・綱引きの計算・にじみ・霧・地名） |
+| `destruction.js` | 地形破壊の仕事の列（少しずつ実行・守りの設定・八界風記の構造物よけ） |
+| `island.js` | 落ちてくる裏界の島と隕石 |
+| `spawner.js` | 反転軍と天喰いの眷属の出現、倒した数の反映、村人の裏返り |
+| `kusabi.js` | 楔の遺跡・夜の攻防・楔打ち・天柱 |
+| `giants.js` | 天喰い（5体の巨獣）の目覚め・動き・災害 |
+| `pillar_gods.js` | ウィザーの首と刃、番竜 |
+| `castle.js` | エンドの逆さ城と裏天王 |
+| `sigils.js` | 印（スキル）の効果 |
+| `menu.js` | 天蓋の書の画面 |
+| `mirror.js` | 空の常設の裏界（初期設定では出さない。設定で出したときだけ） |
+| `store.js` / `chronicle.js` | ワールドへの保存 / 年代記 |
 | `hakkai_link.js` | 八界風記が入っているかの判定、重い仕事の合図 |
 | `core/*.js` | ゲームの API を使わない計算（試験しやすいように分けてある） |
+
+## 試験
+
+| ファイル | 中身 |
+|---|---|
+| `tests/tengai_core.test.mjs` | 設定・物語・空の裏界の計算 |
+| `tests/tengai_world_core.test.mjs` | 地域・物語の状態・地形破壊・建物・島・印・文章の計算、置くブロック名の確認 |
+| `tests/tengai_mirror_runtime.test.mjs` | 模擬ワールドで空の裏界を作る流れ |
+| `tests/tengai_war_runtime.test.mjs` | 模擬ワールドで、物語の始まりから結末・次の周期までの通し |

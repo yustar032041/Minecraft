@@ -1,4 +1,5 @@
-// 天蓋戦争 M1：模擬ワールドで「3日目に物語が始まり、空に裏界ができる」流れを通しで試す。
+// 天蓋戦争：模擬ワールドで「3日目に物語が始まり、（設定で常設にしたときだけ）空に裏界ができる」流れを通しで試す。
+// 空の常設の裏界は初期設定では出さない（裏界は落ちてくるときだけ現れる）。ここでは設定で出したときの動きを確かめる。
 // 実行：node --experimental-loader ./tests/tengai_world_loader.mjs --test tests/tengai_mirror_runtime.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,11 +64,13 @@ T.terrain = (x, y, z) => {
   return { id: 'minecraft:air' };
 };
 
+T.props.set('tengai:settings', JSON.stringify({ mirror: true }));
 const player = T.makePlayer('テスト', { x: tree.x + 0.5, y: 65, z: tree.z + 0.5 });
 T.players.push(player);
 
 await import('../addons/tengai/BehaviorPack/scripts/main.js');
 const { statusText } = await import('../addons/tengai/BehaviorPack/scripts/menu.js');
+const { mirrorStats } = await import('../addons/tengai/BehaviorPack/scripts/mirror.js');
 for (const fn of T.events.startup) fn({ itemComponentRegistry: { registerCustomComponent: () => {} } });
 for (const fn of T.events.spawn) fn({ player, initialSpawn: true });
 
@@ -98,9 +101,9 @@ test('2日目までは何も起きず、3日目に「天が裂ける」', () => 
   assert.ok(player.titles.some(([t]) => t.includes('天が裂ける')));
 });
 
-test('裏界の霧がかかる', () => {
+test('いる地域の勢力の霧がかかる（始まったばかりは表の連合）', () => {
   T.advance(40);
-  assert.ok(player.fogSettings.stack.some(f => f.id === 'tengai:rikai_fog' && f.tag === 'tengai_rikai'));
+  assert.ok(player.fogSettings.stack.some(f => f.id === 'tengai:fog_omote' && f.tag === 'tengai_fog'));
 });
 
 test('読み込まれたチャンクが空に逆さまに写る', () => {
@@ -139,7 +142,7 @@ test('裂け目・高い山・読み込まれていない場所には置かな�
 });
 
 test('できたチャンクは記録され、同じ場所を二度作らない', () => {
-  assert.match(statusText(), /できたチャンク 25/);
+  assert.equal(mirrorStats().saved, 25);
   const size = T.blocks.size;
   T.advance(400, 200000);
   assert.equal(T.blocks.size, size);
@@ -152,7 +155,7 @@ test('新しく読み込まれたチャンクにも広がる', () => {
   T.loaded = (cx, cz) => old(cx, cz) || (cx === 3 && cz === 0);
   T.advance(200);
   runUntilIdle();
-  assert.match(statusText(), /できたチャンク 26/);
+  assert.equal(mirrorStats().saved, 26);
 });
 
 test('試作用：近くの裏界を消して止め、再開するとまた作る', () => {
@@ -168,6 +171,7 @@ test('試作用：近くの裏界を消して止め、再開するとまた作�
 });
 
 test('八界風記が入っていれば状況に出る', () => {
-  assert.match(statusText(), /八界風記：入っていない/);
+  assert.match(statusText(player), /八界風記：入っていない/);
+  assert.deepEqual(T.errors, []);
 });
 }

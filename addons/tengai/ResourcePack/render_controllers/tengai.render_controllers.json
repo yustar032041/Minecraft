@@ -1,0 +1,472 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.tengai.han_soldier": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "arms": false
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.45",
+        "g": "0.04",
+        "b": "0.1",
+        "a": "0.38"
+      }
+    },
+    "controller.render.tengai.han_archer": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.45",
+        "g": "0.04",
+        "b": "0.1",
+        "a": "0.38"
+      }
+    },
+    "controller.render.tengai.han_sky": {
+      "arrays": {
+        "textures": {
+          "Array.textures": [
+            "Texture.default",
+            "Texture.charging"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.textures[query.is_charging]"
+      ],
+      "ignore_lighting": true,
+      "overlay_color": {
+        "r": "0.6",
+        "g": "0.0",
+        "b": "0.15",
+        "a": "0.42"
+      }
+    },
+    "controller.render.tengai.han_siege": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.3",
+        "g": "0.0",
+        "b": "0.05",
+        "a": "0.42"
+      }
+    },
+    "controller.render.tengai.han_caster": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "arms": "!(query.is_casting || query.is_celebrating)"
+        },
+        {
+          "leftarm": "query.is_casting || query.is_celebrating"
+        },
+        {
+          "rightarm": "query.is_casting || query.is_celebrating"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.35",
+        "g": "0.0",
+        "b": "0.42",
+        "a": "0.4"
+      }
+    },
+    "controller.render.tengai.ura_self": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        }
+      ],
+      "overlay_color": {
+        "r": "0.04",
+        "g": "0.0",
+        "b": "0.1",
+        "a": "0.62"
+      }
+    },
+    "controller.render.tengai.pillar_guardian": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "arms": false
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.08",
+        "g": "0.08",
+        "b": "0.1",
+        "a": "0.55"
+      }
+    },
+    "controller.render.tengai.ura_tenno": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        }
+      ],
+      "overlay_color": {
+        "r": "0.95",
+        "g": "0.95",
+        "b": "1.0",
+        "a": "0.45"
+      }
+    },
+    "controller.render.tengai.kui_minion": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.5",
+        "g": "0.5",
+        "b": "0.5",
+        "a": "0.38"
+      }
+    },
+    "controller.render.tengai.kui_kame": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.3",
+        "g": "0.22",
+        "b": "0.14",
+        "a": "0.35"
+      }
+    },
+    "controller.render.tengai.kui_houten": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.75",
+        "g": "0.15",
+        "b": "0.0",
+        "a": "0.42"
+      }
+    },
+    "controller.render.tengai.kui_hai": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.32",
+        "g": "0.32",
+        "b": "0.32",
+        "a": "0.52"
+      }
+    },
+    "controller.render.tengai.kui_uzu": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.elder"
+      ],
+      "overlay_color": {
+        "r": "0.0",
+        "g": "0.3",
+        "b": "0.55",
+        "a": "0.35"
+      }
+    },
+    "controller.render.tengai.kui_uro": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.15",
+        "g": "0.0",
+        "b": "0.32",
+        "a": "0.48"
+      }
+    },
+    "controller.render.tengai.wither_form": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "query.variant == 0 ? 0.95 : (query.variant == 1 ? 0.35 : 0.30)",
+        "g": "query.variant == 0 ? 0.92 : (query.variant == 1 ? 0.00 : 0.30)",
+        "b": "query.variant == 0 ? 0.80 : (query.variant == 1 ? 0.10 : 0.28)",
+        "a": "query.variant == 0 ? 0.40 : 0.45"
+      }
+    },
+    "controller.render.tengai.dragon_form": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "query.variant == 0 ? 0.95 : 0.60",
+        "g": "query.variant == 0 ? 0.80 : 0.00",
+        "b": "query.variant == 0 ? 0.35 : 0.10",
+        "a": "query.variant == 0 ? 0.28 : 0.45"
+      }
+    },
+    "controller.render.tengai.piglin_merc": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": "0.95",
+        "g": "0.75",
+        "b": "0.15",
+        "a": "0.22"
+      }
+    },
+    "controller.render.tengai.falling_block": {
+      "arrays": {
+        "textures": {
+          "Array.looks": [
+            "Texture.t0",
+            "Texture.t1",
+            "Texture.t2",
+            "Texture.t3",
+            "Texture.t4",
+            "Texture.t5",
+            "Texture.t6",
+            "Texture.t7",
+            "Texture.t8",
+            "Texture.t9",
+            "Texture.t10",
+            "Texture.t11",
+            "Texture.t12",
+            "Texture.t13",
+            "Texture.t14",
+            "Texture.t15",
+            "Texture.t16",
+            "Texture.t17",
+            "Texture.t18",
+            "Texture.t19",
+            "Texture.t20",
+            "Texture.t21",
+            "Texture.t22",
+            "Texture.t23",
+            "Texture.t24",
+            "Texture.t25",
+            "Texture.t26",
+            "Texture.t27",
+            "Texture.t28",
+            "Texture.t29",
+            "Texture.t30",
+            "Texture.t31",
+            "Texture.t32",
+            "Texture.t33",
+            "Texture.t34",
+            "Texture.t35",
+            "Texture.t36",
+            "Texture.t37",
+            "Texture.t38",
+            "Texture.t39",
+            "Texture.t40",
+            "Texture.t41"
+          ]
+        },
+        "materials": {
+          "Array.mats": [
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.clear",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.clear",
+            "Material.clear",
+            "Material.clear",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.clear",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.clear",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default",
+            "Material.default"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.mats[query.property('tengai:look')]"
+        }
+      ],
+      "textures": [
+        "Array.looks[query.property('tengai:look')]"
+      ]
+    }
+  }
+}

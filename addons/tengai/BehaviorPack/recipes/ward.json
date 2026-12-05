@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:ward"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:stone_bricks"
+      }
+    ],
+    "pattern": [
+      "BBB",
+      "BTB",
+      "BBB"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:stone_bricks"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      }
+    },
+    "result": {
+      "item": "tengai:ward",
+      "count": 4
+    }
+  }
+}

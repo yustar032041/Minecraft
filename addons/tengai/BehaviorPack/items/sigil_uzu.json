@@ -1,0 +1,21 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:sigil_uzu",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:sigil_uzu.name"
+      },
+      "minecraft:icon": "tengai_sigil_uzu",
+      "minecraft:max_stack_size": 16,
+      "minecraft:glint": true,
+      "tengai:use": {},
+      "minecraft:interact_button": "action.interact.tengai.use"
+    }
+  }
+}

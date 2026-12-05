@@ -1,0 +1,30 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "tengai:sigil_ura"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:ura_shard"
+      }
+    ],
+    "ingredients": [
+      {
+        "item": "tengai:ura_shard",
+        "count": 6
+      },
+      {
+        "item": "tengai:tenkou",
+        "count": 1
+      }
+    ],
+    "result": {
+      "item": "tengai:sigil_ura",
+      "count": 1
+    }
+  }
+}

@@ -1,24 +1,50 @@
 // 天蓋戦争：スクリプトの入口。
 // 名前はすべて tengai: / tengai_ で始め、八界風記と同時に入れてもぶつからないようにする。
 import { ItemStack, system, world } from '@minecraft/server';
-import { getStory, saveStory } from './store.js';
+import { getStory } from './store.js';
 import { clearMirrorAround, initMirror, mirrorStats, setMirrorPaused } from './mirror.js';
-import { initStory, startStory } from './story.js';
+import { advanceChapter, finishCycle, initStory, readNextRecord, startStory } from './story.js';
 import { isOperator, openMenu, statusText } from './menu.js';
-import { newStory } from './core/story_core.js';
+import { initThrottle } from './common.js';
+import { initWorldChange } from './world_change.js';
+import { destructionStats, initDestruction } from './destruction.js';
+import { dropIsland, initIslands } from './island.js';
+import { initSpawner } from './spawner.js';
+import { initKusabi } from './kusabi.js';
+import { initGiants, wakeGiant } from './giants.js';
+import { initPillarGods } from './pillar_gods.js';
+import { initCastle } from './castle.js';
+import { initSigils, useSigilItem } from './sigils.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
 
+function onUseItem(player, itemStack) {
+  const id = itemStack?.typeId;
+  if (id === BOOK) return openMenu(player).catch(() => {});
+  if (id === 'tengai:ura_record') {
+    return readNextRecord(player).then(read => {
+      if (!read) return;
+      try {
+        const inv = player.getComponent('minecraft:inventory')?.container;
+        const it = inv?.getItem(player.selectedSlotIndex);
+        if (it?.typeId !== id) return;
+        if (it.amount > 1) { it.amount -= 1; inv.setItem(player.selectedSlotIndex, it); } else inv.setItem(player.selectedSlotIndex, undefined);
+      } catch { /* 減らせない */ }
+    }).catch(() => {});
+  }
+  return useSigilItem(player, itemStack);
+}
+
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
   try {
     itemComponentRegistry.registerCustomComponent('tengai:use', {
-      onUse: ({ source }) => {
-        if (source?.typeId === 'minecraft:player') system.run(() => openMenu(source).catch(() => {}));
+      onUse: ({ source, itemStack }) => {
+        if (source?.typeId === 'minecraft:player') system.run(() => onUseItem(source, itemStack));
       },
     });
   } catch (err) {
-    console.error(`[天蓋戦争] 天蓋の書を登録できませんでした: ${String(err)}`);
+    console.error(`[天蓋戦争] アイテムの働きを登録できませんでした: ${String(err)}`);
   }
 });
 
@@ -30,9 +56,8 @@ function giveBook(player) {
     const rest = inv.addItem(new ItemStack(BOOK, 1));
     if (rest) player.dimension.spawnItem(rest, player.location);
     player.setDynamicProperty(BOOK_FLAG, true);
-    player.sendMessage('§6[天蓋戦争]§r 「天蓋の書」を手に入れました。使うと、世界の状況と設定が見られます。');
-    const story = getStory();
-    if (!story.started) player.sendMessage('§7……3日目の夜明け、空が裂ける。');
+    player.sendMessage('§6[天蓋戦争]§r 「天蓋の書」を手に入れました。使うと、世界の状況・楔・印・遊び方が見られます。');
+    if (!getStory().started) player.sendMessage('§7……3日目の夜明け、空が裂ける。');
   } catch {
     // 次に入ったときにもう一度渡す
   }
@@ -42,48 +67,48 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn) system.runTimeout(() => giveBook(player), 40);
 });
 
-// 試作・確認用の合図（/scriptevent tengai:status など。チートが必要）
+// 確認用の合図（/scriptevent tengai:status など。チートが必要）
 system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
   if (!id.startsWith('tengai:') || id === 'tengai:heavy') return;
   const player = sourceEntity?.typeId === 'minecraft:player' ? sourceEntity : undefined;
   const say = text => (player ? player.sendMessage(text) : console.warn(text));
   if (player && !isOperator(player)) return;
   switch (id) {
-    case 'tengai:status':
-      say(statusText());
+    case 'tengai:status': say(statusText(player)); break;
+    case 'tengai:start': say(startStory('scriptevent') ? '§6[天蓋戦争]§r 物語を始めました。' : '§7物語はもう始まっています。'); break;
+    case 'tengai:island':
+      if (player) say(dropIsland({ x: player.location.x + 12, z: player.location.z }) ? '§7島を落とします。' : '§7ここには落とせません。');
       break;
-    case 'tengai:start':
-      say(startStory('scriptevent') ? '§6[天蓋戦争]§r 物語を始めました。' : '§7物語はもう始まっています。');
-      break;
-    case 'tengai:pause':
-      setMirrorPaused(true);
-      say('§6[天蓋戦争]§r 裏界づくりを止めました。');
-      break;
-    case 'tengai:resume':
-      setMirrorPaused(false);
-      say('§6[天蓋戦争]§r 裏界づくりを再開しました。');
-      break;
+    case 'tengai:chapter': say(advanceChapter(true) ? '§7次の章へ進めました。' : '§7進められません。'); break;
+    case 'tengai:giant': if (player) wakeGiant('kame', player.location); break;
+    case 'tengai:ending': finishCycle('scriptevent'); break;
+    case 'tengai:pause': setMirrorPaused(true); say('§6[天蓋戦争]§r 空の裏界づくりを止めました。'); break;
+    case 'tengai:resume': setMirrorPaused(false); say('§6[天蓋戦争]§r 空の裏界づくりを再開しました。'); break;
     case 'tengai:clear':
       if (!player) break;
       setMirrorPaused(true);
-      say(`§6[天蓋戦争]§r 近くの裏界を ${clearMirrorAround(player, 10)} チャンク消して、止めました。`);
+      say(`§6[天蓋戦争]§r 近くの空の裏界を ${clearMirrorAround(player, 10)} チャンク消して、止めました。`);
       break;
-    case 'tengai:reset':
-      saveStory(newStory());
-      say('§6[天蓋戦争]§r 物語を最初に戻しました。');
-      break;
-    case 'tengai:menu':
-      if (player) openMenu(player).catch(() => {});
-      break;
+    case 'tengai:menu': if (player) openMenu(player).catch(() => {}); break;
     case 'tengai:stats': {
       const m = mirrorStats();
-      say(`裏界 ${m.saved} チャンク／待ち ${m.queue}／平均 ${m.avgMs}ms／置いたブロック ${m.blocks}`);
+      const d = destructionStats();
+      say(`破壊 ${d.jobs}件・${d.blocks}ブロック（待ち ${d.queue}・守りでよけた ${d.skipped}・後回し ${d.deferred}）／空の裏界 ${m.saved}チャンク`);
       break;
     }
-    default:
-      break;
+    default: break;
   }
 });
 
+initThrottle();
+initWorldChange();
+initDestruction();
+initIslands();
+initSpawner();
+initKusabi();
+initGiants();
+initPillarGods();
+initCastle();
+initSigils();
 initStory();
 initMirror();

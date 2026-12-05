@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:kusabi_hammer"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:tenkou"
+      }
+    ],
+    "pattern": [
+      "TTT",
+      " S ",
+      " S "
+    ],
+    "key": {
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:kusabi_hammer",
+      "count": 1
+    }
+  }
+}
