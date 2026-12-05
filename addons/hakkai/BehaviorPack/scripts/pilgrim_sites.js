@@ -2,7 +2,7 @@
 //
 // 以前の巡礼地点は座標だけの記録で、4本の小さな石柱が立つか、何もない場所だった。
 // プレイヤーが近づいたとき（地形の生成が終わってから）に、25×25の大きな建造物を
-// 一度だけ建てる。形は地点ごとに「塔」「神殿」「大門と環」の3種類。石材は界ごとに変える。
+// 一度だけ建てる。建物は地点の名前ごと（30種類、pilgrim_designs.js）。石材は界ごとに変える。
 //
 // 守ること：
 // ・建てる範囲に、自然の地形以外のブロック（プレイヤーの建物・チェスト等）が1つでもあれば、
@@ -12,6 +12,7 @@
 // ・人が範囲の中にいる間は始めない・続けない（埋まらないように）。
 // ・途中で止まっても、保存した段階から続きを建てる。
 
+import {pilgrimDesign} from './pilgrim_designs.js';
 export const PILGRIM_HALF=12;
 export const PILGRIM_KEY=id=>`hakkai:pilgrim_site_${id}_v1`;
 const BUILD_RANGE=96,CHECK_EVERY=40;
@@ -27,7 +28,6 @@ export const PILGRIM_PALETTES=Object.freeze([
  {brick:'hakkai:cloudstone',trim:'minecraft:quartz_block',pillar:'minecraft:smooth_quartz',accent:'hakkai:sky_crystal',light:'minecraft:sea_lantern',roof:'minecraft:white_concrete',base:'hakkai:cloudstone'},
  {brick:'hakkai:clockstone',trim:'hakkai:brasswork',pillar:'minecraft:copper_block',accent:'hakkai:timeglass',light:'minecraft:ochre_froglight',roof:'minecraft:waxed_cut_copper',base:'minecraft:deepslate'}
 ]);
-export const PILGRIM_STYLES=Object.freeze(['巡礼の大塔','巡礼の神殿','巡礼の大門']);
 
 // 自然の地形・草木・鉱石（削ってよいもの）。界の地表・地下と、古い小さな目印の石柱を含む。
 export const NATURAL_BLOCKS=Object.freeze([
@@ -49,57 +49,12 @@ export const NATURAL_BLOCKS=Object.freeze([
 export const OPEN_BLOCKS=Object.freeze(['minecraft:air','minecraft:water','minecraft:flowing_water','minecraft:short_grass','minecraft:tall_grass','minecraft:fern','minecraft:large_fern','minecraft:snow_layer','minecraft:deadbush','minecraft:leaf_litter','minecraft:pink_petals','minecraft:dandelion','minecraft:poppy','minecraft:azure_bluet','minecraft:oxeye_daisy','minecraft:cornflower','minecraft:seagrass','minecraft:glow_lichen','minecraft:vine']);
 const OPEN=new Set(OPEN_BLOCKS);
 
-// 建造物の設計。中心(0,0)・床の高さ0からの相対座標で、置く順に並べる。
-// {a:[x,y,z],b:[x,y,z],block,only?} only があればその種類だけを置き換える（窓・出入口用）。
-export function pilgrimPlan(realm,index){
- const P=PILGRIM_PALETTES[realm]??PILGRIM_PALETTES[0],style=((index%3)+3)%3,ops=[],H=PILGRIM_HALF;
- const box=(x0,y0,z0,x1,y1,z1,block,only)=>ops.push({a:[Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)],b:[Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1)],block,...(only?{only}:{})});
- const walls=(r,y0,y1,block,only)=>{box(-r,y0,-r,r,y1,-r,block,only);box(-r,y0,r,r,y1,r,block,only);box(-r,y0,-r+1,-r,y1,r-1,block,only);box(r,y0,-r+1,r,y1,r-1,block,only);};
- const carve=(x0,y0,z0,x1,y1,z1,block)=>box(x0,y0,z0,x1,y1,z1,'minecraft:air',[block]);
- if(style!==2){box(-H,0,-H,H,0,H,P.brick);walls(H,0,0,P.trim,[P.brick]);}
- if(style===0){
-  // 塔：中央の9×9の塔（高さ22）に、三層の床と足場の階段。屋上の上に尖塔。
-  for(const sx of [-1,1])for(const sz of [-1,1]){box(sx*9,1,sz*9,sx*11,8,sz*11,P.pillar);box(sx*9,9,sz*9,sx*11,9,sz*11,P.accent);box(sx*10,10,sz*10,sx*10,10,sz*10,P.light);}
-  walls(4,1,21,P.brick);
-  for(const sx of [-4,4])for(const sz of [-4,4])box(sx,1,sz,sx,21,sz,P.pillar);
-  carve(-1,1,-4,1,4,-4,P.brick);carve(-1,1,4,1,4,4,P.brick);carve(-4,1,-1,-4,4,1,P.brick);carve(4,1,-1,4,4,1,P.brick);
-  for(const y of [11,18]){box(0,y,-4,0,y,-4,P.light,[P.brick]);box(0,y,4,0,y,4,P.light,[P.brick]);box(-4,y,0,-4,y,0,P.light,[P.brick]);box(4,y,0,4,y,0,P.light,[P.brick]);}
-  for(const y of [8,15]){box(-3,y,-3,3,y,3,P.trim);carve(3,y,3,3,y,3,P.trim);}
-  box(-5,22,-5,5,22,5,P.trim);carve(3,22,3,3,22,3,P.trim);
-  for(let i=-5;i<=5;i+=2){box(i,23,-5,i,23,-5,P.brick);box(i,23,5,i,23,5,P.brick);box(-5,23,i,-5,23,i,P.brick);box(5,23,i,5,23,i,P.brick);}
-  box(3,1,3,3,22,3,'minecraft:scaffolding');
-  box(-1,23,-1,1,27,1,P.accent);box(0,28,0,0,28,0,P.light);box(0,29,0,0,30,0,P.accent);
-  box(0,0,0,0,0,0,P.light,[P.brick]);
- }else if(style===1){
-  // 神殿：一段高い基壇、22本の柱、5段の屋根。中に小さな祠と祭壇。四隅に灯りの柱。
-  box(-11,1,-11,11,1,11,P.trim);
-  for(const v of [-10,-6,-2,2,6,10]){box(v,2,-10,v,11,-10,P.pillar);box(v,2,10,v,11,10,P.pillar);}
-  for(const v of [-6,-2,2,6]){box(-10,2,v,-10,11,v,P.pillar);box(10,2,v,10,11,v,P.pillar);}
-  walls(11,12,12,P.brick);
-  [[13,11],[14,9],[15,7],[16,5],[17,3]].forEach(([y,r])=>box(-r,y,-r,r,y,r,P.roof));
-  box(-1,18,-1,1,18,1,P.accent);box(0,19,0,0,19,0,P.light);
-  for(const sx of [-5,5])for(const sz of [-5,5])box(sx,13,sz,sx,13,sz,P.light,[P.roof]);
-  walls(3,2,7,P.brick);box(-3,8,-3,3,8,3,P.trim);
-  carve(-1,2,-3,1,4,-3,P.brick);carve(-1,2,3,1,4,3,P.brick);
-  box(0,2,0,0,2,0,P.accent);box(0,3,0,0,3,0,P.light);
-  for(const sx of [-12,12])for(const sz of [-12,12]){box(sx,1,sz,sx,14,sz,P.pillar);box(sx,15,sz,sx,15,sz,P.light);}
- }else{
-  // 大門と環：円い広場、8つの立石、中央に高さ26の大門。
-  ops.push({disc:H,y:0,block:P.brick});ops.push({ring:[8.5,9.5],y:0,block:P.trim});
-  for(let k=0;k<8;k++){
-   const a=k*Math.PI/4+Math.PI/8,x=Math.round(Math.cos(a)*10.2),z=Math.round(Math.sin(a)*10.2),h=k%2?12:9;
-   const x0=x>0?x-1:x,z0=z>0?z-1:z;box(x0,1,z0,x0+1,h,z0+1,P.pillar);box(x0,h+1,z0,x0+1,h+1,z0+1,P.accent);box(x0,h+2,z0,x0,h+2,z0,P.light);
-  }
-  box(-7,1,-1,-5,18,1,P.pillar);box(5,1,-1,7,18,1,P.pillar);
-  box(-9,19,-2,9,21,2,P.brick);box(-7,22,-1,7,22,1,P.accent);box(0,23,0,0,25,0,P.accent);box(0,26,0,0,26,0,P.light);
-  for(const x of [-3,0,3])box(x,19,0,x,19,0,P.light,[P.brick]);
-  box(-1,1,-1,1,1,1,P.trim);box(0,2,0,0,2,0,P.accent);box(0,3,0,0,3,0,P.light);
- }
- return ops;
-}
+// 建造物の設計は pilgrim_designs.js（地点の名前ごとに別の建物）。
+export function pilgrimPlan(realm,index){return pilgrimDesign(realm,index,PILGRIM_PALETTES[realm]??PILGRIM_PALETTES[0]).ops;}
+export function pilgrimShape(realm,index){return pilgrimDesign(realm,index,PILGRIM_PALETTES[realm]??PILGRIM_PALETTES[0]).shape;}
 export function planHeight(ops){let h=0;for(const o of ops)h=Math.max(h,o.b?o.b[1]:o.y);return h;}
 // 床のある列（円形の広場は円の中だけ）。
-export function inFootprint(style,dx,dz){return style===2?Math.hypot(dx,dz)<=PILGRIM_HALF+.5:Math.abs(dx)<=PILGRIM_HALF&&Math.abs(dz)<=PILGRIM_HALF;}
+export function inFootprint(shape,dx,dz){return shape==='disc'?Math.hypot(dx,dz)<=PILGRIM_HALF+.5:Math.abs(dx)<=PILGRIM_HALF&&Math.abs(dz)<=PILGRIM_HALF;}
 
 // 候補の中心：もとの座標と、その周りに16・32ブロックずらした場所。
 export function candidateCenters(x,z){
@@ -153,7 +108,7 @@ export function setupPilgrimSites({world,system,BlockVolume,report=()=>{},notice
   return 'blocked';
  }
  function* job(d,point,state){
-  const style=point.index%3,ops=pilgrimPlan(point.realm,point.index),{x,y,z,top}=state;
+  const style=pilgrimShape(point.realm,point.index),ops=pilgrimPlan(point.realm,point.index),{x,y,z,top}=state;
   const P=PILGRIM_PALETTES[point.realm]??PILGRIM_PALETTES[0],save=()=>write(point.id,state);
   const wait=function*(){let n=0;while(playersInside(d,x,z,y-16,y+top)){if(++n>1200)throw Error('人が範囲から出ないため中断');yield;}};
   const fill=(a,b,block,include)=>{d.fillBlocks(new BlockVolume(a,b),block,{blockFilter:{includeTypes:include}});};
@@ -196,7 +151,7 @@ export function setupPilgrimSites({world,system,BlockVolume,report=()=>{},notice
   busy=true;
   const finish=()=>{busy=false;};
   const gen=(function*(){
-   try{yield* job(d,point,state);try{for(const p of d.getPlayers({location:{x:state.x+.5,y:state.y+2,z:state.z+.5},maxDistance:BUILD_RANGE+32}))notice(p,`§d巡礼地点「${point.name}」に${PILGRIM_STYLES[point.index%3]}が姿を現した`,120);}catch{}}
+   try{yield* job(d,point,state);try{for(const p of d.getPlayers({location:{x:state.x+.5,y:state.y+2,z:state.z+.5},maxDistance:BUILD_RANGE+32}))notice(p,`§d巡礼地点「${point.name}」が姿を現した`,120);}catch{}}
    catch(err){report('巡礼の大建築',err);nextCheck.set(point.id,system.currentTick+600);}
    finally{finish();}
   })();

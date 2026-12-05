@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {pilgrimDesign,pilgrimName,PILGRIM_DESIGN_NAMES} from '../addons/hakkai/BehaviorPack/scripts/pilgrim_designs.js';
 import {setupPilgrimSites,pilgrimPlan,planHeight,PILGRIM_HALF,PILGRIM_PALETTES,NATURAL_BLOCKS,OPEN_BLOCKS,PILGRIM_KEY} from '../addons/hakkai/BehaviorPack/scripts/pilgrim_sites.js';
 
 class BlockVolume{constructor(a,b){this.from=a;this.to=b;}*cells(){const a=this.from,b=this.to;for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++)for(let y=Math.min(a.y,b.y);y<=Math.max(a.y,b.y);y++)for(let z=Math.min(a.z,b.z);z<=Math.max(a.z,b.z);z++)yield {x,y,z};}}
@@ -26,14 +27,14 @@ test('the plan stays inside the 25x25 footprint, uses valid block ids and is tal
  const van=new Set(fs.readFileSync('tests/schemas/bedrock/vanilla_block_ids_1.26.60.txt','utf8').split(/\r?\n/));
  const own=new Set(fs.readdirSync('addons/hakkai/BehaviorPack/blocks').map(f=>'hakkai:'+f.replace('.json','')));
  for(const b of new Set([...NATURAL_BLOCKS,...OPEN_BLOCKS,...PILGRIM_PALETTES.flatMap(p=>Object.values(p)),'minecraft:scaffolding']))assert.ok(van.has(b)||own.has(b)||b==='minecraft:air',b);
- for(let r=0;r<8;r++)for(let i=0;i<9;i++){const ops=pilgrimPlan(r,i);assert.ok(planHeight(ops)>=19);for(const o of ops)if(o.a){for(const v of [o.a[0],o.a[2],o.b[0],o.b[2]])assert.ok(Math.abs(v)<=PILGRIM_HALF);assert.ok(o.a[1]>=0);}}
+ for(let r=0;r<8;r++)for(let i=0;i<9;i++){const ops=pilgrimPlan(r,i);assert.ok(planHeight(ops)>=4&&planHeight(ops)<=36);for(const o of ops)if(o.a){for(const v of [o.a[0],o.a[2],o.b[0],o.b[2]])assert.ok(Math.abs(v)<=PILGRIM_HALF);assert.ok(o.a[1]>=0);}}
 });
 
 test('approaching a bare point builds the structure once on the ground, clearing only natural blocks',()=>{
  const f=fixture();f.players.push(f.player);f.blocks.set('2,81,2','minecraft:oak_log');f.blocks.set('2,82,2','minecraft:oak_leaves');
  const s=setupPilgrimSites(f.opts);s.tick(f.player,0,[point]);
  const v=JSON.parse(f.props.get(PILGRIM_KEY(30)));assert.equal(v.done,true);assert.deepEqual([v.x,v.y,v.z],[0,80,0]);
- assert.equal(f.typeAt({x:5,y:80,z:5}),PILGRIM_PALETTES[0].brick,'floor replaces the grass');
+ assert.equal(f.typeAt({x:8,y:80,z:0}),PILGRIM_PALETTES[0].brick,'floor replaces the grass');
  assert.equal(f.typeAt({x:0,y:110,z:0}),PILGRIM_PALETTES[0].accent,'spire top');
  assert.notEqual(f.typeAt({x:2,y:81,z:2}),'minecraft:oak_log','the tree inside was cleared');
  assert.ok(f.writes.every(c=>Math.abs(c.x)<=12&&Math.abs(c.z)<=12),'nothing outside the footprint');
@@ -64,11 +65,21 @@ test('every candidate blocked is remembered and never retried; ungenerated terra
 
 test('sky realm points get a floating foundation',()=>{
  const f=fixture({void_:true});const s=setupPilgrimSites(f.opts);s.tick({...f.player,location:{x:40,y:105,z:0}},0,[{...point,realm:6,index:4}]);
- const v=JSON.parse(f.props.get(PILGRIM_KEY(30)));assert.equal(v.y,104);assert.equal(f.typeAt({x:0,y:104,z:0}),PILGRIM_PALETTES[6].brick);
+ const v=JSON.parse(f.props.get(PILGRIM_KEY(30)));assert.equal(v.y,104);assert.notEqual(f.typeAt({x:0,y:104,z:0}),'minecraft:air');
  assert.equal(f.typeAt({x:0,y:90,z:0}),PILGRIM_PALETTES[6].base,'deep under the centre');assert.equal(f.typeAt({x:12,y:95,z:12}),'minecraft:air','shallow at the rim');
 });
 
 test('main and the pilgrimage journal are wired to the builder',()=>{
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8'),rec=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/expedition_records.js','utf8');
  assert.match(main,/setupPilgrimSites\(/);assert.match(main,/pilgrim:pilgrimSites/);assert.match(rec,/pilgrim\.tick\(/);assert.match(rec,/pilgrim\?\.center\(s\)/);
+});
+
+test('every pilgrimage point gets the building of its own name (30 different designs)',()=>{
+ const rec=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/expedition_records.js','utf8'),shapes=new Map();
+ for(let r=0;r<8;r++)for(let i=0;i<9;i++){const d=pilgrimDesign(r,i,PILGRIM_PALETTES[r]);assert.ok(d.known,d.name);assert.ok(rec.includes(`'${d.name}'`),d.name);shapes.set(d.name,JSON.stringify(pilgrimDesign(0,0,PILGRIM_PALETTES[0])&&d.ops.map(o=>[o.a,o.b])));}
+ assert.equal(PILGRIM_DESIGN_NAMES.length,30);assert.equal(new Set(shapes.values()).size,30,'no two names share a layout');
+ assert.equal(pilgrimName(4,7),'銅嶺の嵐見塔');assert.ok(pilgrimDesign(4,7,PILGRIM_PALETTES[4]).ops.some(o=>o.block==='minecraft:lightning_rod'));
+ assert.ok(pilgrimDesign(1,7,PILGRIM_PALETTES[1]).ops.some(o=>o.block==='minecraft:bell'),'the belfry has a bell');
+ assert.ok(pilgrimDesign(0,1,PILGRIM_PALETTES[0]).ops.some(o=>o.block==='minecraft:campfire'),'the camp has a campfire');
+ assert.ok(pilgrimDesign(7,6,PILGRIM_PALETTES[7]).ops.some(o=>o.block==='minecraft:rail'),'the station has rails');
 });
