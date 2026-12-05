@@ -1,0 +1,4 @@
+pack.title=天蓋戦争
+pack.description=空に、あなたの世界の裏返しが現れる（試作 M1）
+item.tengai:tengai_book.name=天蓋の書
+action.interact.tengai.use=開く

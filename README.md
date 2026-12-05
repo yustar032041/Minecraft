@@ -25,9 +25,10 @@ addons/
     ResourcePack/      リソースパック
     editions.json      配布版の定義（版番号・版ごとの機能・機能ごとのファイル）
     CHANGELOG_ja.md    変更履歴
+  tengai/              次回作「天蓋戦争」の試作（M1：空の裏界）
   _template/           新しいアドオンの雛形
 docs/hakkai/           設計書・調査メモ・リリースノート（release_notes/）
-docs/tengai/           次回作「天蓋戦争」の設計書（企画中・まだ本体はない）
+docs/tengai/           次回作「天蓋戦争」の設計書と、試作の確かめ方
 tests/                 自動テスト（*.test.mjs は Node、*.py は pytest）
 tools/                 組み立て・公開・生成のスクリプト
 art_sources/ music/    画像と音楽の素材
