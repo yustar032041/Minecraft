@@ -27,6 +27,7 @@ addons/
     CHANGELOG_ja.md    変更履歴
   _template/           新しいアドオンの雛形
 docs/hakkai/           設計書・調査メモ・リリースノート（release_notes/）
+docs/tengai/           次回作「天蓋戦争（仮）」の設計書（企画中・まだ本体はない）
 tests/                 自動テスト（*.test.mjs は Node、*.py は pytest）
 tools/                 組み立て・公開・生成のスクリプト
 art_sources/ music/    画像と音楽の素材
