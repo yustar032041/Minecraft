@@ -17,7 +17,7 @@ import { kusabiSummary } from './kusabi.js';
 import { giantSummary, wakeGiant } from './giants.js';
 import { godsSummary } from './pillar_gods.js';
 import { castleInfo } from './castle.js';
-import { activeIslands, dropIsland } from './island.js';
+import { activeIslands, nightThreat } from './island.js';
 import { getLoadout, loadoutText, toggle } from './sigils.js';
 import { chronicleList } from './chronicle.js';
 import { advanceChapter, finishCycle, recordsRead, startStory } from './story.js';
@@ -171,7 +171,7 @@ async function adminMenu(player) {
       return undefined;
     case 'island': {
       const l = player.location;
-      if (player.dimension.id !== 'minecraft:overworld' || !dropIsland({ x: l.x + 12, z: l.z })) player.sendMessage('§7ここには落とせません（地上の、読み込まれている場所で使ってください）。');
+      if (player.dimension.id !== 'minecraft:overworld' || !nightThreat({ x: l.x + 12, z: l.z })) player.sendMessage('§7ここには落とせません（地上の、読み込まれている場所で使ってください）。');
       return undefined;
     }
     case 'chapter': advanceChapter(true); return undefined;

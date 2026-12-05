@@ -327,8 +327,11 @@ mob('tengai:piglin_merc', 'ピグリンの傭兵', ('#a06040', '#f0c020'),
            'minecraft:despawn': {'despawn_from_distance': {'min_distance': 96, 'max_distance': 128}}}),
     {'tengai:hired': merge(family('tengai_omote', 'piglin_merc', 'mob'), ally_targets,
                            {'minecraft:is_tamed': {}, 'minecraft:behavior.follow_owner': {'priority': 4, 'speed_multiplier': 1.2, 'start_distance': 10, 'stop_distance': 3},
-                            'minecraft:despawn': {'despawn_from_distance': {'min_distance': 512, 'max_distance': 1024}}})},
-    {'tengai:hired': {'add': {'component_groups': ['tengai:hired']}, 'remove': {}}})
+                            'minecraft:despawn': {'despawn_from_distance': {'min_distance': 512, 'max_distance': 1024}}}),
+     # 放っておくと、その地域で強い反転軍に付く（金を渡せば、また雇い直せる）
+     'tengai:turned': merge(family('tengai_han', 'piglin_merc', 'monster', 'mob'), han_targets)},
+    {'tengai:hired': {'add': {'component_groups': ['tengai:hired']}, 'remove': {'component_groups': ['tengai:turned']}},
+     'tengai:turn_han': {'add': {'component_groups': ['tengai:turned']}}})
 
 # 落ちてくる裏界の立方体（見た目だけ。当たり判定も重力もなく、台本で動かす）
 FALLING = entity('tengai:falling_block', {

@@ -11,7 +11,7 @@ import {
   nextChapter, nextCycleWorld, normalizeWorld, siegeDamage, witherAwakening,
 } from '../addons/tengai/BehaviorPack/scripts/core/world_state.js';
 import {
-  opCost, planAbyss, planCanyon, planCrater, planLavaFlow, planSinkhole, planTransform, splitBox, splitColumn, tfBlock,
+  opCost, planAbyss, planCanyon, planCrater, planLavaFlow, planSinkhole, planTransform, planUpheaval, splitBox, splitColumn, tfBlock,
 } from '../addons/tengai/BehaviorPack/scripts/core/destruction_core.js';
 import { castlePlan, kusabiShrinePlan, pillarPlan, turtleMountPlan } from '../addons/tengai/BehaviorPack/scripts/core/structures_core.js';
 import { BLOCK_VARIANTS, ISLAND_SIZES, fallY, landingBoxes, lookFor, planIsland } from '../addons/tengai/BehaviorPack/scripts/core/island_core.js';
@@ -230,4 +230,28 @@ test('文章：地名・数字・年代記・遊び方・記録', () => {
   assert.equal(appendChronicle(['a'], 'a').length, 1);
   for (const [t, body] of HOW_TO_PLAY) assert.ok(t.length < 20 && body.length < 500);
   assert.equal(RECORDS.length, 8);
+});
+
+test('底界：地のせり上がりは中心ほど高い丘で、てっぺんはスカルク。書き換えも正しい名前', () => {
+  const c = { x: 100, y: 64, z: -40 };
+  const ops = planUpheaval(c, 12, 14, 7);
+  assert.ok(ops.length > 200);
+  assert.deepEqual(ops, planUpheaval(c, 12, 14, 7), '同じ種なら同じ形');
+  const tops = new Map(ops.filter(o => o.k === 'set').map(o => [`${o.x},${o.z}`, o.y]));
+  const center = tops.get('100,-40');
+  const edge = Math.min(...[...tops].filter(([k]) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - 100, z + 40) > 10; }).map(([, y]) => y));
+  assert.ok(center > edge, `中心 ${center} > 端 ${edge}`);
+  for (const o of ops) {
+    assert.ok(valid(o.b), o.b);
+    if (o.k === 'set') assert.match(o.b, /sculk/);
+    if (o.k === 'col') assert.ok(o.y0 === 65 && o.y1 >= o.y0 && o.y1 <= 318);
+  }
+  for (const id of ['grass_block', 'dirt', 'stone', 'sand', 'oak_leaves', 'oak_log', 'short_grass', 'podzol']) {
+    for (const r of [0.05, 0.5, 0.95]) {
+      const out = tfBlock('deep', `minecraft:${id}`, r);
+      assert.ok(out === undefined || out === 'air' || valid(out), `${id} → ${out}`);
+    }
+  }
+  assert.equal(tfBlock('deep', 'minecraft:stone'), 'deepslate');
+  assert.equal(tfBlock('deep', 'minecraft:bedrock'), undefined);
 });

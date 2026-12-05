@@ -41,7 +41,9 @@ async function run() {
   const { breakKusabi } = await import(`${S}kusabi.js`);
   const { wakeGiant } = await import(`${S}giants.js`);
   const { addSkull } = await import(`${S}pillar_gods.js`);
-  const { regionAt, totals } = await import(`${S}world_change.js`);
+  const { regionAt, totals, updateRegion } = await import(`${S}world_change.js`);
+  const nether = await import(`${S}nether.js`);
+  const island = await import(`${S}island.js`);
   const { statusText, openMenu } = await import(`${S}menu.js`);
   const { chronicleList } = await import(`${S}chronicle.js`);
   const ui = await import('./stubs/edition_server_ui.mjs');
@@ -266,6 +268,104 @@ async function run() {
     assert.ok(ui.shown.some(f => f.title === '年代記' && f.body.includes('周期')));
     const t = totals();
     assert.ok(Math.abs(t.omote + t.han + t.kui - 1) < 1e-6);
+  });
+
+  // Math.random を一時的に固定して、確率で起きることを確実に起こす
+  function withRandom(v, fn) {
+    const orig = Math.random;
+    Math.random = () => v;
+    try { return fn(); } finally { Math.random = orig; }
+  }
+  const N = 'minecraft:nether', O = 'minecraft:overworld';
+  const setRegion = (dimId, x, z, patch) => {
+    const { key, region } = regionAt(dimId, x, z);
+    updateRegion(key, { ...region, ...patch });
+  };
+
+  test('ネザーゲートを通ると場所が覚えられ、夜にそのゲートから反転軍が出てくる', () => {
+    clearMobs();
+    if (store.getStory().chapter < 1) script('tengai:chapter');
+    const fire = (from, fl, to, tl) => { for (const fn of T.events.playerDimensionChange ?? []) fn({ player, fromDimension: T.dims[from], fromLocation: fl, toDimension: T.dims[to], toLocation: tl }); };
+    fire(O, { x: 30.5, y: 65, z: 10.5 }, N, { x: 4.5, y: 31, z: 1.5 });
+    fire(N, { x: 4.5, y: 31, z: 1.5 }, O, { x: 30.5, y: 65, z: 10.5 });
+    const ps = nether.portals();
+    assert.equal(ps.filter(p => p.d === 'o').length, 1, '地上のゲートは同じ場所なら1つ');
+    assert.equal(ps.filter(p => p.d === 'n').length, 1);
+    player.dimension = T.dims[O];
+    player.location = { x: 0.5, y: 65, z: 0.5 };
+    T.time = 14000; T.day += 1;
+    withRandom(0.1, () => T.advance(200));
+    const han = fam('tengai_han').filter(e => Math.hypot(e.location.x - 30, e.location.z - 10) < 20);
+    assert.ok(han.length >= 1, `ゲートから出た反転軍 ${han.length}`);
+    assert.ok(msgs(/ネザーゲートから反転軍/));
+    T.time = 1000;
+  });
+
+  test('ネザー：ピグリンの傭兵が現れ、雇わずにいると反転軍が強い地域では裏に付く。金で雇い直せる', () => {
+    clearMobs();
+    player.dimension = T.dims[N];
+    player.location = { x: 0.5, y: 31, z: 0.5 };
+    setRegion(N, 0, 0, { o: 50, h: 900, k: 50 });
+    withRandom(0.1, () => T.advance(20 * 45));
+    const merc = ents('tengai:piglin_merc', N)[0];
+    assert.ok(merc, '傭兵が現れる');
+    assert.ok(merc.families.has('tengai_neutral'));
+    T.advance(20 * 45 * 3);
+    assert.ok(merc.triggered.includes('tengai:turn_han'));
+    assert.ok(merc.families.has('tengai_han') && !merc.families.has('tengai_neutral'), [...merc.families].join());
+    assert.ok(msgs(/反転軍に付いた/));
+    merc.triggerEvent('tengai:hired');
+    assert.ok(merc.families.has('tengai_omote') && !merc.families.has('tengai_han'), '雇うと表に戻る');
+  });
+
+  test('ネザー：反転軍が強い地域は凍獄に裏返る（溶岩→青氷、ネザーラック→魂の土）', () => {
+    T.blocks.set('n:3,30,3', { id: 'minecraft:lava' });
+    withRandom(0.1, () => T.advance(20 * 180));
+    idle(4000);
+    assert.ok(msgs(/凍りつき/));
+    let soul = 0;
+    for (const [k, v] of T.blocks) if (k.startsWith('n:') && v.id === 'minecraft:soul_soil') soul++;
+    assert.ok(soul > 5, `魂の土 ${soul}`);
+  });
+
+  test('地上：天喰いが強い地域では、ゲートのまわりからネザー化が広がる', () => {
+    player.dimension = T.dims[O];
+    player.location = { x: 0.5, y: 65, z: 0.5 };
+    setRegion(O, 30, 10, { o: 50, h: 50, k: 900 });
+    withRandom(0.9, () => T.advance(20 * 180));
+    idle(4000);
+    let nr = 0;
+    for (const [k, v] of T.blocks) {
+      const [x, , z] = k.split(',').map(Number);
+      if (!k.includes(':') && ['minecraft:netherrack', 'minecraft:magma', 'minecraft:crimson_nylium'].includes(v.id) && Math.hypot(x - 30, z - 10) < 10) nr++;
+    }
+    assert.ok(nr > 5, `ネザー化したブロック ${nr}`);
+    assert.ok(nether.portals().find(p => p.d === 'o').spread >= 1);
+    setRegion(O, 30, 10, { o: 900, h: 50, k: 50 });
+  });
+
+  test('天地合一のあとの周期：夜の脅威は空からではなく、地の底から底界がせり上がる', () => {
+    clearMobs();
+    store.saveWorld({ ...store.getWorld(), threat: 'union' });
+    assert.equal(island.nightThreat({ x: -60.5, z: 0.5 }), true);
+    assert.ok(player.titles.some(([t]) => t.includes('地の底')));
+    assert.equal(ents('tengai:falling_block').length, 0, '島は落ちてこない');
+    T.advance(160);
+    idle(8000);
+    T.advance(40);
+    let deep = 0, hill = 0;
+    for (const [k, v] of T.blocks) {
+      if (k.includes(':')) continue;
+      const [x, y] = k.split(',').map(Number);
+      if (Math.abs(x + 60) > 30) continue;
+      if (/sculk|deepslate/.test(v.id)) deep++;
+      if (y > 64 && v.id !== 'minecraft:air') hill++;
+    }
+    assert.ok(deep > 50, `底界のブロック ${deep}`);
+    assert.ok(hill > 50, `盛り上がった丘 ${hill}`);
+    assert.ok([...T.blocks.values()].some(v => v.id === 'tengai:rift_core'));
+    assert.ok(fam('tengai_han').length >= 1, '底界から反転軍が出る');
+    store.saveWorld({ ...store.getWorld(), threat: 'none' });
   });
 
   test('置いたブロックはすべて正しい名前で、スクリプトのエラーもない', () => {

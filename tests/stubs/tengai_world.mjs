@@ -98,11 +98,18 @@ class Entity {
     this.isValidCheck();
     if (this.def && !this.def.events[ev]) throw new Error(`${this.typeId} に ${ev} がない`);
     this.triggered.push(ev);
+    // 統合版と同じく、グループの type_family は元の種族を「上書き」する（足し算ではない）
+    this.activeGroups ??= [];
+    const base = this.def?.families;
+    for (const g of this.def?.events[ev]?.remove?.component_groups ?? []) this.activeGroups = this.activeGroups.filter(x => x !== g);
     for (const g of this.def?.events[ev]?.add?.component_groups ?? []) {
       const grp = this.def.groups[g] ?? {};
       if (grp['minecraft:health']) { this.hp.max = grp['minecraft:health'].max; this.hp.cur = this.hp.max; }
-      for (const f of grp['minecraft:type_family']?.family ?? []) this.families.add(f);
+      this.activeGroups = [...this.activeGroups.filter(x => x !== g), g];
     }
+    const top = [...this.activeGroups].reverse().find(g => this.def.groups[g]?.['minecraft:type_family']);
+    if (top) this.families = new Set(this.def.groups[top]['minecraft:type_family'].family);
+    else if (base) this.families = new Set(base);
   }
   setProperty(k, v) {
     this.isValidCheck();

@@ -119,7 +119,7 @@ export function planAbyss(a, b, width, seed = 0) {
 }
 
 /**
- * 地形の書き換え（裏返し・枯れ・ネザー化・エンド化・凍獄・灰・天鉱・水没）。
+ * 地形の書き換え（裏返し・枯れ・ネザー化・エンド化・凍獄・灰・天鉱・水没・底界・元に戻す）。
  * chance：その列を書き換える割合（ふちをまだらにする）
  */
 export function planTransform(c, r, mode, seed = 0, { depth = 4, chance = 1 } = {}) {
@@ -191,6 +191,15 @@ export function tfBlock(mode, typeId, rand = 0.5) {
     case 'flood':
       if (LEAF.test(id) || PLANT.test(id) || LOG.test(id)) return 'air';
       return 'water';
+    case 'deep':
+      // 底界（天地合一のあと、地の底からせり上がる深層暗域）
+      if (id === 'grass_block' || id === 'podzol' || id === 'moss_block' || id === 'mycelium') return rand < 0.1 ? 'sculk_catalyst' : 'sculk';
+      if (id === 'dirt' || id === 'coarse_dirt' || id === 'grass_path' || id === 'farmland') return rand < 0.5 ? 'sculk' : 'cobbled_deepslate';
+      if (id === 'stone' || id === 'andesite' || id === 'diorite' || id === 'granite' || id === 'tuff') return 'deepslate';
+      if (id === 'sand' || id === 'gravel') return 'tuff';
+      if (LEAF.test(id) || PLANT.test(id)) return rand < 0.2 ? 'sculk_vein' : 'air';
+      if (LOG.test(id)) return 'polished_deepslate';
+      return undefined;
     case 'restore':
       if (id === 'soul_soil' || id === 'coarse_dirt' || id === 'netherrack' || id === 'end_stone') return 'grass_block';
       if (id === 'pale_moss_block') return 'grass_block';
@@ -198,6 +207,24 @@ export function tfBlock(mode, typeId, rand = 0.5) {
     default:
       return undefined;
   }
+}
+
+/**
+ * 地のせり上がり（底界）：地表から上へ、丸い丘とトゲが盛り上がる。c.y は地表の高さ。
+ * 中心ほど高く、ところどころに深層岩のトゲが立つ。てっぺんはスカルク。
+ */
+export function planUpheaval(c, r, height, seed = 0) {
+  const ops = [];
+  for (const { dx, dz, d } of disc(r)) {
+    const x = Math.round(c.x) + dx, z = Math.round(c.z) + dz;
+    let h = Math.round(height * (1 - d * d) * (0.75 + hash01(x, z, seed, 21) * 0.5));
+    if (hash01(x, z, seed, 22) < 0.04 && d < 0.85) h += Math.round(height * (0.6 + hash01(x, z, seed, 23)));
+    if (h <= 0) continue;
+    const top = clampY(c.y + h);
+    if (top - 1 > c.y) ops.push({ k: 'col', x, z, y0: clampY(c.y + 1), y1: top - 1, b: hash01(x, z, seed, 24) < 0.3 ? 'cobbled_deepslate' : 'deepslate' });
+    ops.push({ k: 'set', x, y: top, z, b: hash01(x, z, seed, 25) < 0.08 ? 'sculk_catalyst' : 'sculk' });
+  }
+  return ops;
 }
 
 // 仕事の一手が置き換えるおおよそのブロック数（重さの見積もりに使う）

@@ -24,6 +24,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 |---|---|
 | `main.js` | 入口。天蓋の書・印・裏の記録のアイテム、確認用の scriptevent |
 | `common.js` | 共通の小さな道具（地表の高さ・出現・勢力の判定・重さの自動調整） |
+| `nether.js` | ネザーゲート侵攻・ピグリンの傭兵・凍獄・地上のネザー化とエンド化 |
 | `story.js` | 物語の始まり・章の進み方・結末と次の周期・裏の記録 |
 | `world_change.js` | 地域ごとの勢力（保存・綱引きの計算・にじみ・霧・地名） |
 | `destruction.js` | 地形破壊の仕事の列（少しずつ実行・守りの設定・八界風記の構造物よけ） |

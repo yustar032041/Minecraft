@@ -5,7 +5,7 @@
 // 中から反転軍が湧く。
 import { system, world } from '@minecraft/server';
 import { ISLAND_SIZES, fallY, landingBoxes, planIsland, variantIndex } from './core/island_core.js';
-import { planCrater, planTransform } from './core/destruction_core.js';
+import { planCrater, planTransform, planUpheaval } from './core/destruction_core.js';
 import { needsStates } from './core/mirror_core.js';
 import { getSettings, getStory, getWorld, saveWorld } from './store.js';
 import { enqueue } from './destruction.js';
@@ -194,6 +194,74 @@ function tick() {
   }
 }
 
+// ---- 底界のせり上がり（天地合一のあとの周期：裏界は空からではなく、地の底から来る） ----
+
+const risings = [];
+export function riseUnderworld(target) {
+  const dimension = dim(OVERWORLD);
+  let spot = target;
+  if (!spot) {
+    const players = storyPlayers(OVERWORLD);
+    if (!players.length) return false;
+    const p = players[Math.floor(Math.random() * players.length)];
+    spot = findSpot(dimension, p.location, 24, 56, 10);
+    if (!spot) return false;
+  }
+  const ground = surfaceY(dimension, Math.floor(spot.x), Math.floor(spot.z));
+  if (ground === undefined) return false;
+  const size = ISLAND_SIZES[getSettings().scale] ?? ISLAND_SIZES.large;
+  const c = { x: Math.floor(spot.x) + 0.5, y: ground, z: Math.floor(spot.z) + 0.5 };
+  risings.push({ c, t: 0, r: Math.max(8, size.radius * size.cube), h: Math.round(6 + size.radius * 1.5) });
+  titleAll('§3地の底が割れる', '§7底界がせり上がってくる', OVERWORLD, c, 220);
+  soundAll('mob.warden.emerge', OVERWORLD, c, 220, { volume: 1, pitch: 0.5 });
+  return true;
+}
+
+function tickRisings() {
+  for (let i = risings.length - 1; i >= 0; i--) {
+    const ri = risings[i];
+    ri.t++;
+    const dimension = dim(OVERWORLD);
+    if (ri.t % 10 === 0) {
+      try {
+        dimension.spawnParticle('minecraft:sculk_soul_particle', { x: ri.c.x, y: ri.c.y + 1, z: ri.c.z });
+        dimension.spawnParticle('minecraft:smash_ground_particle_center', { x: ri.c.x, y: ri.c.y + 1, z: ri.c.z });
+        for (const e of dimension.getEntities({ location: ri.c, maxDistance: ri.r, excludeFamilies: ['tengai_fx', 'tengai_han'] })) {
+          if (e.typeId === 'minecraft:player') e.applyKnockback({ x: 0, z: 0 }, 0.25); // 地鳴りでよろめく
+        }
+      } catch { /* 演出 */ }
+    }
+    if (ri.t < 140) continue;
+    risings.splice(i, 1);
+    const seed = Math.floor(ri.c.x * 31 + ri.c.z);
+    const hill = planUpheaval(ri.c, ri.r, ri.h, seed);
+    const top = ri.c.y + ri.h;
+    enqueue(OVERWORLD, [
+      ...planTransform(ri.c, ri.r * 1.6, 'deep', seed, { depth: 3, chance: 0.8 }),
+      ...hill,
+      { k: 'set', x: Math.floor(ri.c.x), y: Math.min(318, top + 1), z: Math.floor(ri.c.z), b: 'tengai:rift_core' },
+    ], {
+      label: '底界のせり上がり', front: true, source: ri.c, retry: true,
+      onDone: () => {
+        const { region } = regionAt(OVERWORLD, ri.c.x, ri.c.z);
+        const a = Math.random() * Math.PI * 2;
+        const at = { x: ri.c.x + Math.cos(a) * (ri.r + 3), z: ri.c.z + Math.sin(a) * (ri.r + 3) };
+        const y = surfaceY(dimension, Math.floor(at.x), Math.floor(at.z)) ?? ri.c.y;
+        spawnInvaders(dimension, { x: at.x, y: y + 1, z: at.z }, region, { size: 1 + shares(region).han * 2 });
+      },
+    });
+    soundAll('random.explode', OVERWORLD, ri.c, 200, { volume: 1, pitch: 0.4 });
+    regionEvent(OVERWORLD, ri.c, { type: 'island' });
+    const w = getWorld();
+    saveWorld({ ...w, islands: (w.islands ?? 0) + 1 });
+  }
+}
+
+// 夜の脅威：ふつうは島が落ちてくるが、天地合一のあとの周期は地の底から来る
+export function nightThreat(target) {
+  return getWorld().threat === 'union' ? riseUnderworld(target) : dropIsland(target);
+}
+
 // ---- 隕石（崩天竜の災害と、ときどき落ちてくる小さなかけら） ---------------
 
 const meteors = [];
@@ -264,7 +332,7 @@ function schedule() {
   }
   if (tonight.length && time >= tonight[0]) {
     tonight.shift();
-    dropIsland();
+    nightThreat();
   }
   // 第一章からは、昼でもときどき小さなかけらが落ちてくる
   if (story.chapter >= 1 && system.currentTick - lastAmbient > 20 * 240 && Math.random() < 0.35) {
@@ -278,5 +346,6 @@ function schedule() {
 export function initIslands() {
   system.runInterval(tick, 1);
   system.runInterval(tickMeteors, 1);
+  system.runInterval(tickRisings, 1);
   system.runInterval(schedule, 100);
 }

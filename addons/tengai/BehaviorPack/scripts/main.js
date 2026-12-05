@@ -8,12 +8,13 @@ import { isOperator, openMenu, statusText } from './menu.js';
 import { initThrottle } from './common.js';
 import { initWorldChange } from './world_change.js';
 import { destructionStats, initDestruction } from './destruction.js';
-import { dropIsland, initIslands } from './island.js';
+import { initIslands, nightThreat } from './island.js';
 import { initSpawner } from './spawner.js';
 import { initKusabi } from './kusabi.js';
 import { initGiants, wakeGiant } from './giants.js';
 import { initPillarGods } from './pillar_gods.js';
 import { initCastle } from './castle.js';
+import { initNether } from './nether.js';
 import { initSigils, useSigilItem } from './sigils.js';
 
 const BOOK = 'tengai:tengai_book';
@@ -77,7 +78,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
     case 'tengai:status': say(statusText(player)); break;
     case 'tengai:start': say(startStory('scriptevent') ? '§6[天蓋戦争]§r 物語を始めました。' : '§7物語はもう始まっています。'); break;
     case 'tengai:island':
-      if (player) say(dropIsland({ x: player.location.x + 12, z: player.location.z }) ? '§7島を落とします。' : '§7ここには落とせません。');
+      if (player) say(nightThreat({ x: player.location.x + 12, z: player.location.z }) ? '§7島を落とします。' : '§7ここには落とせません。');
       break;
     case 'tengai:chapter': say(advanceChapter(true) ? '§7次の章へ進めました。' : '§7進められません。'); break;
     case 'tengai:giant': if (player) wakeGiant('kame', player.location); break;
@@ -107,6 +108,7 @@ initIslands();
 initSpawner();
 initKusabi();
 initGiants();
+initNether();
 initPillarGods();
 initCastle();
 initSigils();
