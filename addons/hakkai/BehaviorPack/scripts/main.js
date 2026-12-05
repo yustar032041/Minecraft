@@ -75,7 +75,8 @@ import { claimBuilderWork, releaseBuilderWork, BLUEPRINTS, blueprint, readBuilde
 import { FRIENDLY_RESIDENTS, foundFriendlyResident, friendlySupportTick, friendlyTrade } from './friendly_residents.js';
 import { CULTURE_SITES, CULTURE_PEOPLE, cultureResidentIdentity, foundCultureResident, factoryResidentRole, factoryResidentBonus } from './realm_culture.js';
 import { FACTORY_VILLAGE_ID, foundFactoryResident } from './factory_village.js';
-import { villageIdentity, villageBuilt } from './resident_spawn.js';
+import { villageIdentity, villageBuilt, vanillaSiteByHome, vanillaHomeId } from './resident_spawn.js';
+import { foundVanillaRoles } from './vanilla_village_roles.js';
 import { farmStep } from './factory_farm.js';
 import { validVillageHarvest, villageHarvestStep } from './village_harvest.js';
 import { itemDuctStep } from './factory_ducts.js';
@@ -3022,7 +3023,7 @@ const chapters=[
  ['世界の生成とシード','8つの界はそれぞれ別の空間です。到着すると、今いる場所を中心に周囲4チャンク分（最大9×9チャンク）の地形を先に準備します。地形の高さ・山脈・谷・島・地表素材はワールドシードと界ごとの計算で決まり、同じワールドの同じ座標なら同じ地形になります。各界には旧12種に加えて新5種ずつ、合計136種のスクリプト式シード地形帯があり、歩き続けるほど新しい地形帯が続きます。拠点・街道・既存建築のある区画は上書きしません。'],
  ['新しい地形帯と川','各界に5種類ずつ新しい地形帯を追加。界の土や植生、岩・結晶の景観が現れ、自然調査ノートにも記録されます。これはスクリプトで分類した地形帯で、エンジン本来のバイオーム変更ではありません。6界の谷では、地形条件が合えば短い川区画に水が入ります。氷の界は表面が凍ります。土手と床を確認して水を置くため川は区画ごとに途切れ、湖や海への連結はまだありません。生成済み区画は変更しません。'],
  ['四季と村の暮らし','四季は1季節4ゲーム日、16日で一巡します。文化名所の友好住人や八界の集落鐘から村の暮らしを開き、皆で季節の品を持ち寄れます。祭りは季節の2日目。寄付された小麦や板材は近くの住人が台帳上の備蓄に整理し、危機と復興や思い出も記録します。指定した樽同士の現物運搬と、許可した村の建物の自動修理にも対応します。'],
- ['建築係と村の発展','文化名所と風車工場村に建築係が一度だけ現れ、村の空き地を自分で探して小さな家・加工場・農場・交流施設・祭り会場を順に建てます。必要な平地・空間がなければ待機し、既存ブロックは壊しません。人や生物が工事範囲にいる間も作業を止めます。建築係に話しかけると進捗を見たり停止したりできます。材料不要の試作で、保護プラグインには対応せず、空地がなければ発展しません。'],
+ ['建築係と村の発展','文化名所と風車工場村に建築係が一度だけ現れます。普通の村（鐘のある村）でも、近づくと村人の誰かが建築係・守り手・手当て係・案内人・物資係の役目につきます（いつもの仕事と交易はそのまま）。建築係は村の空き地を自分で探して小さな家・加工場・農場・交流施設・祭り会場を順に建てます。必要な平地・空間がなければ待機し、既存ブロックは壊しません（草や花だけは刈ります）。人や生物が工事範囲にいる間も作業を止めます。建築係に話しかけると進捗を見たり停止したりできます。材料不要の試作で、保護プラグインには対応せず、空地がなければ発展しません。'],
  ['特別な友好住人','道案内・手当て係・物資係・見守り兵・建築係は普通の村人です。通常の職業や取引と追加の役割を兼ね、立って話すと通常交易、しゃがんで話すと役割の画面です。案内は移動支援、手当て係は再生、物資係は交換や工房と運搬、見守り兵は近くの敵を攻撃し、建築係は空き地で村を発展させます。物資係は村人の持ち物を使わず、到着時に元の樽から先の樽へ品を移します。実機未確認です。'],
  ['八界の暮らしと名所','八界の人々が残した風車・文庫・隊商の迷路・氷宮・鍛冶場・地下庭・空の観測庭・待合駅があります。名所にある記録石を使うと、その土地の約束と歴史を読み、旅の記録にも残せます。欠片付きの記録石は持ち物が満杯だと記録できないので、空きを作ってもう一度使いましょう。名所ではモブ生成が有効なら語り手が各2人まで一度だけ現れます。しゃがんで話しかけると土地の話、立って話しかけると通常の取引です。予定地は新規の空き区画に限られます。'],
  ['八界の大景観','新しい空き区画では、草原の風車の飾り・森の巨木・砂の石門や化石・氷晶塔・雷石の尖塔・地下の光る茸や天井の鍾乳状の石・空の雲の塔・時の時計飾りなどが現れます。各界の丘や地表の色も違います。飾りの風車や時計は動きません。シードと地形により出現しない場所もあり、旧地形や建物は改造しません。'],
@@ -5103,10 +5104,10 @@ function readVillagePlot(site,stage){
   return v.stage===stage&&BLUEPRINTS[stage]?.id===v.kind&&validPlot(v,site,blueprint)?v:undefined;
  }catch{return;}
 }
-function villageSite(t){const id=t.lifeSiteId??t.repeatSiteKey??(t.factoryVillage?59:undefined);return villageSiteByHome(id);}
-function villageSiteByHome(id){return typeof id==='string'?seededWorlds?.repeatSiteByKey(id):places.find(s=>s.id===id&&(s.id===59||s.kind==='culture'));}
+function villageSite(t){const id=t.lifeSiteId??t.repeatSiteKey??(t.factoryVillage?59:undefined);if(id===undefined&&t.d?.id==='minecraft:overworld'&&t.l)return vanillaSiteByHome(vanillaHomeId(t.l));return villageSiteByHome(id);}
+function villageSiteByHome(id){if(typeof id==='string'&&id.startsWith('vtown_'))return vanillaSiteByHome(id);return typeof id==='string'?seededWorlds?.repeatSiteByKey(id):places.find(s=>s.id===id&&(s.id===59||s.kind==='culture'));}
 function lifeBuildings(t){
- const id=t.lifeSiteId??t.repeatSiteKey??(t.factoryVillage?59:undefined);return id===undefined?0:num(world,`builder_stage_${id}_v1`);
+ const site=villageSite(t),id=site?villageIdentity(site):undefined;return id===undefined?0:num(world,`builder_stage_${id}_v1`);
 }
 function saveVillageLife(t,data){property(world,t.key,JSON.stringify(data));t.data=data;const current=townGet(t.d,t.l,true);if(current){current.data=data;if(t.lifeSiteId)current.lifeSiteId=t.lifeSiteId;}}
 function lifeSignals(t){
@@ -6311,7 +6312,8 @@ function transfer(b){
  }
 }
 function jobHomeForBlock(block){
- const d=block.dimension,at=block.location,m=/^hakkai:realm_([0-7])$/.exec(d.id);if(!m)return;
+ const d=block.dimension,at=block.location,m=/^hakkai:realm_([0-7])$/.exec(d.id);
+ if(!m){if(d.id!=='minecraft:overworld')return;const t=townNear(d,at);return t?vanillaHomeId(t.l):undefined;}
  const realm=Number(m[1]),repeat=seededWorlds?.repeatSiteAt(realm,at.x,at.z);
  if(repeat?.id===59)return villageIdentity(repeat);
  const site=places.find(s=>s.dim===realm&&(s.id===59||s.kind==='culture')&&villageBuilt(s,world,num)&&inSite(s,at.x,at.z));
@@ -6527,7 +6529,7 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
   onPlayerInteract:({block,player})=>{
    if(!player||player.getGameMode()===GameMode.Spectator)return;
    if(player.isSneaking){const released=releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);notice(player,released?'§e職場の登録を解除しました。再び村人が就職できます。':'§eまだ登録された村人はいません。');}
-   else notice(player,'§a近くの大人の村人が追加役割に就きます。通常の交易は維持されます。しゃがんで使用すると登録解除。建築係は八界の村の中で建築します。',120);
+   else notice(player,'§a近くの大人の村人が追加役割に就きます。通常の交易は維持されます。しゃがんで使用すると登録解除。建築係は八界の村と普通の村（鐘のある村）の中で建築します。',120);
   }
  });
  safeReg(blockComponentRegistry,ns+'town',{onTick:({block})=>townTick(block),onPlayerInteract:({player,block})=>{
@@ -6689,7 +6691,7 @@ function builderWorkTick(p,t){
      // Record only verified completed plots. Older unrecorded plots are never guessed.
      property(world,`builder_plot_${home}_${j.stage}_v1`,JSON.stringify({at:j.at,kind:j.kind,stage:j.stage}));
      if(current<=j.stage)property(world,stageKey,j.stage+1);
-     const town=site.kind==='culture'?cultureTownForSite(e.dimension,site):townNear(e.dimension,j.at);
+     const town=site.kind==='culture'?cultureTownForSite(e.dimension,site):site.vanilla?townGet(e.dimension,site,true):townNear(e.dimension,j.at);
      if(town&&(town.lifeSiteId||['minecraft:bell',ns+'town_bell'].includes(town.d.getBlock(town.l)?.typeId))){
        const next=constructionCredit(townRecord(town),j.kind);if(next)saveVillageLife(town,addVillageMemory(next,seasonDay(),`建築係が${BLUEPRINTS[j.stage].name}を完成（備蓄+8）`));
      }
@@ -7356,7 +7358,8 @@ system.runInterval(()=>{
          if(b?.typeId==='minecraft:bell'){
            activeBell=true;
            const town=townGet(p.dimension,oldBell,true);
-           if(town&&t>=(town.bellTick??0)){town.vanilla=true;town.bellTick=t+37;gatherTown(town);townRoutine(town);}
+           if(town&&t>=(town.bellTick??0)){town.vanilla=true;town.bellTick=t+37;gatherTown(town);townRoutine(town);foundVanillaRoles({town,world,num,property,tell:m=>{try{p.sendMessage(m);}catch{}},report});}
+           builderWorkTick(p,t);
          }
        }catch{}
        if(hasFeature('town')&&!activeBell&&!s.busy)discoverTown(p,s);

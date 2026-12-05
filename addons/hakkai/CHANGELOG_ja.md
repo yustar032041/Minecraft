@@ -1,3 +1,10 @@
+# v7.2.6（普通の村にも建築係などの役目の村人）
+
+- `vanilla_village_roles.js` `foundVanillaRoles`：通常世界の鐘の村（`town.vanilla`、main.js の鐘の定期処理）で、32ブロック以内の大人の村人に builder・guard・healer・guide・artisan を1人ずつ `assignSettlementRole` で付ける（バニラの職業と交易はそのまま）。村ごとの記録 `vanilla_roles_vtown_<x>_<y>_<z>_v1`（ビットマスク）。すでに村にいる役目は付与済みとみなす。子ども・風記の案内人・役目つきの村人は選ばない。
+- `resident_spawn.js`：`vanillaHomeId`（`vtown_<x>_<y>_<z>_v1`）、`vanillaSiteByHome`（鐘の位置から site を作る、size 61）、`siteDimension`。`villageBuilt` は vanilla なら真。
+- `village_builders.js`：`builderDimensionOk`（八界と通常世界）、`builderHome` が vtown を受け付ける、`groundAt`（鐘の高さ±8で地面を探す）、`CLEARABLE_PLANTS`（草花・薄い雪は空気と同じ扱いで上書き）。`autoBuilderPlan` は vanilla の site を受け付ける。`village_projects.js` の `validPlot`（vanilla は鐘の高さ±12）と `repairPlotStep` も対応。
+- main.js：`villageSite`／`villageSiteByHome`／`lifeBuildings` が vanilla に対応。鐘の定期処理で `foundVanillaRoles` と `builderWorkTick`。`jobHomeForBlock` は通常世界なら近くの鐘の村。完成時の村の記録は `townGet`。ガイドの文言を更新。
+
 # v7.2.5（戦争・修理の解放条件の撤廃、武人の強化、地形の生成速度、大門の渡り方、体幹崩しの表示、固定ダメージ、銃の持ち方）
 
 - 解放条件の撤廃：`nine_world_war.js` は内部の `bossCleared` を `warReady`（有効なプレイヤーなら真）に置き換え（作成・再開・拡張・実戦の参加・未討伐者による中断・砲台の標的）。`territory_war.js` の `cleared` も同様。`village_war.js` と `village_campaign.js` の難度の勝利数チェックを削除、`village_defense_preparation.js` は needed=0。main.js の戦争メニューの討伐チェックと文言、戦役兵器（機体・砲台・銃・銃カスタム台）の `unlocked` を `warReady` に。`bossCleared` は残す（使っていない）。

@@ -1,4 +1,5 @@
 import {safeBuilderGround} from './village_builders.js';
+import {siteDimension} from './resident_spawn.js';
 // Village projects use only recorded builder plots and explicitly registered
 // barrels. They never clear or replace a non-air block.
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
@@ -8,10 +9,10 @@ const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[
 // containers, contents, states and crops are never overwritten.
 const repairable=new Set(['minecraft:oak_planks','minecraft:oak_log','minecraft:glass','minecraft:stone_bricks','minecraft:gold_block','minecraft:barrel','minecraft:crafting_table','minecraft:composter','minecraft:lantern','minecraft:farmland','minecraft:wheat','minecraft:water','hakkai:crusher','hakkai:wind_rotor']);
 export function validPlot(plot,site,blueprint){
- return !!(plot&&coord(plot.at)&&Number.isInteger(plot.stage)&&plot.stage>=0&&plot.stage<5&&blueprint(plot.kind).length&&Math.abs(plot.at.x-site.x)<=40&&Math.abs(plot.at.z-site.z)<=40&&plot.at.y===88);
+ return !!(plot&&coord(plot.at)&&Number.isInteger(plot.stage)&&plot.stage>=0&&plot.stage<5&&blueprint(plot.kind).length&&Math.abs(plot.at.x-site.x)<=40&&Math.abs(plot.at.z-site.z)<=40&&(site.vanilla?Math.abs(plot.at.y-site.y)<=12:plot.at.y===88));
 }
 export function repairPlotStep(worker,plot,site,{blueprint,resolve,report=()=>{}}){
- if(!worker?.isValid||!validPlot(plot,site,blueprint)||worker.dimension.id!==`hakkai:realm_${site.dim}`||distance(worker.location,plot.at)>16)return 'invalid';
+ if(!worker?.isValid||!validPlot(plot,site,blueprint)||worker.dimension.id!==siteDimension(site)||distance(worker.location,plot.at)>16)return 'invalid';
  const d=worker.dimension,plan=blueprint(plot.kind);
  try{
   // If anyone has modified the design (other than removing blocks), pause the

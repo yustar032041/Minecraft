@@ -1,7 +1,12 @@
 import { world as jobWorld } from '@minecraft/server';
 import { villagerJob, assignSettlementRole } from './villager_jobs.js';
-import { residentSpot,villageIdentity,villageBuilt } from './resident_spawn.js';
+import { residentSpot,villageIdentity,villageBuilt,siteDimension } from './resident_spawn.js';
 // Autonomous, bounded construction on vacant village plots. It never clears blocks.
+// Builders work in the eight realms and, since v7.2.6, in overworld villages.
+export function builderDimensionOk(builder){
+ if(villagerJob(builder,jobWorld)!=='builder')return false;
+ const id=builder.dimension.id;return id==='minecraft:overworld'||/^hakkai:realm_[0-7]$/.test(id);
+}
 export function builderRealm(builder){
  if(villagerJob(builder,jobWorld)!=='builder')return -1;
  const m=/^hakkai:realm_([0-7])$/.exec(builder.dimension.id);return m?Number(m[1]):-1;
@@ -15,7 +20,7 @@ export const BLUEPRINTS=[
 ];
 const KEY='hakkai:builder_project_v1';
 const HOME='hakkai:builder_home_v1',PAUSED='hakkai:builder_paused_v1';
-export function builderHome(builder){try{const id=builder.getDynamicProperty(HOME);return Number.isInteger(id)||typeof id==='string'&&/^seed_repeat_[0-7]_-?\d+_-?\d+_v1$/.test(id)?id:undefined;}catch{return undefined;}}
+export function builderHome(builder){try{const id=builder.getDynamicProperty(HOME);return Number.isInteger(id)||typeof id==='string'&&(/^seed_repeat_[0-7]_-?\d+_-?\d+_v1$/.test(id)||/^vtown_-?\d+_-?\d+_-?\d+_v1$/.test(id))?id:undefined;}catch{return undefined;}}
 export function builderPaused(builder){try{return builder.getDynamicProperty(PAUSED)===1;}catch{return true;}}
 export function setBuilderPaused(builder,paused){builder.setDynamicProperty(PAUSED,paused?1:0);}
 // A village can have several builders, but only one construction project at a
@@ -86,16 +91,30 @@ const NATURAL_GROUND=new Set(['minecraft:grass_block','minecraft:dirt','minecraf
 // These are specifically chosen full-block foundations, not a general
 // replacement for the unsupported stable-API Block.isSolid property.
 export const safeBuilderGround=b=>Boolean(b&&NATURAL_GROUND.has(b.typeId)&&!b.isLiquid&&!b.isWaterlogged);
+// v7.2.6: grass, flowers and thin snow are cut where a builder builds (the
+// overworld is full of them). Nothing else is ever replaced.
+export const CLEARABLE_PLANTS=new Set(['minecraft:short_grass','minecraft:tall_grass','minecraft:fern','minecraft:large_fern','minecraft:short_dry_grass','minecraft:tall_dry_grass','minecraft:bush','minecraft:deadbush','minecraft:dandelion','minecraft:poppy','minecraft:blue_orchid','minecraft:allium','minecraft:azure_bluet','minecraft:red_tulip','minecraft:orange_tulip','minecraft:white_tulip','minecraft:pink_tulip','minecraft:oxeye_daisy','minecraft:cornflower','minecraft:lily_of_the_valley','minecraft:wildflowers','minecraft:leaf_litter','minecraft:snow_layer']);
+const open=b=>Boolean(b&&(b.isAir||CLEARABLE_PLANTS.has(b.typeId)));
+// Top natural ground of a column near y0 (overworld plots follow the terrain).
+export function groundAt(d,x,z,y0){
+ try{
+  for(let y=y0+8;y>=y0-8;y--){
+   const p={x,y,z};if(!d.isChunkLoaded(p))return undefined;const b=d.getBlock(p);if(!b)return undefined;
+   if(open(b))continue;return safeBuilderGround(b)?{x,y:y+1,z}:undefined;
+  }
+ }catch{}
+ return undefined;
+}
 export function startBuilderProject(builder,kind,at,homeId,stage){
- if(!builder?.isValid||builderRealm(builder)<0||readBuilderProject(builder)!==undefined||!blueprint(kind).length||!['x','y','z'].every(k=>Number.isSafeInteger(at?.[k])))return 'invalid';
+ if(!builder?.isValid||!builderDimensionOk(builder)||readBuilderProject(builder)!==undefined||!blueprint(kind).length||!['x','y','z'].every(k=>Number.isSafeInteger(at?.[k])))return 'invalid';
  const d=builder.dimension;
- if(!/^hakkai:realm_[0-7]$/.test(d.id)||d.id!==`hakkai:realm_${builderRealm(builder)}`||Math.hypot(builder.location.x-at.x,builder.location.y-at.y,builder.location.z-at.z)>48)return 'distance';
+ if(Math.hypot(builder.location.x-at.x,builder.location.y-at.y,builder.location.z-at.z)>48)return 'distance';
  try{
   // The floor stays untouched. Require a 7x7x5 work volume plus a
   // one-block air buffer; never force-load or clear terrain/buildings.
   for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
    if(Math.abs(x)<=3&&Math.abs(z)<=3){const floor=point(at,x,-1,z);if(!d.isChunkLoaded(floor)||!safeBuilderGround(d.getBlock(floor)))return 'floor';}
-   for(let y=0;y<=5;y++){const p=point(at,x,y,z);if(!d.isChunkLoaded(p)||!d.getBlock(p)?.isAir)return 'blocked';}
+   for(let y=0;y<=5;y++){const p=point(at,x,y,z);if(!d.isChunkLoaded(p)||!open(d.getBlock(p)))return 'blocked';}
   }
   save(builder,{v:1,kind,at:{...at},i:0,pending:false,done:false,homeId,stage});return 'ok';
  }catch{return 'unloaded';}
@@ -104,11 +123,11 @@ export function startBuilderProject(builder,kind,at,homeId,stage){
 // non-air block. After interruption a matching pending block may be accepted.
 // A missing/occupied/unloaded block suspends rather than deletes anything.
 export function stepBuilderProject(builder,{resolve,report=()=>{},completed=()=>{}}){
- if(!builder?.isValid||builderRealm(builder)<0)return 'invalid';
+ if(!builder?.isValid||!builderDimensionOk(builder))return 'invalid';
  const j=readBuilderProject(builder);if(!j)return j===null?'invalid':'idle';
  const plan=blueprint(j.kind),d=builder.dimension;
  if(j.done)return 'done';
- if(d.id!==`hakkai:realm_${builderRealm(builder)}`||Math.hypot(builder.location.x-j.at.x,builder.location.y-j.at.y,builder.location.z-j.at.z)>16)return 'worker_far';
+ if(Math.hypot(builder.location.x-j.at.x,builder.location.y-j.at.y,builder.location.z-j.at.z)>16)return 'worker_far';
  try{
   if(!d.isChunkLoaded(j.at))return 'unloaded';
   const center={x:j.at.x+.5,y:j.at.y+2,z:j.at.z+.5};
@@ -122,11 +141,11 @@ export function stepBuilderProject(builder,{resolve,report=()=>{},completed=()=>
   const b=plan[j.i],at=point(j.at,b.x,b.y,b.z);
   if(!d.isChunkLoaded(at))return 'unloaded';
   const block=d.getBlock(at);if(!block)return 'unloaded';
-  if(j.pending&&!block.isAir){
+  if(j.pending&&!open(block)){
    if(block.typeId!==b.type)return 'blocked';
    j.pending=false;j.i++;save(builder,j);return 'recovered';
   }
-  if(!block.isAir)return 'blocked';
+  if(!open(block))return 'blocked';
   // Stop if a new block has appeared next to the intended placement. Only
   // earlier blocks of this exact project can occupy the 1-block buffer.
   const prior=new Map(plan.slice(0,j.i).map(q=>[`${q.x},${q.y},${q.z}`,q.type]));
@@ -134,7 +153,7 @@ export function stepBuilderProject(builder,{resolve,report=()=>{},completed=()=>
    const rx=b.x+x,ry=b.y+y,rz=b.z+z;if(ry<0)continue;
    const q=point(j.at,rx,ry,rz);if(!d.isChunkLoaded(q))return 'unloaded';
    const neighbor=d.getBlock(q);if(!neighbor)return 'unloaded';
-   if(!neighbor.isAir&&neighbor.typeId!==prior.get(`${rx},${ry},${rz}`))return 'blocked';
+   if(!open(neighbor)&&neighbor.typeId!==prior.get(`${rx},${ry},${rz}`))return 'blocked';
   }
   if(b.y===0){const floor=point(at,0,-1,0);if(!d.isChunkLoaded(floor)||!safeBuilderGround(d.getBlock(floor)))return 'floor';}
   if(b.type==='minecraft:wheat'){const below=point(at,0,-1,0);if(!d.isChunkLoaded(below)||d.getBlock(below)?.typeId!=='minecraft:farmland')return 'floor';}
@@ -165,8 +184,8 @@ export function foundBuilder({site,world,dimension,num,property,findFloor,report
 // build automatically. Search a small number of candidate plots per call.
 export function autoBuilderPlan(builder,{sites,world,num,property}){
  if(!builder?.isValid||builderPaused(builder)||readBuilderProject(builder)!==undefined)return 'idle';
- const id=builderHome(builder),site=sites.find(s=>villageIdentity(s)===id&&(s.id===59||s.kind==='culture'));
- if(!site||!villageBuilt(site,world,num)||builder.dimension.id!==`hakkai:realm_${site.dim}`||builderRealm(builder)!==site.dim)return 'no_home';
+ const id=builderHome(builder),site=sites.find(s=>villageIdentity(s)===id&&(s.id===59||s.kind==='culture'||s.vanilla));
+ if(!site||!villageBuilt(site,world,num)||!builderDimensionOk(builder)||builder.dimension.id!==siteDimension(site))return 'no_home';
  const stage=num(world,`builder_stage_${id}_v1`);if(!Number.isInteger(stage)||stage<0||stage>=BLUEPRINTS.length)return 'finished';
  const limit=Math.floor(((site.size??45)-1)/2)-4,points=[];
  for(let x=-limit;x<=limit;x+=10)for(let z=-limit;z<=limit;z+=10)points.push({x:site.x+x,y:88,z:site.z+z});
@@ -174,8 +193,8 @@ export function autoBuilderPlan(builder,{sites,world,num,property}){
  points.sort((a,b)=>Math.hypot(a.x-builder.location.x,a.z-builder.location.z)-Math.hypot(b.x-builder.location.x,b.z-builder.location.z)||a.x-b.x||a.z-b.z);
  const cursor=Number(builder.getDynamicProperty('hakkai:builder_search_v1'))||0;
  for(let n=0;n<2;n++){
-  const i=(cursor+n)%points.length,at=points[i];
-  if(startBuilderProject(builder,BLUEPRINTS[stage].id,at,id,stage)==='ok'){
+  const i=(cursor+n)%points.length,at=site.vanilla?groundAt(builder.dimension,points[i].x,points[i].z,site.y):points[i];
+  if(at&&startBuilderProject(builder,BLUEPRINTS[stage].id,at,id,stage)==='ok'){
    builder.setDynamicProperty('hakkai:builder_search_v1',0);return 'started';
   }
  }
