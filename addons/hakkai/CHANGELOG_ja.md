@@ -1,3 +1,7 @@
+# v7.2.5（銃が頭に刺さる不具合）
+
+- 銃は use_modifiers（長押し）のアイテムなので、使用中にバニラの `animation.humanoid.use_item_progress`（食べる腕の持ち上げ：右腕 x-60・y-22.5）がかかり、三人称で銃が顔の横に立って頭に刺さっていた。`animation.hakkai.gun_use_steady`（`animations/war_gun_steady.animation.json`）で同じ式を打ち消し、`war_firearms.js` の begin（itemStartUse）で専用コントローラー `hakkai_gun_steady` として再生する（銃を持ち替えると止まる）。一人称とペーパードールでは何もしない。
+
 # v7.2.4（巡礼地点を名前ごとの建物に）
 
 - `pilgrim_designs.js`：巡礼地点30種の名前ごとの設計（拠点そば3・大遠征地3・奥地24）。`pilgrim_sites.js` はこれを使い、土台の形（円・四角）も設計ごと。v7.2.3 で建った地点は作り直さない。

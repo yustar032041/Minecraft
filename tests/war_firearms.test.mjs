@@ -220,3 +220,10 @@ test('new mechanism cannot bypass an existing cooldown by swapping modules or ch
 test('efficiency shot rechecks the modified stamina cost after ammunition debit',async()=>{
  const {GUN_MOD_KEYS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js');const f=fixture('hakkai:war_cannon',1),e=f.entity('enemy');f.c.slots[0].setDynamicProperty(GUN_MOD_KEYS.efficiency,1);f.state.s=7;f.setTargets([{entity:e,distance:5}]);const set=f.c.setItem;f.c.setItem=function(i,v){set.call(this,i,v);if(i===0)f.state.s=6};assert.equal(f.guns.fire(f.p,'hakkai:war_cannon'),false);assert.equal(f.mag(),0);assert.equal(f.hits.length,0);assert.equal(f.state.s,6);
 });
+test('holding the use button on any gun cancels the vanilla eating arm lift (gun no longer goes into the head)',()=>{
+ const anim=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/war_gun_steady.animation.json','utf8')).animations['animation.hakkai.gun_use_steady'];
+ assert.equal(anim.loop,true);const rot=anim.bones.rightarm.rotation;
+ // vanilla animation.humanoid.use_item_progress: startup * [-60,-22.5,-5.625] + interval * 11.25
+ for(const [i,k] of ['60.0','22.5','5.625'].entries()){assert.match(rot[i],new RegExp(`use_item_startup_progress \\* ${k.replace('.','\\.')} - variable\\.use_item_interval_progress \\* 11\\.25`));assert.match(rot[i],/is_first_person/);}
+ for(const id of Object.keys(WAR_GUNS)){const f=fixture(id);f.guns.begin(f.p,new Stack(id));const a=f.animations.find(x=>x[0]==='animation.hakkai.gun_use_steady');assert.ok(a,id);assert.equal(a[1].controller,'hakkai_gun_steady');assert.match(a[1].stopExpression,new RegExp(id));}
+});

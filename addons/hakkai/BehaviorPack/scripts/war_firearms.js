@@ -137,7 +137,13 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
   }catch(err){report('銃の手動リロード',err);return false;}finally{firing.delete(p.id);}
  }
  function use(p,id){try{if(reloadGesture(p)){holding.delete(p.id);return requestReload(p,id);}return fire(p,id);}catch(err){report('銃の操作',err);return false;}}
- function begin(p,item){const g=WAR_GUNS[item?.typeId];if(!g?.auto||!p?.isValid)return;try{if(reloadGesture(p)){holding.delete(p.id);requestReload(p,item.typeId);return;}holding.set(p.id,{p,id:item.typeId,until:system.currentTick+400});fire(p,item.typeId);}catch(err){holding.delete(p.id);report('銃の連射開始',err);}}
+ // Every gun is a hold-to-use item, so vanilla's eating/drinking arm motion
+ // (animation.humanoid.use_item_progress) would lift the gun to the face and
+ // push it into the head in third person. Cancel it while a gun is held.
+ function steady(p,id){
+  try{p.playAnimation('animation.hakkai.gun_use_steady',{controller:'hakkai_gun_steady',stopExpression:`!query.is_item_name_any('slot.weapon.mainhand','${id}')`});}catch{}
+ }
+ function begin(p,item){const g=WAR_GUNS[item?.typeId];if(g&&p?.isValid)steady(p,item.typeId);if(!g?.auto||!p?.isValid)return;try{if(reloadGesture(p)){holding.delete(p.id);requestReload(p,item.typeId);return;}holding.set(p.id,{p,id:item.typeId,until:system.currentTick+400});fire(p,item.typeId);}catch(err){holding.delete(p.id);report('銃の連射開始',err);}}
  function stop(p){if(p?.id)holding.delete(p.id);}
  function clear(p){if(p?.id){if(reloads.has(p.id)||rigReset.has(p.id))rig(p,GUN_ANIM.idle);rigReset.delete(p.id);shotToggle.delete(p.id);holding.delete(p.id);reloads.delete(p.id);recoil.delete(p.id);next.delete(p.id);aiming.delete(p.id);visualUntil.delete(p.id);}}
  function tick(){
