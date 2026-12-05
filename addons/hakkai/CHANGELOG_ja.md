@@ -1,5 +1,12 @@
-# v7.2.5（銃が頭に刺さる不具合）
+# v7.2.5（戦争・修理の解放条件の撤廃、武人の強化、地形の生成速度、大門の渡り方、体幹崩しの表示、固定ダメージ、銃の持ち方）
 
+- 解放条件の撤廃：`nine_world_war.js` は内部の `bossCleared` を `warReady`（有効なプレイヤーなら真）に置き換え（作成・再開・拡張・実戦の参加・未討伐者による中断・砲台の標的）。`territory_war.js` の `cleared` も同様。`village_war.js` と `village_campaign.js` の難度の勝利数チェックを削除、`village_defense_preparation.js` は needed=0。main.js の戦争メニューの討伐チェックと文言、戦役兵器（機体・砲台・銃・銃カスタム台）の `unlocked` を `warReady` に。`bossCleared` は残す（使っていない）。
+- 自動修理：`builder_repair_enabled_*_v2` が無いときは有効（`num(...,1)`）。ガイドの「自動修理の始め方」を更新。
+- 武人：`war_duelist.js` BASE [7,11,15]→[9,14,19]。`hostile_pressure.js` に `DUELIST_PIERCE` [.5,.6,.7] と `DUELIST_FIXED` [3,4.5,6]（格ごと）、`duelistRank`。武人の一撃は貫通率と固定ダメージをこれで計算する。
+- 地形：`seeded_worlds.js` VIEW 4→6、移動方向へ最大3チャンク先を優先（`lookAhead`、getVelocity×40tick）、走査20→10tick。`jobBoostMs`（main.js で15ms）で現在の生成ジョブを毎tick自前でも進め、終わればすぐ次の区画を開始。前tickから75ms以上空いたら4msに抑える。
+- 大門：`realm_gates.js` `inOpening`（柱の間・|v|≤2.5）に DWELL=12tick 立つと通過。HINT_RANGE=16 で渡り方のヒント、通過音 mob.endermen.portal。乗り物の注意は10秒に1回。ガイドの大門ページに渡り方を追記。
+- 体幹崩し：`combat_poise.js` の大きなタイトル表示をボス（major）だけに。
+- 固定ダメージ：`hostile_pressure.js` `damageFloor`。防具の前の一撃の max(FIXED_DAMAGE[界], 一撃×PIERCE_SHARE)（一撃を超えない）を必ず体力に届ける。足りない分は直後（または完全に吸収されたら2tick後）に体力を直接減らす（main.js `trueDamage`：防具と被弾の無敵時間の影響を受けない）。ボスは BOSS_SHARE .4 / BOSS_FIXED 3、一撃そのものは変えない。キャンセルされた一撃は対象外。
 - 銃は use_modifiers（長押し）のアイテムなので、使用中にバニラの `animation.humanoid.use_item_progress`（食べる腕の持ち上げ：右腕 x-60・y-22.5）がかかり、三人称で銃が顔の横に立って頭に刺さっていた。`animation.hakkai.gun_use_steady`（`animations/war_gun_steady.animation.json`）で同じ式を打ち消し、`war_firearms.js` の begin（itemStartUse）で専用コントローラー `hakkai_gun_steady` として再生する（銃を持ち替えると止まる）。一人称とペーパードールでは何もしない。
 
 # v7.2.4（巡礼地点を名前ごとの建物に）

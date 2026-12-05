@@ -83,7 +83,9 @@ export function setupCombatPoise({system,stagger=()=>{},label=poiseLabel,report=
   try{stagger(target,duration);}catch(err){report('体幹崩し',err);}
   try{const l=target.location;for(let i=0;i<10;i++){const a=i*Math.PI/5;target.dimension.spawnParticle('hakkai:warning_marker',{x:l.x+Math.cos(a)*.9,y:l.y+2.1,z:l.z+Math.sin(a)*.9});}}catch{}
   try{p.playSound('random.break',{volume:.6,pitch:.7});}catch{}
-  for(const q of target.dimension.getPlayers?.({location:target.location,maxDistance:24})??[])try{q.onScreenDisplay.setTitle(' ',{fadeInDuration:0,stayDuration:16,fadeOutDuration:6,subtitle:`§6${label(target)}の体幹が崩れた！ 致命の一撃を狙え`});}catch{}
+  // v7.2.5: the big on-screen line is for bosses only; ordinary enemies show
+  // the break with the stars, the sound and the small HUD line.
+  if(g.major)for(const q of target.dimension.getPlayers?.({location:target.location,maxDistance:24})??[])try{q.onScreenDisplay.setTitle(' ',{fadeInDuration:0,stayDuration:16,fadeOutDuration:6,subtitle:`§6${label(target)}の体幹が崩れた！ 致命の一撃を狙え`});}catch{}
   return {broken:duration};
  }
  // After-event of any damage. Only a player (or a player's projectile) hitting

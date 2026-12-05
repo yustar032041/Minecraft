@@ -54,7 +54,7 @@ import { kingdomManage } from './kingdom_manage.js';
 import { createSurfaceFrontier, KINGDOM_BONUS, PERSONAL_KEY as FRONTIER_PERSONAL_KEY, readPersonal as readFrontierPersonal, clearedKinds as frontierClearedKinds } from './surface_frontier.js';
 import { hash32 } from './surface_frontier_plan.js';
 import { createSkySafety, SKY_REALM } from './sky_realm_safety.js';
-import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, bossCleared, industryTier } from './nine_world_war.js';
+import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, warReady, industryTier } from './nine_world_war.js';
 import { setupWarFirearms, WAR_GUNS } from './war_firearms.js';
 import { warReportMenu } from './war_report.js';
 import { setupWarMech, MECH_CONTROLLER } from './war_mech.js';
@@ -5176,7 +5176,7 @@ ${fest.title}：${fest.open?'今日開催':'季節の2日目に開催'}　｜　
 }
 async function villageRepairMenu(p,t){
  const site=villageSite(t);if(!site)return simple(p,'自動修理','自動建築係が所属する村で利用できます。');
- const enabled=!!num(world,`builder_repair_enabled_${villageIdentity(site)}_v2`),plots=BLUEPRINTS.map((_,i)=>readVillagePlot(site,i)).filter(Boolean).length;
+ const enabled=!!num(world,`builder_repair_enabled_${villageIdentity(site)}_v2`,1),plots=BLUEPRINTS.map((_,i)=>readVillagePlot(site,i)).filter(Boolean).length;
  const ix=await form(p,'建築係の自動修理',`現在：${enabled?'有効':'停止'}｜記録済み建物 ${plots}/5
 
 許可すると、建築係は完成記録のある自分たちの建物を無料で補修します。木材・ガラスのほか、壊れた樽・機械・照明・耕地・水・小麦も設計図に従って空気の場所に再設置。既存ブロックは壊しません。
@@ -5328,8 +5328,8 @@ async function territoryMenu(p,t){
  const ix=await form(p,'§4広域領土戦',body,[['領土戦を作成'],['区画の詳細を見る'],['領土戦を停止'],['領土戦を再開'],['領土戦の記録を消去'],['最近の戦況'],['戻る']]);if(!near())return;
  if(ix===0){
   if(map)return notice(p,'§eワールドにすでに領土戦があります');
-  const ok=await form(p,'§4旧・広域領土戦を開始？','§c時空の管理者の個人討伐記録が必要。村を中心に480×480の範囲、4軍の初期領土をランダムに決めます。人が境界区画にいると60秒警告後に最大6体が交戦し、実際の戦いで領土が変化します。戦役兵は体力380、隊長650、近接攻撃16／22の高難度。固有技は別です。プレイヤーや周囲の村人にも実害があります。地形の直接変更や領地保護はなく、無人の戦闘も行いません。停止可能です。全員の了承とバックアップが必要です。',[['§4了承して作成'],['戻る']]);
-  if(ok===0&&near()){try{notice(p,villageTerritory.create(p,t)?'§c広域領土戦を作成！ 地図を開いて国境へ向かおう':'§e作成できません。討伐記録・既存の領土戦・戦闘・村の鐘を確認');}catch(err){report('領土戦作成',err);}}return;
+  const ok=await form(p,'§4旧・広域領土戦を開始？','§c村を中心に480×480の範囲、4軍の初期領土をランダムに決めます。人が境界区画にいると60秒警告後に最大6体が交戦し、実際の戦いで領土が変化します。戦役兵は体力380、隊長650、近接攻撃16／22の高難度。固有技は別です。プレイヤーや周囲の村人にも実害があります。地形の直接変更や領地保護はなく、無人の戦闘も行いません。停止可能です。全員の了承とバックアップが必要です。',[['§4了承して作成'],['戻る']]);
+  if(ok===0&&near()){try{notice(p,villageTerritory.create(p,t)?'§c広域領土戦を作成！ 地図を開いて国境へ向かおう':'§e作成できません。既存の領土戦・戦闘・村の鐘を確認');}catch(err){report('領土戦作成',err);}}return;
  }
  if(!map||map.townKey!==t.key)return notice(p,'§eこの村の広域領土戦はありません');
  if(ix===1){
@@ -5344,13 +5344,13 @@ async function territoryMenu(p,t){
 async function nineWorldWarMenu(p,t){
  const near=()=>{try{return p.isValid&&p.dimension.id===t.d.id&&dist(p.location,t.l)<24&&['minecraft:bell',ns+'town_bell'].includes(t.d.getBlock(t.l)?.typeId)&&refreshTown(t);}catch{return false;}};
  let atlas;try{atlas=nineWorldWar.load();}catch(err){report('九世界の戦況',err);return notice(p,'§e九世界の記録を読み取れません');}
- const intro=atlas?`${atlas.enabled?'§c戦争稼働':'§a停止中'}　${atlas.phase==='battle'?'実戦中':atlas.enabled?'台帳進行中':'台帳停止中'}\n9世界、11勢力。中心戦域の外は読み込み地点付近の探索区画が広がり、再訪時に無人戦をまとめて反映します。敗退軍も再起。探索状況の記録には限界があります。\n同盟工業：段階${industryTier(atlas.industry?.alliance??0)}（${atlas.industry?.alliance??0}）／侵略者工業：段階${industryTier(atlas.industry?.raiders??0)}（${atlas.industry?.raiders??0}）\n段階1〜4は工業値8／25／50／80で解放。`:'未作成。時空の管理者の個人討伐記録がある人だけが開始できます。八界8軍、アンデッド、侵略者、村人・プレイヤー同盟の11勢力が9世界で戦います。';
+ const intro=atlas?`${atlas.enabled?'§c戦争稼働':'§a停止中'}　${atlas.phase==='battle'?'実戦中':atlas.enabled?'台帳進行中':'台帳停止中'}\n9世界、11勢力。中心戦域の外は読み込み地点付近の探索区画が広がり、再訪時に無人戦をまとめて反映します。敗退軍も再起。探索状況の記録には限界があります。\n同盟工業：段階${industryTier(atlas.industry?.alliance??0)}（${atlas.industry?.alliance??0}）／侵略者工業：段階${industryTier(atlas.industry?.raiders??0)}（${atlas.industry?.raiders??0}）\n段階1〜4は工業値8／25／50／80で解放。`:'未作成。最初から誰でも開始できます。八界8軍、アンデッド、侵略者、村人・プレイヤー同盟の11勢力が9世界で戦います。';
  if(!atlas)return nineWorldWarStart(p,t,near);
  const ix=await form(p,'§4九世界の総力戦',intro,[['九世界戦争を作成'],['世界地図と戦況'],['戦争を停止'],['戦争を再開'],['戦況を消去'],['旧戦域を拡張'],['戻る'],['始め方と遊び方']]);if(!near())return;
  if(ix===7)return worldWarHowto(p,t);
- if(ix===0){if(atlas)return notice(p,'§e九世界戦争はすでに作成済みです');if(!bossCleared(p))return notice(p,'§e時空の管理者の個人討伐記録が必要です');
+ if(ix===0){if(atlas)return notice(p,'§e九世界戦争はすでに作成済みです');
   const ok=await form(p,'§4九世界の高難度戦争を開始？','§c各世界の中心441区画と、読み込み地点付近から広がる探索戦域に全11軍をランダム配置。本拠も奪取可能、全領土を失った軍は再起。中心では無人でも台帳が進み、探索戦域では再訪時に経過分を制限付きで反映します（実敵や建物被害は発生しません）。読み込まれた場所を漏れなく記録できる保証はありません。工業発展で両軍が銃を使います。条件が整うと60秒予告後に最大6体の実戦。村人・ゴーレムも戦い、倒されます。周囲のプレイヤーや村人にも被害があります。討伐記録のない人が近いと実戦は中断しますが、巻き込みを完全には防げません。地形変更・保護なし。全員の了承とバックアップが必要です。',[['§4了承して作成'],['戻る']]);
-  if(ok===0&&near()&&bossCleared(p)){try{notice(p,nineWorldWar.create(p,t)?'§c九世界の戦争が始まりました':'§e作成できません。討伐記録・鐘・他の戦闘を確認');}catch(err){report('九世界戦争の作成',err);}}return;
+  if(ok===0&&near()){try{notice(p,nineWorldWar.create(p,t)?'§c九世界の戦争が始まりました':'§e作成できません。鐘・他の戦闘を確認');}catch(err){report('九世界戦争の作成',err);}}return;
  }
  if(!atlas)return notice(p,'§e九世界戦争は未作成です');
  if(ix===1){const n=await form(p,'九世界の地図','世界を選択。表示する地図は中心戦域のみ。外の探索戦域は現在地を戦況表で確認できます。土地の保護ではありません。',[...WORLD_WAR_NAMES.map(x=>[x]),['戻る']]);if(!near()||!Number.isInteger(n)||n<0||n>=9)return;
@@ -5363,24 +5363,24 @@ async function nineWorldWarMenu(p,t){
   }
   if(choice===1){const rows=m.history.slice(-15).reverse().map(x=>`${x.mode==='real'?'実戦':x.mode==='return'?'再起':'台帳戦'}：${Number.isInteger(x.sx)?`探索区画(${x.sx}, ${x.sz})`:`区画${x.index+1}`} ${WORLD_WAR_FACTION_NAMES[x.attacker]} 対 ${WORLD_WAR_FACTION_NAMES[x.defender]} → ${WORLD_WAR_FACTION_NAMES[x.winner]}`);return simple(p,'最近の戦況',rows.join('\n')||'まだ戦況はありません。');}return;
  }
- if(ix===2||ix===3){if(ix===3&&!bossCleared(p))return notice(p,'§e再開には時空の管理者の個人討伐記録が必要です');try{notice(p,nineWorldWar.enable(ix===3,atlas.id,p)?(ix===2?'§a戦争を停止しました。実戦中なら中断します':'§c戦争を再開しました'):'§e戦闘中か、記録・討伐条件が変わりました');}catch(err){report('九世界戦争の設定',err);}return;}
+ if(ix===2||ix===3){try{notice(p,nineWorldWar.enable(ix===3,atlas.id,p)?(ix===2?'§a戦争を停止しました。実戦中なら中断します':'§c戦争を再開しました'):'§e戦闘中か、記録が変わりました');}catch(err){report('九世界戦争の設定',err);}return;}
  if(ix===4){const ok=await form(p,'九世界の戦況を消去？','9世界すべての領土と戦況を消します。停止後、実戦の中断処理が終わってから消去してください。地形には触れません。',[['消去する'],['戻る']]);if(ok!==0||!near())return;try{notice(p,nineWorldWar.clear(atlas.id)?'§a消去を開始しました。探索戦域の削除は段階的に進みます':'§e停止・実戦終了・記録変更を確認');}catch(err){report('九世界戦況の消去',err);}return;}
- if(ix===5){if(atlas.enabled||atlas.phase!=='ready'||!bossCleared(p))return notice(p,'§e停止・実戦中断後、管理者討伐済みの人が操作してください');const ok=await form(p,'§4旧戦域を拡張？','各世界を480×480から2016×2016に拡張します。旧25区画と本拠・履歴を保ち、外側の領土を新規配置します。新領域も戦況が進み、有人地点で予告後に実戦が起こり得ます。地形の保護はありません。全員の了承とバックアップが必要です。世界端に近い記録や不正な履歴は拡張できません。',[['§4了承して拡張'],['戻る']]);if(ok!==0||!near()||!bossCleared(p))return;try{notice(p,nineWorldWar.expand(atlas.id,p)?'§a戦域を拡張しました。再開するまで停止中です':'§e拡張できません。停止状態・記録と位置を確認してください');}catch(err){report('九世界の拡張',err);}}
+ if(ix===5){if(atlas.enabled||atlas.phase!=='ready')return notice(p,'§e停止・実戦中断後に操作してください');const ok=await form(p,'§4旧戦域を拡張？','各世界を480×480から2016×2016に拡張します。旧25区画と本拠・履歴を保ち、外側の領土を新規配置します。新領域も戦況が進み、有人地点で予告後に実戦が起こり得ます。地形の保護はありません。全員の了承とバックアップが必要です。世界端に近い記録や不正な履歴は拡張できません。',[['§4了承して拡張'],['戻る']]);if(ok!==0||!near())return;try{notice(p,nineWorldWar.expand(atlas.id,p)?'§a戦域を拡張しました。再開するまで停止中です':'§e拡張できません。停止状態・記録と位置を確認してください');}catch(err){report('九世界の拡張',err);}}
 }
 // 九世界戦争の始め方（未作成のとき）。足りない条件をそのまま表示し、1回の確認で始める。
 async function nineWorldWarStart(p,t,near){
  let issues=[],blockers=[];try{issues=nineWorldWar.startIssues(p,t);blockers=nineWorldWar.battleBlockers();}catch(err){report('九世界戦争の条件',err);}
  const check=issues.length?`§c始めるには次が必要です：§r\n${issues.map(x=>`§c× §r${x}`).join('\n')}`:'§a◆ 今すぐ始められます。§r';
- const body=`八界の8軍・アンデッド軍・侵略者軍・村人とプレイヤーの同盟、11の軍が9つの世界で領土を取り合う戦争です。この鐘の村が同盟の本拠になります。\n\n${check}${blockers.length?`\n§e${blockers.join('\n')}§r`:''}\n\n始め方：時空の管理者を倒した人が、鐘の近くで「九世界戦争を始める」を選ぶだけです。`;
+ const body=`八界の8軍・アンデッド軍・侵略者軍・村人とプレイヤーの同盟、11の軍が9つの世界で領土を取り合う戦争です。この鐘の村が同盟の本拠になります。\n\n${check}${blockers.length?`\n§e${blockers.join('\n')}§r`:''}\n\n始め方：鐘の近くで「九世界戦争を始める」を選ぶだけです。`;
  const ix=await form(p,'§4九世界戦争',body,[[issues.length?'§7九世界戦争を始める（条件が足りません）':'§4九世界戦争を始める'],['始め方と遊び方'],['戻る']]);
  if(!near())return;
  if(ix===1)return worldWarHowto(p,t);
  if(ix!==0)return;
  try{issues=nineWorldWar.startIssues(p,t);}catch{}
  if(issues.length)return simple(p,'§e九世界戦争を始められません',`${issues.map(x=>`× ${x}`).join('\n')}\n\n「始め方と遊び方」で手順を確認できます。`);
- const ok=await form(p,'§4九世界戦争を始める？','§c高難度の戦争です。§r\n・9つの世界に11の軍がランダムに置かれ、時間とともに領土を取り合います（無人の所は台帳の計算だけ）。\n・敵の区画の隣に討伐済みの人がいると、60秒の予告のあと実戦（最大6体）。周りのプレイヤーや村人も攻撃を受けることがあります。\n・土地の保護はありません。いつでも停止・消去できます。\nマルチプレイでは全員の了承をとり、バックアップしてから始めてください。',[['§4始める'],['やめる']]);
+ const ok=await form(p,'§4九世界戦争を始める？','§c高難度の戦争です。§r\n・9つの世界に11の軍がランダムに置かれ、時間とともに領土を取り合います（無人の所は台帳の計算だけ）。\n・敵の区画の隣にプレイヤーがいると、60秒の予告のあと実戦（最大6体）。周りのプレイヤーや村人も攻撃を受けることがあります。\n・土地の保護はありません。いつでも停止・消去できます。\nマルチプレイでは全員の了承をとり、バックアップしてから始めてください。',[['§4始める'],['やめる']]);
  if(ok!==0||!near())return;
- if(!bossCleared(p)){notice(p,'§e時空の管理者を倒した人だけが九世界戦争を始められます');return;}
+
  try{
   const done=nineWorldWar.create(p,t);
   if(done)return notice(p,'§c九世界戦争が始まりました。戦況は「世界地図と戦況」か九世界戦況表で見られます',160);
@@ -5403,10 +5403,10 @@ async function warStrategyMenu(p,t){
  if(!near())return;
  if(ix===0){
   const faction=await chooseCampaignFaction(p,true);if(!faction||!near())return;
-  const tier=await form(p,'自律戦争の難度','難度2は1勝、難度3は3勝が必要です。',[['難度1'],['難度2'],['難度3'],['戻る']]);if(!near()||![0,1,2].includes(tier))return;
+  const tier=await form(p,'自律戦争の難度','難度1〜3は最初から選べます。',[['難度1'],['難度2'],['難度3'],['戻る']]);if(!near()||![0,1,2].includes(tier))return;
   const before=world.getDynamicProperty(ns+t.key),ok=await form(p,'§4自律戦争を有効にしますか？',`§c${WAR_FACTIONS[faction]??(faction==='territory'?'村の区画を支配する軍勢':'前線を制圧した軍勢')}が自動進軍します。最初は約5分後、それ以降は約1ゲーム日以上の間隔。村にプレイヤーがいても、60秒の警告後に戦争が始まります。村人の死亡や建築破壊は実害です。村から離れると開始せず、停止もできます。全員の了承とバックアップが必要です。`,[['§4了承して有効化'],['戻る']]);
   if(ok!==0||!near())return;if(world.getDynamicProperty(ns+t.key)!==before)return notice(p,'§e村の記録が変化しました。もう一度開いてください');
-  try{notice(p,villageCampaign.configure(t,true,{faction,tier:tier+1})?'§c自律戦争を有効にしました':'§e前線・領土が未登録、難度未解放、または戦闘中です');}catch(err){report('自律戦争設定',err);notice(p,'§e設定を保存できません');}return;
+  try{notice(p,villageCampaign.configure(t,true,{faction,tier:tier+1})?'§c自律戦争を有効にしました':'§e前線・領土が未登録、または戦闘中です');}catch(err){report('自律戦争設定',err);notice(p,'§e設定を保存できません');}return;
  }
  if(ix===1){try{notice(p,villageCampaign.configure(t,false)?'§a自律戦争を停止しました':'§e自律戦争を停止できません');}catch(err){report('自律戦争停止',err);}return;}
  if(ix===2){
@@ -5579,7 +5579,7 @@ async function townWarMenu(p,t){
   if(!near()||!Number.isInteger(realm)||realm<0||realm>=WAR_REALMS.length)return;
   faction=WAR_REALMS[realm].id;
  }
- const tierChoice=await form(p,'§c戦争の難度',`難度2は1勝、難度3は3勝で解放。難度が上がると敵数、隊長の強さ、破壊上限、勝敗の備蓄変動が増えます。現在 ${townRecord(t).warWins??0}勝。`,[['難度1'],['難度2'],['難度3'],['戻る']]);
+ const tierChoice=await form(p,'§c戦争の難度',`難度1〜3は最初から選べます。難度が上がると敵数、隊長の強さ、破壊上限、勝敗の備蓄変動が増えます。現在 ${townRecord(t).warWins??0}勝。`,[['難度1'],['難度2'],['難度3'],['戻る']]);
  if(!near()||![0,1,2].includes(tierChoice))return;
  const tacticIds=Object.keys(WAR_TACTICS);
  const tacticChoice=await form(p,'§6作戦を選ぶ',`作戦で敵の陣数・報酬・防衛・指揮点が変わります。戦闘中は敵を倒して指揮点を貯め、鐘から号令（一斉射撃・鬨の声・防衛線・援軍・砲撃）を出せます。\n\n${tacticIds.map(id=>`§e${WAR_TACTICS[id].name}§r：${WAR_TACTICS[id].detail}`).join('\n')}`,[...tacticIds.map(id=>[WAR_TACTICS[id].name]),['戻る']]);
@@ -5640,11 +5640,11 @@ const villageWar=gate('war',()=>setupVillageWar({world,system,townRecord,townSav
 const villageOutpost=gate('war',()=>setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const villageFront=gate('war',()=>setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const villageTerritory=gate('war',()=>setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet}));
-const warMech=gate('war',()=>setupWarMech({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report}));
+const warMech=gate('war',()=>setupWarMech({system,unlocked:warReady,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),safe,safeNear,state,notice,report}));
 const waterSkiff=gate('town',()=>setupWaterSkiff({system,state,notice,report}));
 const nineWorldWar=gate('war',()=>setupNineWorldWar({world,safeNear,mech:warMech,fleet:()=>vesselSystemsCache?.fleet,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active(),notice,report}));
-const warSentry=gate('war',()=>setupWarSentry({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report}));
-const warFirearms=gate('war',()=>setupWarFirearms({system,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report}));
+const warSentry=gate('war',()=>setupWarSentry({system,unlocked:warReady,tier:()=>nineWorldWar.gunTier(),warEnabled:()=>Boolean(nineWorldWar.load()?.enabled),targets:(p,at)=>nineWorldWar.sentryTargets(p,at),safe,safeNear,state,notice,report}));
+const warFirearms=gate('war',()=>setupWarFirearms({system,unlocked:warReady,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report}));
 // v7.2.3: 村の戦争・領土戦で、侵略者・各軍の兵・村人・軍船の乗組員が実際に銃を撃つ（九世界戦争は元から銃兵あり）。
 const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotFx,battles:()=>[villageWar?.battleInfo?.(),villageTerritory?.battleInfo?.()].filter(Boolean)}));
 if(hasFeature('war'))system.runInterval(()=>{try{warGunners.tick(system.currentTick);}catch(err){report('兵の射撃',err);}},GUNNER_INTERVAL);
@@ -6475,7 +6475,7 @@ function relicReward(site,name){
 async function realmGatesJournal(p){
  const rec=gateRecord(p),m=/^hakkai:realm_([0-7])$/.exec(p.dimension.id),r=m?Number(m[1]):-1;
  const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}`;}).join('\n');
- return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見えます。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}`);
+ return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見えます。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。\n§b渡り方：§r大門の下の光る床に入り、1秒ほど立つと渡れます（歩いて通り抜けても渡れます）。乗り物からは降りてください。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}`);
 }
 async function realmMonumentsMenu(p){
  const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と通過記録'],['八界の大遺構｜封印・番人・記念報酬'],['閉じる']]);
@@ -6520,7 +6520,7 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
   onTick:({block})=>gantryAutoTick(block,{kineticNetwork,ItemStack,factoryTransaction,report,cycleAt:factoryCycleAt,tick:system.currentTick}),
   onPlayerInteract:({player,block})=>{if(player?.isValid&&isGantry(block.typeId)&&![GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))menu(player,p=>gantryMenu(p,block));}
  });
- safeReg(blockComponentRegistry,ns+'gun_workbench',{onPlayerInteract:({player,block})=>{if(player?.isValid)menu(player,p=>gunsmithMenu(p,block,{space,form,notice,report,unlocked:bossCleared,tier:()=>nineWorldWar.gunTier()}));}});
+ safeReg(blockComponentRegistry,ns+'gun_workbench',{onPlayerInteract:({player,block})=>{if(player?.isValid)menu(player,p=>gunsmithMenu(p,block,{space,form,notice,report,unlocked:warReady,tier:()=>nineWorldWar.gunTier()}));}});
  safeReg(blockComponentRegistry,ns+'factory',{onTick:({block})=>transfer(block),onPlayerInteract:({player,block})=>{try{if(!player?.isSneaking)return;if(block.typeId===ns+'fluid_tank'){const s=tankState(block);player.sendMessage(!s?'§e液体タンクの状態を確認できません':`§b液体タンク ${['空','水','溶岩'][s.kind]} ${s.n}/8（1目盛り＝バケツ1/4）`);return;}if(block.typeId===ns+'conveyor'){if([GameMode.Spectator,GameMode.Adventure].includes(player.getGameMode()))return;const n=turnConveyor(block);if(n!==undefined)notice(player,`§b動力ベルト：${BELT_LABELS[n]}（逆回転で逆向き）`);return;}if(block.typeId===ns+'clutch'){const on=toggleClutch(block);if(on!==undefined)notice(player,on?'§a動力クラッチ：接続':'§e動力クラッチ：切断');return;}factoryMeter(player,block);}catch{}}});
  safeReg(blockComponentRegistry,ns+'workstation',{
   onTick:({block})=>workstationTick(block,world,jobHomeForBlock),
@@ -6664,7 +6664,7 @@ function builderWorkTick(p,t){
    let job=readBuilderProject(worker);
    if(job===undefined){
      const home=builderHome(worker),site=villageSiteByHome(home);
-     if(site&&villageBuilt(site,world,num)&&num(world,`builder_stage_${home}_v1`)>0&&num(world,`builder_repair_enabled_${home}_v2`)){
+     if(site&&villageBuilt(site,world,num)&&num(world,`builder_stage_${home}_v1`)>0&&num(world,`builder_repair_enabled_${home}_v2`,1)){
        const i=(Number(worker.getDynamicProperty(ns+'repair_cursor_v1'))||0)%BLUEPRINTS.length,plot=readVillagePlot(site,i);
        if(plot){
          const delta=dist(worker.location,plot.at);
@@ -6996,7 +6996,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
 function shieldHasStamina(p){try{return isCreative(p)||!(state(p).s<1);}catch{return true;}}
 function guardStaminaHit(p,damage){try{if(isCreative(p))return;const s=state(p);s.s=Math.max(0,s.s-(4+Math.min(20,(Number(damage)||0)*.6)));}catch{}}
 // 雑魚敵の火力（防具貫通）と終盤の界ほど強い敵（hostile_pressure.js）。
-const hostilePressure=createHostilePressure({now:()=>system.currentTick,
+const hostilePressure=createHostilePressure({now:()=>system.currentTick,trueDamage:(p,amount)=>{if(isCreative(p))return;const h=p.getComponent('minecraft:health');if(!h||!(h.currentValue>0))return;h.setCurrentValue(Math.max(0,h.currentValue-amount));},
  isHostile:e=>{try{if(creatureVisualProfiles.get(e.typeId)?.temper==='hostile'||VANILLA_HOSTILES.has(e.typeId)||e.typeId==='hakkai:war_duelist')return true;return e.getComponent('minecraft:type_family')?.hasTypeFamily('monster')===true;}catch{return false;}},
  exempt:e=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(e.id));}catch{return false;}}});
 let rushHurtAvailable=false;
@@ -7483,10 +7483,10 @@ safeSub('world','after','worldLoad',()=>{
   const seed=world.seed;
   if(typeof seed!=='string')throw Error('ワールドシードを取得できません');
   initializeNaturalSitePlans({places,seed,world,num,property,ns});
-  seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created});
+  seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created,jobBoostMs:15});
   // The realms are endless; each realm's great gate leads to the next one
   // and unlocks it (realm_gates.js). Relic sites (realm_relics.js).
-  realmGates=createRealmGates({gateOf:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),travel:(p,next)=>arrive(p,places[next<0?0:next+1]),give:(p,products)=>progressReward(p,[],products,{},{space,ItemStack,ns,report}),notice:(p,m)=>notice(p,m,120),report});
+  realmGates=createRealmGates({gateOf:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),travel:(p,next)=>arrive(p,places[next<0?0:next+1]),give:(p,products)=>progressReward(p,[],products,{},{space,ItemStack,ns,report}),notice:(p,m)=>notice(p,m,120),bar:(p,m)=>notice(p,m,10),report});
   realmRelicsCache=createRealmRelics({world,ns,plan:{relicPoint:(r,l)=>seededWorlds.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z)},form,notice:(p,m)=>notice(p,m,120),report,
    tell:(d,l,msg)=>{try{for(const p of d.getPlayers({location:l,maxDistance:96}))if(p.isValid)p.sendMessage(msg);}catch{}},
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),

@@ -625,3 +625,25 @@ console.log('Deep realm: expanded envelope preserves old blocks, fresh sector ex
  for(let x=ox+29;x>=ox;x--){p.location={x:x+.5,y:-35,z:oz+.5};assert.ok(safe(d,p.location),`cavern approach ${x}`);}
  await dungeon.openAt(p,{x:ox,y:-36,z:oz});assert.equal(p.teleports,undefined);await dungeon.open(p);assert.equal(p.teleports,1);assert.equal(p.location.y,marker.y+1);assert.equal(data.get(DARK_SESSION),undefined);
 }
+// v7.2.5: in the game the current terrain job is also stepped for a few ms per
+// tick (jobBoostMs), so a chunk no longer waits for the engine's small slice.
+// Chunks ahead of a moving player are queued first.
+{
+ const dimension=new FakeDimension(0,100,100),props=new Map();
+ const player={id:'player',dimension,location:{x:100*16+8,y:210,z:100*16+8},sendMessage(){},getVelocity:()=>({x:0,y:0,z:0})};
+ const world={seed:731,gameRules:{doMobSpawning:true},getAllPlayers:()=>[player],getDynamicProperty:k=>props.get(k.replace(/^hakkai:/,''))};
+ let jobs=0;const system={currentTick:20,runJob(){jobs++;}};
+ const g=setupSeededWorlds({ns:'hakkai:',world,system,num:(e,k,o=0)=>props.get(k)??o,property:(e,k,v)=>props.set(k,v),report:()=>{},places:[],biomes:{},families:{},jobBoostMs:5000});
+ g.tick(player,20);
+ assert.equal(jobs,1);assert.equal(props.get('seed_land_0_100_100_v1'),1,'the boost finished the chunk in the same tick');
+ // Look-ahead: a player moving east has the chunks east of it queued before
+ // the ones behind it.
+ const d2=new FakeDimension(0,103,100);d2.isChunkLoaded=()=>true;
+ const p2={id:'p2',dimension:d2,location:{x:1608,y:210,z:1608},sendMessage(){},getVelocity:()=>({x:1.2,y:0,z:0})};
+ const props2=new Map([['seed_land_0_100_100_v1',1]]);
+ const w2={seed:731,gameRules:{doMobSpawning:true},getAllPlayers:()=>[p2],getDynamicProperty:k=>props2.get(k.replace(/^hakkai:/,''))};
+ let first;const s2={currentTick:20,runJob(j){first??=j;}};
+ const g2=setupSeededWorlds({ns:'hakkai:',world:w2,system:s2,num:(e,k,o=0)=>props2.get(k)??o,property:(e,k,v)=>props2.set(k,v),report:()=>{},places:[],biomes:{},families:{}});
+ g2.tick(p2,20);assert.ok(first);while(!first.next().done){}
+ assert.equal(props2.get('seed_land_0_103_100_v1'),1,'the chunk 3 ahead of the running player is built first');
+}

@@ -66,8 +66,8 @@ test('defender victory retains ownership and untracked despawn does not grant a 
 test('ambiguous battle reservation is recovered without spawning or awarding a victory',()=>{
  const f=fixture(),index=prepare(f);for(let t=0;t<1200;t+=10)f.tick(t);const write=f.world.setDynamicProperty;let fail=true;f.world.setDynamicProperty=(k,v)=>{write(k,v);if(fail&&k==='hakkai:territory_war_v1'&&JSON.parse(v).phase==='battle'){fail=false;throw Error('saved then threw');}};const old=f.war.load().owners[index];f.tick(1200);assert.equal(f.war.active(),false);assert.equal(f.war.load().phase,'battle');f.tick(1210);assert.equal(f.war.load().phase,'ready');assert.equal(f.war.load().owners[index],old);assert.equal(f.war.load().history.length,0);assert.equal(f.entities.length,0);
 });
-test('legacy high difficulty requires a personal final boss record and stops when an uncleared player approaches',()=>{
- const f=fixture();f.p.getDynamicProperty=()=>undefined;assert.equal(f.war.create(f.p,f.town),false);f.p.getDynamicProperty=()=>1;start(f);f.tick(1210);const q={...f.p,id:'uncleared',getDynamicProperty:()=>undefined};f.players.push(q);f.tick(1220);f.tick(1230);assert.equal(f.war.active(),false);assert.equal(f.war.load().history.length,0);
+test('v7.2.5: no final boss record is needed, and a newcomer does not stop the battle',()=>{
+ const f=fixture();f.p.getDynamicProperty=()=>undefined;start(f);f.tick(1210);assert.equal(f.war.active(),true);const q={...f.p,id:'newcomer',getDynamicProperty:()=>undefined};f.players.push(q);f.tick(1220);f.tick(1230);assert.equal(f.war.active(),true);
 });
 test('armies with many sectors industrialize: battle view, tiers and deck boarding for the war fleet',()=>{
  assert.deepEqual([0,7,8,11,12,25].map(territoryIndustry),[0,0,2,2,3,3]);

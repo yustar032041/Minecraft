@@ -27,13 +27,13 @@ test('all factions and tiers mirror the real war plan and bounded existing defen
   assert.deepEqual(x.waves,plan.forces.map(a=>a.length));assert.equal(x.total,plan.forces.flat().length);assert.equal(x.direct,Math.min(48-45,Math.max(3,plan.breakBudget-fort*2)));assert.equal(x.loss,Math.max(5,plan.loss-fort*3));assert.equal(x.reward,10);assert.equal(x.aidWaves,2);
   assert.equal(defensePreparationPreview(d,faction,tier,0,false).direct,0);
  }
- assert.equal(defensePreparationPreview({goods:0},'mixed',2,0,true).unlocked,false);assert.equal(defensePreparationPreview({goods:0,warWins:3},'mixed',3,0,true).unlocked,true);
+ assert.equal(defensePreparationPreview({goods:0},'mixed',2,0,true).unlocked,true);assert.equal(defensePreparationPreview({goods:0},'mixed',3,0,true).unlocked,true);assert.equal(defensePreparationPreview({goods:0,warWins:3},'mixed',3,0,true).unlocked,true);
  for(const data of [{goods:'5'},{goods:201},{goods:5,warFort:4},{goods:5,warFood:-1},{goods:5,warWins:1.5}])assert.throws(()=>defensePreparationPreview(data,'mixed',1,0,true));
  for(const n of [-1,49,1.5])assert.throws(()=>defensePreparationPreview({goods:5},'mixed',1,n,true));
 });
 test('planning shows safe bounded estimates, never starts battles or changes state',async()=>{
  const f=fixture({goods:50,warFort:2,warFood:3,warWins:0});f.answers([2,1,0]);const before=JSON.stringify(f.town.data);await showDefensePlanning(f.p,f.town,f.ctx);
- assert.equal(f.forms.length,3);const text=f.forms[2].body;assert.match(text,/亡者軍｜難度2/);assert.match(text,/未解放/);assert.match(text,/第1陣 6体/);assert.match(text,/最大12ブロック/);assert.match(text,/保証しません/);assert.equal(JSON.stringify(f.town.data),before);assert.equal(f.amount(),64);assert.equal(f.props.size,0);
+ assert.equal(f.forms.length,3);const text=f.forms[2].body;assert.match(text,/亡者軍｜難度2/);assert.match(text,/最初から選べます/);assert.doesNotMatch(text,/未解放/);assert.match(text,/第1陣 6体/);assert.match(text,/最大12ブロック/);assert.match(text,/保証しません/);assert.equal(JSON.stringify(f.town.data),before);assert.equal(f.amount(),64);assert.equal(f.props.size,0);
  const g=fixture();g.answers([3,1,0]);await showDefensePlanning(g.p,g.town,g.ctx);assert.match(g.forms[2].body,/この難度の疫禍設定はありません/);
 });
 test('planning rejects changed records, movement, identity and invalid menu choices',async()=>{

@@ -19,7 +19,7 @@ export const DUELIST_ARMS=Object.freeze(['剣','斧','槍','大槌','扇']);
 export const DUELIST_RANKS=Object.freeze(['兵','隊長','将軍']);
 export const DUELIST_ALLY_TAG='hakkai_duelist_war'; // 村の戦争の兵（村人も狙う）
 const KIT_TAG='hakkai_kit_';
-const BASE=[7,11,15],POISE=[18,45,110],GUARD=[.15,.3,.35],INTERRUPT=[7,13,22],ROLL=[.35,.5,.65];
+const BASE=[9,14,19],POISE=[18,45,110],GUARD=[.15,.3,.35],INTERRUPT=[7,13,22],ROLL=[.35,.5,.65];
 export const DUELIST_STAMINA=Object.freeze({max:100,regen:.6,roll:25,attack:10,heavy:18,block:12});
 const F=Object.freeze;
 const st=(o)=>F({shape:'arc',reach:3.2,cone:.4,damage:1,...o});

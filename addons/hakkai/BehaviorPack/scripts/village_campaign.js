@@ -10,8 +10,7 @@ export function setupVillageCampaign({world,system,read,save,war,otherActive=()=
   if(!on){armed.delete(t.key);save(t,{...data,warCampaign:{...data.warCampaign,enabled:false}});return true;}
   if(war.active()||otherActive())return false;
   const actual=campaignFaction(t,options.faction);if(!actual)return false;
-  const plan=warPlan(actual,options.tier),wins=Number.isSafeInteger(data.warWins)?data.warWins:0;
-  if(wins<(plan.tier===3?3:plan.tier===2?1:0))return false;
+  const plan=warPlan(actual,options.tier);
   const now=Math.max(0,world.getAbsoluteTime());armed.delete(t.key);
   save(t,{...data,warCampaign:{enabled:true,faction:['frontline','territory'].includes(options.faction)?options.faction:plan.faction,tier:plan.tier,due:now+6000}});return true;
  }

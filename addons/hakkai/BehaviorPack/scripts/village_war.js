@@ -133,7 +133,6 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    if(world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning){notice(p,'§eピースフルまたはモブのスポーン無効では開始できません');return false;}
    if(!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId)||!citizens(t).length){notice(p,'§e村人と読み込み済みの鐘が必要です');return false;}
    recover(t);const old=record(t),plan=warPlan(options.faction??'mixed',options.tier??1,{tactic:options.tactic??'standard'});
-   if((old.warWins??0)<(plan.tier===3?3:plan.tier===2?1:0)){notice(p,'§e勝利を重ねると次の難度が解放されます');return false;}
    const previous=world.getDynamicProperty(SERIAL),serial=previous===undefined?0:previous;
    if(!Number.isSafeInteger(serial)||serial<0||serial>=Number.MAX_SAFE_INTEGER)throw Error('invalid battle serial');
    const baseDamage=readDamage(old,t).length;

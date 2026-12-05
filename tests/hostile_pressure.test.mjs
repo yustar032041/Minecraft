@@ -56,3 +56,38 @@ test('wiring: guards and shields cost stamina, regeneration pauses after spendin
  const duelist=JSON.parse(fs.readFileSync('addons/hakkai/BehaviorPack/entities/war_duelist.json','utf8'))['minecraft:entity'];
  assert.equal(duelist.components['minecraft:health'].max,50);assert.equal(duelist.component_groups['hakkai:rank_2']['minecraft:health'].max,240);
 });
+
+test('v7.2.5 fixed damage: whatever the armor does, part of every monster and boss hit reaches health',async()=>{
+ const {damageFloor,FIXED_DAMAGE,BOSS_FIXED,BOSS_SHARE}=await import('../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js');
+ assert.equal(damageFloor(3,-1),FIXED_DAMAGE.world);           // overworld zombie: at least 1
+ assert.equal(damageFloor(0.5,-1),0.5,'never more than the hit itself');
+ assert.equal(damageFloor(20,7),Math.round(20*pierceShare(7)*100)/100);
+ assert.equal(damageFloor(4,7),FIXED_DAMAGE.realms[7]);
+ assert.equal(damageFloor(40,3,true),40*BOSS_SHARE);assert.equal(damageFloor(5,3,true),BOSS_FIXED);
+ for(let r=1;r<8;r++)assert.ok(FIXED_DAMAGE.realms[r]>=FIXED_DAMAGE.realms[r-1]);
+ let t=0;const taken=[];const hp=createHostilePressure({now:()=>t,isHostile:e=>e.typeId!=='minecraft:cow',trueDamage:(p,n)=>taken.push(n)});
+ // Fully absorbed by armor (no after event): the floor is applied on the next ticks.
+ const e={hurtEntity:{...player('hakkai:realm_7'),isValid:true},damageSource:{damagingEntity:mob('hakkai:foe_7_0','hakkai:realm_7')},damage:10};
+ hp.beforePlayerHurt(e);t+=3;hp.tick();
+ assert.deepEqual(taken,[Math.round(10*REALM_DAMAGE[7]*pierceShare(7))]);
+ // Armor let 1 through: only the missing part is added.
+ taken.length=0;const f={hurtEntity:{...player('hakkai:realm_7'),isValid:true},damageSource:{damagingEntity:mob('hakkai:foe_7_0','hakkai:realm_7')},damage:10};
+ hp.beforePlayerHurt(f);hp.afterPlayerHurt(f.hurtEntity,1);assert.deepEqual(taken,[Math.round(10*REALM_DAMAGE[7]*pierceShare(7)-1)]);
+ // Enough got through: nothing added. Cancelled hits are ignored.
+ taken.length=0;const g={hurtEntity:{...player(),isValid:true},damageSource:{damagingEntity:mob()},damage:10};hp.beforePlayerHurt(g);hp.afterPlayerHurt(g.hurtEntity,8);assert.deepEqual(taken,[]);
+ const c={hurtEntity:{...player(),isValid:true},damageSource:{damagingEntity:mob()},damage:10,cancel:true};hp.beforePlayerHurt(c);t+=3;hp.tick();assert.deepEqual(taken,[]);
+ // Bosses: same floor with the boss share; their hit itself is not scaled.
+ const b={hurtEntity:{...player('hakkai:realm_2'),isValid:true},damageSource:{damagingEntity:mob('hakkai:time_warden','hakkai:realm_2')},damage:30};
+ hp.beforePlayerHurt(b);assert.equal(b.damage,30);hp.afterPlayerHurt(b.hurtEntity,2);assert.deepEqual(taken,[10]);
+});
+test('v7.2.5 武人: duelists pierce armor far more than ordinary monsters, growing with rank',async()=>{
+ const {damageFloor,DUELIST_PIERCE,DUELIST_FIXED,duelistRank}=await import('../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js');
+ for(let r=0;r<3;r++){assert.ok(DUELIST_PIERCE[r]>pierceShare(7));if(r)assert.ok(DUELIST_PIERCE[r]>DUELIST_PIERCE[r-1]&&DUELIST_FIXED[r]>DUELIST_FIXED[r-1]);}
+ const duel=rank=>({typeId:'hakkai:war_duelist',isValid:true,dimension:{id:'minecraft:overworld'},getProperty:k=>k==='hakkai:rank'?rank:undefined});
+ assert.equal(duelistRank(duel(2)),2);assert.equal(duelistRank({typeId:'minecraft:zombie'}),-1);
+ assert.equal(damageFloor(20,-1,false,2),20*DUELIST_PIERCE[2]);assert.equal(damageFloor(6,-1,false,1),DUELIST_FIXED[1]);
+ let t=0;const taken=[];const hp=createHostilePressure({now:()=>t,isHostile:()=>true,trueDamage:(p,n)=>taken.push(n)});
+ const e={hurtEntity:{id:'p',typeId:'minecraft:player',isValid:true,dimension:{id:'minecraft:overworld'}},damageSource:{damagingEntity:duel(2)},damage:20};
+ hp.beforePlayerHurt(e);t+=3;hp.tick();assert.deepEqual(taken,[Math.round(20*DUELIST_PIERCE[2])]);
+ assert.match(fs.readFileSync('addons/hakkai/BehaviorPack/scripts/war_duelist.js','utf8'),/const BASE=\[9,14,19\]/);
+});

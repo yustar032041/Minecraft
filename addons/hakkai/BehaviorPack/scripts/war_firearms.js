@@ -93,7 +93,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    if(!gun||!p?.isValid||p.typeId!=='minecraft:player'||![GameMode.Survival,GameMode.Adventure,GameMode.Creative].includes(p.getGameMode()))return false;
    const c=container(p),slot=p.selectedSlotIndex,item=c?.getItem(slot);if(item?.typeId!==id)return false;
    const t=system.currentTick;if((next.get(p.id)??-1)>t||reloads.has(p.id))return false;
-   if(!unlocked(p)||tier()<gun.tier){next.set(p.id,t+20);notice(p,'§e管理者討伐と同盟の工業段階が必要です');return false;}
+   if(!unlocked(p)||tier()<gun.tier){next.set(p.id,t+20);notice(p,'§e同盟の工業段階が必要です');return false;}
    const mode=p.getGameMode(),creative=mode===GameMode.Creative,s=state(p),dimension=p.dimension.id;if(s?.busy||s?.menu)return false;
    const snapshot=gunSnapshot(item),mods=gunMods(item),stamina=gunStamina(gun,mods),delay=gunDelay(gun,mods);
    if(!creative&&(!Number.isFinite(s?.s)||s.s<stamina)){next.set(p.id,t+20);notice(p,'§eスタミナが足りません');return false;}

@@ -31,7 +31,7 @@ test('patterns differ per weapon and rank; generals gain command, five-hit and l
  for(const arms of [0,1,2,3,4])for(const p of [...DUELIST_PATTERNS[arms],...GENERAL_PATTERNS]){
   assert.ok(rp.includes(`animation.hakkai.${p.pose}"`),p.pose);for(const s of p.steps)if(s.anim)assert.ok(rp.includes(`animation.hakkai.${s.anim}"`),s.anim);
  }
- assert.equal(duelistDamage(2,{damage:2}),30);
+ assert.equal(duelistDamage(2,{damage:2}),38);
  assert.ok(inStrike({shape:'arc',reach:3,cone:.4},{x:0,y:0,z:0},{x:1,z:0},{x:2,y:0,z:0}));
  assert.ok(!inStrike({shape:'arc',reach:3,cone:.4},{x:0,y:0,z:0},{x:1,z:0},{x:-2,y:0,z:0}));
  assert.ok(inStrike({shape:'ring',reach:3},{x:0,y:0,z:0},{x:1,z:0},{x:-2,y:0,z:0}));
@@ -39,7 +39,7 @@ test('patterns differ per weapon and rank; generals gain command, five-hit and l
 test('a visible windup precedes the hit; dodging avoids it',()=>{
  const f=fixture();f.tick(20);
  assert.equal(f.anims[0],'animation.hakkai.duelist_windup_sweep');assert.deepEqual(f.hits,[]);
- f.run(29);assert.deepEqual(f.hits,[]);f.run(30);assert.deepEqual(f.hits,[['p',7,'e']]);
+ f.run(29);assert.deepEqual(f.hits,[]);f.run(30);assert.deepEqual(f.hits,[['p',9,'e']]);
  const g=fixture({evading:true});g.tick(20);g.run(80);assert.deepEqual(g.hits,[]);
 });
 test('a strong hit during the windup interrupts; parry staggers; poise breaks',()=>{

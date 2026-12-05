@@ -11,7 +11,8 @@ export const territoryIndustry=sectors=>sectors>=12?3:sectors>=8?2:0;
 export const TERRITORY_STATS=Object.freeze({soldier:Object.freeze({health:380,attack:16}),captain:Object.freeze({health:650,attack:22})});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 const coord=p=>p&&['x','y','z'].every(k=>Number.isSafeInteger(p[k])&&Math.abs(p[k])<29999750);
-const cleared=p=>{try{return !!p?.isValid&&Number(p.getDynamicProperty('hakkai:time_warden_clear'))>=1;}catch{return false;}};
+// v7.2.5: the territory war no longer needs a boss clear.
+const cleared=p=>{try{return !!p?.isValid;}catch{return false;}};
 const realm=id=>/^realm_[0-7]$/.test(id);
 const supported=id=>id==='minecraft:overworld'||/^hakkai:realm_[0-7]$/.test(id);
 function hash(text){let h=2166136261;for(const c of String(text)){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}

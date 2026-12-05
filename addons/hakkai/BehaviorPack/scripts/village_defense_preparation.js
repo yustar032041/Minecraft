@@ -21,7 +21,7 @@ function capture(p,t,{world,near,townRecord,war}){
 export function defensePreparationPreview(data,faction,tier,damageCount,mobGriefing){
  const s=state(data),plan=warPlan(faction,tier);
  if(!validCount(damageCount,48)||typeof mobGriefing!=='boolean')throw Error('invalid defense preview');
- const needed=tier===3?3:tier===2?1:0,loss=Math.max(5,plan.loss-s.fort*3),direct=mobGriefing?Math.min(Math.max(3,plan.breakBudget-s.fort*2),48-damageCount):0;
+ const needed=0,loss=Math.max(5,plan.loss-s.fort*3),direct=mobGriefing?Math.min(Math.max(3,plan.breakBudget-s.fort*2),48-damageCount):0;
  return {name:plan.name,tier,waves:plan.forces.map(row=>row.length),total:plan.forces.reduce((n,row)=>n+row.length,0),unlocked:s.wins>=needed,needed,wins:s.wins,fort:s.fort,food:s.food,goods:s.goods,aidWaves:Math.min(plan.forces.length,s.food),maxAlive:plan.maxAlive??5,general:!!plan.general,damageCount,direct,loss,reward:Math.min(200,s.goods+plan.reward)-s.goods};
 }
 export async function showDefensePlanning(p,t,ctx){
@@ -31,13 +31,13 @@ export async function showDefensePlanning(p,t,ctx){
   const factions=['mixed','raiders','undead','pandemic',...WAR_REALMS.map(r=>r.id)];
   const first=await form(p,'§6村防衛の作戦予測','閲覧専用。敵軍と難度を選び、予定数・備蓄・準備を確認します。戦争や疫禍の設定は開始・変更しません。疫禍は国の定期襲撃からのみ開始します。',[...factions.map(id=>[WAR_FACTIONS[id]]),['戻る']]);
   if(!Number.isInteger(first)||first<0||first>=factions.length)return;if(!c.valid())return notice(p,'§e村や位置が変わりました。開き直してください');
-  const second=await form(p,'§6予測する難度','難度2は村の1勝、難度3は3勝で解放。疫禍の定期襲撃は現在難度1のみです。',[['難度1'],['難度2'],['難度3'],['戻る']]);
+  const second=await form(p,'§6予測する難度','難度1〜3は最初から選べます。疫禍の定期襲撃は現在難度1のみです。',[['難度1'],['難度2'],['難度3'],['戻る']]);
   if(!Number.isInteger(second)||second<0||second>2)return;if(!c.valid())return notice(p,'§e村や位置が変わりました。開き直してください');
   const faction=factions[first],tier=second+1,grief=world.gameRules.mobGriefing;
   if(typeof grief!=='boolean')return notice(p,'§eゲームルールを確認できません');
   const count=war.damageCount(t),view=defensePreparationPreview(c.data,faction,tier,count,grief),active=war.status(t),difficulty=world.getDifficulty(),spawning=world.gameRules.doMobSpawning;
   if(!c.valid())return notice(p,'§e村や位置が変わりました。開き直してください');
-  const access=faction==='pandemic'?(tier===1?'国の定期襲撃専用':'現在この難度の疫禍設定はありません'):(view.unlocked?'村の勝利数による難度条件を満たしています':`未解放：村の勝利${view.needed}回が必要`);
+  const access=faction==='pandemic'?(tier===1?'国の定期襲撃専用':'現在この難度の疫禍設定はありません'):'最初から選べます';
   const body=`${view.name}｜難度${tier}｜${access}\n当初の予定：${view.waves.map((n,i)=>`第${i+1}陣 ${n}体`).join(' / ')}（計${view.total}体、同時最大${view.maxAlive??5}体${view.general?'・最終陣に敵将':''}）\n現在：${active??(war.active()?'別の村で戦争中':'村の戦争なし')}｜${difficulty===Difficulty.Peaceful?'ピースフル':'ピースフル以外'}｜モブ出現 ${spawning?'有効':'無効'}\n防衛準備 ${view.fort}/3｜救護 ${view.food}/9（各陣1使用、最大${view.aidWaves}陣）｜修復候補 ${count}/48\n追加破壊攻撃の上限：この条件では最大${view.direct}ブロック（mobGriefing ${grief?'有効':'無効'}）\n備蓄 ${view.goods}/200｜勝利時の増加予定 +${view.reward}｜敗北時の減少予定 最大${Math.min(view.goods,view.loss)}\n\n数値は現在の記録からの試算で、開始・勝利・安全・建物や村人の無事を保証しません。敵の通常行動や他の仕組みによる被害は上限外。救護は再生を試みるだけで、失敗しても物資が減る場合があります。準備は別画面から。`;
   return await form(p,'§6防衛の試算',body,[['戻る']]);
  }catch(err){report('防衛の作戦予測',err);notice(p,'§e防衛の予測を確認できません');}

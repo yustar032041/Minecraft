@@ -69,15 +69,16 @@ for(const [stage,plan] of BLUEPRINTS.entries())for(const q of blueprint(plan.id)
  assert.ok(seen.some(s=>s.title.includes('住人による現物収穫')&&s.body.includes('登録解除')));
 }
 console.log('Barrel, machine, crops, full water enclosure and real guide-book navigation OK (mocked)');
-// Expanding repair to inventories, machines and water requires a new opt-in,
-// even when the user had enabled the old, less intrusive repair mode.
+// v7.2.5: auto-repair is ON from the start (missing record = enabled); the
+// menu can still stop it and allow it again.
 {
  const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  const code=src.slice(src.indexOf('async function villageRepairMenu('),src.indexOf('async function villageSharedRequest('));
  const props=new Map([['builder_repair_enabled_61_v1',1]]),world={},seen=[],site={id:61};
- const ctx={villageSite:()=>site,villageIdentity:s=>s.repeatKey??s.id,num:(_,k)=>props.get(k)??0,property:(_,k,v)=>props.set(k,v),BLUEPRINTS:[{},{},{},{},{}],readVillagePlot:()=>undefined,form:async(_p,_t,body,rows)=>{seen.push({body,rows});return 0;},lifeNear:()=>true,notice:()=>{},world};
+ const ctx={villageSite:()=>site,villageIdentity:s=>s.repeatKey??s.id,num:(_,k,or=0)=>props.get(k)??or,property:(_,k,v)=>props.set(k,v),BLUEPRINTS:[{},{},{},{},{}],readVillagePlot:()=>undefined,form:async(_p,_t,body,rows)=>{seen.push({body,rows});return 0;},lifeNear:()=>true,notice:()=>{},world};
  vm.createContext(withEditionDefaults(ctx));vm.runInContext(code,ctx);await ctx.villageRepairMenu({},{});
- assert.ok(seen[0].body.includes('停止'));assert.ok(seen[0].rows[0][0].includes('許可'));assert.equal(props.get('builder_repair_enabled_61_v2'),1);
- await ctx.villageRepairMenu({},{});assert.equal(props.get('builder_repair_enabled_61_v2'),0);
+ assert.ok(seen[0].body.includes('有効'));assert.ok(seen[0].rows[0][0].includes('停止'));assert.equal(props.get('builder_repair_enabled_61_v2'),0);
+ await ctx.villageRepairMenu({},{});assert.ok(seen[1].rows[0][0].includes('許可'));assert.equal(props.get('builder_repair_enabled_61_v2'),1);
+ assert.match(src,/num\(world,`builder_repair_enabled_\$\{home\}_v2`,1\)/);
  assert.match(src,/builder_repair_enabled_\$\{home\}_v2/);assert.doesNotMatch(src,/builder_repair_enabled_\$\{home\}_v1/);
 }

@@ -54,7 +54,7 @@ test('体幹が崩れると共通ひるみ、次の一撃だけが致命の一�
  assert.equal(f.staggers.length,0);
  f.hit(10);
  assert.deepEqual(f.staggers,[['t',BREAK_TICKS]]);
- assert.ok(f.titles.some(([,s])=>/体幹が崩れた/.test(s??'')));
+ assert.ok(!f.titles.some(([,s])=>/体幹が崩れた/.test(s??'')),'no big line for ordinary enemies (v7.2.5)');
  assert.match(f.ctrl.hud(f.p,f.system.currentTick),/体幹崩し！/);
  f.hit(15);
  assert.deepEqual(f.bonus,[[15,'magic']],'fatal bonus equals the hit for ordinary foes');
@@ -69,6 +69,7 @@ test('ボスは崩れても短いひるみと立て直し期間、プレイヤ�
  const f=poiseFixture('hakkai:time_warden',5000);
  for(let i=0;i<60&&!f.staggers.length;i++)f.hit(20);
  assert.deepEqual(f.staggers,[['t',BOSS_BREAK_TICKS]]);
+ assert.ok(f.titles.some(([,s])=>/体幹が崩れた/.test(s??'')),'bosses keep the big line');
  f.hit(30);assert.deepEqual(f.bonus,[[18,'magic']]);
  f.system.currentTick+=BOSS_BREAK_TICKS+1;
  const before=f.ctrl.gauge('t').value;f.hit(40);assert.equal(f.ctrl.gauge('t').value,before,'recovery window ignores poise damage');

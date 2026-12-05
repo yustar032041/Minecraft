@@ -25,7 +25,7 @@ export function upgradeGunOnce({container,slot,kind,expected,allowed,report=()=>
 }
 export async function gunsmithMenu(p,block,{space,form,notice,report,unlocked,tier}){
  const near=()=>{try{const a=p.location,b=block.location,d=block.dimension;return p.isValid&&[GameMode.Survival,GameMode.Creative].includes(p.getGameMode())&&p.dimension.id===d.id&&d.isChunkLoaded(b)&&d.getBlock(b)?.typeId==='hakkai:gun_workbench'&&Math.hypot(a.x-b.x-.5,a.y-b.y,a.z-b.z-.5)<8&&unlocked(p)&&tier()>=4;}catch{return false;}};
- if(!near())return notice(p,'§e作業台の近くで管理者討伐記録と同盟工業段階4が必要です');
+ if(!near())return notice(p,'§e作業台の近くで同盟工業段階4が必要です');
  try{
   const c=space(p);if(!c)return;const slots=[];for(let i=0;i<c.size;i++){const item=c.getItem(i),g=WAR_GUNS[item?.typeId];if(!g)continue;const m=gunMods(item);slots.push({index:i,snapshot:SNAPSHOT(item),label:`${i+1}番：${g.name} +${m.rank}｜照準${m.optic} 制動${m.stabilizer} 弾倉${m.magazine} 高速${m.cycle} 省力${m.efficiency}`});}
   if(!slots.length)return notice(p,'§e持ち物に戦役銃がありません');

@@ -21,12 +21,15 @@ import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, 
 
 // 8界の現在地を中心に、4チャンク先までの見える範囲を先行生成する。
 // 16x16チャンク単位で処理し、既存ブロックのあるチャンクは丸ごと保護する。
-const CHUNK=16, VIEW=4, MIN_Y=40, MAX_Y=152;
+const CHUNK=16, VIEW=6, MIN_Y=40, MAX_Y=152;
+// v7.2.5: the queue looks ahead of a moving player (up to LOOK_AHEAD chunks)
+// so the ground in front is built first, and is rescanned twice a second.
+const LOOK_AHEAD=3, SCAN_TICKS=10;
 const skyColours=['#83B7F0','#9BB7A7','#D9A36B','#B9DFF4','#7F8AA6','#52636C','#BDAAF5','#9B8AC5'];
 const DEEP_SITES=[[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]];
 
 export function setupSeededWorlds(ctx){
- const {ns,world,system,num,property,report,places=[],biomes={},families={},buildSite,buildRepeatSite,onShrineChief}=ctx;
+ const {ns,world,system,num,property,report,places=[],biomes={},families={},buildSite,buildRepeatSite,onShrineChief,jobBoostMs=0}=ctx;
  const naturalSites=Array.from({length:8},(_,r)=>places.filter(s=>s.dim===r&&isNaturalSite(s)));
  const repeats=new Map();
  const repeatAt=(r,x,z)=>{
@@ -41,7 +44,7 @@ export function setupSeededWorlds(ctx){
  let seedHash=2166136261;
  for(let i=0;i<seedText.length;i++)seedHash=Math.imul(seedHash^seedText.charCodeAt(i),16777619)>>>0;
  const queued=new Set(), queue=[], retryAt=new Map(), nextScan=new Map(), siteRetry=new Map(), sitePending=new Set();
- let running=false;
+ let running=false,current=null,lastBoost=0;
  const realmId=p=>{
   const prefix=ns+'realm_';
   if(!p.dimension.id.startsWith(prefix))return -1;
@@ -820,9 +823,10 @@ export function setupSeededWorlds(ctx){
      }else yield* buildSector(task);
     }
     catch(err){retryAt.set(task.key,system.currentTick+200);report('シード地形の区画生成',err);}
-    finally{running=false;queued.delete(task.key);}
+    finally{running=false;queued.delete(task.key);if(current===job)current=null;}
    })();
-   try{system.runJob(job);}catch(err){running=false;queued.delete(task.key);retryAt.set(task.key,system.currentTick+200);report('シード地形ジョブ',err);}
+   current=job;
+   try{system.runJob(job);}catch(err){current=null;running=false;queued.delete(task.key);retryAt.set(task.key,system.currentTick+200);report('シード地形ジョブ',err);}
    return;
   }
  }
@@ -830,12 +834,13 @@ export function setupSeededWorlds(ctx){
   const realm=realmId(p);if(realm<0)return;
   const next=nextScan.get(p.id)??0;
   if(t>=next){
-   nextScan.set(p.id,t+20);
+   nextScan.set(p.id,t+SCAN_TICKS);
    const cx=Math.floor(p.location.x/CHUNK),cz=Math.floor(p.location.z/CHUNK),d=p.dimension;
+   const [lx,lz]=lookAhead(p,cx,cz);
    // 全プレイヤーを基準に整理する。別の界にいる人の待ち区画を消さない。
-   const players=world.getAllPlayers().map(player=>({realm:realmId(player),cx:Math.floor(player.location.x/CHUNK),cz:Math.floor(player.location.z/CHUNK)}));
+   const players=world.getAllPlayers().map(player=>{const px=Math.floor(player.location.x/CHUNK),pz=Math.floor(player.location.z/CHUNK),[ax,az]=lookAhead(player,px,pz);return {realm:realmId(player),cx:ax,cz:az};});
    for(let i=queue.length-1;i>=0;i--){
-    const q=queue[i],distance=nearestQueuedDistance(q,players,VIEW+2);
+    const q=queue[i],distance=nearestQueuedDistance(q,players,VIEW+LOOK_AHEAD+1);
     if(!Number.isFinite(distance)){queue.splice(i,1);queued.delete(q.key);}
     else q.dist=distance;
    }
@@ -863,7 +868,13 @@ export function setupSeededWorlds(ctx){
     Promise.resolve().then(()=>buildRepeatSite(site)).catch(err=>report('反復探索地の生成',err)).finally(()=>sitePending.delete(key));
    }
    const tasks=[];
-   for(let dx=-VIEW;dx<=VIEW;dx++)for(let dz=-VIEW;dz<=VIEW;dz++)tasks.push({cx:cx+dx,cz:cz+dz,dist:dx*dx+dz*dz});
+   // Every chunk within VIEW of the player, plus the chunks ahead of a moving
+   // player; the nearest to the look-ahead point is built first.
+   const seen=new Set();
+   for(const [ox,oz] of [[cx,cz],[lx,lz]])for(let dx=-VIEW;dx<=VIEW;dx++)for(let dz=-VIEW;dz<=VIEW;dz++){
+    const qx=ox+dx,qz=oz+dz,k=qx+','+qz;if(seen.has(k))continue;seen.add(k);
+    const ax=qx-lx,az=qz-lz;tasks.push({cx:qx,cz:qz,dist:ax*ax+az*az});
+   }
    tasks.sort((a,b)=>a.dist-b.dist);
    for(const q of tasks)enqueue(realm,q.cx,q.cz,d,q.dist);
    if(!num(p,'seedland_notice_v1')){
@@ -872,6 +883,30 @@ export function setupSeededWorlds(ctx){
    }
   }
   pump();
+  boost(t);
+ }
+ // The engine gives runJob only a small slice of each tick. In the game
+ // (jobBoostMs>0) the current terrain job is also stepped here for a few
+ // milliseconds per tick, and the next queued chunk starts as soon as one
+ // ends, so several chunks can finish per second. Steps stop at the job's own
+ // yields, which never split a validation from its placement. The slice
+ // shrinks when the server is already behind.
+ function boost(t){
+  if(!(jobBoostMs>0)||lastBoost===t)return;lastBoost=t;
+  const now=Date.now(),lag=now-(boost.at??now);boost.at=now;
+  const end=now+(lag>75?Math.min(4,jobBoostMs):jobBoostMs);
+  for(let guard=0;guard<4000&&Date.now()<end;guard++){
+   if(!current){pump();if(!current)return;}
+   const job=current;let r;
+   try{r=job.next();}catch{r={done:true};}
+   if(r.done&&current===job)current=null;
+  }
+ }
+ function lookAhead(p,cx,cz){
+  let v;try{v=p.getVelocity?.();}catch{}
+  if(!v||!Number.isFinite(v.x)||!Number.isFinite(v.z))return [cx,cz];
+  const k=40/CHUNK,clamp=n=>Math.max(-LOOK_AHEAD,Math.min(LOOK_AHEAD,Math.round(n*k)));
+  return [cx+clamp(v.x),cz+clamp(v.z)];
  }
  function isGenerated(realm,l){
   if(!Number.isInteger(realm)||realm<0||realm>7||!l)return false;

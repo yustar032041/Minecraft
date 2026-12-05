@@ -95,11 +95,11 @@ function container(type,count){
  return {size:1,getItem:()=>item,setItem:(_i,x)=>{item=x},amount:()=>item?.amount??0};
 }
 function battleToEnd(f){for(let t=10;t<10000&&f.war.active();t+=10){f.tick(t);for(const e of f.enemies.filter(e=>e.isValid)){f.war.onDeath({deadEntity:e});e.isValid=false;}}}
-test('enemy factions and tiers have bounded, differentiated forces and locked progression',()=>{
+test('enemy factions and tiers have bounded, differentiated forces and every tier open from the start (v7.2.5)',()=>{
  assert.deepEqual(warPlan('raiders',3).forces.map(x=>x.length),[8,10,12,13,13]);assert.ok(warPlan('undead',2).forces.flat().every(x=>['minecraft:zombie','minecraft:husk',...PANDEMIC_ENEMY_TYPES].includes(x)||/^duelist:[0-4]:[0-2](:siege)?$/.test(x)));
  assert.equal(warPlan('raiders',3,{tactic:'allout'}).forces.length,6);assert.equal(warPlan('raiders',3).forces.at(-1).at(-1),'duelist:1:2','general closes the final wave');assert.throws(()=>warPlan('mixed',1,{tactic:'bad'}));
  assert.throws(()=>warPlan('invalid',1));assert.throws(()=>warPlan('mixed',4));
- const f=fixture();assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),false);f.town.data.warWins=1;
+ const f=fixture();assert.equal(f.town.data.warWins??0,0);
  assert.equal(f.war.start(f.town,f.p,{faction:'raiders',tier:2}),true);battleToEnd(f);
  const tagged=f.enemies.filter(e=>e.tags.has(WAR_TAG));assert.equal(tagged.length,warPlan('raiders',2).forces.flat().length);assert.ok(tagged.every(e=>['minecraft:pillager','minecraft:vindicator','hakkai:war_duelist'].includes(e.typeId)));assert.equal(f.read().goods,50+warPlan('raiders',2).reward);assert.equal(f.read().warHistory[0].tier,2);
  assert.ok(f.messages.some(m=>m.includes('隊長')));

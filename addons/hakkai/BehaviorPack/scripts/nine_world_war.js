@@ -25,6 +25,8 @@ const hash=text=>{let h=2166136261;for(const c of String(text)){h^=c.codePointAt
 const rng=seed=>{let x=seed>>>0||0x6d2b79f5;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};};
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 export function bossCleared(p){try{return !!p?.isValid&&Number(p.getDynamicProperty('hakkai:time_warden_clear'))>=1;}catch{return false;}}
+// v7.2.5: the world war is open from the start; any valid player takes part.
+export function warReady(p){try{return !!p?.isValid;}catch{return false;}}
 function planOwners(side,capitals){return Array.from({length:side*side},(_,i)=>{let best=Infinity,winner=0;for(let j=0;j<11;j++){const d=(i%side-capitals[j]%side)**2+(Math.floor(i/side)-Math.floor(capitals[j]/side))**2;if(d<best){best=d;winner=j;}}return winner;});}
 export function initialWorldTheater(seed,dimension,bell,side=WORLD_WAR_SIDE){
  if(![5,WORLD_WAR_SIDE].includes(side))throw Error('invalid theater size');
@@ -81,7 +83,7 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
  }
  const save=a=>world.setDynamicProperty(KEY,a===undefined?undefined:JSON.stringify(a));
  function create(p,t){try{
-  if(load()||fight||otherActive()||!bossCleared(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!p.dimension||p.dimension.id!==t.d.id||!WORLD_WAR_DIMENSIONS.includes(t.d.id)||distance(p.location,t.l)>=24||!['x','y','z'].every(k=>Number.isSafeInteger(t.l[k])&&Math.abs(t.l[k])<(k==='y'?29999750:MAX_MAP_COORD))||!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId))return false;
+  if(load()||fight||otherActive()||!warReady(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!p.dimension||p.dimension.id!==t.d.id||!WORLD_WAR_DIMENSIONS.includes(t.d.id)||distance(p.location,t.l)>=24||!['x','y','z'].every(k=>Number.isSafeInteger(t.l[k])&&Math.abs(t.l[k])<(k==='y'?29999750:MAX_MAP_COORD))||!t.d.isChunkLoaded(t.l)||!['minecraft:bell','hakkai:town_bell'].includes(t.d.getBlock(t.l)?.typeId))return false;
   const n=random();if(!Number.isFinite(n)||n<0||n>=1)return false;const id=serial(),seed=hash(`${t.key}:${n}:${id}`),now=Math.max(0,world.getAbsoluteTime());
   const worlds=WORLD_WAR_DIMENSIONS.map((d,i)=>{const bell=d===t.d.id?{...t.l}:{x:0,y:80,z:0};return {...initialWorldTheater(hash(`${seed}:${i}`),d,bell),due:now+6000,realDue:now+6000};});
   save({v:1,id,enabled:true,phase:'ready',originDimension:t.d.id,originBell:{...t.l},industry:{alliance:0,raiders:0},streamClock:{elapsed:0,at:now},worlds});return true;
@@ -93,7 +95,6 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   try{if(load())out.push('九世界戦争はすでに作成済みです（停止・再開・消去は同じ画面から）');}catch{out.push('九世界戦争の記録を読めません');}
   if(fight)out.push('九世界戦争の実戦が進行中です');
   try{if(otherActive())out.push('ほかの村の戦争・遠征・前線・領土戦が進行中です。終わってから始めてください');}catch{}
-  if(!bossCleared(p))out.push('時空の管理者（最後のボス）を自分で倒した記録が必要です');
   try{if(![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))out.push('サバイバルかアドベンチャーで操作してください');}catch{out.push('ゲームモードを確認できません');}
   try{
    if(!WORLD_WAR_DIMENSIONS.includes(t.d.id))out.push('オーバーワールドか八界の村の鐘で始めてください');
@@ -109,8 +110,8 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   try{if(!world.gameRules.doMobSpawning)out.push('MOBのスポーンがオフのため、実戦は起きません');}catch{}
   return out;
  }
- function enable(on,id,p){const a=load();if(!a||a.id!==id||a.deleting||on&&(!bossCleared(p)||fight||a.phase==='battle'))return false;warning=undefined;const now=Math.max(0,world.getAbsoluteTime()),streamClock=a.streamClock?{elapsed:clock(a,now),at:now}:undefined;save({...a,enabled:!!on,streamClock});if(!on&&fight)end('interrupted');return true;}
- function expand(id,p){try{const a=load();if(!a||a.id!==id||a.enabled||fight||a.phase!=='ready'||!bossCleared(p)||a.worlds.every(m=>SIDE(m)===WORLD_WAR_SIDE))return false;save({...a,worlds:a.worlds.map(expandWorldTheater)});return true;}catch(err){report('九世界戦域の拡張',err);return false;}}
+ function enable(on,id,p){const a=load();if(!a||a.id!==id||a.deleting||on&&(!warReady(p)||fight||a.phase==='battle'))return false;warning=undefined;const now=Math.max(0,world.getAbsoluteTime()),streamClock=a.streamClock?{elapsed:clock(a,now),at:now}:undefined;save({...a,enabled:!!on,streamClock});if(!on&&fight)end('interrupted');return true;}
+ function expand(id,p){try{const a=load();if(!a||a.id!==id||a.enabled||fight||a.phase!=='ready'||!warReady(p)||a.worlds.every(m=>SIDE(m)===WORLD_WAR_SIDE))return false;save({...a,worlds:a.worlds.map(expandWorldTheater)});return true;}catch(err){report('九世界戦域の拡張',err);return false;}}
  function purgeStep(a){
   if(!a?.deleting)return;purge??=createStreamedLandPurge(world,a.id,()=>{const current=load();return !!current&&current.id===a.id&&current.deleting&&!current.enabled&&!fight&&current.phase==='ready';});
   const r=purge.step(16);if(r.done){save(undefined);purge=undefined;}
@@ -138,7 +139,7 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
  }
  // A player-owned sentry may assist only an ongoing opted-in real battle.
  // Never include alliance soldiers, ordinary mobs, players or untracked entities.
- function sentryTargets(p,at){try{const f=fight;if(!f||f.result||!p?.isValid||!bossCleared(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||p.dimension.id!==f.dimension||distance(p.location,f.at)>45||!at||distance(at,f.at)>55||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return [];
+ function sentryTargets(p,at){try{const f=fight;if(!f||f.result||!p?.isValid||!warReady(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||p.dimension.id!==f.dimension||distance(p.location,f.at)>45||!at||distance(at,f.at)>55||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning)return [];
   const positions=[at];for(const unit of f.enemies.values()){if(!unit.entity.isValid)return [];positions.push(unit.entity.location);}if(unsafe(f.dimension,f.at,positions))return [];
   const out=[];for(const unit of f.enemies.values()){if(unit.faction==='alliance')continue;out.push(unit.entity);const machine=mech?.pilotMachine(unit.entity);if(machine?.isValid)out.push(machine);}return out;
  }catch(err){report('机器人戦役対象',err);return [];}}
@@ -146,9 +147,9 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
  function onLoad(e){try{if(e?.isValid&&e.hasTag(TAG)&&!spawning&&!fight?.enemies.has(e.id)&&!mech?.isMech(e))e.remove();}catch(err){report('九世界戦争の残敵',err);}}
  function onDeath(e){if(fight?.enemies.has(e.deadEntity?.id))fight.enemies.delete(e.deadEntity.id);}
  function announce(d,at,msg){try{for(const p of d.getPlayers({location:at,maxDistance:64}))if(p.isValid){p.sendMessage(msg);notice(p,msg,100);}}catch{}}
- function unsafe(dim,at,more=[]){return world.getAllPlayers().some(p=>{try{return p.isValid&&p.dimension.id===dim&&!bossCleared(p)&&[at,...more].some(x=>distance(p.location,x)<80);}catch{return true;}});}
+ function unsafe(dim,at,more=[]){return world.getAllPlayers().some(p=>{try{return p.isValid&&p.dimension.id===dim&&!warReady(p)&&[at,...more].some(x=>distance(p.location,x)<80);}catch{return true;}});}
  function candidates(a,now){const result=[];
-  for(const p of world.getAllPlayers())try{if(!bossCleared(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))continue;const dim=WORLD_WAR_DIMENSIONS.indexOf(p.dimension.id),base=a.worlds[dim];if(!base||base.realDue>now)continue;let m=base,index=territoryAt(base,p.location),borders,stream;
+  for(const p of world.getAllPlayers())try{if(!warReady(p)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))continue;const dim=WORLD_WAR_DIMENSIONS.indexOf(p.dimension.id),base=a.worlds[dim];if(!base||base.realDue>now)continue;let m=base,index=territoryAt(base,p.location),borders,stream;
    let edgeSources;
    if(index>=0){borders=bordering(m,index);if(a.streamClock){const s=streamSectorAt(base.bell,p.location),half=((base.side??5)-1)/2,extra=[];edgeSources={};for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){const x=s.x+dx,z=s.z+dz;if(Math.abs(x)<=half&&Math.abs(z)<=half)continue;const owner=cellOwner(a,base,dim,x,z);if(owner===undefined||owner===base.owners[index])continue;const slot=base.owners.length+extra.length;extra.push(owner);borders.push(slot);edgeSources[slot]={x,z,dimension:dim};}if(extra.length)m={...base,owners:[...base.owners,...extra]};}}
    else if(a.streamClock){const s=streamSectorAt(base.bell,p.location),owner=cellOwner(a,base,dim,s.x,s.z);if(owner===undefined)continue;const coords=[[-1,0],[1,0],[0,-1],[0,1]].map(([dx,dz])=>({x:s.x+dx,z:s.z+dz})),owners=[owner,...coords.map(q=>cellOwner(a,base,dim,q.x,q.z))];m={...base,owners};index=0;borders=coords.map((_,i)=>i+1).filter(i=>owners[i]!==undefined&&owners[i]!==owner);stream={...s,dimension:dim,coords};}else continue;
@@ -186,7 +187,7 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   const worlds=a.worlds.map(m=>{if(now<m.due||m.dimension===fight?.dimension||m.dimension===warning?.dimension)return m;changed=true;return {...simulateTheater(m,industryOf(a)),due:now+1200};});if(changed){const old=industryOf(a),divisor=Math.max(7,Math.ceil(worlds.reduce((n,m)=>n+m.owners.length,0)/225*7)),count=army=>worlds.reduce((n,m)=>n+m.owners.filter(o=>m.factions[o]===army).length,0),grow=army=>Math.min(5000,old[army]+Math.max(1,Math.floor(count(army)/divisor)));a={...a,worlds,industry:{alliance:grow('alliance'),raiders:grow('raiders')}};save(a);}
   if(fight){const f=fight;if(f.result){finish();return;}if(settleMissing(world,f,t,{unwrap:u=>u.entity,rewrap:(u,e)=>({...u,entity:e})})){end('interrupted');return;}const positions=[];for(const u of f.enemies.values())if(isLive(u.entity))positions.push(u.entity.location);
    if(a.id!==f.atlasId||a.phase!=='battle'||a.battleId!==f.id||!f.d.isChunkLoaded(f.at)||world.getDifficulty()===Difficulty.Peaceful||!world.gameRules.doMobSpawning||t>=f.deadline||unsafe(f.dimension,f.at,positions)){end('interrupted');return;}
-   if(!f.d.getPlayers({location:f.at,maxDistance:80}).some(p=>bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
+   if(!f.d.getPlayers({location:f.at,maxDistance:80}).some(p=>warReady(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))){f.emptySince??=t;if(t-f.emptySince>=600){end('interrupted');return;}}else f.emptySince=undefined;
    // NPC guns use an actual bounded line-of-sight ray with a one-second
    // telegraph. A friendly/bystander in front blocks the shot. Ammunition for
    // these temporary squads is abstract; no inventory is generated or dropped.
@@ -194,12 +195,12 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
     if(!isLive(unit.entity))continue; // 読み込み外れ中の兵は動かさない
     let target,best=Infinity;
     for(const other of f.enemies.values())if(other.side!==unit.side&&isLive(other.entity)){const n=distance(unit.entity.location,other.entity.location);if(n<best){best=n;target=other.entity;}}
-    if(unit.faction==='raiders'&&unit.gun)for(const p of f.d.getPlayers({location:unit.entity.location,maxDistance:unit.gun?.range??0}))if(bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())){const n=distance(unit.entity.location,p.location);if(n<best){best=n;target=p;}}
+    if(unit.faction==='raiders'&&unit.gun)for(const p of f.d.getPlayers({location:unit.entity.location,maxDistance:unit.gun?.range??0}))if(warReady(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())){const n=distance(unit.entity.location,p.location);if(n<best){best=n;target=p;}}
     if(!target)continue;
     if(unit.gun&&best<=unit.gun.range){
      if(!unit.aim&&t>=unit.nextAttack){unit.aim={target,at:t+(unit.gun.aim??20)};try{unit.entity.dimension.spawnParticle('hakkai:shot_spark',{x:unit.entity.location.x,y:unit.entity.location.y+1,z:unit.entity.location.z});}catch{}try{f.d.playSound(unit.gun.aim?'hakkai.gun.bolt_close':'hakkai.gun.charge',unit.entity.location,{volume:.5,pitch:1.1});}catch{}}
      if(unit.aim&&t>=unit.aim.at){const victim=unit.aim.target;unit.aim=undefined;unit.nextAttack=t+unit.gun.delay;try{
-      const valid=victim.isValid&&victim.dimension.id===f.dimension&&(victim.typeId==='minecraft:player'?unit.faction==='raiders'&&bossCleared(victim)&&[GameMode.Survival,GameMode.Adventure].includes(victim.getGameMode()):f.enemies.has(victim.id)&&f.enemies.get(victim.id).side!==unit.side);
+      const valid=victim.isValid&&victim.dimension.id===f.dimension&&(victim.typeId==='minecraft:player'?unit.faction==='raiders'&&warReady(victim)&&[GameMode.Survival,GameMode.Adventure].includes(victim.getGameMode()):f.enemies.has(victim.id)&&f.enemies.get(victim.id).side!==unit.side);
       if(!valid)continue;const a=unit.entity.getHeadLocation?.()??{x:unit.entity.location.x,y:unit.entity.location.y+1,z:unit.entity.location.z},b=victim.getHeadLocation?.()??{x:victim.location.x,y:victim.location.y+1,z:victim.location.z},aim={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z};
       if(Math.hypot(aim.x,aim.y,aim.z)>unit.gun.range)continue;const ownMachine=mech?.pilotMachine(unit.entity),targetMachine=mech?.pilotMachine(victim);const ray=prepareCombatRay(unit.entity,unit.gun.range,e=>e.id===victim.id||e.id===targetMachine?.id,a,aim,ownMachine?new Set([ownMachine.id]):undefined);if(!ray||!ray.target||ray.target.id!==victim.id&&ray.target.id!==targetMachine?.id)continue;
       if(!worldShotFx(f.d,`hakkai:${unit.gun.id}`,ray))for(let i=1;i<=Math.min(6,Math.ceil(ray.distance/3));i++){const n=ray.distance*i/Math.min(6,Math.ceil(ray.distance/3));try{f.d.spawnParticle('hakkai:wind_trace',{x:ray.origin.x+ray.direction.x*n,y:ray.origin.y+ray.direction.y*n,z:ray.origin.z+ray.direction.z*n});}catch{}}
@@ -226,7 +227,7 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   return {id:`nw${f.id}`,d:f.d,at:f.at,
    sides:[{side:'a',faction:f.attacker,tier:tier(f.attacker),anchor:{x:f.at.x-18,y:f.at.y,z:f.at.z},facing:0},{side:'b',faction:f.defender,tier:tier(f.defender),anchor:{x:f.at.x+18,y:f.at.y,z:f.at.z},facing:2}],
    units:()=>[...f.enemies.values()].map(u=>({entity:u.entity,side:u.side,faction:u.faction})),
-   hostilePlayers:team=>team!=='raiders'?[]:f.d.getPlayers({location:f.at,maxDistance:64}).filter(p=>p.isValid&&bossCleared(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))};
+   hostilePlayers:team=>team!=='raiders'?[]:f.d.getPlayers({location:f.at,maxDistance:64}).filter(p=>p.isValid&&warReady(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))};
  }
  function factionTier(faction){try{const ind=fight?.industry??industryOf(load()??{});return industryTier(ind[faction]??0);}catch{return 0;}}
  return {load,create,startIssues,battleBlockers,enable,clear,expand,viewTown,localSector,localMap,sentryTargets,battleInfo,factionTier,tick,onLoad,onDeath,factoryCanProduce,factoryProduced,gunTier,isSpawning:()=>spawning,isEnemy:e=>!!fight?.enemies.has(e?.id),active:()=>!!fight};
