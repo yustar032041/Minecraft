@@ -1,0 +1,46 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_blaze",
+      "materials": {
+        "body": "blaze_body",
+        "head": "blaze_head"
+      },
+      "textures": {
+        "default": "textures/entity/blaze",
+        "tengai_s0": "textures/entity/tengai/b_blaze_ura",
+        "tengai_s1": "textures/entity/tengai/b_blaze_hai",
+        "tengai_s2": "textures/entity/tengai/b_blaze_en",
+        "tengai_s3": "textures/entity/tengai/b_blaze_hyo",
+        "tengai_s4": "textures/entity/tengai/b_blaze_kyo",
+        "tengai_s5": "textures/entity/tengai/b_blaze_kotsu"
+      },
+      "geometry": {
+        "default": "geometry.blaze"
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.blaze.move"
+      },
+      "particle_effects": {
+        "charged_flames": "minecraft:mobflame_emitter"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.blaze.move"
+        },
+        {
+          "flame": "controller.animation.blaze.flame"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_blaze"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

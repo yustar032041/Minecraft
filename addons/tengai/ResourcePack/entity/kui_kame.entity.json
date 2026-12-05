@@ -7,7 +7,7 @@
         "default": "turtle"
       },
       "textures": {
-        "default": "textures/entity/sea_turtle",
+        "default": "textures/entity/tengai/m_kui_kame_default",
         "baby": "textures/entity/turtle/sea_turtle_baby"
       },
       "geometry": {

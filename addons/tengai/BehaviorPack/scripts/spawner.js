@@ -8,6 +8,8 @@ import {
   NETHER, OVERWORLD, TAG, THE_END, findSpot, isNight, isStoryDim, loadFactor, spawn, storyPlayers,
 } from './common.js';
 import { regionAt, regionEvent } from './world_change.js';
+import { spawnForKind, spawnSpecies } from './monsters.js';
+import { SPECIES_BY_ID } from './core/bestiary.js';
 
 export const UNIT_ENTITY = Object.freeze({
   inf: 'tengai:han_soldier',
@@ -24,6 +26,15 @@ const ENTITY_UNIT = Object.freeze({
   'tengai:han_siege': 'siege', 'tengai:han_caster': 'caster', 'tengai:ura_self': 'ura', 'tengai:pillar_guardian': 'guardian',
 });
 const HAN_KINDS = new Set(['inf', 'archer', 'sky', 'siege', 'caster']);
+// 図鑑の種族で出す割合（残りは初期からの 18 種。顔なじみの兵も残す）
+export const BESTIARY_SHARE = 0.8;
+function spawnUnit(dimension, kind, at, elder, { allowBoss = true } = {}) {
+  if (kind !== 'wither_skeleton' && Math.random() < BESTIARY_SHARE) {
+    const e = spawnForKind(dimension, at, kind, { allowBoss });
+    if (e) return e;
+  }
+  return spawn(dimension, UNIT_ENTITY[kind], at, { event: HAN_KINDS.has(kind) ? elder : undefined });
+}
 const BUDGET = Object.freeze({ standard: 6, large: 9, max: 12 });
 const LOCAL_CAP = Object.freeze({ standard: 14, large: 20, max: 26 });
 
@@ -56,7 +67,7 @@ export function spawnInvaders(dimension, loc, region, { size = 1, kinds } = {}) 
     const n = count + (kind === 'inf' ? Math.min(extra, 3) : 0);
     for (let i = 0; i < n; i++) {
       const at = { x: loc.x + (Math.random() - 0.5) * 8, y: loc.y + (kind === 'sky' ? 6 : 0.2), z: loc.z + (Math.random() - 0.5) * 8 };
-      const e = spawn(dimension, UNIT_ENTITY[kind], at, { event: HAN_KINDS.has(kind) ? elder : undefined });
+      const e = spawnUnit(dimension, kind, at, elder);
       if (e) out.push(e);
     }
   }
@@ -86,7 +97,7 @@ function spawnRound() {
       for (const { kind, count } of plan) {
         for (let i = 0; i < count; i++) {
           const at = { x: spot.x + (Math.random() - 0.5) * 6, y: spot.y + (kind === 'sky' ? 8 : 0), z: spot.z + (Math.random() - 0.5) * 6 };
-          spawn(dimension, UNIT_ENTITY[kind], at, { event: HAN_KINDS.has(kind) ? elder : undefined });
+          spawnUnit(dimension, kind, at, elder);
         }
       }
     } catch { /* 次の回 */ }
@@ -129,7 +140,8 @@ function ritualRound() {
       const at = target.location;
       try { p.dimension.spawnParticle('minecraft:soul_particle', { x: at.x, y: at.y + 1, z: at.z }); } catch { /* 演出 */ }
       target.remove();
-      spawn(p.dimension, 'tengai:han_soldier', at, { event: elderEvent(story.cycle) });
+      const turned = Math.random() < 0.5 ? SPECIES_BY_ID[Math.random() < 0.8 ? 'uragaeri_nofu' : 'uragaeri_kodomo'] : undefined;
+      if (!turned || !spawnSpecies(p.dimension, at, turned)) spawn(p.dimension, 'tengai:han_soldier', at, { event: elderEvent(story.cycle) });
       p.sendMessage('§c村人が裏返った。§7（この地域は反転軍が強い。楔と天柱を見直そう）');
       regionEvent(OVERWORLD, at, { type: 'ritual' });
     } catch { /* 次の回 */ }

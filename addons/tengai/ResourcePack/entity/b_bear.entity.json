@@ -1,0 +1,45 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bear",
+      "materials": {
+        "default": "polar_bear"
+      },
+      "textures": {
+        "default": "textures/entity/polar_bear",
+        "baby": "textures/entity/polar_bear/polar_bear_baby",
+        "tengai_s0": "textures/entity/tengai/b_bear_ura",
+        "tengai_s1": "textures/entity/tengai/b_bear_hai",
+        "tengai_s2": "textures/entity/tengai/b_bear_en",
+        "tengai_s3": "textures/entity/tengai/b_bear_hyo",
+        "tengai_s4": "textures/entity/tengai/b_bear_kyo"
+      },
+      "geometry": {
+        "default": "geometry.polarbear",
+        "baby": "geometry.polar_bear.baby"
+      },
+      "animations": {
+        "walk": "animation.quadruped.walk",
+        "move": "animation.polarbear.move",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.polarbear.baby_transform"
+      },
+      "scripts": {
+        "scale": "query.is_baby ? 2.0 : 1.2"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.polar_bear.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_bear"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

@@ -16,6 +16,9 @@ import { initPillarGods } from './pillar_gods.js';
 import { initCastle } from './castle.js';
 import { initNether } from './nether.js';
 import { initSigils, useSigilItem } from './sigils.js';
+import { initMonsters, liveStats, spawnSpecies } from './monsters.js';
+import { SPECIES, SPECIES_BY_ID } from './core/bestiary.js';
+import { announceHello } from './hakkai_link.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
@@ -69,8 +72,9 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
 });
 
 // 確認用の合図（/scriptevent tengai:status など。チートが必要）
-system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
-  if (!id.startsWith('tengai:') || id === 'tengai:heavy') return;
+const OWN_SIGNALS = new Set(['tengai:heavy', 'tengai:hello', 'tengai:boss', 'tengai:boss_end']);
+system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity, message }) => {
+  if (!id.startsWith('tengai:') || OWN_SIGNALS.has(id)) return;
   const player = sourceEntity?.typeId === 'minecraft:player' ? sourceEntity : undefined;
   const say = text => (player ? player.sendMessage(text) : console.warn(text));
   if (player && !isOperator(player)) return;
@@ -90,10 +94,21 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity }) => {
       setMirrorPaused(true);
       say(`§6[天蓋戦争]§r 近くの空の裏界を ${clearMirrorAround(player, 10)} チャンク消して、止めました。`);
       break;
+    case 'tengai:mob': {
+      // /scriptevent tengai:mob <種族の id>（省略で無作為）。図鑑の敵を目の前に出す
+      if (!player) break;
+      const sp = SPECIES_BY_ID[String(message ?? '').trim()] ?? SPECIES[Math.floor(Math.random() * SPECIES.length)];
+      const v = player.getViewDirection();
+      const at = { x: player.location.x + v.x * 5, y: player.location.y + 0.5, z: player.location.z + v.z * 5 };
+      say(spawnSpecies(player.dimension, at, sp) ? `§7${sp.name}（${sp.id}）を出しました。` : '§7出せませんでした。');
+      break;
+    }
     case 'tengai:menu': if (player) openMenu(player).catch(() => {}); break;
     case 'tengai:stats': {
       const m = mirrorStats();
       const d = destructionStats();
+      const L = liveStats();
+      say(`図鑑の敵 ${L.total}体（雑兵${L.z}・精鋭${L.e}・将${L.c}・災厄${L.d}）`);
       say(`破壊 ${d.jobs}件・${d.blocks}ブロック（待ち ${d.queue}・守りでよけた ${d.skipped}・後回し ${d.deferred}）／空の裏界 ${m.saved}チャンク`);
       break;
     }
@@ -106,6 +121,7 @@ initWorldChange();
 initDestruction();
 initIslands();
 initSpawner();
+initMonsters();
 initKusabi();
 initGiants();
 initNether();
@@ -114,3 +130,4 @@ initCastle();
 initSigils();
 initStory();
 initMirror();
+announceHello();

@@ -7,7 +7,7 @@
         "default": "iron_golem"
       },
       "textures": {
-        "default": "textures/entity/iron_golem",
+        "default": "textures/entity/tengai/m_kui_hai_default",
         "cracked_high": "textures/entity/iron_golem/cracked_high",
         "cracked_med": "textures/entity/iron_golem/cracked_medium",
         "cracked_low": "textures/entity/iron_golem/cracked_low",

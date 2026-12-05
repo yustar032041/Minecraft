@@ -1,0 +1,40 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bat",
+      "materials": {
+        "default": "bat_v2"
+      },
+      "textures": {
+        "default": "textures/entity/bat_v2",
+        "tengai_s0": "textures/entity/tengai/b_bat_ura",
+        "tengai_s1": "textures/entity/tengai/b_bat_hai",
+        "tengai_s2": "textures/entity/tengai/b_bat_shin",
+        "tengai_s3": "textures/entity/tengai/b_bat_kyo"
+      },
+      "geometry": {
+        "default": "geometry.bat_v2"
+      },
+      "scripts": {
+        "scale": "1.0"
+      },
+      "animations": {
+        "resting": "animation.bat.resting",
+        "flying": "animation.bat.flying"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.bat.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_bat"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

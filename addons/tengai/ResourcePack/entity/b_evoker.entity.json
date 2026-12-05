@@ -1,0 +1,56 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_evoker",
+      "materials": {
+        "default": "evoker"
+      },
+      "textures": {
+        "default": "textures/entity/illager/evoker",
+        "tengai_s0": "textures/entity/tengai/b_evoker_ura",
+        "tengai_s1": "textures/entity/tengai/b_evoker_hai",
+        "tengai_s2": "textures/entity/tengai/b_evoker_hyo",
+        "tengai_s3": "textures/entity/tengai/b_evoker_kyo",
+        "tengai_s4": "textures/entity/tengai/b_evoker_kotsu"
+      },
+      "geometry": {
+        "default": "geometry.evoker.v1.8"
+      },
+      "scripts": {
+        "scale": "0.9375",
+        "animate": [
+          "controller_general",
+          "controller_move"
+        ],
+        "pre_animation": [
+          "variable.riding_y_offset_with_respect_to_player = 1.25;",
+          "variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
+          "variable.riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;"
+        ]
+      },
+      "animations": {
+        "general": "animation.evoker.general",
+        "casting": "animation.evoker.casting",
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.evoker.move",
+        "celebrating": "animation.humanoid.celebrating",
+        "controller_general": "controller.animation.evoker.general",
+        "controller_move": "controller.animation.villager.move",
+        "riding.legs": "animation.humanoid.riding.legs",
+        "controller_riding": "controller.animation.humanoid.riding_legs_only",
+        "riding.body": "animation.humanoid.riding.body"
+      },
+      "particle_effects": {
+        "spell": "minecraft:evoker_spell"
+      },
+      "render_controllers": [
+        "controller.render.tengai.b_evoker"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

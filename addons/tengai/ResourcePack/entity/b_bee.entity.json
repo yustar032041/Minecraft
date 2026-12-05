@@ -1,0 +1,58 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bee",
+      "materials": {
+        "default": "bee"
+      },
+      "textures": {
+        "default": "textures/entity/bee/bee",
+        "angry": "textures/entity/bee/bee_angry",
+        "nectar": "textures/entity/bee/bee_nectar",
+        "angry_nectar": "textures/entity/bee/bee_angry_nectar",
+        "baby_default": "textures/entity/bee/bee_baby",
+        "baby_angry": "textures/entity/bee/bee_angry_baby",
+        "baby_nectar": "textures/entity/bee/bee_nectar_baby",
+        "baby_angry_nectar": "textures/entity/bee/bee_angry_nectar_baby",
+        "tengai_s0": "textures/entity/tengai/b_bee_ura",
+        "tengai_s1": "textures/entity/tengai/b_bee_hai",
+        "tengai_s2": "textures/entity/tengai/b_bee_shin",
+        "tengai_s3": "textures/entity/tengai/b_bee_en",
+        "tengai_s4": "textures/entity/tengai/b_bee_kotsu"
+      },
+      "geometry": {
+        "default": "geometry.bee",
+        "baby": "geometry.bee.baby"
+      },
+      "animations": {
+        "flying": "animation.bee.flying",
+        "drip": "controller.animation.bee.drip",
+        "controller_bee_sting": "controller.animation.bee.sting",
+        "bee_sting": "animation.bee.sting",
+        "bee_no_stinger": "animation.bee.no_stinger",
+        "bee_fly_bobbing": "animation.bee.fly.bobbing",
+        "bee_root_controller": "controller.animation.bee.root"
+      },
+      "particle_effects": {
+        "nectar_dripping": "minecraft:nectar_drip_particle"
+      },
+      "scripts": {
+        "animate": [
+          "bee_root_controller",
+          {
+            "bee_no_stinger": "query.mark_variant == 1"
+          }
+        ],
+        "scale": "query.is_baby ? 2.0 : 1.0"
+      },
+      "render_controllers": [
+        "controller.render.tengai.b_bee"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

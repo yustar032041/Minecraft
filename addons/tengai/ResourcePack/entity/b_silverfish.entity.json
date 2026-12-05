@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_silverfish",
+      "materials": {
+        "default": "silverfish",
+        "body_layer": "silverfish_layers"
+      },
+      "textures": {
+        "default": "textures/entity/silverfish",
+        "tengai_s0": "textures/entity/tengai/b_silverfish_ura",
+        "tengai_s1": "textures/entity/tengai/b_silverfish_hai",
+        "tengai_s2": "textures/entity/tengai/b_silverfish_shin",
+        "tengai_s3": "textures/entity/tengai/b_silverfish_kotsu",
+        "tengai_s4": "textures/entity/tengai/b_silverfish_fu"
+      },
+      "geometry": {
+        "default": "geometry.silverfish"
+      },
+      "animations": {
+        "move": "animation.silverfish.move"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.silverfish.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_silverfish"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

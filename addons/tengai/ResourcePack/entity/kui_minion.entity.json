@@ -8,7 +8,7 @@
         "invisible": "enderman_invisible"
       },
       "textures": {
-        "default": "textures/entity/enderman/enderman"
+        "default": "textures/entity/tengai/m_kui_minion_default"
       },
       "geometry": {
         "default": "geometry.enderman.v1.8"

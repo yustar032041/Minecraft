@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_ghast",
+      "materials": {
+        "default": "ghast"
+      },
+      "textures": {
+        "default": "textures/entity/ghast/ghast",
+        "shooting": "textures/entity/ghast/ghast_shooting",
+        "tengai_s0": "textures/entity/tengai/b_ghast_ura",
+        "tengai_s1": "textures/entity/tengai/b_ghast_hai",
+        "tengai_s2": "textures/entity/tengai/b_ghast_hyo",
+        "tengai_s3": "textures/entity/tengai/b_ghast_kyo"
+      },
+      "geometry": {
+        "default": "geometry.ghast"
+      },
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      },
+      "animations": {
+        "move": "animation.ghast.move",
+        "scale": "animation.ghast.scale"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.ghast.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_ghast"
+      ]
+    }
+  }
+}

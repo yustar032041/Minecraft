@@ -7,7 +7,7 @@
         "default": "vex"
       },
       "textures": {
-        "default": "textures/entity/vex/vex",
+        "default": "textures/entity/tengai/m_han_sky_default",
         "charging": "textures/entity/vex/vex_charging"
       },
       "geometry": {

@@ -1,3 +1,11 @@
+# v7.2.7（天蓋戦争との連携：将・災厄をボスとして扱う）
+
+- 新規 `tengai_link.js`：`system.afterEvents.scriptEventReceive`（`namespaces:['tengai']`）で天蓋戦争の `tengai:hello`（版）・`tengai:boss`（`{id,rank,name,poise}`）・`tengai:boss_end`（`{id}`）を受ける。図鑑の敵は体（`tengai:b_<体>`）を雑魚と共有するので、エンティティID ごとに大物を覚える（最大64体、古いものから忘れる。体幹は60〜400に丸める）。種類で決まる大物 `TENGAI_MAJOR_TYPES`（`ura_tenno`・`pillar_guardian`・`kui_hai|houten|kame|uro|uzu`・`dragon_form`・`wither_form`）。ワールドには書かない。
+- `combat_poise.js`：ゲージを作るとき `tengaiPoise(e)` があればその体幹で大物扱い。知らせが後から届いた（姿を変えた）ときも、雑魚のゲージを大物に切り替える。
+- `hostile_pressure.js`：`BOSS_TYPES` に天蓋戦争の大物の種類を追加、`isBoss` は `isTengaiMajor` も見る（ボスの床 `BOSS_SHARE`／`BOSS_FIXED`、防具に合わせた引き上げはしない）。
+- main.js：`setupTengaiLink({system})` を体幹の設定の直後に呼ぶ（機能の無効化に関係なく常に有効）。
+- 試験 `tests/hakkai_tengai_link.test.mjs`。
+
 # v7.2.6（普通の村にも建築係などの役目の村人）
 
 - `vanilla_village_roles.js` `foundVanillaRoles`：通常世界の鐘の村（`town.vanilla`、main.js の鐘の定期処理）で、32ブロック以内の大人の村人に builder・guard・healer・guide・artisan を1人ずつ `assignSettlementRole` で付ける（バニラの職業と交易はそのまま）。村ごとの記録 `vanilla_roles_vtown_<x>_<y>_<z>_v1`（ビットマスク）。すでに村にいる役目は付与済みとみなす。子ども・風記の案内人・役目つきの村人は選ばない。

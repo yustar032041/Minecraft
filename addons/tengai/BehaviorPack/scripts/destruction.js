@@ -107,6 +107,45 @@ function placedYs(dimId, x, z) {
   return ys;
 }
 
+// 最近置かれたブロック（守りの設定に関係なく覚える。虚ろ人が盗む先）。次元ごとに全部で新しい順に 900 個まで
+const RECENT_KEY = 'tengai:recent_pl';
+const RECENT_MAX = 900;
+let recent;
+let recentDirty = false;
+const dimCode = dimId => (dimId === 'minecraft:overworld' ? 'o' : dimId === 'minecraft:nether' ? 'n' : 'e');
+function recentList() {
+  if (!recent) {
+    const raw = readJson(RECENT_KEY, []);
+    recent = Array.isArray(raw) ? raw.filter(r => Array.isArray(r) && r.length === 4) : [];
+  }
+  return recent;
+}
+export function recordRecent(dimId, loc, on = true) {
+  if (!isStoryDim(dimId)) return;
+  const d = dimCode(dimId);
+  const list = recentList().filter(r => !(r[0] === d && r[1] === loc.x && r[2] === loc.y && r[3] === loc.z));
+  if (on) list.push([d, loc.x, loc.y, loc.z]);
+  recent = list.slice(-RECENT_MAX);
+  recentDirty = true;
+}
+export function forgetRecent(dimId, loc) {
+  recordRecent(dimId, { x: Math.floor(loc.x), y: Math.floor(loc.y), z: Math.floor(loc.z) }, false);
+}
+export function recentPlacedNear(dimId, loc, r) {
+  const d = dimCode(dimId);
+  const out = [];
+  for (const [dd, x, y, z] of recentList()) {
+    if (dd !== d) continue;
+    if ((x - loc.x) ** 2 + (z - loc.z) ** 2 <= r * r && Math.abs(y - loc.y) < 24) out.push({ x, y, z });
+  }
+  return out;
+}
+// 結界石の守り（守りの設定が「結界」のときだけ効く）
+export function nearWardAt(dimId, loc) {
+  if (getSettings().protect !== 'ward') return false;
+  return nearWard(dimId, loc.x, loc.z, wards());
+}
+
 // 八界風記の構造物（大門・博物館・巡礼地点など）は hakkai: のブロックでできている。
 // 一緒に入っているときは、その周りを壊さない（八界風記が進められなくならないように）。
 function hakkaiZones(dimension, ops) {
@@ -239,16 +278,23 @@ function doOp(dimension, op, protect, salt, protectCheck) {
 }
 
 export function initDestruction() {
+  system.runInterval(() => {
+    if (!recentDirty) return;
+    recentDirty = false;
+    writeJson(RECENT_KEY, recentList());
+  }, 20 * 30);
   world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
     try {
       if (block.typeId === 'tengai:ward') addWard(dimension.id, block.location);
       recordPlaced(dimension.id, block.location, true);
+      recordRecent(dimension.id, block.location, true);
     } catch { /* 記録できなくても遊べる */ }
   });
   world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, dimension }) => {
     try {
       if (brokenBlockPermutation.type.id === 'tengai:ward') removeWard(dimension.id, block.location);
       recordPlaced(dimension.id, block.location, false);
+      recordRecent(dimension.id, block.location, false);
     } catch { /* 記録できなくても遊べる */ }
   });
 }

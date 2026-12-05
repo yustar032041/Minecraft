@@ -121,6 +121,7 @@ import { setupRushArena } from './rush_arena.js';
 import { protectWardenBreak, protectWardenExplosion } from './warden_arena_protection.js';
 import { setupWardenBoss } from './warden_boss.js';
 import { setupCombatPoise } from './combat_poise.js';
+import { setupTengaiLink } from './tengai_link.js';
 import {COMBAT_GUIDE_SECTIONS,COMBAT_GUIDE_FOOTER} from './combat_guide.js';
 import {SURPLUS_GUIDE} from './surplus_guide.js';
 import { setupCombatResonance, combatEnemies, applyCombatHit, combatEffectAllowed } from './combat_resonance.js';
@@ -7557,6 +7558,8 @@ combatPoise=gate('combat',()=>setupCombatPoise({system,report,stagger:(enemy,dur
  try{fushiSystem?.stagger(enemy,t);}catch{}
  try{enemy.addEffect('slowness',duration,{amplifier:6,showParticles:false});}catch{}
 }}));
+// v7.2.7 天蓋戦争（別のアドオン）の将・災厄の知らせを受け、ボスとして扱う（体幹・被ダメージの床）
+try{setupTengaiLink({system});}catch(err){report('天蓋戦争との連携',err);}
 combatResonance=gate('combat',()=>setupCombatResonance({system,notice,attackMotionHandled:()=>weaponTrace?.enabled()??false}));
 
 // Moving ships: restore interrupted voyages and route touches on a moving hull

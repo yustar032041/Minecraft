@@ -8,7 +8,7 @@
         "invisible": "phantom_invisible"
       },
       "textures": {
-        "default": "textures/entity/phantom"
+        "default": "textures/entity/tengai/m_kui_houten_default"
       },
       "geometry": {
         "default": "geometry.phantom"

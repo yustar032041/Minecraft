@@ -9,7 +9,8 @@
 ## 組み立てと試験
 
 ```
-python tools/tengai_gen.py      # MOB・ブロック・アイテム・見た目を作り直す（生成物は直接いじらない）
+python tools/tengai_gen.py      # MOB・ブロック・アイテム・見た目を作り直す（生成物は直接いじらない。Pillow と numpy、バニラの資料を取るための gh が必要）
+                                 # 図鑑の体・皮・描き込んだ絵は tools/tengai_bestiary_gen.py・tengai_texture.py・tengai_art/ から
 python tools/build_mcaddon.py --pack-root addons/tengai --output build/tengai.mcaddon
 node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --experimental-default-type=module --test tests/tengai_*.test.mjs
 ```
@@ -30,6 +31,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `destruction.js` | 地形破壊の仕事の列（少しずつ実行・守りの設定・八界風記の構造物よけ） |
 | `island.js` | 落ちてくる裏界の島と隕石 |
 | `spawner.js` | 反転軍と天喰いの眷属の出現、倒した数の反映、村人の裏返り |
+| `monsters.js` | 図鑑の敵（300種）を体に入れて動かす：強さの段・皮・色・技・形態変化・盗み・落とし物・八界風記への将と災厄の知らせ |
 | `kusabi.js` | 楔の遺跡・夜の攻防・楔打ち・天柱 |
 | `giants.js` | 天喰い（5体の巨獣）の目覚め・動き・災害 |
 | `pillar_gods.js` | ウィザーの首と刃、番竜 |
@@ -40,6 +42,8 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `store.js` / `chronicle.js` | ワールドへの保存 / 年代記 |
 | `hakkai_link.js` | 八界風記が入っているかの判定、重い仕事の合図 |
 | `core/*.js` | ゲームの API を使わない計算（試験しやすいように分けてある） |
+| `core/bestiary*.js` | 図鑑：体44種・皮8種・位4つ・変異25種・技56種と、種族の表（反転軍 `bestiary_han.js`、眷属 `bestiary_kui.js`、ネザー・エンド・底界 `bestiary_deep.js`、将と災厄 `bestiary_boss.js`） |
+| `core/balance.js` / `core/gear_table.js` | 装備から強さの段を決める計算 / 八界風記の装備の攻撃・防具の表（生成） |
 
 ## 試験
 
@@ -49,3 +53,5 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `tests/tengai_world_core.test.mjs` | 地域・物語の状態・地形破壊・建物・島・印・文章の計算、置くブロック名の確認 |
 | `tests/tengai_mirror_runtime.test.mjs` | 模擬ワールドで空の裏界を作る流れ |
 | `tests/tengai_war_runtime.test.mjs` | 模擬ワールドで、物語の始まりから結末・次の周期までの通し |
+| `tests/tengai_monsters_runtime.test.mjs` | 模擬ワールドで図鑑の敵300種を出し、技・形態変化・倒れたとき・盗み・八界風記への知らせを確かめる |
+| `tests/hakkai_tengai_link.test.mjs` | 八界風記側の受け口（`tengai_link.js`）：将・災厄を体幹と被ダメージの床でボスとして扱う |

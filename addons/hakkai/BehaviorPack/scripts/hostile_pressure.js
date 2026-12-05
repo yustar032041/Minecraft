@@ -20,6 +20,7 @@
 //    and guardians get the same floor with BOSS_SHARE / BOSS_FIXED (their
 //    damage curve itself is unchanged).
 // Bosses, guardians and the trial arena keep their own damage curve.
+import {isTengaiMajor} from './tengai_link.js';
 export const REALM_DAMAGE=Object.freeze([1,1.15,1.3,1.45,1.55,1.8,1.95,2.1]);
 export const REALM_TOUGHNESS=Object.freeze([1,1.1,1.2,1.32,1.45,1.6,1.75,1.9]);
 export const PIERCE_SHARE=Object.freeze({world:.25,realms:Object.freeze([.25,.27,.3,.32,.35,.38,.4,.42])});
@@ -40,7 +41,9 @@ export function damageFloor(hit,realm,boss=false,rank=-1){
  const floor=boss?Math.max(BOSS_FIXED,hit*BOSS_SHARE):rank>=0?Math.max(DUELIST_FIXED[rank],hit*DUELIST_PIERCE[rank]):Math.max(fixedDamage(realm),hit*pierceShare(realm));
  return Math.round(Math.min(hit,floor)*100)/100;
 }
-export const BOSS_TYPES=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|warden_.*|(?:king_)?guardian_[0-7].*)|minecraft:(?:wither|ender_dragon|warden|elder_guardian))$/;
+export const BOSS_TYPES=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|warden_.*|(?:king_)?guardian_[0-7].*)|minecraft:(?:wither|ender_dragon|warden|elder_guardian)|tengai:(?:ura_tenno|pillar_guardian|kui_(?:hai|houten|kame|uro|uzu)|dragon_form|wither_form))$/;
+// v7.2.7 天蓋戦争の将・災厄（図鑑の敵）は体を雑魚と共有するので、種類ではなく知らせ（tengai_link.js）で見分ける
+const isBoss=e=>BOSS_TYPES.test(e.typeId)||isTengaiMajor(e);
 export const realmIndex=id=>{const m=/^hakkai:realm_([0-7])$/.exec(id??'');return m?Number(m[1]):-1;};
 export const pierceShare=realm=>realm>=0&&realm<8?PIERCE_SHARE.realms[realm]:PIERCE_SHARE.world;
 // Raise factor for a hit when `ratio` of a hit currently gets through.
@@ -53,11 +56,11 @@ export function raiseFor(ratio,share){
 // -> bool (rush arena enemies and the like), now() -> tick.
 export function createHostilePressure({isHostile=()=>false,exempt=()=>false,now=()=>0,trueDamage=()=>{}}={}){
  const through=new Map(),pending=new Map(),scripted=new Map();
- const ordinary=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&!BOSS_TYPES.test(e.typeId)&&isHostile(e)&&!exempt(e));}catch{return false;}};
+ const ordinary=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&!isBoss(e)&&isHostile(e)&&!exempt(e));}catch{return false;}};
  // mob_system calls this right before applying an already scaled hit.
  function markScripted(target){scripted.set(target.id,now());}
  // A hit on a player, after guards and the like have scaled e.damage.
- const boss=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&BOSS_TYPES.test(e.typeId)&&!exempt(e));}catch{return false;}};
+ const boss=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&isBoss(e)&&!exempt(e));}catch{return false;}};
  function beforePlayerHurt(e){
   const p=e.hurtEntity,src=e.damageSource?.damagingEntity;
   if(e.cancel||!(e.damage>0))return;

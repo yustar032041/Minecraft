@@ -7,7 +7,7 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/steve"
+        "default": "textures/entity/tengai/m_ura_tenno_default"
       },
       "geometry": {
         "default": "geometry.humanoid.custom"

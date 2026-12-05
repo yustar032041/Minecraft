@@ -4,7 +4,7 @@
     "description": {
       "identifier": "tengai:han_siege",
       "textures": {
-        "default": "textures/entity/illager/ravager"
+        "default": "textures/entity/tengai/m_han_siege_default"
       },
       "materials": {
         "default": "ravager"

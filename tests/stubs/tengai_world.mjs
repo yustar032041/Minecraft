@@ -67,6 +67,10 @@ class Block {
   get isAir() { return isAir(this.typeId); }
   setType(id) { T.blocks.set(key(this.x, this.y, this.z, this.dimension.id), { id: id.includes(':') ? id : `minecraft:${id}` }); }
   center() { return { x: this.x + 0.5, y: this.y + 0.5, z: this.z + 0.5 }; }
+  get isLiquid() { return /water|lava/.test(this.typeId); }
+  getComponent() { return undefined; }
+  getItemStack(n = 1) { return new ItemStack(this.typeId, n); }
+  setPermutation(p) { T.blocks.set(key(this.x, this.y, this.z, this.dimension.id), { id: p.id ?? p.type?.id, states: p.states }); }
 }
 
 let nextId = 1;

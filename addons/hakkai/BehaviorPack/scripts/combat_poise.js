@@ -1,6 +1,7 @@
 import {EntityDamageCause} from '@minecraft/server';
 import {mobContent} from './mob_content.js';
 import {isCombatTarget} from './combat_resonance.js';
+import {isTengaiMajor,tengaiPoise} from './tengai_link.js';
 
 // 体幹（ポイズ）: every hostile target has a hidden poise gauge. Player hits
 // wear it down (heavier weapons, third combo hits, plunges, counters, parries
@@ -55,7 +56,9 @@ export function setupCombatPoise({system,stagger=()=>{},label=poiseLabel,report=
  function gauge(e,t){
   let g=gauges.get(e.id);
   if(!g){if(gauges.size>=1024)for(const [id,x] of gauges)if(t-x.last>600)gauges.delete(id);
-   const max=poiseMax(e.typeId,healthMax(e));g={max,value:max,last:t,brokenUntil:0,recoverUntil:0,fatalUsed:false,major:isMajor(e.typeId),entity:e};gauges.set(e.id,g);}
+   const tp=tengaiPoise(e),max=tp??poiseMax(e.typeId,healthMax(e));g={max,value:max,last:t,brokenUntil:0,recoverUntil:0,fatalUsed:false,major:tp!==undefined||isMajor(e.typeId),entity:e};gauges.set(e.id,g);}
+  // 天蓋戦争の将・災厄は、後から知らせが届く（姿を変えたときも）。届いたら大物の体幹に切り替える
+  else if(!g.major&&isTengaiMajor(e)){const tp=tengaiPoise(e);if(tp!==undefined){g.max=tp;g.value=tp;g.major=true;}}
   g.entity=e;
   return g;
  }

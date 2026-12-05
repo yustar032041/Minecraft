@@ -1,6 +1,1373 @@
 {
   "format_version": "1.8.0",
   "render_controllers": {
+    "controller.render.tengai.b_zombie": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_husk": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_drowned": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_zvillager": {
+      "geometry": "query.is_baby? Geometry.baby : Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_zpigman": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_skeleton": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_stray": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_bogged": {
+      "rebuild_animation_matrices": true,
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "mushrooms": "!query.is_sheared"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_wskeleton": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_vindicator": {
+      "geometry": "Geometry.default",
+      "part_visibility": [
+        {
+          "rightArm": "query.is_angry || query.is_celebrating"
+        },
+        {
+          "leftArm": "query.is_angry || query.is_celebrating"
+        },
+        {
+          "rightItem": "query.is_angry"
+        },
+        {
+          "arms": "!(query.is_angry || query.is_celebrating)"
+        }
+      ],
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_pillager": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_evoker": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "arms": "!(query.is_casting || query.is_celebrating)"
+        },
+        {
+          "leftarm": "query.is_casting || query.is_celebrating"
+        },
+        {
+          "rightarm": "query.is_casting || query.is_celebrating"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_witch": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_spider": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        },
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_cspider": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        },
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_silverfish": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        },
+        {
+          "bodyLayer_*": "Material.body_layer"
+        }
+      ],
+      "part_visibility": [
+        {
+          "*": "0"
+        },
+        {
+          "bodypart_0": "1"
+        },
+        {
+          "bodypart_1": "1"
+        },
+        {
+          "bodypart_2": "1"
+        },
+        {
+          "bodypart_3": "1"
+        },
+        {
+          "bodypart_4": "1"
+        },
+        {
+          "bodypart_5": "1"
+        },
+        {
+          "bodypart_6": "1"
+        },
+        {
+          "bodylayer_0": "1"
+        },
+        {
+          "bodylayer_1": "1"
+        },
+        {
+          "bodylayer_2": "1"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_endermite": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_bee": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_slime": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_slime_1": {
+      "geometry": "Geometry.armor",
+      "materials": [
+        {
+          "*": "Material.outer"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_magma": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_blaze": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.body"
+        },
+        {
+          "head": "Material.head"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_ghast": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default",
+            "Texture.shooting"
+          ],
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_hoglin": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_zoglin": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_brute": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_strider": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_wolf": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_bear": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_goat": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_fox": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_llama": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_ravager": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_golem": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_snowman": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.default"
+          ],
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        },
+        {
+          "head*": "Material.head"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_creaking": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "part_visibility": [
+        {
+          "*": "!query.is_invisible"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_phantom": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        },
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_vex": {
+      "arrays": {
+        "textures": {
+          "Array.textures": [
+            "Texture.default",
+            "Texture.charging"
+          ],
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "ignore_lighting": true,
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_bat": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_breeze": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_guardian": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "query.is_ghost ? Material.ghost : Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_eguardian": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "query.is_ghost ? Material.ghost : Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_enderman": {
+      "arrays": {
+        "materials": {
+          "Array.materials": [
+            "Material.default",
+            "Material.invisible"
+          ]
+        },
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.materials[query.is_invisible]"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_warden": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
+          ]
+        }
+      },
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      }
+    },
+    "controller.render.tengai.b_creeper": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.tengai_skins[query.property('tengai:skin')]"
+      ],
+      "overlay_color": {
+        "r": "query.property('tengai:tr')",
+        "g": "query.property('tengai:tg')",
+        "b": "query.property('tengai:tb')",
+        "a": "query.property('tengai:ta')"
+      },
+      "arrays": {
+        "textures": {
+          "Array.tengai_skins": [
+            "Texture.tengai_s0",
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
+          ]
+        }
+      }
+    },
     "controller.render.tengai.han_soldier": {
       "geometry": "Geometry.default",
       "part_visibility": [
@@ -23,7 +1390,7 @@
         "r": "0.45",
         "g": "0.04",
         "b": "0.1",
-        "a": "0.38"
+        "a": "0.209"
       }
     },
     "controller.render.tengai.han_archer": {
@@ -40,7 +1407,7 @@
         "r": "0.45",
         "g": "0.04",
         "b": "0.1",
-        "a": "0.38"
+        "a": "0.209"
       }
     },
     "controller.render.tengai.han_sky": {
@@ -66,7 +1433,7 @@
         "r": "0.6",
         "g": "0.0",
         "b": "0.15",
-        "a": "0.42"
+        "a": "0.231"
       }
     },
     "controller.render.tengai.han_siege": {
@@ -83,7 +1450,7 @@
         "r": "0.3",
         "g": "0.0",
         "b": "0.05",
-        "a": "0.42"
+        "a": "0.231"
       }
     },
     "controller.render.tengai.han_caster": {
@@ -114,7 +1481,7 @@
         "r": "0.35",
         "g": "0.0",
         "b": "0.42",
-        "a": "0.4"
+        "a": "0.22"
       }
     },
     "controller.render.tengai.ura_self": {
@@ -136,7 +1503,7 @@
         "r": "0.04",
         "g": "0.0",
         "b": "0.1",
-        "a": "0.62"
+        "a": "0.341"
       }
     },
     "controller.render.tengai.pillar_guardian": {
@@ -161,7 +1528,7 @@
         "r": "0.08",
         "g": "0.08",
         "b": "0.1",
-        "a": "0.55"
+        "a": "0.303"
       }
     },
     "controller.render.tengai.ura_tenno": {
@@ -183,7 +1550,7 @@
         "r": "0.95",
         "g": "0.95",
         "b": "1.0",
-        "a": "0.45"
+        "a": "0.248"
       }
     },
     "controller.render.tengai.kui_minion": {
@@ -208,7 +1575,7 @@
         "r": "0.5",
         "g": "0.5",
         "b": "0.5",
-        "a": "0.38"
+        "a": "0.209"
       }
     },
     "controller.render.tengai.kui_kame": {
@@ -225,7 +1592,7 @@
         "r": "0.3",
         "g": "0.22",
         "b": "0.14",
-        "a": "0.35"
+        "a": "0.193"
       }
     },
     "controller.render.tengai.kui_houten": {
@@ -250,7 +1617,7 @@
         "r": "0.75",
         "g": "0.15",
         "b": "0.0",
-        "a": "0.42"
+        "a": "0.231"
       }
     },
     "controller.render.tengai.kui_hai": {
@@ -267,7 +1634,7 @@
         "r": "0.32",
         "g": "0.32",
         "b": "0.32",
-        "a": "0.52"
+        "a": "0.286"
       }
     },
     "controller.render.tengai.kui_uzu": {
@@ -284,7 +1651,7 @@
         "r": "0.0",
         "g": "0.3",
         "b": "0.55",
-        "a": "0.35"
+        "a": "0.193"
       }
     },
     "controller.render.tengai.kui_uro": {
@@ -309,7 +1676,7 @@
         "r": "0.15",
         "g": "0.0",
         "b": "0.32",
-        "a": "0.48"
+        "a": "0.264"
       }
     },
     "controller.render.tengai.wither_form": {
@@ -360,7 +1727,7 @@
         "r": "0.95",
         "g": "0.75",
         "b": "0.15",
-        "a": "0.22"
+        "a": "0.121"
       }
     },
     "controller.render.tengai.falling_block": {

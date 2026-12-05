@@ -708,10 +708,16 @@ def main():
         'action.interact.tengai.use=使う',
     ]
     rcs = {}
+    import tengai_bestiary_gen as tbg
+    # テクスチャを高解像度に描き直したので、既存の 18 体の色の寄せ方は控えめにする
+    for k, (r, g_, b_, a) in list(TINT.items()):
+        TINT[k] = (r, g_, b_, round(a * 0.55, 3))
+    best = tbg.build(globals(), lang, rcs)
     for m in MOBS:
         short = m['id'].split(':')[1]
         write(BP / 'entities' / f'{short}.json', m['bp'])
         ce, rc = client_entity(m)
+        tbg.upgrade_existing(globals(), ce, short, best['skins'])
         write(RP / 'entity' / f'{short}.entity.json', ce)
         rcs.update(rc)
         lang.append(f"entity.{m['id']}.name={m['name']}")
@@ -796,7 +802,7 @@ def main():
     for key, (a, w, s, e) in FOGS.items():
         write(RP / 'fogs' / f'{key}.json', fog_json(key, a, w, s, e))
 
-    for path, im in pixel_art().items():
+    for path, im in tbg.art_overrides(pixel_art()).items():
         p = RP / path
         p.parent.mkdir(parents=True, exist_ok=True)
         im.save(p)
@@ -805,6 +811,7 @@ def main():
     write(RP / 'texts' / 'ja_JP.lang', text)
     write(RP / 'texts' / 'en_US.lang', text)
     print(f'MOB {len(MOBS) + 1} / ブロック {len(BLOCKS)} / アイテム {len(PARTS) + len(SIGIL_ITEMS) + 4}')
+    print(f"図鑑：体 {best['bodies']} / 種族 {best['species']} / 皮のテクスチャ {best['textures']} / 組み合わせ {best['combinations']:,}")
 
 
 if __name__ == '__main__':

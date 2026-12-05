@@ -8,7 +8,7 @@
         "armor": "wither_boss_armor"
       },
       "textures": {
-        "default": "textures/entity/wither_boss/wither",
+        "default": "textures/entity/tengai/m_wither_form_default",
         "armor_white": "textures/entity/wither_boss/wither_armor_white",
         "armor_blue": "textures/entity/wither_boss/wither_armor_blue",
         "invulnerable": "textures/entity/wither_boss/wither_invulnerable"

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_spider",
+      "materials": {
+        "default": "spider",
+        "invisible": "spider_invisible"
+      },
+      "textures": {
+        "default": "textures/entity/spider/spider",
+        "tengai_s0": "textures/entity/tengai/b_spider_ura",
+        "tengai_s1": "textures/entity/tengai/b_spider_hai",
+        "tengai_s2": "textures/entity/tengai/b_spider_shin",
+        "tengai_s3": "textures/entity/tengai/b_spider_en",
+        "tengai_s4": "textures/entity/tengai/b_spider_hyo",
+        "tengai_s5": "textures/entity/tengai/b_spider_kyo",
+        "tengai_s6": "textures/entity/tengai/b_spider_fu"
+      },
+      "geometry": {
+        "default": "geometry.spider.v1.8"
+      },
+      "animations": {
+        "default_leg_pose": "animation.spider.default_leg_pose",
+        "look_at_target": "animation.spider.look_at_target",
+        "walk": "animation.spider.walk"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.spider.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_spider"
+      ],
+      "spawn_egg": {
+        "base_color": "#3c3b3a",
+        "overlay_color": "#a39e97"
+      }
+    }
+  }
+}

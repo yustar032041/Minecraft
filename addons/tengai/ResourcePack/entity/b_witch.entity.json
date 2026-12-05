@@ -1,0 +1,47 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_witch",
+      "materials": {
+        "default": "witch"
+      },
+      "textures": {
+        "default": "textures/entity/witch",
+        "tengai_s0": "textures/entity/tengai/b_witch_ura",
+        "tengai_s1": "textures/entity/tengai/b_witch_en",
+        "tengai_s2": "textures/entity/tengai/b_witch_hyo",
+        "tengai_s3": "textures/entity/tengai/b_witch_kyo",
+        "tengai_s4": "textures/entity/tengai/b_witch_kotsu",
+        "tengai_s5": "textures/entity/tengai/b_witch_fu"
+      },
+      "geometry": {
+        "default": "geometry.villager.witch.v1.8"
+      },
+      "scripts": {
+        "scale": "0.9375"
+      },
+      "animations": {
+        "villager_general": "animation.villager.general",
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.villager.move",
+        "general": "animation.witch.general"
+      },
+      "animation_controllers": [
+        {
+          "general": "controller.animation.witch.general"
+        },
+        {
+          "move": "controller.animation.villager.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_witch"
+      ],
+      "spawn_egg": {
+        "base_color": "#4a1004",
+        "overlay_color": "#f06a10"
+      }
+    }
+  }
+}

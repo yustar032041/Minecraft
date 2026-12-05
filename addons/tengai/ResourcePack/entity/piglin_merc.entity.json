@@ -7,7 +7,7 @@
         "default": "piglin"
       },
       "textures": {
-        "default": "textures/entity/piglin/piglin",
+        "default": "textures/entity/tengai/m_piglin_merc_default",
         "baby": "textures/entity/piglin/piglin_baby"
       },
       "geometry": {

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_endermite",
+      "materials": {
+        "default": "endermite"
+      },
+      "textures": {
+        "default": "textures/entity/endermite",
+        "tengai_s0": "textures/entity/tengai/b_endermite_ura",
+        "tengai_s1": "textures/entity/tengai/b_endermite_kyo",
+        "tengai_s2": "textures/entity/tengai/b_endermite_kotsu"
+      },
+      "geometry": {
+        "default": "geometry.endermite"
+      },
+      "animations": {
+        "move": "animation.endermite.move"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.endermite.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_endermite"
+      ],
+      "spawn_egg": {
+        "base_color": "#1a0636",
+        "overlay_color": "#7a3ac0"
+      }
+    }
+  }
+}

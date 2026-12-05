@@ -11,7 +11,7 @@
         "dissolve_1": "entity_dissolve_layer1.skinning"
       },
       "textures": {
-        "default": "textures/entity/dragon/dragon",
+        "default": "textures/entity/tengai/m_dragon_form_default",
         "exploding": "textures/entity/dragon/dragon_exploding",
         "beam": "textures/entity/endercrystal/endercrystal_beam"
       },
