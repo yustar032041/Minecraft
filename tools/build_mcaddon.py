@@ -35,6 +35,24 @@ def verify_manifests(manifests):
     return version
 
 
+def legacy_controller_entities(pack_root):
+    """Client entities newer than 1.8.0 that still carry the 1.8.0-only animation_controllers list.
+
+    The game drops such a client entity entirely in an add-on: its spawn egg icon is blank and the mob
+    is invisible (vanilla creeper / iron_golem / phantom keep the list, so copying them verbatim breaks).
+    """
+    bad = []
+    for path in sorted((pathlib.Path(pack_root) / 'ResourcePack/entity').rglob('*.json')):
+        text = path.read_text(encoding='utf-8-sig')
+        if 'animation_controllers' not in text:
+            continue
+        data = json.loads(text)
+        desc = data.get('minecraft:client_entity', {}).get('description', {})
+        if 'animation_controllers' in desc and data.get('format_version') != '1.8.0':
+            bad.append(path.name)
+    return bad
+
+
 def build(destination, pack_root=PACK_ROOT, *, check_unlocks=True):
     """Zip pack_root/{BehaviorPack,ResourcePack} into a deterministic .mcaddon."""
     pack_root = pathlib.Path(pack_root).resolve()
@@ -45,6 +63,9 @@ def build(destination, pack_root=PACK_ROOT, *, check_unlocks=True):
         raise ValueError('output must be outside the pack directories')
     if check_unlocks and not check_crafting_unlocks():
         raise ValueError('crafting recipes are missing unlock data; run tools/sync_crafting_unlocks.py --apply')
+    legacy = legacy_controller_entities(pack_root)
+    if legacy:
+        raise ValueError(f'animation_controllers is only valid in 1.8.0 client entities: {", ".join(legacy)}')
     verify_manifests(read_manifests(pack_root))
     paths = []
     for pack in PACKS:

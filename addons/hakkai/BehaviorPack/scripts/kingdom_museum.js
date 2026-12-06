@@ -257,7 +257,7 @@ export function setupKingdomMuseum({world,system,form,menu,state,labels={},obser
  function discoveryText(p){
   const r=records(p);if(!r)return '記録を読めません。';
   const line=(name,n,max)=>`${name}：${n}${max?`/${max}`:''}`;
-  return [line('八界巡礼帳の地点',r.discoveries??0,72),line('八界の名所',r.landmarks??0),line('三層探検（浮島・海底・大空洞）',r.frontier??0,3),line('大門の通過',r.gates??0,8),line('大遺構を踏破した界',r.relics??0,8),line('地下遠征の階',r.depthFloors??0,3),line('闇の地下迷宮の最高危険度',r.dark??0)].join('\n');
+  return [line('八界巡礼帳の地点',r.discoveries??0,72),line('八界の名所',r.landmarks??0),line('三層探検（浮島・海底・大空洞）',r.frontier??0,3),line('到達した界',r.gates??0,8),line('大遺構を踏破した界',r.relics??0,8),line('地下遠征の階',r.depthFloors??0,3),line('闇の地下迷宮の最高危険度',r.dark??0)].join('\n');
  }
  // Every 100 ticks from main. Only acts near players (venue loaded), only on
  // registered individuals of this charter's museum.

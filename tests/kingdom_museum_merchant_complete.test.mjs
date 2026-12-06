@@ -90,7 +90,7 @@ test('museum pays an entrance income to the treasury once per game day while exh
  f.p.location={x:5000,y:80,z:0};a.location={x:24,y:81,z:2};f.museum.tick(13);assert.equal(f.credits.length,2);
 });
 test('desk shows the discovery exhibit and the species still wanted with where to find them',async()=>{
- const f=fixture();f.p.location={x:21,y:80,z:1};f.choose([10]);await f.museum.visit(f.p,f.desk);assert.match(f.forms.at(-1).body,/大門の通過：3\/8/);assert.match(f.forms.at(-1).body,/地下遠征の階：2\/3/);
+ const f=fixture();f.p.location={x:21,y:80,z:1};f.choose([10]);await f.museum.visit(f.p,f.desk);assert.match(f.forms.at(-1).body,/到達した界：3\/8/);assert.match(f.forms.at(-1).body,/地下遠征の階：2\/3/);
  f.choose([11]);await f.museum.visit(f.p,f.desk);const body=f.forms.at(-1).body;assert.match(body,/花角のシカ｜始まりの草原の野生/);assert.match(body,/パンダ｜竹林/);assert.match(body,/0\/27/);
 });
 test('old museum records without new fields still load; corrupt vault entries are rejected',()=>{

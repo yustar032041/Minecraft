@@ -17,7 +17,7 @@ test('real dispatch routes the new menu entry to existing arena controller',asyn
  assert.equal(await ctx.dispatch(player,55),'opened');assert.deepEqual(calls,[player]);
 });
 test('progression advice distinguishes visits from kills and king preparation',()=>{
- assert.match(main,/守護獣を倒さなくても大門は通れ、後から戻って挑戦できます/);
+ assert.match(main,/守護獣は後から戻って挑戦できます/);
  assert.match(main,/統合装にはさらに冒険者ランクと素材が必要/);
  assert.match(main,/風記の永劫鎧も王の前に作れる/);
 });

@@ -300,6 +300,11 @@ def body_client(g, key, body, data, skins_meta):
     pal = D.design_for(first)['pal']
     hexc = lambda c: '#%02x%02x%02x' % tuple(int(max(0, min(255, v))) for v in c)  # noqa: E731
     d['spawn_egg'] = {'base_color': hexc(pal['base']), 'overlay_color': hexc(pal['glow'])}
+    if src['format_version'] != '1.8.0':
+        # 1.10.0 に古い animation_controllers 欄が残ると、アドオンではクライアント定義ごと
+        # 読み捨てられて卵の絵も姿も消える（バニラの creeper / iron_golem / phantom）。
+        # コントローラは animations と scripts.animate にもあるので消してよい
+        d.pop('animation_controllers', None)
     return {'format_version': src['format_version'], 'minecraft:client_entity': ce}, rcs_out, src_tex
 
 

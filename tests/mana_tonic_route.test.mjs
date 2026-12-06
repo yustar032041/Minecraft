@@ -10,7 +10,7 @@ const recipe=JSON.parse(fs.readFileSync(`${bp}/recipes/mana_tonic.json`,'utf8'))
 const slice=(a,b)=>{const start=source.indexOf(a),end=source.indexOf(b,start);assert.ok(start>=0&&end>start);return source.slice(start,end);};
 test('the direct magic tonic recipe has the ingredients advertised and an always-unlocked crafting table entry',()=>{
  assert.deepEqual(recipe.tags,['crafting_table']);
- assert.deepEqual(recipe.unlock,[{context:'AlwaysUnlocked'}]);
+ assert.deepEqual(recipe.unlock,{context:'AlwaysUnlocked'});
  assert.deepEqual(recipe.ingredients.map(x=>x.item).sort(),['hakkai:crystal_1','minecraft:glass_bottle','minecraft:glow_berries'].sort());
  assert.deepEqual(recipe.result,{item:'hakkai:mana_tonic',count:1});
  const loot=JSON.parse(fs.readFileSync(`${bp}/loot_tables/hakkai/blocks/ore_1.json`,'utf8'));

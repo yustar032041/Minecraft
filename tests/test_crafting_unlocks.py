@@ -39,6 +39,6 @@ for path in recipes.glob('*.json'):
     assert isinstance(result.get('item'), str) and isinstance(result.get('count', 1), int) and result.get('count', 1) >= 1, path
 for name in ('guide', 'return_stone', 'crusher', 'element_tome', 'warden_sigil'):
     data = json.loads((recipes / f'{name}.json').read_text(encoding='utf8'))
-    assert data['minecraft:recipe_shapeless']['unlock'] == [{'context': 'AlwaysUnlocked'}]
+    assert data['minecraft:recipe_shapeless']['unlock'] == {'context': 'AlwaysUnlocked'}
 assert total > 0
 print(f'{total} crafting-table recipes have unlock data, unique IDs and fit a 3x3 grid (static only)')

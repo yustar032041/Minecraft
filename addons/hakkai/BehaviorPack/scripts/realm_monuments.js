@@ -7,6 +7,12 @@
 // central cell always has one): four seal pillars guarded by the realm's
 // creatures, a sealed sanctum with a vault and the guardian's altar.
 //
+// v7.2.12: the great gates are no longer built (every realm is open from the
+// start, see main.js). Their places are still planned, only so that the relic
+// sites, which keep clear of them, stay where they always were in old worlds;
+// near/within/stops/obstacles/column no longer return them, so the terrain,
+// the roads and the blocks ignore them.
+//
 // Pure planning, shared by the generator, the runtime, tests and the audit.
 // Both kinds stand on levelled, protected ground (kept dry by the water
 // systems), keep clear of the realm sites, record points and each other, and
@@ -16,6 +22,7 @@ export const REALM_NAMES=Object.freeze(['始まりの草原','霧の森','砂の
 export const GATE_MIN=640,GATE_MAX=1360,GATE_PAD=17,GATE_BLEND=14,GATE_HALF=6,GATE_OPEN=24,GATE_DEPTH=4,GATE_TOP=36;
 // ROAD_CLEAR: road shoulder (realm_roads ROAD_REACH 4.5) plus a margin.
 export const ROAD_CLEAR=7;
+export const GATES_BUILT=false;
 // More gates of the same kind repeat over the endless realm, one in each
 // GATE_CELL square (seed position, at least GATE_EDGE inside the square), so
 // a gate is never far away. The cell around the realm centre holds the main
@@ -184,15 +191,17 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
  function relicsNear(r,x,z){const gx=cellOf(x),gz=cellOf(z),out=[];for(const dx of [-1,0,1])for(const dz of [-1,0,1]){const c=relicCell(r,gx+dx,gz+dz);if(c)out.push(c);}return out;}
  function within(r,x0,z0,x1,z1){
   const out=[],seen=new Set(),inBox=m=>m&&m.x>=x0&&m.x<=x1&&m.z>=z0&&m.z<=z1;
-  const g=gate(r);if(inBox(g)){out.push(g);seen.add(g);}
-  for(let gx=gateCellOf(x0)-1;gx<=gateCellOf(x1)+1;gx++)for(let gz=gateCellOf(z0)-1;gz<=gateCellOf(z1)+1;gz++){const c=gateCell(r,gx,gz);if(inBox(c)&&!seen.has(c)){out.push(c);seen.add(c);}}
+  if(GATES_BUILT){
+   const g=gate(r);if(inBox(g)){out.push(g);seen.add(g);}
+   for(let gx=gateCellOf(x0)-1;gx<=gateCellOf(x1)+1;gx++)for(let gz=gateCellOf(z0)-1;gz<=gateCellOf(z1)+1;gz++){const c=gateCell(r,gx,gz);if(inBox(c)&&!seen.has(c)){out.push(c);seen.add(c);}}
+  }
   for(let gx=cellOf(x0)-1;gx<=cellOf(x1)+1;gx++)for(let gz=cellOf(z0)-1;gz<=cellOf(z1)+1;gz++){const c=relicCell(r,gx,gz);if(c&&c.x>=x0&&c.x<=x1&&c.z>=z0&&c.z<=z1)out.push(c);}
   return out;
  }
  // The monument whose levelled ground covers (x,z) (pad plus blend).
  function near(r,x,z,extra=0){
   if(!Number.isInteger(r)||r<0||r>7)return undefined;
-  for(const g of gatesAt(r,x,z))if(Math.abs(g.x-x)<=g.pad+g.blend+extra&&Math.abs(g.z-z)<=g.pad+g.blend+extra&&Math.hypot(g.x-x,g.z-z)<=g.pad+g.blend+extra)return g;
+  if(GATES_BUILT)for(const g of gatesAt(r,x,z))if(Math.abs(g.x-x)<=g.pad+g.blend+extra&&Math.abs(g.z-z)<=g.pad+g.blend+extra&&Math.hypot(g.x-x,g.z-z)<=g.pad+g.blend+extra)return g;
   // Relics sit at least 184 blocks inside their cell, beyond any reach.
   const c=relicCell(r,cellOf(x),cellOf(z));
   return c&&Math.hypot(c.x-x,c.z-z)<=c.pad+c.blend+extra?c:undefined;
@@ -219,7 +228,8 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
  function gateEntry(g){const s=(g.axis==='x'?Math.sign(-g.x):Math.sign(-g.z))||1,o=g.pad+ROAD_CLEAR+4;return g.axis==='x'?{x:g.x+s*o,z:g.z}:{x:g.x,z:g.z+s*o};}
  const relicEntry=c=>({x:c.x,z:c.z+c.pad+ROAD_CLEAR+3});
  function stops(r){
-  const g=gate(r),out=[{...gateEntry(g),name:g.name,gate:true}];
+  const out=[];
+  if(GATES_BUILT){const g=gate(r);out.push({...gateEntry(g),name:g.name,gate:true});}
   for(let gx=-1;gx<=1;gx++)for(let gz=-1;gz<=1;gz++){const c=relicCell(r,gx,gz);if(c)out.push({...relicEntry(c),name:c.name,relic:true});}
   return out;
  }
@@ -227,7 +237,7 @@ export function createMonuments({hash,places=[],records=[],level=()=>null,raw,ba
  // the road surface nor its smoothing reaches the paved ground.
  function obstacles(r){
   const out=[];
-  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const g=gateCell(r,gx,gz);if(g)out.push({x:g.x,z:g.z,R:g.pad+ROAD_CLEAR});}
+  if(GATES_BUILT)for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const g=gateCell(r,gx,gz);if(g)out.push({x:g.x,z:g.z,R:g.pad+ROAD_CLEAR});}
   for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){const c=relicCell(r,gx,gz);if(c)out.push({x:c.x,z:c.z,R:c.pad+ROAD_CLEAR});}
   return out;
  }

@@ -1,13 +1,13 @@
-// Realm water systems, great gates and relic sites, roads/bridges, sky
-// causeways and the survival reachability audit (八界の水系・大門・大遺構・道).
+// Realm water systems, relic sites, roads/bridges, sky causeways and the
+// survival reachability audit (八界の水系・大遺構・道). v7.2.12: the great
+// gates are only planned (so the relics stay put), never built.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {WATER_LEVEL,createHydrology,protectList,waterPass,shoreSurface} from '../addons/hakkai/BehaviorPack/scripts/realm_hydrology.js';
 import {roadNetwork,gradeProfile,GRADE,ROAD_REALMS,createRoads,detour} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
-import {GATE_MIN,GATE_MAX,GATE_HALF,RELIC_KINDS,SEAL_UNLIT,ROAD_CLEAR,gateCrossed,gateNext,REALM_NAMES} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
-import {createRealmGates,readGates,realmOpen,passedCount,GATE_KEY,GATE_REWARD,ROUND_REWARD} from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
+import {GATE_MIN,GATE_MAX,GATES_BUILT,RELIC_KINDS,SEAL_UNLIT,REALM_NAMES} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
 import {createRealmRelics,relicWave,relicWaveHealth,RELIC_WORLD_KEY,RELIC_PERSONAL_KEY,RELIC_MILESTONES,readRelicPersonal,realmsCleared} from '../addons/hakkai/BehaviorPack/scripts/realm_relics.js';
 import {rollLoot,barrelSlots,lootIds,LOOT_GRADES,REALM_ATTRS} from '../addons/hakkai/BehaviorPack/scripts/realm_loot.js';
 import {FRONTIER_CHALLENGES} from '../addons/hakkai/BehaviorPack/scripts/surface_frontier_plan.js';
@@ -52,26 +52,22 @@ test('waterPass dams unsafe columns and opens neighbours later; shore materials'
  assert.equal(shoreSurface(0,0,1800,WATER_LEVEL[0]+1,.5).top,'minecraft:mud');
 });
 
-test('main great gates: one per realm 640-1360 blocks out, crossed only through the opening',()=>{
+test('great gates are gone (v7.2.12): planned only, so the relics keep their places; nothing is built',()=>{
+ assert.equal(GATES_BUILT,false);
  const {height,shape}=seedFunctions('731',places);height(0,0,0);
- const M=shape.monuments,seen=new Set();
+ const M=shape.monuments;
  for(let r=0;r<8;r++){
   const g=M.gate(r),d=Math.hypot(g.x,g.z);
-  assert.ok(d>=GATE_MIN&&d<=GATE_MAX,`realm ${r} gate at ${Math.round(d)}`);assert.equal(g.next,gateNext(r));assert.equal(M.gate(r),g,'cached');
-  seen.add(`${g.x},${g.z}`);
-  // Levelled pad, the beacon on its iron base at the top, the opening clear.
-  assert.equal(height(r,g.x,g.z),g.G);
-  const top=M.column(r,g.x,g.z).parts;assert.ok(top.some(p=>p[2]==='minecraft:beacon'&&p[0]===g.G+35));
-  for(let u=-GATE_HALF+1;u<=GATE_HALF-1;u++){const x=g.axis==='x'?g.x:g.x+u,z=g.axis==='x'?g.z+u:g.z;const parts=M.column(r,x,z).parts;assert.ok(!parts.some(p=>p[0]<=g.G+6&&p[1]>=g.G+1),`opening clear at u=${u}`);}
-  // Walking through the opening counts, walking past the pillars does not.
-  const at=(u,v)=>g.axis==='x'?{x:g.x+v+.5,y:g.G+1,z:g.z+u+.5}:{x:g.x+u+.5,y:g.G+1,z:g.z+v+.5};
-  assert.ok(gateCrossed(g,at(0,-2),at(0,2)));assert.ok(gateCrossed(g,at(3,2),at(3,-2)));
-  assert.ok(!gateCrossed(g,at(12,-2),at(12,2)),'outside the opening');assert.ok(!gateCrossed(g,at(0,-3),at(0,-1)),'not through');
+  assert.ok(d>=GATE_MIN&&d<=GATE_MAX,`realm ${r} planned at ${Math.round(d)}`);
+  // No pad, no blocks, no road stop and no keep-out circle.
+  assert.notEqual(M.near(r,g.x,g.z)?.kind,'gate');
+  const col=M.column(r,g.x,g.z);assert.ok(!col||col.monument.kind!=='gate');
+  assert.ok(!(col?.parts??[]).some(p=>p[2]==='minecraft:beacon'));
+  assert.ok(!M.within(r,g.x-50,g.z-50,g.x+50,g.z+50).some(m=>m.kind==='gate'));
+  assert.ok(!M.stops(r).some(s=>s.gate));
+  assert.ok(!M.obstacles(r).some(o=>o.x===g.x&&o.z===g.z));
  }
- assert.equal(seen.size,8);assert.equal(gateNext(7),-1);assert.equal(REALM_NAMES.length,8);
- // Another seed puts the gates elsewhere.
- const other=seedFunctions('hakkai',places);other.height(0,0,0);
- assert.ok([0,1,2,3,4,5,6,7].some(r=>other.shape.monuments.gate(r).x!==M.gate(r).x));
+ assert.equal(REALM_NAMES.length,8);
 });
 
 test('relic sites: per cell, levelled, four seals and a sealed sanctum, interactive points',()=>{
@@ -105,11 +101,10 @@ test('roads detour around monuments and end in front of them',()=>{
  assert.deepEqual(detour(pts,[{x:0,z:0,R:10}]),pts,'an end inside: ignored');
  const {height,shape}=seedFunctions('731',places);height(0,0,0);
  for(const r of ROAD_REALMS){
-  const net=shape.roads.net(r),obs=shape.monuments.obstacles(r),g=shape.monuments.gate(r);
+  const net=shape.roads.net(r),obs=shape.monuments.obstacles(r);
   for(const e of net.edges)for(const p of e.points)for(const o of obs)assert.ok(Math.hypot(p.x-o.x,p.z-o.z)>=o.R-.6,`realm ${r} road clear of ${o.x},${o.z}`);
-  const entry=shape.monuments.gateEntry(g);assert.ok(net.nodes.some(n=>n.gate&&n.x===entry.x&&n.z===entry.z));
-  assert.ok(net.edges.some(e=>e.a.gate||e.b.gate),'the gate is on the network');assert.ok(net.edges.filter(e=>e.kind==='trunk').length<=1);
-  assert.ok(Math.hypot(entry.x-g.x,entry.z-g.z)===g.pad+ROAD_CLEAR+4);
+  // v7.2.12: no great gate, so no gate stop and no trunk road to one.
+  assert.ok(!net.nodes.some(n=>n.gate));assert.equal(net.edges.filter(e=>e.kind==='trunk').length,0);
  }
 });
 
@@ -125,30 +120,6 @@ test('realm loot: grades, realm attributes, valid item ids, barrel slots',()=>{
  // Richer grades give more on average.
  const avg=g=>{let t=0;for(let i=0;i<200;i++)t+=rollLoot(3,g,rand).length;return t/200;};
  assert.ok(avg('guardian')>avg('cache'));
-});
-
-test('createRealmGates: discover, walk through, unlock the next realm once, refuse riders',async()=>{
- const g={kind:'gate',r:2,x:100,z:200,G:80,axis:'x',name:'砂王の大門',next:3,pad:17};
- const notes=[],gifts=[],trips=[];
- const gates=createRealmGates({gateOf:r=>r===2?g:undefined,travel:(p,next)=>trips.push(next),give:(p,products)=>{gifts.push(products);return 'ok';},notice:(_p,m)=>notes.push(m),report:(...a)=>{throw a[1];}});
- const mk=(riding=false)=>{const props=new Map(),p={id:'p'+Math.random(),dimension:{id:'hakkai:realm_2',spawnParticle(){}},location:{x:g.x-2.5,y:81,z:g.z+.5},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v),addEffect(){},getComponent:k=>k==='minecraft:riding'&&riding?{entityRidingOn:{}}:undefined};return p;};
- const p=mk();
- assert.equal(gates.playerTick(p,8),undefined);assert.match(notes[0],/大門「砂王の大門」を見つけた/);assert.doesNotMatch(notes[0],/X \d/);
- p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,12),'passed');await Promise.resolve();await Promise.resolve();
- assert.deepEqual(trips,[3]);assert.deepEqual(gifts,[GATE_REWARD]);
- const rec=readGates(p.getDynamicProperty(GATE_KEY));assert.ok(realmOpen(rec,3));assert.ok(!realmOpen(rec,4));assert.ok(realmOpen(rec,0));assert.equal(passedCount(rec),1);
- // Cooldown, then a second passage: no second gift.
- p.location={x:g.x-2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,20),undefined);
- p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,24),undefined,'cooldown');
- p.location={x:g.x-2.5,y:81,z:g.z+.5};gates.playerTick(p,200);p.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(p,204),'passed');assert.equal(gifts.length,1);
- // Past the pillars: nothing.
- const q=mk();q.location={x:g.x-2.5,y:81,z:g.z+12.5};gates.playerTick(q,8);q.location={x:g.x+2.5,y:81,z:g.z+12.5};assert.equal(gates.playerTick(q,12),undefined);
- const rider=mk(true);gates.playerTick(rider,8);rider.location={x:g.x+2.5,y:81,z:g.z+.5};assert.equal(gates.playerTick(rider,12),undefined);assert.ok(notes.some(m=>m.includes('乗り物')));
- // The last gate: back to the hub with the round reward.
- const g7={...g,r:7,next:-1,name:'刻還りの大門'},gifts7=[],trips7=[];
- const last=createRealmGates({gateOf:r=>r===7?g7:undefined,travel:(_p,n)=>trips7.push(n),give:(_p,pr)=>{gifts7.push(pr);return 'ok';}});
- const s=mk();s.dimension.id='hakkai:realm_7';last.playerTick(s,8);s.location={x:g.x+2.5,y:81,z:g.z+.5};last.playerTick(s,12);await Promise.resolve();await Promise.resolve();
- assert.deepEqual(trips7,[-1]);assert.deepEqual(gifts7,[[...GATE_REWARD,...ROUND_REWARD]]);
 });
 
 test('relic waves: one or two more followers than the frontier, the guardian last',()=>{
@@ -210,7 +181,7 @@ test('grade profile: limited slope, ends and crossings pinned',()=>{
  const flat=gradeProfile([70,70,70,70],3);assert.deepEqual(flat,[70,70,70,70]);
 });
 
-test('road networks: connected, loops, a trunk to the great gate, none in the sky realm',()=>{
+test('road networks: connected, loops, a trunk to a gate stop when given, none in the sky realm',()=>{
  const {hash}=seedFunctions('731');
  assert.deepEqual(roadNetwork(6,[{x:0,z:0},{x:100,z:0}],hash),{nodes:[],edges:[]});
  for(const r of ROAD_REALMS){
@@ -346,15 +317,14 @@ test('islet vine strands end right beside an islet column',()=>{
  }
  assert.ok(n>100);
 });
-test('great gate and relic site: real chunk writes (beacon, seals, sealed door, vault barrels)',()=>{
+test('relic site: real chunk writes (seals, sealed door, vault barrels); no great gate is written',()=>{
  const g=generatorFor('731');
  let gate,r;for(r=0;r<8;r++){gate=g.monuments.gate(r);if(r!==6&&g.canGenerate(r,gate.x,gate.z))break;}
- assert.ok(r<8,'a generatable gate');
+ assert.ok(r<8,'a generatable planned gate place');
  let job=chunkJob(r,Math.floor(gate.x/16),Math.floor(gate.z/16));
- assert.equal(job.at(gate.x,gate.G+35,gate.z),'minecraft:beacon');assert.equal(job.at(gate.x,gate.G+34,gate.z),'minecraft:iron_block');
- assert.equal(job.at(gate.x,gate.G,gate.z),gate.style.glow,'glowing threshold');
- for(let y=gate.G+1;y<=gate.G+6;y++)assert.equal(job.at(gate.x,y,gate.z),'minecraft:air','open passage');
- assert.equal(job.g.surfaceHeight(r,gate.x,gate.z),gate.G);
+ for(let y=gate.G;y<=gate.G+40;y++)assert.notEqual(job.at(gate.x,y,gate.z),'minecraft:beacon','no beacon');
+ assert.notEqual(job.at(gate.x,gate.G,gate.z),gate.style.glow,'no glowing threshold');
+
  // A relic whose sanctum chunk is generatable.
  let c;for(r=0;r<8&&!c;r++)c=g.monuments.within(r,-2400,-2400,2400,2400).find(m=>m.kind==='relic'&&r!==6&&g.canGenerate(r,m.x,m.z));
  r--;assert.ok(c);

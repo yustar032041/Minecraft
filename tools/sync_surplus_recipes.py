@@ -12,7 +12,7 @@ RECIPES=ROOT/'addons/hakkai/BehaviorPack/recipes'
 
 def recipe(name,inputs,output,count):
  return {'format_version':'1.21.90','minecraft:recipe_shapeless':{
-  'unlock':[{'context':'AlwaysUnlocked'}],
+  'unlock':{'context':'AlwaysUnlocked'},
   'description':{'identifier':'hakkai:'+name},'tags':['crafting_table'],
   'ingredients':[{'item':item} for item in inputs],
   'result':{'item':output,'count':count}}}

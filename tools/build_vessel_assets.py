@@ -62,7 +62,7 @@ def block(name, label, recipe, components, states=None, sound='wood', permutatio
     write(bp / f'blocks/{name}.json', {'format_version': '1.26.60', 'minecraft:block': body})
     write(bp / f'loot_tables/hakkai/blocks/{name}.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'hakkai:' + name}]}]})
     write(bp / f'recipes/{name}.json', {'format_version': '1.21.90', 'minecraft:recipe_shapeless': {
-        'unlock': [{'context': 'AlwaysUnlocked'}], 'description': {'identifier': 'hakkai:' + name}, 'tags': ['crafting_table'],
+        'unlock': {'context': 'AlwaysUnlocked'}, 'description': {'identifier': 'hakkai:' + name}, 'tags': ['crafting_table'],
         'ingredients': [{'item': x} for x in recipe], 'result': {'item': 'hakkai:' + name, 'count': 1}}})
     lang(name, label)
 

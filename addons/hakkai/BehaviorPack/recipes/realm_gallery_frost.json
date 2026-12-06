@@ -1,17 +1,15 @@
 {
   "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
     "description": {
       "identifier": "hakkai:realm_gallery_frost"
     },
     "tags": [
       "crafting_table"
     ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
     "pattern": [
       "AAA",
       "BCB",

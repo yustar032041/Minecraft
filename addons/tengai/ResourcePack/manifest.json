@@ -4,7 +4,7 @@
     "name": "天蓋戦争 RP",
     "description": "天蓋戦争の見た目",
     "uuid": "de43d4df-7495-447c-ab56-0237559ee8e4",
-    "version": [1, 5, 2],
+    "version": [1, 5, 3],
     "min_engine_version": [
       1,
       26,
@@ -15,7 +15,7 @@
     {
       "type": "resources",
       "uuid": "4bc9e75c-73b2-4ec4-aa90-547844ad8f58",
-      "version": [1, 5, 2]
+      "version": [1, 5, 3]
     }
   ]
 }

@@ -1,88 +1,42 @@
-// The endless realms: repeated great gates (a gate is never far away), the
-// compass that points to the gate (realm_compass.js), step-free roads where roads meet or run
-// close, and sane terrain far from the realm centre.
+// The endless realms: the compass that points to the nearest relic site
+// (realm_compass.js), step-free roads where roads meet or run close, and sane
+// terrain far from the realm centre. v7.2.12: the great gates are gone (only
+// their old places are still planned, so that relic sites stay put).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 import {places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
-import {GATE_CELL,GATE_EDGE,GATE_SPACING,GATE_PAD,RELIC_PAD,gateNext} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
+import {GATE_PAD,RELIC_PAD,GATES_BUILT} from '../addons/hakkai/BehaviorPack/scripts/realm_monuments.js';
 import {ROAD_REACH,NODE_CLEAR} from '../addons/hakkai/BehaviorPack/scripts/realm_roads.js';
-import {createRealmGates} from '../addons/hakkai/BehaviorPack/scripts/realm_gates.js';
 import {createRealmCompass,readOrigin,COMPASS_KEY} from '../addons/hakkai/BehaviorPack/scripts/realm_compass.js';
-import {generatorFor,GATE_FAR} from '../tools/audit_realm_reachability.mjs';
+import {generatorFor} from '../tools/audit_realm_reachability.mjs';
 
 const W=seedFunctions('731',places);
 
-test('repeated gates: one per square at most, apart from the main gate and each other, deterministic',()=>{
+test('old gate places: still planned the same way (relics keep clear of them), but nothing stands there',()=>{
+ assert.equal(GATES_BUILT,false);
  const M=W.shape.monuments,again=seedFunctions('731',places).shape.monuments;
- for(let r=0;r<8;r++){
-  const main=M.gate(r);assert.equal(M.gateCell(r,0,0),main);assert.equal(main.main,true);
-  const gates=M.within(r,-6000,-6000,6000,6000).filter(m=>m.kind==='gate');
-  assert.ok(gates.length>=60,`realm ${r}: ${gates.length} gates`);assert.ok(gates.includes(main));
-  for(const g of gates){
-   assert.equal(g.next,gateNext(r));assert.equal(g.name,main.name);
-   if(!g.main){
-    assert.ok(Math.hypot(g.x-main.x,g.z-main.z)>=GATE_SPACING,`realm ${r} gate near the main one`);
-    // Inside its square, at least GATE_EDGE from the square's sides.
-    for(const [v,c] of [[g.x,g.gx],[g.z,g.gz]])assert.ok(Math.abs(v-c*GATE_CELL)<=GATE_CELL/2-GATE_EDGE+1);
-    const o=again.gateCell(r,g.gx,g.gz);assert.deepEqual([o.x,o.z,o.G,o.axis],[g.x,g.z,g.G,g.axis]);
-   }
-  }
-  for(const a of gates)for(const b of gates)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=2*GATE_EDGE-2,`realm ${r} gates too close`);
-  // No relic site crowds a gate.
-  for(const c of M.within(r,-6000,-6000,6000,6000).filter(m=>m.kind==='relic'))for(const g of gates)assert.ok(Math.hypot(c.x-g.x,c.z-g.z)>=RELIC_PAD+GATE_PAD+260);
- }
-});
-
-test('nearest gate: the true nearest one, never further than GATE_FAR, also far out',()=>{
- const M=W.shape.monuments;
- for(const r of [0,3,6,7]){
-  const gates=M.within(r,-9000,-9000,9000,9000).filter(m=>m.kind==='gate');
-  for(let i=0;i<120;i++){
-   const x=Math.round(Math.sin(i*12.9898+r)*5000),z=Math.round(Math.cos(i*78.233+r)*5000);
-   const g=M.nearestGate(r,x,z),d=Math.hypot(g.x-x,g.z-z);
-   let best=Infinity;for(const q of gates)best=Math.min(best,Math.hypot(q.x-x,q.z-z));
-   assert.ok(Math.abs(d-best)<1e-6,`realm ${r} at ${x},${z}: ${d} vs ${best}`);
-   assert.ok(d<=GATE_FAR);
-  }
-  for(const [x,z] of [[250000,-250000],[-1000000,40000],[29000000,29000000]]){const g=M.nearestGate(r,x,z);assert.ok(Math.hypot(g.x-x,g.z-z)<=GATE_FAR,`realm ${r} far out`);}
- }
- assert.equal(M.nearestGate(9,0,0),undefined);assert.equal(M.nearestGate(0,NaN,0),undefined);
-});
-
-test('repeated gates stand on level, dry pads with the beacon, and roads never cross them',()=>{
  const g=generatorFor('731');
- for(const r of [0,1,2,3,4,5,7]){
-  const W0=g.waterLevel(r),gates=g.monuments.within(r,-3000,-3000,3000,3000).filter(m=>m.kind==='gate'&&!m.main).slice(0,6);
-  assert.ok(gates.length>=3);
-  for(const m of gates){
-   assert.equal(g.surfaceHeight(r,m.x,m.z),m.G);assert.equal(g.surfaceHeight(r,m.x+9,m.z-7),m.G);
-   assert.ok(m.G>=W0+1,'dry');assert.equal(g.monuments.near(r,m.x+5,m.z+5),m);
-  }
-  const all=g.monuments.within(r,-4000,-4000,4000,4000);
-  for(const e of g.roadNetwork(r).edges)for(const p of e.points)for(const m of all)assert.ok(Math.hypot(p.x-m.x,p.z-m.z)>=m.pad+2,`realm ${r}: road over ${m.key}`);
+ for(let r=0;r<8;r++){
+  const planned=[];
+  for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){const c=M.gateCell(r,gx,gz);if(!c)continue;planned.push(c);
+   const o=again.gateCell(r,gx,gz);assert.deepEqual([o.x,o.z,o.G,o.axis],[c.x,c.z,c.G,c.axis],'deterministic');}
+  assert.ok(planned.length>=40,`realm ${r}: ${planned.length} planned places`);
+  for(const c of M.within(r,-5000,-5000,5000,5000).filter(m=>m.kind==='relic'))for(const q of planned)
+   if(Math.abs(q.gx)<=3&&Math.abs(q.gz)<=3)assert.ok(Math.hypot(c.x-q.x,c.z-q.z)>=RELIC_PAD+GATE_PAD+260,`realm ${r}: relic near an old gate place`);
+  assert.ok(!M.within(r,-6000,-6000,6000,6000).some(m=>m.kind==='gate'),'no gate in the world');
+  for(const q of planned.slice(0,6)){assert.notEqual(g.monuments.near(r,q.x+5,q.z+5)?.kind,'gate');}
  }
 });
 
-test('gates: passing any of a realm\'s gates unlocks the next realm (nearest gate per player)',async()=>{
- const M=W.shape.monuments,r=2,far=M.within(r,-6000,-6000,6000,6000).find(m=>m.kind==='gate'&&!m.main);
- const asked=[],trips=[];
- const gates=createRealmGates({gateOf:(rr,x,z)=>{asked.push([rr,x,z]);return M.nearestGate(rr,x,z);},travel:(_p,n)=>trips.push(n),give:()=>'ok'});
- const props=new Map(),p={id:'p',dimension:{id:'hakkai:realm_2',spawnParticle(){}},getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>props.set(k,v),getComponent:()=>undefined,addEffect(){}};
- const along=far.axis==='x'?(v)=>({x:far.x+v,y:far.G+1,z:far.z+.5}):(v)=>({x:far.x+.5,y:far.G+1,z:far.z+v});
- p.location=along(-3);gates.playerTick(p,0);p.location=along(3);
- assert.equal(gates.playerTick(p,4),'passed');await Promise.resolve();await Promise.resolve();
- assert.deepEqual(trips,[3]);assert.ok(asked.every(([rr])=>rr===r));
-});
-
-test('compass: world spawn moves to the nearest gate while someone is in a realm, then comes back',()=>{
+test('compass: world spawn moves to the nearest relic site while someone is in a realm, then comes back',()=>{
  const props=new Map();let spawn={x:5,y:70,z:-3};
  const world={getDynamicProperty:k=>props.get(k),setDynamicProperty:(k,v)=>v===undefined?props.delete(k):props.set(k,v),
   getDefaultSpawnLocation:()=>({...spawn}),setDefaultSpawnLocation:v=>{spawn={...v};}};
- const gate=r=>({x:1000+r,z:-200,G:80});
+ const relic=r=>({x:1000+r,z:-200,G:80});
  const a={id:'a',isValid:true,dimension:{id:'minecraft:overworld'},location:{x:0,y:70,z:0}};
  const b={id:'b',isValid:true,dimension:{id:'minecraft:overworld'},location:{x:0,y:70,z:0}};
- const c=createRealmCompass({world,gateFor:(r)=>gate(r)});
+ const c=createRealmCompass({world,targetFor:(r)=>relic(r)});
  assert.equal(c.tick([a,b]),undefined);assert.deepEqual(spawn,{x:5,y:70,z:-3});assert.equal(c.shifted(),undefined);
  a.dimension.id='hakkai:realm_2';
  assert.deepEqual(c.tick([a,b]),{x:1002,y:81,z:-200});assert.deepEqual(spawn,{x:1002,y:81,z:-200});
@@ -94,7 +48,7 @@ test('compass: world spawn moves to the nearest gate while someone is in a realm
  assert.deepEqual(spawn,{x:5,y:70,z:-3});assert.equal(props.has(COMPASS_KEY),false);assert.equal(c.shifted(),undefined);
  // After a crash with the spawn still moved, the saved spawn is restored.
  props.set(COMPASS_KEY,JSON.stringify({x:1,y:2,z:3}));spawn={x:9,y:9,z:9};
- createRealmCompass({world,gateFor:gate}).tick([a]);assert.deepEqual(spawn,{x:1,y:2,z:3});
+ createRealmCompass({world,targetFor:relic}).tick([a]);assert.deepEqual(spawn,{x:1,y:2,z:3});
 });
 
 test('no text guidance to the gates: the guide HUD module is gone and the HUD has no direction line',async()=>{
@@ -130,7 +84,7 @@ test('roads stay step-free where roads meet steeply or run close (former trouble
  void ROAD_REACH;
 });
 
-test('far from the centre: finite heights in range, gates and relics keep coming',()=>{
+test('far from the centre: finite heights in range, relics keep coming',()=>{
  const g=generatorFor('731');
  for(const base of [20000,-150000,1000000,29000000]){
   for(let r=0;r<8;r++){
@@ -142,7 +96,6 @@ test('far from the centre: finite heights in range, gates and relics keep coming
    }
    for(let k=0;k<4;k++)relics+=g.monuments.relicsNear(r,base+k*4000,-base).length;
    assert.ok(relics>=4,`realm ${r} relics far out`);
-   const ng=g.monuments.nearestGate(r,base,-base);assert.ok(Math.hypot(ng.x-base,ng.z+base)<=GATE_FAR);
   }
  }
 });

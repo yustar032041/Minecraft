@@ -417,6 +417,12 @@ def client_entity(m) -> tuple[dict, dict]:
     d['spawn_egg'] = {'base_color': m['egg'][0], 'overlay_color': m['egg'][1]}
     rc = render_controller(look, short)
     fmt = '1.10.0' if look.get('humanoid') else src['format_version']
+    if fmt != '1.8.0':
+        # 1.10.0 以降の書式に古い animation_controllers 欄があると、アドオンでは
+        # クライアント定義ごと読み込まれず、卵の絵も姿も消える（バニラの creeper /
+        # iron_golem / phantom は残しているが、そのまま写すと壊れる）。
+        # コントローラは animations と scripts.animate にも書かれているので消してよい。
+        d.pop('animation_controllers', None)
     return {'format_version': fmt, 'minecraft:client_entity': ce}, rc
 
 
@@ -591,7 +597,7 @@ def item_json(key, name_key, *, stack=64, use=False, glint=False, extra=None):
 
 
 # レシピは最初からレシピ本に見える（材料を拾うまで隠さない。うちのアドオン共通の決まり：tools/sync_crafting_unlocks.py）
-ALWAYS_UNLOCKED = [{'context': 'AlwaysUnlocked'}]
+ALWAYS_UNLOCKED = {'context': 'AlwaysUnlocked'}
 
 
 def shapeless(key, ingredients, result, count=1):

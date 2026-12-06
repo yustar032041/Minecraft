@@ -161,11 +161,11 @@ test('world exploration unlocks: overworld three-layer kinds and realm landmarks
 test('great gate and relic unlocks: appended offers, passages and cleared realms',async()=>{
  const labels=SUPPLY_OFFERS.map(o=>o.label);
  const prior=labels.indexOf('三層踏破の工業資材');
- const gate=labels.indexOf('大門越えの旅支度'),relic=labels.indexOf('大遺構攻略の備え'),both=labels.indexOf('遺構覇者の工業資材');
+ const gate=labels.indexOf('界渡りの旅支度'),relic=labels.indexOf('大遺構攻略の備え'),both=labels.indexOf('遺構覇者の工業資材');
  assert.deepEqual([gate,relic,both],[prior+1,prior+2,prior+3],'append-only stock bits');
  let f=fixture();f.progress({discoveries:72,species:24,gates:1,relics:0});f.answers([gate,0]);await f.run();assert.equal(f.props.size,0);assert.match(f.notes.at(-1),/足りません/);
  f=fixture();f.progress({discoveries:0,species:0,gates:2,relics:0});f.answers([gate,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<gate);
- assert.match(f.forms[0].body,/大門の通過 2\/8｜大遺構を踏破した界 0\/8/);assert.match(f.forms[0].rows[gate][0],/大門越えの旅支度｜大門 2か所通過/);assert.match(f.forms[0].rows[both][0],/大門 7か所通過・大遺構 4界踏破/);
+ assert.match(f.forms[0].body,/到達した界 2\/8｜大遺構を踏破した界 0\/8/);assert.match(f.forms[0].rows[gate][0],/界渡りの旅支度｜八界 2界に到達/);assert.match(f.forms[0].rows[both][0],/八界 7界に到達・大遺構 4界踏破/);
  f=fixture();f.progress({discoveries:0,species:0,gates:0,relics:1});f.answers([relic,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<relic);
  f=fixture();f.progress({discoveries:0,species:0,gates:7,relics:3});f.answers([both,0]);await f.run();assert.equal(f.props.size,0,'needs four realms cleared');
  f=fixture();f.progress({discoveries:0,species:0,gates:7,relics:4});f.answers([both,0]);await f.run();assert.equal(JSON.parse(f.props.get(SUPPLY_STOCK_KEY)).sold,1<<both);

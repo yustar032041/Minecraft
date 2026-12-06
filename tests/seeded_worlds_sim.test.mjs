@@ -107,17 +107,25 @@ for(let realm=0;realm<8;realm++){
  f.dimension.blocks.set(key(1602,86,1602),'minecraft:diamond_block');
  f.generator.tick(f.player,20);assert.equal(f.job(),undefined);assert.equal(f.dimension.writes.length,0);
 }
-// A great gate whose columns were skipped by an older version (a player stood
-// there) is finished later, only into air: the hollow gate gets its blocks.
+// A relic site whose columns were skipped by an older version (a player stood
+// there) is finished later, only into air: the hollow relic gets its blocks.
 {
- const probe=fixture(0,0,0);const g=probe.generator.monuments.nearestGate(0,0,0);
- const cx=Math.floor(g.x/16),cz=Math.floor(g.z/16);
+ const probe=fixture(0,0,0);const c=probe.generator.monuments.within(0,-2400,-2400,2400,2400).find(m=>m.kind==='relic'&&probe.generator.canGenerate(0,m.x,m.z));
+ assert.ok(c,'a generatable relic');
+ const cx=Math.floor(c.x/16),cz=Math.floor(c.z/16);
  const f=fixture(0,cx,cz);f.props.set(`seed_land_0_${cx}_${cz}_v1`,1);f.props.set(`seed_deep_0_${cx}_${cz}_v1`,1);
  const top=f.generator.surfaceHeight(0,cx*16+3,cz*16+3),kept=key(cx*16+3,top+1,cz*16+3);f.dimension.blocks.set(kept,'minecraft:diamond_block');
- f.generator.tick(f.player,20);assert.ok(f.job(),'gate chunk is revisited');f.run();
- assert.ok(f.dimension.writes.length>50,'gate blocks written');assert.equal(f.dimension.blocks.get(kept),'minecraft:diamond_block');
+ f.generator.tick(f.player,20);assert.ok(f.job(),'relic chunk is revisited');f.run();
+ assert.ok(f.dimension.writes.length>50,'relic blocks written');assert.equal(f.dimension.blocks.get(kept),'minecraft:diamond_block');
  assert.equal(f.props.get(`seed_mon_0_${cx}_${cz}_v1`),1);
  f.system.currentTick=41;f.generator.tick(f.player,41);assert.equal(f.job(),undefined,'only once');
+}
+// v7.2.12: the great gates are gone, so an old gate place is never revisited.
+{
+ const probe=fixture(0,0,0);const g=probe.generator.monuments.gate(0);
+ const cx=Math.floor(g.x/16),cz=Math.floor(g.z/16);
+ const f=fixture(0,cx,cz);f.props.set(`seed_land_0_${cx}_${cz}_v1`,1);f.props.set(`seed_deep_0_${cx}_${cz}_v1`,1);
+ f.generator.tick(f.player,20);assert.equal(f.job(),undefined,'no gate to finish');assert.equal(f.dimension.writes.length,0);
 }
 // Chunks finished by an older version get only the deep underground, once:
 // written into air below the old terrain, never replacing anything else.

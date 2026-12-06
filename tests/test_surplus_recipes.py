@@ -36,7 +36,7 @@ class SurplusTests(unittest.TestCase):
  def test_unlocked_and_existing_items(self):
   declared={json.loads(p.read_text())['minecraft:item']['description']['identifier'] for p in (ROOT/'addons/hakkai/BehaviorPack/items').glob('*.json')}
   for name in surplus.recipes():
-   r=read(name);self.assertEqual(r['unlock'],[{'context':'AlwaysUnlocked'}]);self.assertEqual(r['tags'],['crafting_table'])
+   r=read(name);self.assertEqual(r['unlock'],{'context':'AlwaysUnlocked'});self.assertEqual(r['tags'],['crafting_table'])
    for v in [*r['ingredients'],r['result']]:
     if v['item'].startswith('hakkai:'):self.assertIn(v['item'],declared)
 if __name__=='__main__':unittest.main()

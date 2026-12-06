@@ -2,7 +2,7 @@ import {inventoryTransaction} from './inventory_exchange.js';
 import {countItem,walletLine,readBag} from './merchant_help.js';
 
 // Rare goods of the travelling merchant. Each one is gated by the buyer's own
-// exploration (gates passed, relic realms cleared, landmarks, three-layer
+// exploration (realms reached (v7.2.12: was gates passed), relic realms cleared, landmarks, three-layer
 // sites) and by the country (registered museum species, member villages).
 // Stock is world-shared and restocks every LUXURY_PERIOD game days. The bit
 // order is append-only so older stock records remain meaningful.
@@ -18,7 +18,7 @@ export const LUXURY_OFFERS=Object.freeze([
  Object.freeze({label:'残響の欠片',need:Object.freeze({frontier:2}),emeralds:32,fragments:2,extra:Object.freeze([]),products:Object.freeze([['minecraft:echo_shard',4]])}),
  Object.freeze({label:'静寂の装飾テンプレート',need:Object.freeze({relics:6,members:3,species:6}),emeralds:64,fragments:4,extra:Object.freeze([['minecraft:diamond',4]]),products:Object.freeze([['minecraft:silence_armor_trim_smithing_template',1]])})
 ]);
-const NEED_TEXT=Object.freeze({gates:n=>`大門 ${n}か所通過`,relics:n=>`大遺構 ${n}界踏破`,landmarks:n=>`八界の名所 ${n}件`,frontier:n=>`三層探検 ${n}種`,species:n=>`博物館 ${n}種登録`,members:n=>`加盟村 ${n}`});
+const NEED_TEXT=Object.freeze({gates:n=>`八界 ${n}界に到達`,relics:n=>`大遺構 ${n}界踏破`,landmarks:n=>`八界の名所 ${n}件`,frontier:n=>`三層探検 ${n}種`,species:n=>`博物館 ${n}種登録`,members:n=>`加盟村 ${n}`});
 const LIMITS=Object.freeze({gates:8,relics:8,frontier:3,species:24,members:12});
 const NAMES=Object.freeze({'minecraft:gold_block':'金ブロック','minecraft:diamond':'ダイヤモンド'});
 export const needText=o=>Object.entries(o.need).map(([k,n])=>NEED_TEXT[k](n)).join('・');
@@ -44,7 +44,7 @@ export async function kingdomMerchantLuxury(p,{world,charter,eligible,form,space
  try{
   if(!eligible())return;const progress=readLuxuryProgress(getProgress(p,charter)),initial=readStock(world,charter);
   const bag=readBag(p);const afford=o=>countItem(bag,'minecraft:emerald')>=o.emeralds&&countItem(bag,'hakkai:chronicle_fragment')>=o.fragments&&o.extra.every(([id,n])=>countItem(bag,id)>=n);
-  const head=`本人：大門 ${progress.gates}/8｜大遺構 ${progress.relics}/8界｜名所 ${progress.landmarks}件｜三層 ${progress.frontier}/3種\n国：博物館 ${progress.species}種｜加盟村 ${progress.members}\n希少品は各1点、ワールド共有で${LUXURY_PERIOD}ゲーム日ごとに入荷します（次の入荷まで約${restockIn(initial)}日）。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['hakkai:chronicle_fragment','旅路の風記の断片'],['minecraft:diamond','ダイヤモンド'],['minecraft:gold_block','金ブロック']])}`;
+  const head=`本人：到達 ${progress.gates}/8界｜大遺構 ${progress.relics}/8界｜名所 ${progress.landmarks}件｜三層 ${progress.frontier}/3種\n国：博物館 ${progress.species}種｜加盟村 ${progress.members}\n希少品は各1点、ワールド共有で${LUXURY_PERIOD}ゲーム日ごとに入荷します（次の入荷まで約${restockIn(initial)}日）。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['hakkai:chronicle_fragment','旅路の風記の断片'],['minecraft:diamond','ダイヤモンド'],['minecraft:gold_block','金ブロック']])}`;
   const choice=await form(p,'§5豪華な品',head,[...LUXURY_OFFERS.map((o,i)=>[`${o.label}｜${needText(o)}${initial.sold&(1<<i)?'｜売切れ':luxuryUnlocked(o,progress)?(afford(o)?'｜取引可能 ◆交換できます':'｜取引可能（支払いが不足）'):'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=LUXURY_OFFERS.length||!eligible())return;
   const offer=LUXURY_OFFERS[choice];

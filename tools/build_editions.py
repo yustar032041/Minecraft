@@ -275,7 +275,7 @@ class Edition:
             write_json(self.bp / f'recipes/edition_shard_{index}.json', {
                 'format_version': '1.21.90',
                 'minecraft:recipe_shapeless': {
-                    'unlock': [{'context': 'AlwaysUnlocked'}],
+                    'unlock': {'context': 'AlwaysUnlocked'},
                     'description': {'identifier': f'hakkai:edition_shard_{index}'},
                     'tags': ['crafting_table'],
                     'ingredients': [{'item': 'minecraft:amethyst_shard'}, {'item': ingredient}, {'item': ingredient}],

@@ -19,9 +19,9 @@ test('actual menu opens the selected page and returns to selection until closed'
  await ctx.run({isValid:true});assert.deepEqual(pages.map(x=>x.title),[COMBAT_GUIDE_SECTIONS[0].title,COMBAT_GUIDE_SECTIONS[3].title,COMBAT_GUIDE_SECTIONS[6].title]);
  assert.equal(requests.length,4);assert.equal(requests[0].rows.length,COMBAT_GUIDE_SECTIONS.length+1);assert.match(requests[0].body,/知りたい操作/);
 });
-test('progression guide reflects actual map gate, separate boss unlocks and pre-boss recommendation',()=>{
- assert.match(main,/if\(!realmUnlocked\(p,site\.dim\)\)return false;\r?\n if\(site\.id<=8\|\|site\.kind==='frontier'\|\|visited\(p,site\.id\)\)return true;/,'every place needs its realm opened by the gate, visited or not');
- assert.match(main,/各界の大門をくぐると次の界が旅の地図と帰還石で解放/);assert.doesNotMatch(main,/前の界を訪れると次の界が解放/);assert.doesNotMatch(main,/行き先は固定されず、後の界から先に訪れる/);
+test('progression guide reflects the open map, separate boss unlocks and pre-boss recommendation',()=>{
+ assert.match(main,/function realmUnlocked\(\)\{return true;\}/,'v7.2.12: every realm is open from the start');
+ assert.match(main,/どの界も最初から旅の地図と帰還石で渡れます/);assert.doesNotMatch(main,/各界の大門をくぐると次の界/);assert.doesNotMatch(main,/前の界を訪れると次の界が解放/);assert.doesNotMatch(main,/行き先は固定されず、後の界から先に訪れる/);
  const arena=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/warden_arena.js','utf8');
  assert.match(arena,/風記の永劫鎧/);assert.match(arena,/終刻装備はこの戦いの後/);assert.doesNotMatch(arena,/強化したネザライト装備や/);
 });

@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';
 def put(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 name='war_report';key='hakkai_'+name
 put(bp/'items'/f'{name}.json',{'format_version':'1.26.0','minecraft:item':{'description':{'identifier':'hakkai:'+name,'menu_category':{'category':'items'}},'components':{'minecraft:display_name':{'value':f'item.hakkai:{name}.name'},'minecraft:icon':key,'minecraft:max_stack_size':1,'hakkai:use':{},'minecraft:interact_button':'action.interact.hakkai.use'}}})
-put(bp/'recipes'/f'{name}.json',{'format_version':'1.21.90','minecraft:recipe_shapeless':{'unlock':[{'context':'AlwaysUnlocked'}],'description':{'identifier':'hakkai:'+name},'tags':['crafting_table'],'ingredients':[{'item':x} for x in ['minecraft:book','minecraft:compass','minecraft:copper_ingot']],'result':{'item':'hakkai:'+name,'count':1}}})
+put(bp/'recipes'/f'{name}.json',{'format_version':'1.21.90','minecraft:recipe_shapeless':{'unlock':{'context':'AlwaysUnlocked'},'description':{'identifier':'hakkai:'+name},'tags':['crafting_table'],'ingredients':[{'item':x} for x in ['minecraft:book','minecraft:compass','minecraft:copper_ingot']],'result':{'item':'hakkai:'+name,'count':1}}})
 im=Image.new('RGBA',(64,64));d=ImageDraw.Draw(im);d.rounded_rectangle((6,5,57,58),radius=4,fill='#26313a',outline='#d4b773',width=3);d.rectangle((11,10,53,53),fill='#c8b88d',outline='#775b36',width=2)
 for x in (20,30,40):d.line((x,12,x,51),fill='#968665',width=1)
 for y in (20,30,40):d.line((13,y,51,y),fill='#968665',width=1)

@@ -33,3 +33,17 @@ test('every spawn egg points at a texture in the item atlas', () => {
     assert.doesNotThrow(() => readFileSync(join(RP, `${path}.png`)), `${file}: ${path}.png がない`);
   }
 });
+
+// v1.5.2 までの 5 体（鉄巨兵・灰の巨人・火薬・夜鳥・崩天竜）は 1.10.0 に古い
+// animation_controllers 欄を残していて、同じように卵の絵が空で姿も見えなかった。
+test('animation_controllers only appears in format 1.8.0 client entities', () => {
+  for (const { file, json } of entities) {
+    const d = json['minecraft:client_entity'].description;
+    if (json.format_version === '1.8.0') continue;
+    assert.ok(!('animation_controllers' in d), `${file}: ${json.format_version} に animation_controllers 欄がある`);
+    for (const name of d.scripts?.animate ?? []) {
+      const key = typeof name === 'string' ? name : Object.keys(name)[0];
+      assert.ok(d.animations?.[key], `${file}: animate の ${key} が animations にない`);
+    }
+  }
+});

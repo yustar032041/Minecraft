@@ -1,18 +1,29 @@
 {
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
-    "unlock": [
+    "description": {
+      "identifier": "hakkai:toki_crystal_renewable"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "hakkai:crystal_0"
+      },
+      {
+        "item": "hakkai:crystal_4"
+      },
+      {
+        "item": "minecraft:amethyst_shard"
       }
     ],
-    "description": {"identifier": "hakkai:toki_crystal_renewable"},
-    "tags": ["crafting_table"],
-    "ingredients": [
-      {"item": "hakkai:crystal_0"},
-      {"item": "hakkai:crystal_4"},
-      {"item": "minecraft:amethyst_shard"}
-    ],
-    "result": {"item": "hakkai:toki_crystal", "count": 2}
+    "result": {
+      "item": "hakkai:toki_crystal",
+      "count": 2
+    }
   }
 }

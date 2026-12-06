@@ -35,14 +35,6 @@
         "move": "animation.phantom.move",
         "phantom_base_pose_controller": "controller.animation.phantom.base_pose"
       },
-      "animation_controllers": [
-        {
-          "phantom_base_pose": "controller.animation.phantom.base_pose"
-        },
-        {
-          "move": "controller.animation.phantom.move"
-        }
-      ],
       "particle_effects": {
         "wing_dust": "minecraft:phantom_trail_particle"
       },

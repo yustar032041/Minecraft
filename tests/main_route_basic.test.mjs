@@ -1,4 +1,4 @@
-// A lightweight check of the real early-game map gates and recovery helper.
+// A lightweight check of the real early-game map unlocks and recovery helper.
 // These mocks do not demonstrate world generation or Bedrock gameplay.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,23 +8,18 @@ import {withEditionDefaults} from './edition_ctx.mjs';
 const source=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const slice=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b);};
 
-test('the real map gate: the first realm is open, each next realm opens through the previous great gate',async()=>{
- const gates=await import('../addons/hakkai/BehaviorPack/scripts/realm_gates.js');
- const props=new Map(),player={getDynamicProperty:k=>props.get(k)};let creative=false;
- const ctx={isCreative:()=>creative,visited:()=>true,total:()=>0,space:()=>({}),ns:'hakkai:',readGates:gates.readGates,realmOpen:gates.realmOpen,GATE_KEY:gates.GATE_KEY};
+test('the real map gate: every realm is open from the start (v7.2.12: no great gates)',()=>{
+ const player={getDynamicProperty:()=>undefined};let creative=false,pass=0;
+ const ctx={isCreative:()=>creative,visited:()=>false,total:()=>pass,space:()=>({}),ns:'hakkai:'};
  vm.createContext(withEditionDefaults(ctx));vm.runInContext(slice('function unlocked(p,site){','async function map(p){')+';this.unlocked=unlocked;',ctx);
- // Visiting alone no longer opens anything; the gates do.
- for(let id=1;id<=8;id++)assert.equal(ctx.unlocked(player,{id,dim:id-1,kind:'realm'}),id===1,`realm ${id} before any gate`);
+ for(let id=1;id<=8;id++)assert.equal(ctx.unlocked(player,{id,dim:id-1,kind:'realm'}),true,`realm ${id} open from the start`);
  assert.equal(ctx.unlocked(player,{id:0,dim:0,kind:'hub'}),true);
- let bits=0;
- for(let r=0;r<7;r++){
-  bits|=1<<r;props.set(gates.GATE_KEY,JSON.stringify({p:bits,f:bits}));
-  assert.equal(ctx.unlocked(player,{id:r+2,dim:r+1,kind:'realm'}),true,`realm ${r+2} after gate ${r}`);
-  if(r<6)assert.equal(ctx.unlocked(player,{id:r+3,dim:r+2,kind:'realm'}),false,`realm ${r+3} still closed`);
- }
- // Frontier sites follow their realm; creative mode opens everything.
- props.clear();assert.equal(ctx.unlocked(player,{id:40,dim:3,kind:'frontier'}),false);
- creative=true;assert.equal(ctx.unlocked(player,{id:8,dim:7,kind:'realm'}),true);
+ // Frontier sites are open too; other far places still need a travel pass or a visit.
+ assert.equal(ctx.unlocked(player,{id:40,dim:3,kind:'frontier'}),true);
+ assert.equal(ctx.unlocked(player,{id:30,dim:5,kind:'natural'}),false);
+ pass=1;assert.equal(ctx.unlocked(player,{id:30,dim:5,kind:'natural'}),true);
+ assert.equal(ctx.unlocked(player,{id:9,dim:0,kind:'era'}),false,'era sites are never on the map');
+ assert.doesNotMatch(source,/realm_gates\.js'/,'the great gate module is gone');
 });
 
 test('the recovery helper reissues missing guide and return stone without duplicating owned ones',()=>{

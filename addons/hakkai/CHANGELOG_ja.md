@@ -1,3 +1,15 @@
+# v7.2.12（どの界も最初から行ける・大門をなくす・レシピの解放の書き方を直す）
+
+- レシピ（全アドオン）：解放情報を `"unlock": {"context": "AlwaysUnlocked"}`（オブジェクト）に直す。v7.2.11 までの `[{"context": "AlwaysUnlocked"}]`（配列）は、Mojangのサンプル・Microsoftの解説では使われない書き方（配列は item/tag 解放だけ）で、実機の作業台レシピ本に両アドオンのレシピが1件も出ていなかった（v7.2.11 の変更点の「八界風記のレシピはもともと全部見えていた」は誤り）。`tools/sync_crafting_unlocks.py --apply` で八界風記463件・天蓋戦争19件を書き換え、生成スクリプト（`tengai_gen.py`・`build_editions.py`・`build_geothermal_engine.py`・`build_gunsmith_assets.py`・`build_vessel_assets.py`・`build_war_report_asset.py`・`sync_surplus_recipes.py`）と試験も同じ書き方に。結果アイテムはすべて `menu_category` か `crafting_item_catalog.json` で分類済み。実機未確認。
+- 大門をなくす：`realm_gates.js` を削除。`main.js` の `realmUnlocked()` は常に真で、どの界も最初から旅の地図・帰還石で渡れる。大門の通過・記念品・案内・コンパスの大門の処理を削除。
+- `realm_monuments.js`：`GATES_BUILT = false`。大門の場所は計画だけ残し（大遺構の場所が前の版のワールドと変わらないように）、何も建てない。
+- 風車工場村を v7.2.10 より前に戻す（`c6e53815` の取り消し）：`village_gate.js`・光の幕 `hakkai:village_gate_veil`（ブロック・モデル・テクスチャ・`flipbook_textures.json`）を削除。`seeded_repeat_sites.js` の必ず建つ区画（`GUARANTEED_FACTORY_CELLS`）と `seeded_worlds.js` の `factoryVillagesNear` を取り消し。
+- `realm_compass.js`：`gateFor` → `targetFor`。コンパスは一番近い大遺構を指す（名前「大遺構のコンパス」）。
+- 商人・博物館・村の案内の「大門通過」を「到達した界」に（`kingdom_merchant_luxury.js`・`kingdom_merchant_supplies.js`・`merchant_help.js`・`kingdom_museum.js`・`village_guide.js`）。数えるのは訪れた界の数。
+- `tools/audit_realm_reachability.mjs`：大門の確認をやめ、大遺構だけを確かめる。
+- 試験：`realm_gate_dwell`・`village_gate` を削除。`main_route_basic`・`main_route_integrated`（逆順に全界へ渡れる）・`realm_endless_guide`・`realm_world_shape`・`seeded_worlds_sim`（大門の場所には何も建たない）などを書き換え。
+- 天蓋戦争 v1.5.3（同時）：鉄巨兵・灰の巨人・火薬・夜鳥・崩天竜の卵の絵がなく透明になる不具合を修正（形式 `1.10.0` の見た目の定義にバニラから写した `animation_controllers` が残っていた）。
+
 # v7.2.11（最低固定ダメージが必ず届く：強い防具でノーダメにならない）
 
 - `hostile_pressure.js`：最低固定ダメージの不足分を、当たりの知らせが報告するダメージではなく**体力の差**で測る（当たる前の体力と、1ティック後 `later(fn,1)` の体力）。強い防具では知らせが 0.6 などの端数を報告し、ゲームはそれを切り捨てて体力が減らないのに、前の版は「床 − 0.6」を丸めて 0 にしていたため、何も足されずノーダメになっていた。同じティックの当たりは1つにまとめる（大きいほうの床）。倒れた・取り消された当たりには足さない（`forget`）。

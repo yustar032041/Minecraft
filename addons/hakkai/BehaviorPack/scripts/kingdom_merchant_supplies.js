@@ -31,9 +31,10 @@ export const SUPPLY_OFFERS=Object.freeze([
  Object.freeze({label:'上空探査の足場資材',discoveries:0,species:0,frontier:1,emeralds:4,fragments:1,products:Object.freeze([['minecraft:scaffolding',16],['minecraft:ladder',16]])}),
  Object.freeze({label:'名所巡りの携行品',discoveries:0,species:0,landmarks:3,emeralds:4,fragments:1,products:Object.freeze([['minecraft:cooked_beef',8],['minecraft:lantern',4]])}),
  Object.freeze({label:'三層踏破の工業資材',discoveries:0,species:0,frontier:3,landmarks:5,emeralds:8,fragments:2,products:Object.freeze([['minecraft:gold_ingot',8],['minecraft:copper_ingot',16]])}),
- // Append-only: gates = great gates the buyer has passed; relics = realms in
- // which the buyer has cleared a relic site (realm_gates.js, realm_relics.js).
- Object.freeze({label:'大門越えの旅支度',discoveries:0,species:0,gates:2,emeralds:4,fragments:1,products:Object.freeze([['minecraft:golden_carrot',8],['minecraft:torch',24]])}),
+ // Append-only: gates = realms the buyer has reached (v7.2.12; it counted
+ // the great gates passed before they were removed); relics = realms in
+ // which the buyer has cleared a relic site (main.js, realm_relics.js).
+ Object.freeze({label:'界渡りの旅支度',discoveries:0,species:0,gates:2,emeralds:4,fragments:1,products:Object.freeze([['minecraft:golden_carrot',8],['minecraft:torch',24]])}),
  Object.freeze({label:'大遺構攻略の備え',discoveries:0,species:0,relics:1,emeralds:8,fragments:2,products:Object.freeze([['minecraft:golden_apple',2],['minecraft:arrow',32]])}),
  Object.freeze({label:'遺構覇者の工業資材',discoveries:0,species:0,gates:7,relics:4,emeralds:12,fragments:3,products:Object.freeze([['minecraft:diamond',2],['minecraft:redstone',32]])})
 ]);
@@ -63,8 +64,8 @@ export async function kingdomMerchantSupplies(p,{world,charter,eligible,form,spa
  try{
   if(!eligible())return;const progress=readProgress(getProgress,p,charter),initial=readStock(world,charter);
   const bag=readBag(p);const haveE=countItem(bag,'minecraft:emerald'),haveF=countItem(bag,'hakkai:chronicle_fragment');
-  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}｜本人の三層探検 ${progress.frontier}/3種｜八界の名所 ${progress.landmarks}件｜大門の通過 ${progress.gates}/8｜大遺構を踏破した界 ${progress.relics}/8。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['hakkai:chronicle_fragment','旅路の風記の断片']])}　◆は今すぐ交換できる品。`,[
-   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.gates||o.relics?[o.gates?`大門 ${o.gates}か所通過`:'',o.relics?`大遺構 ${o.relics}界踏破`:''].filter(Boolean).join('・'):o.frontier||o.landmarks?[o.frontier?`三層探検 ${o.frontier}種踏破`:'',o.landmarks?`八界の名所 ${o.landmarks}件`:''].filter(Boolean).join('・'):o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?(haveE>=o.emeralds&&haveF>=o.fragments?'｜取引可能 ◆交換できます':'｜取引可能（エメラルドか断片が不足）'):'｜未達成'}`]),['戻る']]);
+  const choice=await form(p,'§6探索と展示の取引',`本人の八界巡礼帳 ${progress.discoveries}/72地点｜国の博物館 ${progress.species}登録種｜本人の地下遠征 ${[0,1,2].filter(i=>progress.depths&(1<<i)).length}/3階｜本人の村防衛 ${[0,1,2].filter(i=>progress.defense&(1<<i)).length}/3種｜闇の地下の報酬 最高危険度${progress.dark}｜本人の三層探検 ${progress.frontier}/3種｜八界の名所 ${progress.landmarks}件｜到達した界 ${progress.gates}/8｜大遺構を踏破した界 ${progress.relics}/8。展示は記録の種数で、現在の生存・読込を保証しません。商品ごとにワールド共有で1ゲーム日1回。\n${walletLine(bag,[['minecraft:emerald','エメラルド'],['hakkai:chronicle_fragment','旅路の風記の断片']])}　◆は今すぐ交換できる品。`,[
+   ...SUPPLY_OFFERS.map((o,i)=>[`${o.label}｜${o.gates||o.relics?[o.gates?`八界 ${o.gates}界に到達`:'',o.relics?`大遺構 ${o.relics}界踏破`:''].filter(Boolean).join('・'):o.frontier||o.landmarks?[o.frontier?`三層探検 ${o.frontier}種踏破`:'',o.landmarks?`八界の名所 ${o.landmarks}件`:''].filter(Boolean).join('・'):o.darkDepth?`闇の地下の報酬 危険度${o.darkDepth}`:o.depthMask?`地下遠征 第${Math.log2(o.depthMask)+1}層の個人記録`:o.defenseMask?`本人の${({1:'村防衛',2:'亡者軍防衛',4:'疫禍防衛'})[o.defenseMask]}記録`:`探索 ${o.discoveries}地点${o.species?`・展示 ${o.species}種`:''}`}${initial.sold&(1<<i)?'｜売切れ':unlocked(o,progress)?(haveE>=o.emeralds&&haveF>=o.fragments?'｜取引可能 ◆交換できます':'｜取引可能（エメラルドか断片が不足）'):'｜未達成'}`]),['戻る']]);
   if(!Number.isInteger(choice)||choice<0||choice>=SUPPLY_OFFERS.length||!eligible())return;
   const offer=SUPPLY_OFFERS[choice],current=readProgress(getProgress,p,charter),state=readStock(world,charter);
   if(!unlocked(offer,current))return notice(p,'§e本人の探索・地下遠征・防衛記録・闇迷宮記録または国の展示登録が足りません');

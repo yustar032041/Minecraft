@@ -2,7 +2,7 @@
 """Make every crafting recipe of every add-on visible in the recipe book from the start.
 
 Policy (all add-ons in addons/*, existing and future): crafting recipes use
-``"unlock": [{"context": "AlwaysUnlocked"}]``. Recipes that were unlocked only
+``"unlock": {"context": "AlwaysUnlocked"}``. Recipes that were unlocked only
 by picking up an item, or had no unlock at all, are rewritten to that rule.
 Ingredients and results are never changed.
 
@@ -18,7 +18,7 @@ ADDONS = ROOT / 'addons'
 # Kept for older callers: the 八界風記 recipes folder.
 RECIPES = ADDONS / 'hakkai/BehaviorPack/recipes'
 TYPES = ('minecraft:recipe_shaped', 'minecraft:recipe_shapeless')
-UNLOCK = [{'context': 'AlwaysUnlocked'}]
+UNLOCK = {'context': 'AlwaysUnlocked'}
 
 
 def recipe_dirs():

@@ -150,8 +150,7 @@ import { setupFrontierWorlds } from './frontier_worlds.js';
 import { isNaturalSite, initializeNaturalSitePlans, siteBounds, inSite } from './natural_sites.js';
 import { setupSeededWorlds } from './seeded_worlds.js';
 import { createRealmCompass } from './realm_compass.js';
-import { createVillageGates } from './village_gate.js';
-import { createRealmGates, readGates, realmOpen, passedCount, GATE_KEY, gatePassed, nextName as gateNextName } from './realm_gates.js';
+// v7.2.12: the great gates (realm_gates.js) are gone; every realm is open from the start.
 import { createRealmRelics, RELIC_PERSONAL_KEY, readRelicPersonal, realmsCleared, KINGDOM_RELIC_BONUS } from './realm_relics.js';
 import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
 import { createLandmarkDiscovery, readFound as readLandmarksFound, LANDMARK_KEY } from './realm_landmark_discovery.js';
@@ -2531,7 +2530,7 @@ async function arrive(p,site){
  if(isNaturalSite(site)){notice(p,'§eこの場所には各界を歩いて向かってください');return false;}
  // One gate check for every way of travelling (map, return stone, train,
  // trails, pearls...): a realm opens only through the gate of the realm before.
- if(site.kind!=='era'&&!unlocked(p,site)){notice(p,`§eまだ大門をくぐっていないため「${site.name}」へは渡れません`);return false;}
+ if(site.kind!=='era'&&!unlocked(p,site)){notice(p,`§e「${site.name}」へはまだ渡れません（旅の通行証が必要です）`);return false;}
  const s=state(p);
  if(s.busy||!p.isValid)return false;
  if(system.currentTick<s.arrival){notice(p,'§e風が静まるまで待ってね');return;}
@@ -3030,7 +3029,7 @@ const chapters=[
  ['八界の暮らしと名所','八界の人々が残した風車・文庫・隊商の迷路・氷宮・鍛冶場・地下庭・空の観測庭・待合駅があります。名所にある記録石を使うと、その土地の約束と歴史を読み、旅の記録にも残せます。欠片付きの記録石は持ち物が満杯だと記録できないので、空きを作ってもう一度使いましょう。名所ではモブ生成が有効なら語り手が各2人まで一度だけ現れます。しゃがんで話しかけると土地の話、立って話しかけると通常の取引です。予定地は新規の空き区画に限られます。'],
  ['八界の大景観','新しい空き区画では、草原の風車の飾り・森の巨木・砂の石門や化石・氷晶塔・雷石の尖塔・地下の光る茸や天井の鍾乳状の石・空の雲の塔・時の時計飾りなどが現れます。各界の丘や地表の色も違います。飾りの風車や時計は動きません。シードと地形により出現しない場所もあり、旧地形や建物は改造しません。'],
  ['工場村と観測遺跡','風車工場村は草原の界、雷雲の観測遺跡は雷の界の新しい探索地です。手引きで選ぶと予定座標を表示します。工場村では鐘が動く間に住人が少しずつ現れます。破砕機と製材機の西側の樽に素材を入れ、東側の樽に空きを作ると、風力で加工し、成功した生産量が集落の備蓄に加わります。備蓄は住人の維持や成長に使います。生成条件が合わない場合は現れません。'],
- ['最初のサバイバル','(1)ガイド本から旅の地図を開き、始まりの草原へ。(2)木・石・食料を集め、作業台とかまどを用意。(3)畑・釣り・牧場・採集を使って食料を確保。(4)通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。(5)魔法を使うと魔力を消費するので、使いどころを考えよう。(6)ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。各界の大門をくぐると次の界が旅の地図と帰還石で解放され（始まりの草原は最初から）、後の界ほど敵は強くなります。守護獣を倒さなくても大門は通れ、後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
+ ['最初のサバイバル','(1)ガイド本から旅の地図を開き、始まりの草原へ。(2)木・石・食料を集め、作業台とかまどを用意。(3)畑・釣り・牧場・採集を使って食料を確保。(4)通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。(5)魔法を使うと魔力を消費するので、使いどころを考えよう。(6)ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。どの界も最初から旅の地図と帰還石で渡れますが、後の界ほど敵は強くなります。守護獣は後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
  ['戦闘とスタミナ','通常ダッシュはスタミナを使いません。風記の近接5種のアクション攻撃は消費します。泳ぎ・ロール・空中ダッシュ・空中攻撃・防御・パリィ・武器技などは消費し、泳ぎや防御をやめると回復します。バニラの空腹消費は別です。装備スキルや属性魔法を使えます。ガイド本の「八界の幻影闘技場」では、体力・魔力・相手の予告を見ながら行動を選ぶターン制ミニゲームに挑戦できます。記念館の達成度と記念品の収集が進むと、特別な第4戦が解放されます。闘技場はゲーム内の幻影戦で、実際のプレイヤーや建築物にはダメージを与えません。'],
@@ -3288,18 +3287,16 @@ async function details(p){
 function unlocked(p,site){
  if(site.kind==='era')return false;
  if(site.id===0||site.id===1||isCreative(p))return true;
- // Every place in a realm needs that realm opened by its great gate, even if
- // it was visited before (older versions let players skip the gates).
+ // v7.2.12: every realm is open from the start (the great gates are gone).
  if(!realmUnlocked(p,site.dim))return false;
  if(site.id<=8||site.kind==='frontier'||visited(p,site.id))return true;
  return total(space(p),ns+'travel_pass')>0;
 }
-// The realms open by their great gates (realm_gates.js): realm 0 always,
-// realm d once the gate of realm d-1 has been passed.
-function gateRecord(p){try{return readGates(p.getDynamicProperty(GATE_KEY));}catch{return {p:0,f:0};}}
-function realmUnlocked(p,dim){return isCreative(p)||realmOpen(gateRecord(p),dim);}
+// Every realm is open from the start (v7.2.12: the great gates and the
+// factory-village gates that opened them one by one were removed).
+function realmUnlocked(){return true;}
 async function map(p){
- const part=await form(p,'風見の地図',`八つの界は果てなく続きます。各界の大門をくぐると、次の界がこの地図と帰還石から選べるようになります（始まりの草原は最初から）。\n大門の通過：${passedCount(gateRecord(p))}/8　発見記録：${realmDiscoveryCount(p)}/8`,[
+ const part=await form(p,'風見の地図',`八つの界は果てなく続きます。どの界も最初から、この地図と帰還石で選べます。\n発見記録：${realmDiscoveryCount(p)}/8`,[
    ['風見台',itemTexture('return_stone')],['八つの界'],['時の列車'],['徒歩で巡る八界街道'],['風土図鑑の展示を巡る'],['地続きの八界本街道']
  ]);
  if(part===undefined)return;
@@ -3310,14 +3307,13 @@ async function map(p){
  if(part===5)return linkedMenu(p);
  return realmList(p);
 }
-// The eight realms by their gates: also opened from the return stone.
+// The eight realms, all open from the start: also opened from the return stone.
 async function realmList(p){
- const list=places.filter(x=>x.id>=1&&x.id<=8),rec=gateRecord(p);
- const chosen=await form(p,'八つの界','◆ 記録済み　◇ 未踏　× 未解放（一つ前の界の大門をくぐると解放）',
-   list.map(s=>[`${visited(p,s.id)?'◆':unlocked(p,s)?'◇':'×'}  ${s.name}${gatePassed(rec,s.dim)?'  §a大門通過§r':''}${marked(p,'realm_discoveries',s.id-1)?'  §d★発見済§r':'  §7◇記憶未発見§r'}\n${s.description}`]));
+ const list=places.filter(x=>x.id>=1&&x.id<=8);
+ const chosen=await form(p,'八つの界','◆ 記録済み　◇ 未踏（どの界も最初から渡れます）',
+   list.map(s=>[`${visited(p,s.id)?'◆':'◇'}  ${s.name}${marked(p,'realm_discoveries',s.id-1)?'  §d★発見済§r':'  §7◇記憶未発見§r'}\n${s.description}`]));
  if(chosen===undefined)return;
  const site=list[chosen];
- if(!unlocked(p,site))return simple(p,'まだ風の道がない',`「${MONUMENT_REALMS[site.dim-1]??'前の界'}」の大門をくぐると、この界へ渡れるようになります。大門は界の中心から640〜1360ブロックの場所に1つ（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。`);
  await arrive(p,site);
 }
 async function quest(p){
@@ -4709,7 +4705,7 @@ async function guide(p){
    hasFeature('town')?['§a村と四季のガイド\n§7祭り・運搬・自動修理',itemTexture('guide')]:['§7村と四季のガイド\n§8この版には入っていません'],
    ['§e追加レシピ一覧\n§7素材・配置・作成場所','textures/blocks/hakkai_assembler_0'],
    ...GUIDE_SECTIONS.map(section=>[`§6${section.title}\n§7${section.hint}`,itemTexture(section.icon)]),
-   ['§6八界の大門と大遺構\n§7解放・封印・番人'],
+   ['§6八界の大遺構\n§7封印・番人・記念報酬'],
    ['§3地上の三層探検\n§7空島・海底・地底',itemTexture('return_stone')],
    ['§5闇世界の地下迷宮\n§7入口・攻略・退出',itemTexture('relic_key')],
    ['§8本を閉じる']
@@ -5660,7 +5656,7 @@ const darkDungeon=gate('realms',()=>setupDarkDungeon({world,system,form,safe,saf
 function travelRecords(p,charter){
  let members=0;try{members=Math.min(12,kingdomStateNow()?.members.length??0);}catch{}
  const depths=depthsForTrading(p,report);
- return {discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths,depthFloors:[0,1,2].filter(i=>depths&(1<<i)).length,defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length,gates:passedCount(gateRecord(p)),relics:realmsCleared(readRelicPersonal(p.getDynamicProperty(ns+RELIC_PERSONAL_KEY))),members};
+ return {discoveries:expeditionRecords?.count(p),species:kingdomMuseum.registeredSpecies(charter),depths,depthFloors:[0,1,2].filter(i=>depths&(1<<i)).length,defense:defenseForTrading(p,report),dark:darkBestForTrading(p,report),frontier:frontierClearedKinds(readFrontierPersonal(p.getDynamicProperty(ns+FRONTIER_PERSONAL_KEY))).size,landmarks:readLandmarksFound(p.getDynamicProperty(LANDMARK_KEY)).length,gates:places.filter(s=>s.id>=1&&s.id<=8&&visited(p,s.id)).length,relics:realmsCleared(readRelicPersonal(p.getDynamicProperty(ns+RELIC_PERSONAL_KEY))),members};
 }
 function museumIncome(amount){const s=kingdomStateNow();if(!s||!(amount>0))return false;const before=s.treasury;s.treasury=Math.min(TREASURY_MAX,s.treasury+amount);if(s.treasury===before)return false;kingdomSave(s);return true;}
 const kingdomMuseum=gate('war',()=>setupKingdomMuseum({world,system,form,menu,state,labels:Object.fromEntries(wildlife.filter(x=>/^wild_[0-7]_[0-2]$/.test(x.id)).map(x=>[ns+x.id,x.name])),observe,notice,report,space,credit:museumIncome,records:p=>{try{return travelRecords(p,readKingdomCharter(world).raw);}catch(err){report('博物館の発見展示',err);}},realmNames:MONUMENT_REALMS}));
@@ -5916,7 +5912,7 @@ safeSub('world','before','playerInteractWithBlock',e=>{
 });
 async function returnMenu(p){
  const ix=await form(p,'風見の帰還石','安全な足場が確認できる場合だけ移動します。',[
-   ['風見台へ',itemTexture('return_stone')],['最後に登録されたベッドへ','textures/ui/hakkai_return_bed'],['自分の登録地点へ','textures/ui/hakkai_return_home'],['元の世界へ戻る','textures/ui/hakkai_return_world'],['旅の地図を開く','textures/ui/hakkai_return_map'],['八界へ渡る（大門で解放した界）',itemTexture('return_stone')]
+   ['風見台へ',itemTexture('return_stone')],['最後に登録されたベッドへ','textures/ui/hakkai_return_bed'],['自分の登録地点へ','textures/ui/hakkai_return_home'],['元の世界へ戻る','textures/ui/hakkai_return_world'],['旅の地図を開く','textures/ui/hakkai_return_map'],['八界へ渡る',itemTexture('return_stone')]
  ]);
  if(ix===0)return arrive(p,places[0]);if(ix===1)return returnNatural(p,'bed');
  if(ix===2){if(!parsePoint(p,'home_point'))return notice(p,'§e先にガイド本の設定で位置を登録してね');return returnNatural(p,'home_point');}
@@ -5959,7 +5955,7 @@ function use(e){
  if(id===ns+'resolve_charm')return combatUltimate?.cast(p,s);
  if(id===ns+'return_stone')menu(p,returnMenu);
  const pearl=id.match(/^hakkai:pearl_([0-7])$/);
- if(pearl){const realm=Number(pearl[1]),target=places[realm===0?0:realm+1];if(!unlocked(p,target))return notice(p,'§eこの界はまだ大門で解放されていません');void arrive(p,target);return;}
+ if(pearl){const realm=Number(pearl[1]),target=places[realm===0?0:realm+1];if(!unlocked(p,target))return notice(p,'§eこの界へはまだ渡れません');void arrive(p,target);return;}
  if(id===ns+'element_tome'){tomeCrouchTick(p,s,id,()=>advanceTome(p));return castTome(p);}
  if(id===ns+'village_badge'||id===ns+'wind_legacy_memorial'){
   const result=useKeepsake(p,id,s.cd,t);
@@ -6460,7 +6456,7 @@ function kingdomManageOpen(p,t,charter){
 // ---------- Overworld three-layer exploration (surface_frontier.js) ----------
 let surfaceFrontierCache,surfaceFrontierStarted=false;
 let skySafety;
-let realmGates,realmRelicsCache,landmarkFinds,realmCompass,undergroundSpawns,villageGates;
+let realmRelicsCache,landmarkFinds,realmCompass,undergroundSpawns;
 function frontierBlocked(d,c,r){
  for(const t of townCache.values())if(t.d.id===d.id&&Math.hypot(t.l.x-c.x,t.l.z-c.z)<r)return true;
  try{const s=kingdomStateNow();if(s&&s.members.some(m=>m.dim===d.id&&Math.hypot(m.x-c.x,m.z-c.z)<r))return true;}catch{}
@@ -6475,16 +6471,9 @@ function relicReward(site,name){
  const s=kingdomStateNow();if(!s)return false;
  s.treasury=Math.min(TREASURY_MAX,s.treasury+KINGDOM_RELIC_BONUS);s.history.push(`${name}を初踏破（${MONUMENT_REALMS[site.r]} X${site.x} Z${site.z}）`);s.history=s.history.slice(-12);kingdomSave(s);return true;
 }
-// Gate records: where each realm's gate stands and who has passed it.
-async function realmGatesJournal(p){
- const rec=gateRecord(p),m=/^hakkai:realm_([0-7])$/.exec(p.dimension.id),r=m?Number(m[1]):-1;
- const lines=MONUMENT_REALMS.map((name,i)=>{const g=seededWorlds?.monuments.gate(i);return `${gatePassed(rec,i)?'§a◆ 通過':rec.f&(1<<i)?'§e◇ 発見':realmOpen(rec,i)?'§7◇ 未発見':'§8× 未解放'}§r ${name}｜${g?.name??'大門'} → ${gateNextName(i)}`;}).join('\n');
- return simple(p,'§6八界の大門',`各界は果てなく続きます。界の中心から640〜1360ブロックに大門が1つ立ち（道の幹線が続きます）、さらに約1280ブロック四方ごとに同じ大門が立っています。どの大門をくぐっても次の界へ渡れます（時の終着駅の大門は風見台へ）。空の浮島群では、各地の大門が離れ島に立つこともあります（中心近くの大門へは雲の渡りで歩いて行けます）。近づくと頂の光の柱が見えます。界にいる間、コンパスはその界の大門（いちばん近いもの）を指します。\n§b渡り方：§r大門の下の光る床に入り、1秒ほど立つと渡れます（歩いて通り抜けても渡れます）。乗り物からは降りてください。\n一度くぐった大門の先の界は、帰還石の「八界へ渡る」と旅の地図から選べます。始まりの草原は最初から選べます。\n\n大門の通過：${passedCount(rec)}/8\n${lines}`);
-}
+// v7.2.12: the great gates are gone; the record book shows the relic sites.
 async function realmMonumentsMenu(p){
- const ix=await form(p,'§6八界の大門と大遺構','記録を選んでください。',[['八界の大門｜解放と通過記録'],['八界の大遺構｜封印・番人・記念報酬'],['閉じる']]);
- if(ix===0)return realmGatesJournal(p);
- if(ix===1)return realmRelicsCache?realmRelicsCache.journal(p):simple(p,'八界の大遺構','準備中です。少し待ってから開いてください。');
+ return realmRelicsCache?realmRelicsCache.journal(p):simple(p,'八界の大遺構','準備中です。少し待ってから開いてください。');
 }
 function surfaceFrontierSystem(){
  if(surfaceFrontierStarted)return;surfaceFrontierStarted=true;skySafety=createSkySafety({notice,report});
@@ -6614,7 +6603,7 @@ safeSub('system','before','startup',({itemComponentRegistry,blockComponentRegist
        const realm=places[aspect(site)+1];
        const choice=await form(p,site.name,tale(site),[[`対応する界：${realm.name}`],['閉じる']]);
        if(choice===0&&currentPlace(p)?.id===site.id){
-         if(!unlocked(p,realm))return notice(p,'§e本界は一つ前の界の大門をくぐると解放されます');
+         if(!unlocked(p,realm))return notice(p,'§eこの界へはまだ渡れません');
          return arrive(p,realm);
        }
        return;
@@ -6896,7 +6885,7 @@ safeSub('world','after','entityDie',e=>{surfaceFrontierCache?.onDeath(e.deadEnti
 // check in the controller still protects older API versions.
 try{world.afterEvents.playerHotbarSelectedSlotChange?.subscribe(({player})=>{handTiming?.clear(player.id);combatResonance?.clear(player.id);combatGuard?.invalidate(player.id);combatParry?.clear(player.id);combatCharge?.clear(player.id);weaponTrace?.clear(player.id);actionCombat?.invalidate(player.id);});}catch{}
 try{world.afterEvents.playerDimensionChange?.subscribe(({player})=>{handTiming?.clear(player.id);combatResonance?.clear(player.id);combatGuard?.invalidate(player.id);combatRoll?.clear(player.id);combatParry?.clear(player.id);airDash?.clear(player.id);airStrike?.clear(player.id);combatUltimate?.invalidate(player.id);combatCharge?.clear(player.id);weaponTrace?.clear(player.id);bowTrail?.clear(player.id);actionCombat?.invalidate(player.id);});}catch{}
-safeSub('world','after','entityDie',({deadEntity})=>{if(deadEntity?.typeId==='minecraft:player'){realmGates?.clear(deadEntity.id);if(typeof warFirearms!=='undefined')warFirearms.clear(deadEntity);handTiming?.clear(deadEntity.id);customShield.clear(deadEntity.id);wardenBoss?.clearMusic(deadEntity.id);combatResonance?.clear(deadEntity.id);combatGuard?.clear(deadEntity.id);combatRoll?.clear(deadEntity.id);combatParry?.clear(deadEntity.id);airDash?.clear(deadEntity.id);airStrike?.clear(deadEntity.id);combatUltimate?.clear(deadEntity.id);combatCharge?.clear(deadEntity.id);weaponTrace?.clear(deadEntity.id);bowTrail?.clear(deadEntity.id);actionCombat?.clear(deadEntity.id);}});
+safeSub('world','after','entityDie',({deadEntity})=>{if(deadEntity?.typeId==='minecraft:player'){if(typeof warFirearms!=='undefined')warFirearms.clear(deadEntity);handTiming?.clear(deadEntity.id);customShield.clear(deadEntity.id);wardenBoss?.clearMusic(deadEntity.id);combatResonance?.clear(deadEntity.id);combatGuard?.clear(deadEntity.id);combatRoll?.clear(deadEntity.id);combatParry?.clear(deadEntity.id);airDash?.clear(deadEntity.id);airStrike?.clear(deadEntity.id);combatUltimate?.clear(deadEntity.id);combatCharge?.clear(deadEntity.id);weaponTrace?.clear(deadEntity.id);bowTrail?.clear(deadEntity.id);actionCombat?.clear(deadEntity.id);}});
 safeSub('world','before','playerInteractWithEntity',e=>{
  const p=e.player;
  if(typeof VISIT_TYPE!=='undefined'&&e.target.typeId===VISIT_TYPE){e.cancel=true;if(typeof merchantVisit!=='undefined'&&merchantVisit.canInteract(p,e.target)){const target=e.target;menu(p,p=>merchantVisit.trade(p,target));}return;}
@@ -7173,7 +7162,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);villageGates?.clear(playerId);realmCompass?.clear(playerId);hostilePressure.clear(playerId);undergroundSpawns?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmCompass?.clear(playerId);hostilePressure.clear(playerId);undergroundSpawns?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 // ASCII only: the Switch/Japanese font draws ■□ as empty boxes.
 const bar=n=>{const k=Math.max(0,Math.min(10,Math.round(n/10)));return '|'.repeat(k)+'§8'+'|'.repeat(10-k);};
 // Keep HUD control codes out of the extra player-facing text. Consecutive
@@ -7493,26 +7482,19 @@ safeSub('world','after','worldLoad',()=>{
   if(typeof seed!=='string')throw Error('ワールドシードを取得できません');
   initializeNaturalSitePlans({places,seed,world,num,property,ns});
   seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created,jobBoostMs:15});
-  // The realms are endless; each realm's great gate leads to the next one
-  // and unlocks it (realm_gates.js). Relic sites (realm_relics.js).
-  realmGates=createRealmGates({gateOf:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),travel:(p,next)=>arrive(p,places[next<0?0:next+1]),give:(p,products)=>progressReward(p,[],products,{},{space,ItemStack,ns,report}),notice:(p,m)=>notice(p,m,120),bar:(p,m)=>notice(p,m,10),report});
+  // The realms are endless and all open from the start (v7.2.12: no great
+  // gates any more). Relic sites (realm_relics.js).
   realmRelicsCache=createRealmRelics({world,ns,plan:{relicPoint:(r,l)=>seededWorlds.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z)},form,notice:(p,m)=>notice(p,m,120),report,
    tell:(d,l,msg)=>{try{for(const p of d.getPlayers({location:l,maxDistance:96}))if(p.isValid)p.sendMessage(msg);}catch{}},
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),
    drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward});
   system.runInterval(()=>realmRelicsCache.tick(),1);
-  // v7.2.10: every factory village holds a gate to the next realm (village_gate.js);
-  // the four cells around each realm's arrival point always hold a village.
-  const factoryVillagesNear=(r,x,z,reach=1)=>{const list=seededWorlds.factoryVillagesNear(r,x,z,reach);const v=travelSites.get(FACTORY_VILLAGE_ID);
-   if(v&&dimID(v.dim)===dimID(r)&&num(world,`built_${v.id}`)&&Math.hypot(v.x-x,v.z-z)<256*(reach+1))list.push({site:v,state:1});return list;};
-  villageGates=createVillageGates({world,villagesNear:factoryVillagesNear,pass:(p,r,g,t)=>realmGates.pass(p,r,g,t),num,property,notice:(p,m)=>notice(p,m,120),bar:(p,m)=>notice(p,m,10),report});
-  villageGates.useSystem(system);
-  // The compass points to the nearer of the village gate and the great gate.
-  realmCompass=createRealmCompass({world,ns,gateFor:(r,x,z)=>{const g=seededWorlds.monuments.nearestGate(r,x,z,1),v=villageGates.nearestFor(r,x,z);return v&&(!g||v.dist<Math.hypot(g.x-x,g.z-z))?v:g;},report});
+  // The compass points to the nearest relic site (大遺構) of the realm.
+  realmCompass=createRealmCompass({world,ns,targetFor:(r,x,z)=>{let best,bd=Infinity;for(const c of seededWorlds.monuments.relicsNear(r,x,z)){const d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;best=c;}}return best;},report});
   undergroundSpawns=createUndergroundSpawns({ns,peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,
    blocked:(d,at)=>places.slice(0,9).some(s=>dimID(s.dim)===d.id&&Math.hypot(at.x-s.x,at.z-s.z)<24)||disallowHostileSpawn(d,at,hostileSpawnContext()),report});
   landmarkFinds=createLandmarkDiscovery({near:(r,x,z)=>seededWorlds.landmarkNear(r,x,z),notice:(p,m)=>notice(p,m,120),report});
-  system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);villageGates.playerTick(p,t);if(t%20<4)villageGates.sparkle(p);undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
+  system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));

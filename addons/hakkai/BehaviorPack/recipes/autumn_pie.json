@@ -1,17 +1,15 @@
 {
   "format_version": "1.21.90",
   "minecraft:recipe_shapeless": {
-    "unlock": [
-      {
-        "context": "AlwaysUnlocked"
-      }
-    ],
     "description": {
       "identifier": "hakkai:autumn_pie"
     },
     "tags": [
       "crafting_table"
     ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
     "ingredients": [
       {
         "item": "hakkai:autumn_squash_produce"
