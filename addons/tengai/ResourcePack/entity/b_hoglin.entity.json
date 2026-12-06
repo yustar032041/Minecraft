@@ -9,19 +9,22 @@
       "textures": {
         "default": "textures/entity/hoglin/hoglin",
         "baby": "textures/entity/hoglin/hoglin_baby",
-        "tengai_s0": "textures/entity/tengai/b_hoglin_ura",
-        "tengai_s1": "textures/entity/tengai/b_hoglin_hai",
-        "tengai_s2": "textures/entity/tengai/b_hoglin_shin",
-        "tengai_s3": "textures/entity/tengai/b_hoglin_en",
-        "tengai_s4": "textures/entity/tengai/b_hoglin_kyo"
+        "tengai_s0": "textures/entity/tengai/b_hoglin/tsuchi_inoshishi",
+        "tengai_s1": "textures/entity/tengai/b_hoglin/hi_inoshishi",
+        "tengai_s2": "textures/entity/tengai/b_hoglin/shin_inoshishi",
+        "tengai_s3": "textures/entity/tengai/b_hoglin/gokuen_inoshishi",
+        "tengai_s4": "textures/entity/tengai/b_hoglin/mezu",
+        "tengai_s5": "textures/entity/tengai/b_hoglin/mezu_f1",
+        "tengai_s6": "textures/entity/tengai/b_hoglin/kasha",
+        "tengai_s7": "textures/entity/tengai/b_hoglin/kasha_f1"
       },
       "geometry": {
         "default": "geometry.hoglin",
         "baby": "geometry.hoglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#686562",
+        "overlay_color": "#ffa040"
       },
       "scripts": {
         "pre_animation": [

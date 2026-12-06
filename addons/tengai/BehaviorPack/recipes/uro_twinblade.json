@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:uro_twinblade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:part_uro"
+      }
+    ],
+    "pattern": [
+      "U U",
+      " T ",
+      "S S"
+    ],
+    "key": {
+      "U": {
+        "item": "tengai:part_uro"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:uro_twinblade",
+      "count": 1
+    }
+  }
+}

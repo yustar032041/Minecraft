@@ -11,14 +11,14 @@ class Stack{
  setDynamicProperty(k,v){this.props[k]=v}
 }
 function fixture(id='hakkai:war_pistol',rounds=0){
- const system={currentTick:0},messages=[],errors=[],hits=[],animations=[],sounds=[],state={s:100};let unlocked=true,tier=4,wall=false,loaded=true,rayHits=[],ignored,throwsSlot=-1,mode=GameMode.Survival;
+ const system={currentTick:0},messages=[],errors=[],hits=[],animations=[],steadies=[],sounds=[],state={s:100};let unlocked=true,tier=4,wall=false,loaded=true,rayHits=[],ignored,throwsSlot=-1,mode=GameMode.Survival;
  const c={slots:[new Stack(id,1,{[WAR_MAGAZINE]:rounds}),new Stack(WAR_AMMO,60)],size:2,getItem(i){return this.slots[i]?.clone()},setItem(i,v){this.slots[i]=v?.clone();if(throwsSlot===i)throw Error('after mutation')}};
  const d={id:'minecraft:overworld',isChunkLoaded:()=>loaded,getBlockFromRay:()=>wall?{block:{location:{x:0,y:80,z:3}},faceLocation:{x:0,y:1,z:0}}:undefined,getEntitiesFromRay:()=>rayHits,spawnParticle:()=>{}};
- const p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:false,dimension:d,selectedSlotIndex:0,getGameMode:()=>mode,getComponent:id=>id==='minecraft:inventory'?{container:c}:undefined,getHeadLocation:()=>({x:0,y:81,z:0}),getViewDirection:()=>({x:0,y:0,z:1}),playSound:(...a)=>sounds.push(a),playAnimation:(...a)=>animations.push(a)};
+ const p={id:'p',typeId:'minecraft:player',isValid:true,isSneaking:false,dimension:d,selectedSlotIndex:0,getGameMode:()=>mode,getComponent:id=>id==='minecraft:inventory'?{container:c}:undefined,getHeadLocation:()=>({x:0,y:81,z:0}),getViewDirection:()=>({x:0,y:0,z:1}),playSound:(...a)=>sounds.push(a),playAnimation:(...a)=>(a[0]==='animation.hakkai.gun_use_steady'?steadies:animations).push(a)};
  function entity(id,type='minecraft:zombie',head=80){return {id,typeId:type,isValid:true,dimension:d,getHeadLocation:()=>({x:0,y:head,z:5}),getComponent:id=>id==='minecraft:type_family'?{hasTypeFamily:()=>type==='minecraft:zombie'||type.startsWith('hakkai:foe_')}:undefined,applyDamage:(n,source)=>{hits.push({id,n,source});return true;}};}
  const guns=setupWarFirearms({system,unlocked:()=>unlocked,tier:()=>tier,state:()=>state,players:()=>[p],ignore:()=>ignored,notice:(_p,m)=>messages.push(m),report:(...x)=>errors.push(x)});
  const mag=()=>c.slots[0]?.getDynamicProperty(WAR_MAGAZINE),advance=t=>{system.currentTick=t;guns.tick()};
- return {system,c,d,p,guns,hits,messages,errors,animations,sounds,state,entity,mag,advance,setTargets:x=>rayHits=x,setIgnored:x=>ignored=x,setWall:x=>wall=x,setLoaded:x=>loaded=x,setUnlocked:x=>unlocked=x,setTier:x=>tier=x,setThrow:x=>throwsSlot=x,setMode:x=>mode=x};
+ return {system,c,d,p,guns,hits,messages,errors,animations,steadies,sounds,state,entity,mag,advance,setTargets:x=>rayHits=x,setIgnored:x=>ignored=x,setWall:x=>wall=x,setLoaded:x=>loaded=x,setUnlocked:x=>unlocked=x,setTier:x=>tier=x,setThrow:x=>throwsSlot=x,setMode:x=>mode=x};
 }
 test('tier, personal boss record and stamina gate shots without consuming ammunition',()=>{
  assert.equal(Object.keys(WAR_GUNS).length,6);const f=fixture(undefined,3);f.setUnlocked(false);assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);f.setUnlocked(true);f.system.currentTick=20;f.setTier(0);assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);f.setTier(1);f.system.currentTick=40;f.state.s=1;assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);assert.equal(f.mag(),3);f.state.s=10;f.system.currentTick=60;assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.mag(),2);assert.equal(f.state.s,8);assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);
@@ -225,5 +225,19 @@ test('holding the use button on any gun cancels the vanilla eating arm lift (gun
  assert.equal(anim.loop,true);const rot=anim.bones.rightarm.rotation;
  // vanilla animation.humanoid.use_item_progress: startup * [-60,-22.5,-5.625] + interval * 11.25
  for(const [i,k] of ['60.0','22.5','5.625'].entries()){assert.match(rot[i],new RegExp(`use_item_startup_progress \\* ${k.replace('.','\\.')} - variable\\.use_item_interval_progress \\* 11\\.25`));assert.match(rot[i],/is_first_person/);}
- for(const id of Object.keys(WAR_GUNS)){const f=fixture(id);f.guns.begin(f.p,new Stack(id));const a=f.animations.find(x=>x[0]==='animation.hakkai.gun_use_steady');assert.ok(a,id);assert.equal(a[1].controller,'hakkai_gun_steady');assert.match(a[1].stopExpression,new RegExp(id));}
+ for(const id of Object.keys(WAR_GUNS)){const f=fixture(id);f.guns.begin(f.p,new Stack(id));const a=f.steadies.find(x=>x[0]==='animation.hakkai.gun_use_steady');assert.ok(a,id);assert.equal(a[1].controller,'hakkai_gun_steady');assert.match(a[1].stopExpression,new RegExp(id));}
+});
+
+test('holding a gun cancels the vanilla arm lift before any use, once per held gun, and again after switching back',()=>{
+ const f=fixture('hakkai:war_rifle');f.advance(0);assert.equal(f.steadies.length,1);assert.match(f.steadies[0][1].stopExpression,/hakkai:war_rifle/);
+ f.advance(5);f.advance(10);assert.equal(f.steadies.length,1);
+ const gun=f.c.slots[0];f.c.slots[0]=undefined;f.advance(15);f.c.slots[0]=gun;f.advance(20);assert.equal(f.steadies.length,2);
+});
+
+test('firearm player motions never swing the gun across the first-person view and keep third-person poses off the head',()=>{
+ const clips=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/war_firearms.animation.json','utf8')).animations;
+ for(const [name,clip] of Object.entries(clips))for(const [bone,m] of Object.entries(clip.bones)){
+  for(const v of Object.values(m.rotation).flat())if(typeof v==='string')assert.match(v,/^variable\.is_first_person \? 0\.0 : -?[\d.]+$/,`${name} ${bone}`);else assert.equal(v,0,`${name} ${bone} must be first-person guarded`);
+  for(const v of Object.values(m.position??{}).flat())if(typeof v==='string'){const fp=Number(v.split('?')[1].split(':')[0]);assert.ok(fp<=0&&fp>=-10,`${name} dips down only`);}
+ }
 });

@@ -15,11 +15,14 @@
         "baby_angry": "textures/entity/bee/bee_angry_baby",
         "baby_nectar": "textures/entity/bee/bee_nectar_baby",
         "baby_angry_nectar": "textures/entity/bee/bee_angry_nectar_baby",
-        "tengai_s0": "textures/entity/tengai/b_bee_ura",
-        "tengai_s1": "textures/entity/tengai/b_bee_hai",
-        "tengai_s2": "textures/entity/tengai/b_bee_shin",
-        "tengai_s3": "textures/entity/tengai/b_bee_en",
-        "tengai_s4": "textures/entity/tengai/b_bee_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_bee/hai_hachi",
+        "tengai_s1": "textures/entity/tengai/b_bee/hi_hachi",
+        "tengai_s2": "textures/entity/tengai/b_bee/shin_hachi",
+        "tengai_s3": "textures/entity/tengai/b_bee/jo_bachi",
+        "tengai_s4": "textures/entity/tengai/b_bee/jo_bachi_f1",
+        "tengai_s5": "textures/entity/tengai/b_bee/haiiro_hane",
+        "tengai_s6": "textures/entity/tengai/b_bee/ubume",
+        "tengai_s7": "textures/entity/tengai/b_bee/ubume_f1"
       },
       "geometry": {
         "default": "geometry.bee",
@@ -50,8 +53,8 @@
         "controller.render.tengai.b_bee"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#787671",
+        "overlay_color": "#ffa040"
       }
     }
   }

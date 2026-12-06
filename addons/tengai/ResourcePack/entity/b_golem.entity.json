@@ -12,13 +12,19 @@
         "cracked_med": "textures/entity/iron_golem/cracked_medium",
         "cracked_low": "textures/entity/iron_golem/cracked_low",
         "cracked_none": "textures/entity/iron_golem/cracked_none",
-        "tengai_s0": "textures/entity/tengai/b_golem_ura",
-        "tengai_s1": "textures/entity/tengai/b_golem_hai",
-        "tengai_s2": "textures/entity/tengai/b_golem_shin",
-        "tengai_s3": "textures/entity/tengai/b_golem_en",
-        "tengai_s4": "textures/entity/tengai/b_golem_hyo",
-        "tengai_s5": "textures/entity/tengai/b_golem_kyo",
-        "tengai_s6": "textures/entity/tengai/b_golem_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_golem/ura_tetsu",
+        "tengai_s1": "textures/entity/tengai/b_golem/hai_kyohei",
+        "tengai_s2": "textures/entity/tengai/b_golem/tenko_hei",
+        "tengai_s3": "textures/entity/tengai/b_golem/shinku_tetsu",
+        "tengai_s4": "textures/entity/tengai/b_golem/shinku_tetsu_f1",
+        "tengai_s5": "textures/entity/tengai/b_golem/ura_mikoshi",
+        "tengai_s6": "textures/entity/tengai/b_golem/ura_mikoshi_f1",
+        "tengai_s7": "textures/entity/tengai/b_golem/hate_no_banjin",
+        "tengai_s8": "textures/entity/tengai/b_golem/hate_no_banjin_f1",
+        "tengai_s9": "textures/entity/tengai/b_golem/sokai_kyohei",
+        "tengai_s10": "textures/entity/tengai/b_golem/sokai_kyohei_f1",
+        "tengai_s11": "textures/entity/tengai/b_golem/daidarabotchi",
+        "tengai_s12": "textures/entity/tengai/b_golem/daidarabotchi_f1"
       },
       "geometry": {
         "default": "geometry.irongolem"
@@ -57,8 +63,8 @@
         ]
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#833b40",
+        "overlay_color": "#ff3040"
       }
     }
   }

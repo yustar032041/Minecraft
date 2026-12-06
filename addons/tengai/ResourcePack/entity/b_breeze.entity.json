@@ -12,11 +12,12 @@
         "default": "textures/entity/breeze/breeze",
         "breeze_wind": "textures/entity/breeze/breeze_wind",
         "breeze_eyes": "textures/entity/breeze/breeze_eyes",
-        "tengai_s0": "textures/entity/tengai/b_breeze_ura",
-        "tengai_s1": "textures/entity/tengai/b_breeze_hai",
-        "tengai_s2": "textures/entity/tengai/b_breeze_hyo",
-        "tengai_s3": "textures/entity/tengai/b_breeze_kyo",
-        "tengai_s4": "textures/entity/tengai/b_breeze_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_breeze/kamaitachi",
+        "tengai_s1": "textures/entity/tengai/b_breeze/tsumuji",
+        "tengai_s2": "textures/entity/tengai/b_breeze/fujin_no_ko",
+        "tengai_s3": "textures/entity/tengai/b_breeze/fujin_no_ko_f1",
+        "tengai_s4": "textures/entity/tengai/b_breeze/ura_raijin",
+        "tengai_s5": "textures/entity/tengai/b_breeze/ura_raijin_f1"
       },
       "geometry": {
         "default": "geometry.breeze",
@@ -26,8 +27,8 @@
         "breeze_wind_bottom": "geometry.breeze_wind_bottom"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#777371",
+        "overlay_color": "#ffa040"
       },
       "scripts": {
         "animate": [

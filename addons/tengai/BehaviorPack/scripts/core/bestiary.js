@@ -86,8 +86,9 @@ export const RANKS = Object.freeze({
 
 // ---- 段（装備の強さに合わせた強化。balance.js が決める） ---------------------
 // 体力・攻撃の倍率と、防具を一部つらぬく割合（攻撃の何割を防具なしで通すか）
-export const TIER_HP = Object.freeze([1, 1.4, 1.9, 2.6, 3.4, 4.3]);
-export const TIER_ATK = Object.freeze([1, 1.2, 1.45, 1.75, 2.1, 2.5]);
+// v1.4.0：天蓋の武具（天蓋の敵に 35% 増し）と八界風記の最強装備に合わせて引き上げた
+export const TIER_HP = Object.freeze([1, 1.5, 2.15, 3.0, 4.1, 5.4]);
+export const TIER_ATK = Object.freeze([1, 1.25, 1.55, 1.95, 2.4, 2.9]);
 export const TIER_PIERCE = Object.freeze([0, 0.08, 0.15, 0.22, 0.3, 0.38]);
 export const cycleMult = cycle => 1 + 0.25 * Math.max(0, (cycle ?? 1) - 1);
 
@@ -119,6 +120,11 @@ export const ABILITIES = Object.freeze({
   flames: '周りに火を放つ', pull: '引き寄せる', gravity: '周りを宙に浮かせて落とす', smoke: '煙幕で目をくらませる', curse: '呪いの気配（近くにいると弱る）',
   summon: '手下を呼ぶ', heal: '仲間を癒やす', shield: '仲間を守りで包む', rally: '仲間を奮い立たせる', clone: '幻の分身を出す', banner: '近くの仲間を強くする',
   eater: '周りのブロックを喰らう', thief: '置いたブロックを盗む', trail: '通った跡に火を残す',
+  // 戦技（v1.4.0。精鋭・将・災厄が位と役目で覚える。どれも予兆があり、見て避けられる）
+  charge: '力を溜めて前方を薙ぎ払う（赤い予兆のあと。横か後ろへ逃げる）', combo: '踏み込んで連撃を浴びせる',
+  parry: '構えて近接を弾き返す（構えている間は離れるか飛び道具で）', mark: '狙いを付け、少し後にその場所を撃ち抜く（動けば避けられる）',
+  wave: '地を這う衝撃の輪を広げる（輪が来たら跳ぶ）', command: '仲間に号令し、同じ相手を一斉に狙わせる',
+  adapt: '戦い方を読む（遠くから撃ち続けると詰め寄り、殴り続けると跳び退いて身を固める）',
   // ずっと続く
   regen: '少しずつ回復する', enrage: '弱ると怒り狂う', harden: '硬い（傷を減らす）', invis: '近づくまで姿が見えない', reflect: '近接の傷を跳ね返す',
   dodge: '攻撃をかわして飛び退く', shell: '飛び道具がほとんど効かない', undying: '一度だけ倒れても立ち上がる', fireproof: '火と溶岩が効かない',
@@ -180,7 +186,7 @@ const hexToRgb = hex => {
 };
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
-// 体ごとに使う皮（種族と形態から集める）。gen と台本で同じ並びを使う
+// 体ごとに使う皮（種族と形態から集める）。v1.3.0 までの色の系統。図鑑と色の組の元として残す
 export function usedSkins(bodyKey) {
   const set = new Set([0]);
   for (const s of SPECIES) {
@@ -190,11 +196,34 @@ export function usedSkins(bodyKey) {
   }
   return [...set].sort((a, b) => a - b);
 }
-const skinSlots = new Map();
+
+// ---- 専用の見た目（v1.4.0） --------------------------------------------------
+// 種族ごと・形態ごとに専用のテクスチャを 1 枚ずつ描く（tools/tengai_designs.py）。
+// 見た目の名前は「種族の id」と、形態変化のあとは「<id>_f<番号>」。別の体に化ける形態から先は化けた先の種族の見た目を使う
+export function looksOfSpecies(s) {
+  const out = [s.id];
+  for (const [i, f] of (s.forms ?? []).entries()) {
+    if (f.into) break;
+    out.push(`${s.id}_f${i + 1}`);
+  }
+  return out;
+}
+const lookCache = new Map();
+/** 体ごとの見た目の並び（tengai:skin の値 = この並びの番号） */
+export function looks(bodyKey) {
+  if (!lookCache.has(bodyKey)) lookCache.set(bodyKey, SPECIES.filter(s => s.body === bodyKey).flatMap(looksOfSpecies));
+  return lookCache.get(bodyKey);
+}
+/** 種族と形態から tengai:skin の値 */
+export function lookSlot(species, form = 0) {
+  const list = looksOfSpecies(species);
+  const id = list[Math.max(0, Math.min(list.length - 1, form | 0))];
+  return Math.max(0, looks(species.body).indexOf(id));
+}
+// 互換：v1.3.0 の skinSlot(body, skinKey) は、その皮を使う最初の種族の見た目を返す
 export function skinSlot(bodyKey, skinKey) {
-  if (!skinSlots.has(bodyKey)) skinSlots.set(bodyKey, usedSkins(bodyKey));
-  const i = skinSlots.get(bodyKey).indexOf(SKIN_INDEX[skinKey] ?? 0);
-  return Math.max(0, i);
+  const s = SPECIES.find(x => x.body === bodyKey && (x.skin ?? 'ura') === skinKey);
+  return s ? lookSlot(s, 0) : 0;
 }
 
 // ---- 選び方 --------------------------------------------------------------
@@ -254,7 +283,7 @@ export function buildStats(species, affixes = [], { tier = 0, cycle = 1, form = 
   let skin = species.skin ?? 'ura';
   let tint = hexToRgb(species.tint ?? '#000000');
   let ta = species.ta ?? 0.18;
-  let ab = parseAbilities(species.ab);
+  let ab = parseAbilities(species.ab).concat(artsFor(species).map(id => ({ id, args: [] })));
   for (let i = 0; i < form; i++) {
     const f = species.forms?.[i];
     if (!f) break;
@@ -296,12 +325,37 @@ export function buildStats(species, affixes = [], { tier = 0, cycle = 1, form = 
     hpStep: stepIndex(HP_STEPS, finalHp), atkStep: stepIndex(ATK_STEPS, finalAtk),
     spdStep: body.kind === 'flyer' || body.kind === 'hover' ? -1 : stepIndex(SPD_STEPS, speed),
     sizeStep: stepIndex(SIZE_STEPS, sc), scale: Math.round(sc * 100) / 100,
-    skin, skinSlot: skinSlot(species.body, skin), tint: tint.map(v => Math.round(v * 1000) / 1000), ta,
+    skin, skinSlot: lookSlot(species, form), look: looksOfSpecies(species)[Math.min(form, looksOfSpecies(species).length - 1)], tint: tint.map(v => Math.round(v * 1000) / 1000), ta,
     abilities: [...merged.values()], pierce: TIER_PIERCE[t],
     fireproof: merged.has('fireproof'),
     heavy: sc >= 1.6 || species.rank === 'c' || species.rank === 'd',
   };
 }
+
+// ---- 戦技（v1.4.0） ---------------------------------------------------------
+// 役目ごとの戦技の候補。精鋭 1・将 2・災厄 3 つを、種族の名前から決まった順で選ぶ（いつ出ても同じ）
+export const ART_POOLS = Object.freeze({
+  inf: ['charge', 'combo', 'parry', 'command'], archer: ['mark', 'wave', 'command', 'parry'], sky: ['mark', 'combo', 'charge', 'wave'],
+  siege: ['charge', 'wave', 'parry', 'combo'], caster: ['mark', 'wave', 'command', 'parry'], beast: ['combo', 'charge', 'mark', 'parry'],
+  minion: ['combo', 'parry', 'mark', 'charge'],
+});
+export const ART_COUNT = Object.freeze({ z: 0, e: 1, c: 2, d: 3 });
+function hashText(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+export function artsFor(species) {
+  const pool = ART_POOLS[species.role] ?? ART_POOLS.inf;
+  const n = Math.min(pool.length, ART_COUNT[species.rank] ?? 0);
+  const start = hashText(species.id) % pool.length;
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(pool[(start + i) % pool.length]);
+  if (species.rank !== 'z') out.push('adapt');
+  return out;
+}
+// 将・災厄が 1 回で受ける傷の上限（最大体力の割合）。一撃で消し飛ばされず、戦いになるように
+export const HIT_CAP = Object.freeze({ c: 0.2, d: 0.1 });
 
 // HP の割合から、今いるべき形態（0 = ふつう）
 export function formFor(species, hpRatio, current = 0) {
@@ -334,7 +388,8 @@ export function exportData() {
   return {
     bodies: BODIES, skins: SKINS, hpSteps: HP_STEPS, atkSteps: ATK_STEPS, spdSteps: SPD_STEPS, sizeSteps: SIZE_STEPS,
     usedSkins: Object.fromEntries(BODY_KEYS.map(k => [k, usedSkins(k)])),
-    species: SPECIES.map(s => ({ ...s, abText: abilityText(s.ab), formText: (s.forms ?? []).map(f => ({ ...f, abText: abilityText(f.ab) })) })),
+    looks: Object.fromEntries(BODY_KEYS.map(k => [k, looks(k)])),
+    species: SPECIES.map(s => ({ ...s, arts: artsFor(s), artText: artsFor(s).map(a => ABILITIES[a]).join('・'), abText: abilityText(s.ab), formText: (s.forms ?? []).map(f => ({ ...f, abText: abilityText(f.ab) })) })),
     affixes: AFFIXES, ranks: RANKS, abilities: ABILITIES, combinations: combinationCount(),
   };
 }

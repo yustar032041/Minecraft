@@ -9,13 +9,17 @@
       },
       "textures": {
         "default": "textures/entity/slime/slime",
-        "tengai_s0": "textures/entity/tengai/b_slime_ura",
-        "tengai_s1": "textures/entity/tengai/b_slime_hai",
-        "tengai_s2": "textures/entity/tengai/b_slime_shin",
-        "tengai_s3": "textures/entity/tengai/b_slime_en",
-        "tengai_s4": "textures/entity/tengai/b_slime_hyo",
-        "tengai_s5": "textures/entity/tengai/b_slime_kyo",
-        "tengai_s6": "textures/entity/tengai/b_slime_fu"
+        "tengai_s0": "textures/entity/tengai/b_slime/nendo",
+        "tengai_s1": "textures/entity/tengai/b_slime/nendo_ko",
+        "tengai_s2": "textures/entity/tengai/b_slime/doku_numa",
+        "tengai_s3": "textures/entity/tengai/b_slime/doku_numa_ko",
+        "tengai_s4": "textures/entity/tengai/b_slime/kyo_nendo",
+        "tengai_s5": "textures/entity/tengai/b_slime/kagami_nendo",
+        "tengai_s6": "textures/entity/tengai/b_slime/hi_nendo",
+        "tengai_s7": "textures/entity/tengai/b_slime/hate_nendo",
+        "tengai_s8": "textures/entity/tengai/b_slime/sokai_nendo",
+        "tengai_s9": "textures/entity/tengai/b_slime/kodoku",
+        "tengai_s10": "textures/entity/tengai/b_slime/kodoku_f1"
       },
       "geometry": {
         "default": "geometry.slime",
@@ -37,8 +41,8 @@
         "controller.render.tengai.b_slime_1"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#70706a",
+        "overlay_color": "#ffa040"
       }
     }
   }

@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:ura_staff"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:ura_record"
+      }
+    ],
+    "pattern": [
+      " R ",
+      " A ",
+      " B "
+    ],
+    "key": {
+      "R": {
+        "item": "tengai:ura_record"
+      },
+      "A": {
+        "item": "tengai:ura_shard"
+      },
+      "B": {
+        "item": "minecraft:blaze_rod"
+      }
+    },
+    "result": {
+      "item": "tengai:ura_staff",
+      "count": 1
+    }
+  }
+}

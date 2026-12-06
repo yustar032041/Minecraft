@@ -45,7 +45,7 @@ function headshot(beam){
  }catch{return false;}
 }
 export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],ignore=()=>undefined,notice=()=>{},report=()=>{}}){
- const next=new Map(),holding=new Map(),reloads=new Map(),recoil=new Map(),aiming=new Map(),visualUntil=new Map(),fallbackState=new Map(),firing=new Set();
+ const steadied=new Map(),next=new Map(),holding=new Map(),reloads=new Map(),recoil=new Map(),aiming=new Map(),visualUntil=new Map(),fallbackState=new Map(),firing=new Set();
  state??=(p)=>{if(!fallbackState.has(p.id))fallbackState.set(p.id,{s:100});return fallbackState.get(p.id);};
  // Synced rig state for the attachable (magazine, slide, bolt, flash, hand).
  const effects=createGunEffects({system}),rigReset=new Map(),shotToggle=new Map();
@@ -160,12 +160,15 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
   for(const [id,h] of holding){try{if(!h.p.isValid||t>=h.until||container(h.p)?.getItem(h.p.selectedSlotIndex)?.typeId!==h.id||!unlocked(h.p)){holding.delete(id);continue;}fire(h.p,h.id);}catch{holding.delete(id);}}
   if(t%5===0){let list=[];try{const current=players();if(Array.isArray(current))list=current;}catch{}for(const p of list)try{const held=container(p)?.getItem(p.selectedSlotIndex),id=held?.typeId,g=WAR_GUNS[id],key=`${id}:${p.selectedSlotIndex}`;
    if(g){let mask=0;try{mask=gunModsMask(gunMods(held));}catch{}setGunProperty(p,GUN_MODS_PROPERTY,mask);}
+   // Cancel the vanilla eat/drink arm lift as soon as a gun is in the hand, not
+   // only when a use starts: the client stop expression ends it on a switch.
+   if(g&&steadied.get(p.id)!==id){steadied.set(p.id,id);steady(p,id);}else if(!g)steadied.delete(p.id);
    if(!p.isValid||!p.isSneaking||!g||![GameMode.Survival,GameMode.Adventure,GameMode.Creative].includes(p.getGameMode())){aiming.delete(p.id);continue;}
    if(aiming.get(p.id)===key||reloads.has(p.id)||t<(next.get(p.id)??0)||t<(visualUntil.get(p.id)??0))continue;
    const s=state(p);if(s?.busy||s?.menu||!unlocked(p)||tier()<g.tier)continue;aiming.set(p.id,key);motion(p,id,'aim_enter',5,true);
   }catch{aiming.delete(p?.id);}}
  }
  function status(p,t){try{const item=container(p)?.getItem(p.selectedSlotIndex),gun=WAR_GUNS[item?.typeId];if(!gun)return '';const r=reloads.get(p.id);if(r&&r.id===item.typeId&&r.slot===p.selectedSlotIndex)return `§e${gun.name} 装填中 ${Math.max(0,Math.ceil((r.due-t)/20))}秒`;if(p.getGameMode()===GameMode.Creative)return `§b${gun.name} 弾倉 ∞`;const mods=gunMods(item),capacity=gunCapacity(gun,mods),n=magazine(item,capacity);return `§b${gun.name}${mods.rank?' +'+mods.rank:''} 弾倉 ${n}/${capacity}${n?(n<capacity?' §7しゃがみ真下で補充':''):' §e使用で装填'}`;}catch{return '';} }
- function leave(id){rigReset.delete(id);shotToggle.delete(id);holding.delete(id);reloads.delete(id);recoil.delete(id);next.delete(id);aiming.delete(id);visualUntil.delete(id);fallbackState.delete(id);}
+ function leave(id){steadied.delete(id);rigReset.delete(id);shotToggle.delete(id);holding.delete(id);reloads.delete(id);recoil.delete(id);next.delete(id);aiming.delete(id);visualUntil.delete(id);fallbackState.delete(id);}
  return {use,fire,begin,stop,tick,clear,leave,status};
 }

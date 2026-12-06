@@ -9,10 +9,13 @@
       "textures": {
         "default": "textures/entity/zombie/drowned",
         "baby": "textures/entity/zombie/drowned_baby",
-        "tengai_s0": "textures/entity/tengai/b_drowned_ura",
-        "tengai_s1": "textures/entity/tengai/b_drowned_shin",
-        "tengai_s2": "textures/entity/tengai/b_drowned_hyo",
-        "tengai_s3": "textures/entity/tengai/b_drowned_kyo"
+        "tengai_s0": "textures/entity/tengai/b_drowned/mizu_kubi",
+        "tengai_s1": "textures/entity/tengai/b_drowned/namida_yari",
+        "tengai_s2": "textures/entity/tengai/b_drowned/umi_bozu_ko",
+        "tengai_s3": "textures/entity/tengai/b_drowned/shizumi_hime",
+        "tengai_s4": "textures/entity/tengai/b_drowned/sokai_oboreshi",
+        "tengai_s5": "textures/entity/tengai/b_drowned/umibozu",
+        "tengai_s6": "textures/entity/tengai/b_drowned/umibozu_f1"
       },
       "geometry": {
         "default": "geometry.zombie.drowned.v1.16",
@@ -93,8 +96,8 @@
       ],
       "enable_attachables": true,
       "spawn_egg": {
-        "base_color": "#06303a",
-        "overlay_color": "#1aa0a8"
+        "base_color": "#075057",
+        "overlay_color": "#40fff0"
       }
     }
   }

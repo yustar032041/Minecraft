@@ -1,0 +1,42 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:tenno_tachi"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "minecraft:nether_star"
+      }
+    ],
+    "pattern": [
+      "NBN",
+      "RTR",
+      " S "
+    ],
+    "key": {
+      "N": {
+        "item": "minecraft:nether_star"
+      },
+      "B": {
+        "item": "tengai:tenkou_blade"
+      },
+      "R": {
+        "item": "tengai:ura_record"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:tenno_tachi",
+      "count": 1
+    }
+  }
+}

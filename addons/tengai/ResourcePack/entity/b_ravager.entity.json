@@ -5,10 +5,14 @@
       "identifier": "tengai:b_ravager",
       "textures": {
         "default": "textures/entity/illager/ravager",
-        "tengai_s0": "textures/entity/tengai/b_ravager_ura",
-        "tengai_s1": "textures/entity/tengai/b_ravager_hai",
-        "tengai_s2": "textures/entity/tengai/b_ravager_shin",
-        "tengai_s3": "textures/entity/tengai/b_ravager_en"
+        "tengai_s0": "textures/entity/tengai/b_ravager/ura_araju",
+        "tengai_s1": "textures/entity/tengai/b_ravager/shiro_kudaki",
+        "tengai_s2": "textures/entity/tengai/b_ravager/shiro_kudaki_f1",
+        "tengai_s3": "textures/entity/tengai/b_ravager/gozu",
+        "tengai_s4": "textures/entity/tengai/b_ravager/gozu_f1",
+        "tengai_s5": "textures/entity/tengai/b_ravager/sokai_yaju",
+        "tengai_s6": "textures/entity/tengai/b_ravager/yamakuzushi",
+        "tengai_s7": "textures/entity/tengai/b_ravager/yamakuzushi_f1"
       },
       "materials": {
         "default": "ravager"
@@ -20,8 +24,8 @@
         "controller.render.tengai.b_ravager"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#6f0713",
+        "overlay_color": "#ff3040"
       },
       "animations": {
         "walk": "animation.ravager.walk",

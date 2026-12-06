@@ -8,9 +8,9 @@
       },
       "textures": {
         "default": "textures/entity/endermite",
-        "tengai_s0": "textures/entity/tengai/b_endermite_ura",
-        "tengai_s1": "textures/entity/tengai/b_endermite_kyo",
-        "tengai_s2": "textures/entity/tengai/b_endermite_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_endermite/kyo_mushi",
+        "tengai_s1": "textures/entity/tengai/b_endermite/kuuhaku",
+        "tengai_s2": "textures/entity/tengai/b_endermite/ten_no_kakera"
       },
       "geometry": {
         "default": "geometry.endermite"
@@ -27,8 +27,8 @@
         "controller.render.tengai.b_endermite"
       ],
       "spawn_egg": {
-        "base_color": "#1a0636",
-        "overlay_color": "#7a3ac0"
+        "base_color": "#330f44",
+        "overlay_color": "#d070ff"
       }
     }
   }

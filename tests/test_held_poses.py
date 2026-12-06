@@ -110,3 +110,22 @@ def test_no_duplicate_animate_entries():
         animate = json.loads(path.read_text(encoding='utf-8'))['minecraft:attachable']['description'].get('scripts', {}).get('animate', [])
         keys = [next(iter(a)) if isinstance(a, dict) else a for a in animate]
         assert len(keys) == len(set(keys)), (path.name, keys)
+
+
+def test_firearm_player_motions_keep_guns_out_of_the_head_and_view():
+    """v7.2.8: the fire/reload/aim player animations used to swing the gun into
+    the camera in first person and through the head in third person."""
+    import build_war_firearm_animations as fa
+    subprocess.run([sys.executable, str(ROOT / 'tools' / 'build_war_firearm_animations.py'), '--check'], check=True)
+    clips = json.loads((RP / 'animations' / 'war_firearms.animation.json').read_text(encoding='utf-8'))['animations']
+    base_cover = {}
+    for name, clip in clips.items():
+        gun = next(g for g in ('machine_gun', 'pistol', 'rifle', 'shotgun', 'cannon', 'sniper') if f'gun_{g}_' in name)
+        if gun not in base_cover:
+            base_cover[gun] = pa.screen_cover(f'hakkai:war_{gun}')['central']
+        for key in clip['bones']['rightarm']['rotation']:
+            third = {b: [float(v.split(':')[1]) if isinstance(v, str) else v for v in m['rotation'][key]] for b, m in clip['bones'].items()}
+            assert fa.head_hits(gun, third) == 0, (name, key)
+            for m in clip['bones'].values():
+                for v in m['rotation'][key]:
+                    assert v == 0 or (isinstance(v, str) and v.startswith('variable.is_first_person ? 0.0 :')), (name, key)

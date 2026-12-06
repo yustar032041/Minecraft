@@ -669,6 +669,11 @@ def pixel_art():
         'part_uro': ((120, 40, 200, 255), 'shard'), 'tenkou': ((90, 230, 255, 255), 'shard'),
         'ura_shard': ((180, 30, 60, 255), 'shard'), 'ura_record': ((180, 30, 60, 255), 'record'),
         'tenkou_blade': ((150, 240, 255, 255), 'blade'), 'kusabi_hammer': ((240, 220, 150, 255), 'hammer'),
+        # 天蓋の武具（v1.4.0）。tools/tengai_art/items/ の絵で置き換わる
+        'kame_halberd': ((140, 200, 90, 255), 'hammer'), 'hai_spear': ((255, 140, 60, 255), 'blade'),
+        'uzu_scythe': ((70, 190, 240, 255), 'blade'), 'uro_twinblade': ((170, 80, 255, 255), 'blade'),
+        'houten_greatsword': ((255, 110, 40, 255), 'blade'), 'ura_staff': ((230, 50, 80, 255), 'blade'),
+        'tenno_tachi': ((255, 240, 160, 255), 'blade'),
     }
     sig_colors = {'kame': (140, 200, 90, 255), 'houten': (255, 110, 40, 255), 'hai': (190, 190, 190, 255),
                   'uzu': (70, 190, 240, 255), 'uro': (170, 80, 255, 255), 'tenkou': (120, 240, 255, 255), 'ura': (230, 50, 80, 255)}
@@ -747,17 +752,23 @@ def main():
         lang.append(f'item.tengai:{key}.name={name}')
     write(BP / 'items' / 'ura_record.json', item_json('ura_record', 'item.tengai:ura_record.name', stack=16, use=True))
     lang.append('item.tengai:ura_record.name=裏の記録')
-    write(BP / 'items' / 'tenkou_blade.json', item_json('tenkou_blade', 'item.tengai:tenkou_blade.name', stack=1, extra={
-        'minecraft:damage': 9, 'minecraft:hand_equipped': True, 'minecraft:durability': {'max_durability': 1800},
-        'minecraft:enchantable': {'slot': 'sword', 'value': 14},
-        'minecraft:repairable': {'repair_items': [{'items': ['tengai:tenkou'], 'repair_amount': 450}]},
-        'minecraft:can_destroy_in_creative': False}))
-    lang.append('item.tengai:tenkou_blade.name=天鉱の刀')
-    write(BP / 'items' / 'kusabi_hammer.json', item_json('kusabi_hammer', 'item.tengai:kusabi_hammer.name', stack=1, extra={
-        'minecraft:damage': 6, 'minecraft:hand_equipped': True, 'minecraft:durability': {'max_durability': 400},
-        'minecraft:repairable': {'repair_items': [{'items': ['tengai:tenkou'], 'repair_amount': 120}]}}))
-    lang.append('item.tengai:kusabi_hammer.name=楔の鎚')
-    for key in [*PARTS, *SIGIL_ITEMS, 'ura_record', 'tenkou_blade', 'kusabi_hammer']:
+    # 天蓋の武具（core/arms.js の表から作る。v1.4.0）
+    arms = tbg.arms()['arms']
+    for key, a in arms.items():
+        extra = {
+            'minecraft:damage': a['dmg'], 'minecraft:hand_equipped': True, 'minecraft:durability': {'max_durability': a['dur']},
+            'minecraft:repairable': {'repair_items': [{'items': ['tengai:tenkou'], 'repair_amount': a['dur'] // 4}]},
+            'minecraft:cooldown': {'category': f'tengai_{key}', 'duration': round(a['cd'] / 20, 2)},
+            'minecraft:interact_button': 'action.interact.tengai.use', 'tengai:arm': {},
+            'minecraft:can_destroy_in_creative': False,
+        }
+        if a.get('enchant'):
+            extra['minecraft:enchantable'] = {'slot': a['enchant'], 'value': 14}
+        if key == 'tenno_tachi':
+            extra['minecraft:glint'] = True
+        write(BP / 'items' / f'{key}.json', item_json(key, f'item.tengai:{key}.name', stack=1, extra=extra))
+        lang.append(f"item.tengai:{key}.name={a['name']}")
+    for key in [*PARTS, *SIGIL_ITEMS, 'ura_record', *arms]:
         item_tex['texture_data'][f'tengai_{key}'] = {'textures': f'textures/items/tengai_{key}'}
     write(RP / 'textures' / 'item_texture.json', item_tex)
 
@@ -770,8 +781,9 @@ def main():
             write(rec / f'{key}.json', shapeless(key, [('tengai:ura_shard', 6), ('tengai:tenkou', 1)], f'tengai:{key}'))
         else:
             write(rec / f'{key}.json', shapeless(key, [(f'tengai:{part}', 2), ('tengai:tenkou', 2)], f'tengai:{key}'))
-    write(rec / 'tenkou_blade.json', shaped('tenkou_blade', [' T ', ' T ', ' S '], {'T': 'tengai:tenkou', 'S': 'minecraft:stick'}, 'tengai:tenkou_blade'))
-    write(rec / 'kusabi_hammer.json', shaped('kusabi_hammer', ['TTT', ' S ', ' S '], {'T': 'tengai:tenkou', 'S': 'minecraft:stick'}, 'tengai:kusabi_hammer'))
+    for key, a in arms.items():
+        pattern, keys = a['recipe']
+        write(rec / f'{key}.json', shaped(key, pattern, keys, f'tengai:{key}'))
     write(rec / 'ward.json', shaped('ward', ['BBB', 'BTB', 'BBB'], {'B': 'minecraft:stone_bricks', 'T': 'tengai:tenkou'}, 'tengai:ward', 4))
 
     # 落とし物

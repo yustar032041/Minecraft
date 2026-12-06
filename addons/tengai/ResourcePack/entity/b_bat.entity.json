@@ -8,10 +8,12 @@
       },
       "textures": {
         "default": "textures/entity/bat_v2",
-        "tengai_s0": "textures/entity/tengai/b_bat_ura",
-        "tengai_s1": "textures/entity/tengai/b_bat_hai",
-        "tengai_s2": "textures/entity/tengai/b_bat_shin",
-        "tengai_s3": "textures/entity/tengai/b_bat_kyo"
+        "tengai_s0": "textures/entity/tengai/b_bat/nobusuma",
+        "tengai_s1": "textures/entity/tengai/b_bat/kyuketsu_komori",
+        "tengai_s2": "textures/entity/tengai/b_bat/hai_komori",
+        "tengai_s3": "textures/entity/tengai/b_bat/kage_komori",
+        "tengai_s4": "textures/entity/tengai/b_bat/oo_komori",
+        "tengai_s5": "textures/entity/tengai/b_bat/sokai_komori"
       },
       "geometry": {
         "default": "geometry.bat_v2"
@@ -32,8 +34,8 @@
         "controller.render.tengai.b_bat"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#686863",
+        "overlay_color": "#ffa040"
       }
     }
   }

@@ -10,22 +10,26 @@
       "textures": {
         "default": "textures/entity/creeper/creeper",
         "charged": "textures/entity/creeper/creeper_armor",
-        "tengai_s0": "textures/entity/tengai/b_creeper_ura",
-        "tengai_s1": "textures/entity/tengai/b_creeper_hai",
-        "tengai_s2": "textures/entity/tengai/b_creeper_shin",
-        "tengai_s3": "textures/entity/tengai/b_creeper_en",
-        "tengai_s4": "textures/entity/tengai/b_creeper_hyo",
-        "tengai_s5": "textures/entity/tengai/b_creeper_kyo",
-        "tengai_s6": "textures/entity/tengai/b_creeper_kotsu",
-        "tengai_s7": "textures/entity/tengai/b_creeper_fu"
+        "tengai_s0": "textures/entity/tengai/b_creeper/hai_kayaku",
+        "tengai_s1": "textures/entity/tengai/b_creeper/doku_kayaku",
+        "tengai_s2": "textures/entity/tengai/b_creeper/kyo_kayaku",
+        "tengai_s3": "textures/entity/tengai/b_creeper/kori_kayaku",
+        "tengai_s4": "textures/entity/tengai/b_creeper/oo_kayaku",
+        "tengai_s5": "textures/entity/tengai/b_creeper/bunretsu_kayaku",
+        "tengai_s6": "textures/entity/tengai/b_creeper/hikari_kayaku",
+        "tengai_s7": "textures/entity/tengai/b_creeper/kayaku_ou",
+        "tengai_s8": "textures/entity/tengai/b_creeper/kayaku_ou_f1",
+        "tengai_s9": "textures/entity/tengai/b_creeper/hate_kayaku",
+        "tengai_s10": "textures/entity/tengai/b_creeper/sokai_kayaku",
+        "tengai_s11": "textures/entity/tengai/b_creeper/shinen_kayaku"
       },
       "geometry": {
         "default": "geometry.creeper.v1.8",
         "charged": "geometry.creeper.charged.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#706c69",
+        "overlay_color": "#ffa040"
       },
       "scripts": {
         "pre_animation": [

@@ -8,11 +8,19 @@
       },
       "textures": {
         "default": "textures/entity/illager/evoker",
-        "tengai_s0": "textures/entity/tengai/b_evoker_ura",
-        "tengai_s1": "textures/entity/tengai/b_evoker_hai",
-        "tengai_s2": "textures/entity/tengai/b_evoker_hyo",
-        "tengai_s3": "textures/entity/tengai/b_evoker_kyo",
-        "tengai_s4": "textures/entity/tengai/b_evoker_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_evoker/ura_jutsushi",
+        "tengai_s1": "textures/entity/tengai/b_evoker/kiba_miko",
+        "tengai_s2": "textures/entity/tengai/b_evoker/kagami_jutsushi",
+        "tengai_s3": "textures/entity/tengai/b_evoker/noroi_jutsushi",
+        "tengai_s4": "textures/entity/tengai/b_evoker/ura_daisojo",
+        "tengai_s5": "textures/entity/tengai/b_evoker/ura_daisojo_f1",
+        "tengai_s6": "textures/entity/tengai/b_evoker/ura_daisojo_f2",
+        "tengai_s7": "textures/entity/tengai/b_evoker/gunshi",
+        "tengai_s8": "textures/entity/tengai/b_evoker/gunshi_f1",
+        "tengai_s9": "textures/entity/tengai/b_evoker/sakasa_tenjin",
+        "tengai_s10": "textures/entity/tengai/b_evoker/ura_tenma",
+        "tengai_s11": "textures/entity/tengai/b_evoker/ura_tenma_f1",
+        "tengai_s12": "textures/entity/tengai/b_evoker/ura_tenma_f2"
       },
       "geometry": {
         "default": "geometry.evoker.v1.8"
@@ -48,8 +56,8 @@
         "controller.render.tengai.b_evoker"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#67141b",
+        "overlay_color": "#ff3040"
       }
     }
   }

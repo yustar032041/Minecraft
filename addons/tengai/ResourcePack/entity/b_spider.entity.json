@@ -9,13 +9,22 @@
       },
       "textures": {
         "default": "textures/entity/spider/spider",
-        "tengai_s0": "textures/entity/tengai/b_spider_ura",
-        "tengai_s1": "textures/entity/tengai/b_spider_hai",
-        "tengai_s2": "textures/entity/tengai/b_spider_shin",
-        "tengai_s3": "textures/entity/tengai/b_spider_en",
-        "tengai_s4": "textures/entity/tengai/b_spider_hyo",
-        "tengai_s5": "textures/entity/tengai/b_spider_kyo",
-        "tengai_s6": "textures/entity/tengai/b_spider_fu"
+        "tengai_s0": "textures/entity/tengai/b_spider/hai_gumo",
+        "tengai_s1": "textures/entity/tengai/b_spider/tsuchigumo",
+        "tengai_s2": "textures/entity/tengai/b_spider/doku_gumo",
+        "tengai_s3": "textures/entity/tengai/b_spider/kyo_gumo",
+        "tengai_s4": "textures/entity/tengai/b_spider/hi_gumo",
+        "tengai_s5": "textures/entity/tengai/b_spider/kori_gumo",
+        "tengai_s6": "textures/entity/tengai/b_spider/ashinaga",
+        "tengai_s7": "textures/entity/tengai/b_spider/umi_gumo",
+        "tengai_s8": "textures/entity/tengai/b_spider/jorogumo",
+        "tengai_s9": "textures/entity/tengai/b_spider/jorogumo_f1",
+        "tengai_s10": "textures/entity/tengai/b_spider/hyogoku_gumo",
+        "tengai_s11": "textures/entity/tengai/b_spider/hate_kumo",
+        "tengai_s12": "textures/entity/tengai/b_spider/sokai_gumo",
+        "tengai_s13": "textures/entity/tengai/b_spider/kurayami_gumo",
+        "tengai_s14": "textures/entity/tengai/b_spider/tsuchigumo_ou",
+        "tengai_s15": "textures/entity/tengai/b_spider/tsuchigumo_ou_f1"
       },
       "geometry": {
         "default": "geometry.spider.v1.8"
@@ -34,8 +43,8 @@
         "controller.render.tengai.b_spider"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#726f6a",
+        "overlay_color": "#ffa040"
       }
     }
   }

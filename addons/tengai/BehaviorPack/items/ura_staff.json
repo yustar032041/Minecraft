@@ -1,0 +1,40 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:ura_staff",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:ura_staff.name"
+      },
+      "minecraft:icon": "tengai_ura_staff",
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": 7,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 1500
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "tengai:tenkou"
+            ],
+            "repair_amount": 375
+          }
+        ]
+      },
+      "minecraft:cooldown": {
+        "category": "tengai_ura_staff",
+        "duration": 1.5
+      },
+      "minecraft:interact_button": "action.interact.tengai.use",
+      "tengai:arm": {},
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

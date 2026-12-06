@@ -10,16 +10,18 @@
       "textures": {
         "default": "textures/entity/skeleton/stray",
         "overlay": "textures/entity/skeleton/stray_overlay",
-        "tengai_s0": "textures/entity/tengai/b_stray_ura",
-        "tengai_s1": "textures/entity/tengai/b_stray_hyo"
+        "tengai_s0": "textures/entity/tengai/b_stray/shimo_yumi",
+        "tengai_s1": "textures/entity/tengai/b_stray/yuki_onna_ya",
+        "tengai_s2": "textures/entity/tengai/b_stray/fubuki_yumi",
+        "tengai_s3": "textures/entity/tengai/b_stray/tsurara_hei"
       },
       "geometry": {
         "default": "geometry.skeleton.stray.v1.8",
         "overlay": "geometry.stray.armor.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#1c3a5a",
-        "overlay_color": "#8cc4e8"
+        "base_color": "#89bee3",
+        "overlay_color": "#80e8ff"
       },
       "scripts": {
         "pre_animation": [

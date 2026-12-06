@@ -10,16 +10,17 @@
       "textures": {
         "default": "textures/entity/skeleton/bogged",
         "overlay": "textures/entity/skeleton/bogged_clothes",
-        "tengai_s0": "textures/entity/tengai/b_bogged_ura",
-        "tengai_s1": "textures/entity/tengai/b_bogged_fu"
+        "tengai_s0": "textures/entity/tengai/b_bogged/numa_yumi",
+        "tengai_s1": "textures/entity/tengai/b_bogged/doku_kiri",
+        "tengai_s2": "textures/entity/tengai/b_bogged/kusari_yumi"
       },
       "geometry": {
         "default": "geometry.skeleton.bogged",
         "overlay": "geometry.bogged.armor"
       },
       "spawn_egg": {
-        "base_color": "#1e3008",
-        "overlay_color": "#7aa424"
+        "base_color": "#485727",
+        "overlay_color": "#c0ff40"
       },
       "scripts": {
         "pre_animation": [

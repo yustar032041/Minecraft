@@ -11,11 +11,14 @@
         "default": "textures/entity/guardian",
         "elder": "textures/entity/guardian_elder",
         "beam": "textures/entity/guardian_beam",
-        "tengai_s0": "textures/entity/tengai/b_guardian_ura",
-        "tengai_s1": "textures/entity/tengai/b_guardian_hai",
-        "tengai_s2": "textures/entity/tengai/b_guardian_shin",
-        "tengai_s3": "textures/entity/tengai/b_guardian_kyo",
-        "tengai_s4": "textures/entity/tengai/b_guardian_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_guardian/sora_no_me",
+        "tengai_s1": "textures/entity/tengai/b_guardian/hai_no_me",
+        "tengai_s2": "textures/entity/tengai/b_guardian/shin_no_me",
+        "tengai_s3": "textures/entity/tengai/b_guardian/me_no_mure",
+        "tengai_s4": "textures/entity/tengai/b_guardian/hate_no_me",
+        "tengai_s5": "textures/entity/tengai/b_guardian/sokai_me",
+        "tengai_s6": "textures/entity/tengai/b_guardian/mizuchi",
+        "tengai_s7": "textures/entity/tengai/b_guardian/mizuchi_f1"
       },
       "geometry": {
         "default": "geometry.guardian.v1.8",
@@ -54,8 +57,8 @@
         "controller.render.tengai.b_guardian"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#320540",
+        "overlay_color": "#d070ff"
       }
     }
   }

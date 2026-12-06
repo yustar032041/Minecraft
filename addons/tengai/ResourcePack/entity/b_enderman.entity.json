@@ -9,10 +9,16 @@
       },
       "textures": {
         "default": "textures/entity/enderman/enderman",
-        "tengai_s0": "textures/entity/tengai/b_enderman_ura",
-        "tengai_s1": "textures/entity/tengai/b_enderman_hai",
-        "tengai_s2": "textures/entity/tengai/b_enderman_shin",
-        "tengai_s3": "textures/entity/tengai/b_enderman_kyo"
+        "tengai_s0": "textures/entity/tengai/b_enderman/kyo_bito",
+        "tengai_s1": "textures/entity/tengai/b_enderman/hai_bito",
+        "tengai_s2": "textures/entity/tengai/b_enderman/nusumi_bito",
+        "tengai_s3": "textures/entity/tengai/b_enderman/kyo_no_te",
+        "tengai_s4": "textures/entity/tengai/b_enderman/sakasa_bito",
+        "tengai_s5": "textures/entity/tengai/b_enderman/hai_no_kyojin_ko",
+        "tengai_s6": "textures/entity/tengai/b_enderman/hate_bito",
+        "tengai_s7": "textures/entity/tengai/b_enderman/sokai_hito",
+        "tengai_s8": "textures/entity/tengai/b_enderman/kyo_no_kami",
+        "tengai_s9": "textures/entity/tengai/b_enderman/kyo_no_kami_f1"
       },
       "geometry": {
         "default": "geometry.enderman.v1.8"
@@ -61,8 +67,8 @@
         "controller.render.tengai.b_enderman"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#24063f",
+        "overlay_color": "#d070ff"
       }
     }
   }

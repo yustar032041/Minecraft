@@ -64,10 +64,16 @@
         "baby_woods_default": "textures/entity/wolf/wolf_woods_baby",
         "baby_woods_angry": "textures/entity/wolf/wolf_woods_angry_baby",
         "baby_woods_tame": "textures/entity/wolf/wolf_woods_tame_baby",
-        "tengai_s0": "textures/entity/tengai/b_wolf_ura",
-        "tengai_s1": "textures/entity/tengai/b_wolf_hai",
-        "tengai_s2": "textures/entity/tengai/b_wolf_kyo",
-        "tengai_s3": "textures/entity/tengai/b_wolf_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_wolf/hai_okami",
+        "tengai_s1": "textures/entity/tengai/b_wolf/kyo_okami",
+        "tengai_s2": "textures/entity/tengai/b_wolf/okuri_okami",
+        "tengai_s3": "textures/entity/tengai/b_wolf/tengu_okami",
+        "tengai_s4": "textures/entity/tengai/b_wolf/yamainu",
+        "tengai_s5": "textures/entity/tengai/b_wolf/inugami",
+        "tengai_s6": "textures/entity/tengai/b_wolf/okami_osa",
+        "tengai_s7": "textures/entity/tengai/b_wolf/okami_osa_f1",
+        "tengai_s8": "textures/entity/tengai/b_wolf/raiju",
+        "tengai_s9": "textures/entity/tengai/b_wolf/raiju_f1"
       },
       "geometry": {
         "default": "geometry.wolf",
@@ -126,8 +132,8 @@
         "controller.render.tengai.b_wolf"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#777471",
+        "overlay_color": "#ffa040"
       },
       "enable_attachables": true
     }

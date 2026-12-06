@@ -14,10 +14,13 @@
         "spots_2": "textures/entity/warden/warden_pulsating_spots_2",
         "tendrils": "textures/entity/warden/warden_tendrils",
         "heart": "textures/entity/warden/warden_heart",
-        "tengai_s0": "textures/entity/tengai/b_warden_ura",
-        "tengai_s1": "textures/entity/tengai/b_warden_shin",
-        "tengai_s2": "textures/entity/tengai/b_warden_kyo",
-        "tengai_s3": "textures/entity/tengai/b_warden_fu"
+        "tengai_s0": "textures/entity/tengai/b_warden/kodama_kanshu",
+        "tengai_s1": "textures/entity/tengai/b_warden/oboro_kanshu",
+        "tengai_s2": "textures/entity/tengai/b_warden/sokai_kanshu",
+        "tengai_s3": "textures/entity/tengai/b_warden/sokai_kanshu_f1",
+        "tengai_s4": "textures/entity/tengai/b_warden/shinen_kanshu",
+        "tengai_s5": "textures/entity/tengai/b_warden/shinen_kanshu_f1",
+        "tengai_s6": "textures/entity/tengai/b_warden/shinen_kanshu_f2"
       },
       "geometry": {
         "default": "geometry.warden"
@@ -107,8 +110,8 @@
       ],
       "enable_attachables": true,
       "spawn_egg": {
-        "base_color": "#06303a",
-        "overlay_color": "#1aa0a8"
+        "base_color": "#465a21",
+        "overlay_color": "#c0ff40"
       },
       "sound_effects": {
         "emerge": "mob.warden.emerge",

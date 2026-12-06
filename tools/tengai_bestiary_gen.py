@@ -20,6 +20,9 @@ from pathlib import Path
 from PIL import Image
 
 import tengai_texture as tt
+import tengai_designs as D
+import tengai_geometry as G
+import tengai_painter as P
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / 'addons' / 'tengai' / 'BehaviorPack' / 'scripts'
@@ -45,6 +48,12 @@ SKIN_FOR_MOB = {
 
 def bestiary() -> dict:
     code = f"import('{(SCRIPTS / 'core' / 'bestiary.js').as_posix()}').then(m => process.stdout.write(JSON.stringify(m.exportData())))"
+    out = subprocess.run(['node', '--input-type=module', '-e', code], check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def arms() -> dict:
+    code = f"import('{(SCRIPTS / 'core' / 'arms.js').as_posix()}').then(m => process.stdout.write(JSON.stringify(m.exportArms())))"
     out = subprocess.run(['node', '--input-type=module', '-e', code], check=True, capture_output=True, text=True).stdout
     return json.loads(out)
 
@@ -190,7 +199,7 @@ def body_bp(g, key, body, data):
     events['tengai:persist'] = {'remove': {'component_groups': ['tengai:mortal']}}
     events['tengai:fireproof'] = {'add': {'component_groups': ['tengai:fireproof']}}
     events['minecraft:entity_spawned'] = {'add': {'component_groups': ['tengai:han', 'tengai:mortal']}}
-    n_skin = len(data['usedSkins'][key])
+    n_skin = len(data['looks'][key])  # v1.4.0：種族・形態ごとの専用の見た目の数
     props = {
         'tengai:skin': {'type': 'int', 'range': [0, max(1, n_skin - 1)], 'default': 0, 'client_sync': True},
         'tengai:tr': {'type': 'float', 'range': [0.0, 1.0], 'default': 0.0, 'client_sync': True},
@@ -217,9 +226,9 @@ def body_client(g, key, body, data, skins_meta):
     if main not in d['textures']:
         main = next(iter(d['textures']))
     src_tex = d['textures'][main]
-    used = data['usedSkins'][key]
-    for i, si in enumerate(used):
-        d['textures'][f'tengai_s{i}'] = f'{TEX_DIR}/b_{key}_{skins_meta[si]["key"]}'
+    used = data['looks'][key]
+    for i, look in enumerate(used):
+        d['textures'][f'tengai_s{i}'] = f'{TEX_DIR}/b_{key}/{look}'
     skin_expr = "Array.tengai_skins[query.property('tengai:skin')]"
     rcs_out, rc_names = {}, []
     vanilla_rcs = {}
@@ -263,24 +272,49 @@ def body_client(g, key, body, data, skins_meta):
         rcs_out[nm] = rc
         rc_names.append(nm if cond is None else {nm: cond})
     d['render_controllers'] = rc_names
-    ramp = skins_meta[used[min(1, len(used) - 1)]]['ramp']
-    d['spawn_egg'] = {'base_color': ramp[1], 'overlay_color': ramp[3]}
+    first = next(sp for sp in data['species'] if sp['body'] == key)
+    pal = D.design_for(first)['pal']
+    hexc = lambda c: '#%02x%02x%02x' % tuple(int(max(0, min(255, v))) for v in c)  # noqa: E731
+    d['spawn_egg'] = {'base_color': hexc(pal['base']), 'overlay_color': hexc(pal['glow'])}
     return {'format_version': src.get('format_version', '1.10.0'), 'minecraft:client_entity': ce}, rcs_out, src_tex
 
 
 # ---------------------------------------------------------------- 既存の 18 体
+# 既存の 18 体を図鑑と同じ意匠の仕組みで描くための「仮の種族」。体（意匠の素材の選び方）・勢力・位・能力の印
+BASE_MOB_DESIGN = {
+    'han_soldier': ('vindicator', 'han', 'e', '反転兵', 'shatter'), 'han_archer': ('pillager', 'han', 'e', '反転弓兵', 'volley'),
+    'han_sky': ('vex', 'han', 'e', '反転の翼兵', 'leap'), 'han_siege': ('ravager', 'han', 'c', '反転の攻城獣', 'quake'),
+    'han_caster': ('evoker', 'han', 'c', '反転の術師', 'fangs,curse'), 'ura_self': ('zombie', 'han', 'c', '裏の自分', 'clone'),
+    'pillar_guardian': ('vindicator', 'han', 'd', '柱の守り手', 'shield'), 'ura_tenno': ('zombie', 'han', 'd', '裏天王', 'lightning,meteor'),
+    'kui_minion': ('enderman', 'kui', 'z', '天喰いの子', 'eater'), 'kui_kame': ('turtle', 'kui', 'd', '大亀', 'quake'),
+    'kui_houten': ('phantom', 'kui', 'd', '崩天竜', 'meteor'), 'kui_hai': ('golem', 'kui', 'd', '灰の巨人', 'burn,flames'),
+    'kui_uzu': ('guardian', 'kui', 'd', '渦の王', 'pull'), 'kui_uro': ('enderman', 'kui', 'd', '虚', 'blink,invis'),
+    'wither_form': ('wither', 'kui', 'd', '凋落の姿', 'wither'), 'dragon_form': ('dragon', 'kui', 'd', '竜の姿', 'meteor'),
+    'piglin_merc': ('brute', 'han', 'e', '豚の傭兵', 'dash'),
+}
+
+
 def upgrade_existing(g, ce: dict, short: str, skins_by_key: dict):
-    skin = skins_by_key.get(SKIN_FOR_MOB.get(short, 'ura'))
+    """既存の 18 体にも専用の意匠のテクスチャを描く（v1.4.0。色違いはやめた）。"""
     d = ce['minecraft:client_entity']['description']
+    body, faction, rank, name, ab = BASE_MOB_DESIGN.get(short, ('zombie', 'han', 'e', short, ''))
+    sp = {'id': f'mob_{short}', 'body': body, 'skin': SKIN_FOR_MOB.get(short, 'ura'), 'faction': faction, 'rank': rank,
+          'name': name, 'ab': ab, 'forms': [], 'role': 'inf'}
+    geo_id = d.get('geometry', {}).get('default')
     for k in ('default', 'elder'):
         p = d.get('textures', {}).get(k)
-        if not p or p.startswith(TEX_DIR):
+        if not p or not geo_id:
             continue
         out = g['RP'] / f'{TEX_DIR}/m_{short}_{k}.png'
+        design = D.design_for(sp)
+        if k == 'elder':
+            design = D.form_design({**sp, 'forms': [{'skin': 'kotsu', 'at': 0.5}]}, design, 1)  # 大きい姿は骨金の色
         try:
-            skin_texture(g, p, skin, sum(ord(ch) for ch in short) * 31 + len(k), out)
-        except FileNotFoundError:
-            continue
+            paint_one(geo_id, design, body, out)
+        except Exception as err:  # noqa: BLE001 形の読めないものは色違いのまま
+            print(f'  {short}: 専用の絵を描けない（{err}）。色違いで代える')
+            if not p.startswith(TEX_DIR):
+                skin_texture(g, p, skins_by_key.get(SKIN_FOR_MOB.get(short, 'ura')), sum(ord(ch) for ch in short) * 31 + len(k), out)
         d['textures'][k] = f'{TEX_DIR}/m_{short}_{k}'
 
 
@@ -336,8 +370,42 @@ def gear_table() -> str:
 
 
 # ---------------------------------------------------------------- まとめ
+# ---------------------------------------------------------------- 専用の見た目（v1.4.0）
+def paint_one(geo_id: str, design: dict, body: str, out: Path):
+    geo = G.geometry(geo_id)
+    F = max(2, min(8, 256 // max(geo['tw'], geo['th'])))
+    im = P.paint(geo, design, F, faces=G.body_faces(geo) + D.extra_faces(body))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    P.quantize(im, 64).save(out, optimize=True)
+
+
+def paint_looks(key: str, data: dict, ce: dict, RP: Path) -> int:
+    """体 key の見た目を 1 枚ずつ描く。種族の意匠（tools/tengai_designs.py）から、その体の UV に合わせて塗る。"""
+    geo_id = ce['minecraft:client_entity']['description']['geometry']['default']
+    by_look = {}
+    for sp in data['species']:
+        if sp['body'] != key:
+            continue
+        for look, form in D.looks_of(sp):
+            by_look[look] = (sp, form)
+    folder = RP / TEX_DIR / f'b_{key}'
+    keep = set()
+    for look in data['looks'][key]:
+        sp, form = by_look[look]
+        out = folder / f'{look}.png'
+        paint_one(geo_id, D.design_for(sp, form), key, out)
+        keep.add(out.name)
+    for old in folder.glob('*.png'):
+        if old.name not in keep:
+            old.unlink()
+    return len(keep)
+
+
 def build(g, lang: list, rcs: dict) -> dict:
     data = bestiary()
+    # v1.3.0 の色違いの皮（b_<体>_<系統>.png）は使わない
+    for old in (g['RP'] / TEX_DIR).glob('b_*_*.png'):
+        old.unlink()
     skins = data['skins']
     BP, RP = g['BP'], g['RP']
     tex_count = 0
@@ -349,9 +417,7 @@ def build(g, lang: list, rcs: dict) -> dict:
         ce, rc, src_tex = body_client(g, key, body, data, skins)
         g['write'](RP / 'entity' / f'b_{key}.entity.json', ce)
         rcs.update(rc)
-        for si in data['usedSkins'][key]:
-            skin_texture(g, src_tex, skins[si], 1000 + i * 17 + si, RP / f"{TEX_DIR}/b_{key}_{skins[si]['key']}.png")
-            tex_count += 1
+        tex_count += paint_looks(key, data, ce, RP)
         lang.append(f"entity.tengai:b_{key}.name={body['name']}")
         lang.append(f"item.spawn_egg.entity.tengai:b_{key}.name={body['name']}の体を呼ぶ（種族は無作為）")
     (SCRIPTS / 'core' / 'gear_table.js').write_text(gear_table(), encoding='utf-8')

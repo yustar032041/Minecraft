@@ -16,6 +16,7 @@ import { initPillarGods } from './pillar_gods.js';
 import { initCastle } from './castle.js';
 import { initNether } from './nether.js';
 import { initSigils, useSigilItem } from './sigils.js';
+import { initArms, useArm } from './arms.js';
 import { initMonsters, liveStats, spawnSpecies } from './monsters.js';
 import { SPECIES, SPECIES_BY_ID } from './core/bestiary.js';
 import { announceHello } from './hakkai_link.js';
@@ -45,6 +46,12 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
     itemComponentRegistry.registerCustomComponent('tengai:use', {
       onUse: ({ source, itemStack }) => {
         if (source?.typeId === 'minecraft:player') system.run(() => onUseItem(source, itemStack));
+      },
+    });
+    // 天蓋の武具の技（v1.4.0）
+    itemComponentRegistry.registerCustomComponent('tengai:arm', {
+      onUse: ({ source, itemStack }) => {
+        if (source?.typeId === 'minecraft:player') system.run(() => useArm(source, itemStack));
       },
     });
   } catch (err) {
@@ -128,6 +135,7 @@ initNether();
 initPillarGods();
 initCastle();
 initSigils();
+initArms();
 initStory();
 initMirror();
 announceHello();

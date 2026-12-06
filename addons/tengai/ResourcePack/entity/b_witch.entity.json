@@ -8,12 +8,17 @@
       },
       "textures": {
         "default": "textures/entity/witch",
-        "tengai_s0": "textures/entity/tengai/b_witch_ura",
-        "tengai_s1": "textures/entity/tengai/b_witch_en",
-        "tengai_s2": "textures/entity/tengai/b_witch_hyo",
-        "tengai_s3": "textures/entity/tengai/b_witch_kyo",
-        "tengai_s4": "textures/entity/tengai/b_witch_kotsu",
-        "tengai_s5": "textures/entity/tengai/b_witch_fu"
+        "tengai_s0": "textures/entity/tengai/b_witch/doku_baba",
+        "tengai_s1": "textures/entity/tengai/b_witch/yami_majo",
+        "tengai_s2": "textures/entity/tengai/b_witch/hi_majo",
+        "tengai_s3": "textures/entity/tengai/b_witch/kori_majo",
+        "tengai_s4": "textures/entity/tengai/b_witch/kusuri_shi",
+        "tengai_s5": "textures/entity/tengai/b_witch/sakasa_miko",
+        "tengai_s6": "textures/entity/tengai/b_witch/ura_gakunin",
+        "tengai_s7": "textures/entity/tengai/b_witch/yuki_onna",
+        "tengai_s8": "textures/entity/tengai/b_witch/yuki_onna_f1",
+        "tengai_s9": "textures/entity/tengai/b_witch/sakasa_bina",
+        "tengai_s10": "textures/entity/tengai/b_witch/sakasa_bina_f1"
       },
       "geometry": {
         "default": "geometry.villager.witch.v1.8"
@@ -39,8 +44,8 @@
         "controller.render.tengai.b_witch"
       ],
       "spawn_egg": {
-        "base_color": "#4a1004",
-        "overlay_color": "#f06a10"
+        "base_color": "#505f2b",
+        "overlay_color": "#c0ff40"
       }
     }
   }

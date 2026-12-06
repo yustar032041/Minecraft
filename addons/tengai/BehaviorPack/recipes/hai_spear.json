@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:hai_spear"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:part_hai"
+      }
+    ],
+    "pattern": [
+      "  H",
+      " T ",
+      "S  "
+    ],
+    "key": {
+      "H": {
+        "item": "tengai:part_hai"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:hai_spear",
+      "count": 1
+    }
+  }
+}

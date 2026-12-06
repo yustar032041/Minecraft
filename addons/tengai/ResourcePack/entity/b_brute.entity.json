@@ -8,17 +8,24 @@
       },
       "textures": {
         "default": "textures/entity/piglin/piglin_brute",
-        "tengai_s0": "textures/entity/tengai/b_brute_ura",
-        "tengai_s1": "textures/entity/tengai/b_brute_en",
-        "tengai_s2": "textures/entity/tengai/b_brute_hyo",
-        "tengai_s3": "textures/entity/tengai/b_brute_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_brute/ura_kishi",
+        "tengai_s1": "textures/entity/tengai/b_brute/kagami_no_kishi",
+        "tengai_s2": "textures/entity/tengai/b_brute/kagami_no_kishi_f1",
+        "tengai_s3": "textures/entity/tengai/b_brute/ura_buta",
+        "tengai_s4": "textures/entity/tengai/b_brute/kin_buta",
+        "tengai_s5": "textures/entity/tengai/b_brute/gokusotsu",
+        "tengai_s6": "textures/entity/tengai/b_brute/buta_shogun",
+        "tengai_s7": "textures/entity/tengai/b_brute/buta_shogun_f1",
+        "tengai_s8": "textures/entity/tengai/b_brute/shuten_doji",
+        "tengai_s9": "textures/entity/tengai/b_brute/shuten_doji_f1",
+        "tengai_s10": "textures/entity/tengai/b_brute/shuten_doji_f2"
       },
       "geometry": {
         "default": "geometry.piglin"
       },
       "spawn_egg": {
-        "base_color": "#4a1004",
-        "overlay_color": "#f06a10"
+        "base_color": "#741114",
+        "overlay_color": "#ff3040"
       },
       "scripts": {
         "pre_animation": [

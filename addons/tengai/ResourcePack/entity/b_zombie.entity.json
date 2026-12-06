@@ -9,22 +9,30 @@
       "textures": {
         "default": "textures/entity/zombie/zombie",
         "baby": "textures/entity/zombie/zombie_baby",
-        "tengai_s0": "textures/entity/tengai/b_zombie_ura",
-        "tengai_s1": "textures/entity/tengai/b_zombie_hai",
-        "tengai_s2": "textures/entity/tengai/b_zombie_shin",
-        "tengai_s3": "textures/entity/tengai/b_zombie_en",
-        "tengai_s4": "textures/entity/tengai/b_zombie_hyo",
-        "tengai_s5": "textures/entity/tengai/b_zombie_kyo",
-        "tengai_s6": "textures/entity/tengai/b_zombie_kotsu",
-        "tengai_s7": "textures/entity/tengai/b_zombie_fu"
+        "tengai_s0": "textures/entity/tengai/b_zombie/ura_shikabane",
+        "tengai_s1": "textures/entity/tengai/b_zombie/sakasa_shikabane",
+        "tengai_s2": "textures/entity/tengai/b_zombie/haiiro_hei",
+        "tengai_s3": "textures/entity/tengai/b_zombie/nurikabe_shi",
+        "tengai_s4": "textures/entity/tengai/b_zombie/kuraiboshi",
+        "tengai_s5": "textures/entity/tengai/b_zombie/mukuro_taicho",
+        "tengai_s6": "textures/entity/tengai/b_zombie/mukuro_taicho_f1",
+        "tengai_s7": "textures/entity/tengai/b_zombie/kaeri_bito",
+        "tengai_s8": "textures/entity/tengai/b_zombie/hantenhei_kai",
+        "tengai_s9": "textures/entity/tengai/b_zombie/kagami_hei",
+        "tengai_s10": "textures/entity/tengai/b_zombie/ura_ashigaru",
+        "tengai_s11": "textures/entity/tengai/b_zombie/sokai_shikabane",
+        "tengai_s12": "textures/entity/tengai/b_zombie/yomi_ikusa",
+        "tengai_s13": "textures/entity/tengai/b_zombie/kage_boshi",
+        "tengai_s14": "textures/entity/tengai/b_zombie/yasha",
+        "tengai_s15": "textures/entity/tengai/b_zombie/yasha_f1"
       },
       "geometry": {
         "default": "geometry.zombie.v1.8",
         "baby": "geometry.zombie.baby"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#540a0c",
+        "overlay_color": "#bc3e4b"
       },
       "scripts": {
         "pre_animation": [

@@ -8,10 +8,12 @@
       },
       "textures": {
         "default": "textures/entity/slime/magmacube_v2",
-        "tengai_s0": "textures/entity/tengai/b_magma_ura",
-        "tengai_s1": "textures/entity/tengai/b_magma_en",
-        "tengai_s2": "textures/entity/tengai/b_magma_hyo",
-        "tengai_s3": "textures/entity/tengai/b_magma_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_magma/yoen",
+        "tengai_s1": "textures/entity/tengai/b_magma/yoen_ko",
+        "tengai_s2": "textures/entity/tengai/b_magma/koku_yoen",
+        "tengai_s3": "textures/entity/tengai/b_magma/hyogoku_tai",
+        "tengai_s4": "textures/entity/tengai/b_magma/yogan_daiou",
+        "tengai_s5": "textures/entity/tengai/b_magma/yogan_daiou_f1"
       },
       "geometry": {
         "default": "geometry.magma_cube_v2"
@@ -39,8 +41,8 @@
         "controller.render.tengai.b_magma"
       ],
       "spawn_egg": {
-        "base_color": "#4a1004",
-        "overlay_color": "#f06a10"
+        "base_color": "#7c2911",
+        "overlay_color": "#ff9a20"
       }
     }
   }

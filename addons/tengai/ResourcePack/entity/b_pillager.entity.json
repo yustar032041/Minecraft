@@ -8,18 +8,20 @@
       },
       "textures": {
         "default": "textures/entity/pillager",
-        "tengai_s0": "textures/entity/tengai/b_pillager_ura",
-        "tengai_s1": "textures/entity/tengai/b_pillager_hai",
-        "tengai_s2": "textures/entity/tengai/b_pillager_en",
-        "tengai_s3": "textures/entity/tengai/b_pillager_kyo",
-        "tengai_s4": "textures/entity/tengai/b_pillager_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_pillager/ura_dohei",
+        "tengai_s1": "textures/entity/tengai/b_pillager/rensha_do",
+        "tengai_s2": "textures/entity/tengai/b_pillager/hiya_do",
+        "tengai_s3": "textures/entity/tengai/b_pillager/kaminari_do",
+        "tengai_s4": "textures/entity/tengai/b_pillager/kanshi",
+        "tengai_s5": "textures/entity/tengai/b_pillager/ura_hata",
+        "tengai_s6": "textures/entity/tengai/b_pillager/ura_tozoku"
       },
       "geometry": {
         "default": "geometry.pillager"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#6d1830",
+        "overlay_color": "#ff3040"
       },
       "scripts": {
         "pre_animation": [

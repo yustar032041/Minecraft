@@ -7,7 +7,7 @@
 // ・八界風記：将と災厄を scriptevent で知らせ、体幹（ポイズ）の大きい敵として扱ってもらう
 import { ItemStack, system, world } from '@minecraft/server';
 import {
-  BODIES, RANKS, SPECIES, SPECIES_BY_ID, bodyEntity, bodyOfEntity, buildStats, decodeIdentity, displayName,
+  BODIES, HIT_CAP, RANKS, SPECIES, SPECIES_BY_ID, bodyEntity, bodyOfEntity, buildStats, decodeIdentity, displayName,
   encodeIdentity, formFor, pickSpecies, rollAffixes, rollRank,
 } from './core/bestiary.js';
 import { gearPoints, pierceExtra, spawnTier, tierFromPoints } from './core/balance.js';
@@ -198,7 +198,8 @@ function setup(e, st, { first = false, hpRatio } = {}) {
   if (old && !old.fireproof && s.fireproof) trig(e, 'tengai:fireproof');
   prop(e, 'tengai:skin', s.skinSlot);
   prop(e, 'tengai:tr', s.tint[0]); prop(e, 'tengai:tg', s.tint[1]); prop(e, 'tengai:tb', s.tint[2]);
-  prop(e, 'tengai:ta', Math.min(0.6, s.ta));
+  // v1.4.0：種族と形態の色は専用のテクスチャに描き込んである。重ねる色は部位（特性）の気配だけにする
+  prop(e, 'tengai:ta', st.affixes.length ? Math.min(0.28, 0.1 * st.affixes.length) : 0);
   st.ab = new Map(s.abilities.map(a => [a.id === 'summon' || a.id === 'volley' || a.id === 'split' ? `${a.id}:${a.args[0]}` : a.id, a]));
   st.has = id => s.abilities.some(a => a.id === id);
   st.arg = (id, d = 1) => { const a = s.abilities.find(x => x.id === id); return a ? Number(a.args.at(-1) ?? d) || d : 0; };
@@ -272,6 +273,8 @@ const ACTIVE = Object.freeze({
   fangs: [180, 2, 14], web: [240, 0, 14], icering: [200, 0, 7], flames: [180, 0, 6], pull: [180, 5, 18], gravity: [320, 0, 9],
   smoke: [280, 0, 9], summon: [420, 0, 32], heal: [240, 0, 32], shield: [300, 0, 32], rally: [300, 0, 32], clone: [500, 0, 24],
   eater: [160, 0, 40], thief: [160, 0, 48], fuse: [40, 0, 2.8],
+  // 戦技（v1.4.0）
+  charge: [170, 0, 6], combo: [130, 0, 5], parry: [240, 0, 8], mark: [240, 4, 32], wave: [260, 0, 12], command: [420, 0, 32],
 });
 
 function ready(st, key) { return (st.cd[key] ?? 0) <= tick; }
@@ -508,6 +511,91 @@ function doActive(st, key, a, target) {
     }
     case 'thief':
       return thiefStep(st);
+    // ---- 戦技（v1.4.0）：どれも予兆を出してから当たる ----
+    case 'charge': {
+      // 赤い予兆 → 1 秒後に前方を薙ぐ
+      effect(e, 'slowness', 22, 4);
+      snd(dimension, 'mob.ravager.stun', e.location, 1.3, 0.8);
+      for (const p of playersNear(e, 10)) { try { p.onScreenDisplay.setActionBar('§c！ 薙ぎ払いが来る ― 横か後ろへ'); } catch { /* 表示できない */ } }
+      for (let k = 0; k < 4; k++) system.runTimeout(() => { if (valid(e)) fx(dimension, 'minecraft:villager_angry', { x: e.location.x, y: e.location.y + BODIES[st.species.body].h * st.stats.scale + 0.3, z: e.location.z }); }, k * 5);
+      system.runTimeout(() => {
+        if (!valid(e)) return;
+        let f = { x: t.x, z: t.z };
+        try { const vd = e.getViewDirection(); const l = len2(vd.x, vd.z); f = { x: vd.x / l, z: vd.z / l }; } catch { /* 前が分からない */ }
+        const reach = 4 + Math.min(3, st.stats.scale);
+        fx(dimension, 'minecraft:knockback_roar_particle', { x: e.location.x + f.x * 2, y: e.location.y + 1, z: e.location.z + f.z * 2 });
+        snd(dimension, 'mace.heavy_smash_ground', e.location, 0.8);
+        for (const p of playersNear(e, reach)) {
+          const d = dirTo(e.location, p.location);
+          if (d.x * f.x + d.z * f.z < 0.35) continue; // 正面だけ
+          strike(st, p, 2.0); knockFrom(e, p, 1.5, 0.45);
+        }
+      }, 22);
+      break;
+    }
+    case 'combo': {
+      const hits = st.species.rank === 'd' ? 5 : st.species.rank === 'c' ? 4 : 3;
+      for (let k = 0; k < hits; k++) system.runTimeout(() => {
+        if (!valid(e) || !valid(target)) return;
+        const d = dirTo(e.location, target.location);
+        if (d.d > 4) return;
+        try { e.applyImpulse({ x: d.x * 0.35, y: 0, z: d.z * 0.35 }); } catch { /* 動けない */ }
+        strike(st, target, 0.55);
+        fx(dimension, 'minecraft:critical_hit_emitter', center(target));
+      }, 6 + k * 6);
+      snd(dimension, 'mob.vindicator.idle', e.location, 1.4);
+      break;
+    }
+    case 'parry':
+      st.parryUntil = tick + 50;
+      fx(dimension, 'minecraft:totem_particle', center(e));
+      snd(dimension, 'item.shield.block', e.location, 0.6);
+      for (const p of playersNear(e, 12)) { try { p.onScreenDisplay.setActionBar(`§e${e.nameTag ?? ''}§e が構えた ― 近接は弾かれる`); } catch { /* 表示できない */ } }
+      break;
+    case 'mark': {
+      const at = { ...target.location };
+      try { target.onScreenDisplay.setActionBar('§c狙われている！ ― 今いる場所から離れろ'); } catch { /* 表示できない */ }
+      snd(dimension, 'mob.guardian.attack_loop', at, 1.6, 0.6);
+      for (let k = 0; k < 6; k++) system.runTimeout(() => { for (let i = 0; i < 6; i++) fx(dimension, 'minecraft:redstone_ore_dust_particle', { x: at.x + Math.cos(i) * 2, y: at.y + 0.2, z: at.z + Math.sin(i) * 2 }); }, k * 6);
+      system.runTimeout(() => {
+        if (!valid(e)) return;
+        fx(dimension, 'minecraft:huge_explosion_emitter', at);
+        snd(dimension, 'random.explode', at, 1.2, 0.7);
+        for (const p of playersNear({ dimension, location: at }, 2.8)) strike(st, p, 1.8, 'magic');
+      }, 38);
+      break;
+    }
+    case 'wave': {
+      fx(dimension, 'minecraft:smash_ground_particle_center', e.location);
+      snd(dimension, 'mob.warden.sonic_charge', e.location, 1.2, 0.6);
+      const from = { ...e.location };
+      const hitOnce = new Set();
+      for (let r = 1; r <= 10; r++) system.runTimeout(() => {
+        for (let i = 0; i < 12; i++) fx(dimension, 'minecraft:basic_crit_particle', { x: from.x + Math.cos(i * 0.52) * r, y: from.y + 0.2, z: from.z + Math.sin(i * 0.52) * r });
+        for (const p of playersNear({ dimension, location: from }, r + 0.8)) {
+          if (hitOnce.has(p.id) || len2(p.location.x - from.x, p.location.z - from.z) < r - 0.8) continue;
+          let grounded = true;
+          try { grounded = p.isOnGround; } catch { /* 立っている */ }
+          if (!grounded) continue; // 跳べば避けられる
+          hitOnce.add(p.id);
+          if (valid(e)) strike(st, p, 1.3);
+          try { p.applyKnockback({ x: 0, z: 0 }, 0.55); } catch { /* 浮かない */ }
+        }
+      }, 6 + r * 2);
+      break;
+    }
+    case 'command': {
+      const list = allies(st, 20);
+      if (!list.length) return false;
+      for (const o of list) {
+        effect(o, 'speed', 120, 1); effect(o, 'strength', 120, 0);
+        const ost = live.get(o.id);
+        if (ost) { ost.lastAttacker = target; ost.gcd = 0; }
+      }
+      snd(dimension, 'raid.horn', e.location, 1.4, 0.6);
+      say(e, `§6${e.nameTag ?? ''}§6 の号令 ― 軍勢が一斉にこちらを狙う`, 32);
+      break;
+    }
     case 'fuse': {
       if (st.fusing) return false;
       st.fusing = true;
@@ -667,6 +755,17 @@ function passive(st, target) {
   if (st.has('banner')) for (const o of allies(st, 9)) effect(o, 'strength', 60, 0);
   if (st.has('trail')) { fx(e.dimension, 'minecraft:basic_flame_particle', e.location); for (const p of playersNear(e, 1.8)) { try { p.setOnFire(3, true); } catch { /* 燃えない */ } } }
   if (st.has('fireproof')) effect(e, 'fire_resistance', 80, 0);
+  // 戦い方を読む（v1.4.0）
+  if (st.has('adapt') && target) {
+    const d = len2(target.location.x - e.location.x, target.location.z - e.location.z);
+    if ((st.rangedHits ?? 0) >= 3 && d > 6) { teleportNear(st, target.location, 2.5); say(e, `§c${e.nameTag ?? ''}§c が間合いを詰めてきた`, 24); }
+    else if ((st.meleeHits ?? 0) >= 5) {
+      const v = dirTo(target.location, e.location);
+      try { e.applyImpulse({ x: v.x * 0.9, y: 0.35, z: v.z * 0.9 }); } catch { /* 動けない */ }
+      effect(e, 'resistance', 60, 1);
+    }
+  }
+  st.rangedHits = 0; st.meleeHits = 0;
   // 将・災厄は、離れすぎたら相手のもとへ戻る（引っかかって動けなくなるのを防ぐ）
   if ((st.species.rank === 'c' || st.species.rank === 'd') && target && dist2(target.location, e.location) > 30 * 30 && Math.random() < 0.3) teleportNear(st, target.location, 8);
 }
@@ -735,6 +834,10 @@ function onHurtAfter({ hurtEntity, damageSource, damage }) {
   const me = live.get(hurtEntity?.id);
   if (me) {
     if (src) me.lastAttacker = src;
+    if (isPlayer(src)) {
+      if (damageSource.cause === 'projectile' || damageSource.damagingProjectile) me.rangedHits = (me.rangedHits ?? 0) + 1;
+      else if (damageSource.cause === 'entityAttack') me.meleeHits = (me.meleeHits ?? 0) + 1;
+    }
     const h = hp(hurtEntity);
     if (!h) return;
     const ratio = h.currentValue / Math.max(1, h.effectiveMax);
@@ -759,6 +862,21 @@ function onHurtBefore(ev) {
     });
     return;
   }
+  // 構え：近接を弾き返す
+  if ((me.parryUntil ?? 0) > tick && !projectile && src?.damagingEntity && isPlayer(src.damagingEntity)) {
+    ev.cancel = true;
+    const att = src.damagingEntity;
+    system.run(() => {
+      if (!valid(me.entity)) return;
+      trueDamage(att, Math.max(2, me.stats.atk * 0.6));
+      knockFrom(me.entity, att, 1.2, 0.3);
+      effect(att, 'weakness', 40, 1);
+      fx(me.entity.dimension, 'minecraft:critical_hit_emitter', center(me.entity));
+      snd(me.entity.dimension, 'item.shield.block', me.entity.location, 1.4);
+      try { att.onScreenDisplay.setActionBar('§e弾かれた！ ― 構えが解けるまで待つか、離れて撃て'); } catch { /* 表示できない */ }
+    });
+    return;
+  }
   if (me.has('shell') && projectile) ev.damage *= 0.2;
   if (me.has('harden')) ev.damage *= 0.7;
   if (me.has('reflect') && !projectile && src?.damagingEntity && !live.has(src.damagingEntity.id)) {
@@ -767,6 +885,9 @@ function onHurtBefore(ev) {
     system.run(() => trueDamage(att, back));
   }
   const h = hp(me.entity);
+  // 将・災厄は一撃で消し飛ばない（最大体力の 20%／10% まで）
+  const cap = HIT_CAP[me.species.rank];
+  if (cap && h) ev.damage = Math.min(ev.damage, Math.max(20, h.effectiveMax * cap));
   if (me.has('undying') && !me.undying && h && ev.damage >= h.currentValue) {
     me.undying = true;
     ev.cancel = true;
@@ -905,6 +1026,9 @@ function scanAll() {
 function reannounce() {
   for (const st of live.values()) if (st.species.rank === 'c' || st.species.rank === 'd') announceBoss(st);
 }
+
+// 図鑑の敵の位（z/e/c/d）。図鑑の敵でなければ undefined（天蓋の武具が将・災厄を見分けるのに使う）
+export function rankOf(id) { return live.get(id)?.species.rank; }
 
 export function liveStats() {
   const by = { z: 0, e: 0, c: 0, d: 0 };

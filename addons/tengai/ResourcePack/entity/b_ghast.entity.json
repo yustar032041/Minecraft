@@ -9,17 +9,25 @@
       "textures": {
         "default": "textures/entity/ghast/ghast",
         "shooting": "textures/entity/ghast/ghast_shooting",
-        "tengai_s0": "textures/entity/tengai/b_ghast_ura",
-        "tengai_s1": "textures/entity/tengai/b_ghast_hai",
-        "tengai_s2": "textures/entity/tengai/b_ghast_hyo",
-        "tengai_s3": "textures/entity/tengai/b_ghast_kyo"
+        "tengai_s0": "textures/entity/tengai/b_ghast/naki_gumo",
+        "tengai_s1": "textures/entity/tengai/b_ghast/kyo_kumo",
+        "tengai_s2": "textures/entity/tengai/b_ghast/ama_gumo",
+        "tengai_s3": "textures/entity/tengai/b_ghast/naki_gumo_ura",
+        "tengai_s4": "textures/entity/tengai/b_ghast/itegumo",
+        "tengai_s5": "textures/entity/tengai/b_ghast/kyokan",
+        "tengai_s6": "textures/entity/tengai/b_ghast/kokuu",
+        "tengai_s7": "textures/entity/tengai/b_ghast/sora_kujira",
+        "tengai_s8": "textures/entity/tengai/b_ghast/sora_kujira_f1",
+        "tengai_s9": "textures/entity/tengai/b_ghast/kyo_no_kami_shin",
+        "tengai_s10": "textures/entity/tengai/b_ghast/amanaki",
+        "tengai_s11": "textures/entity/tengai/b_ghast/amanaki_f1"
       },
       "geometry": {
         "default": "geometry.ghast"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#686762",
+        "overlay_color": "#ffa040"
       },
       "animations": {
         "move": "animation.ghast.move",

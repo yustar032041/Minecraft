@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:kame_halberd"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:part_kame"
+      }
+    ],
+    "pattern": [
+      "KTK",
+      "KS ",
+      " S "
+    ],
+    "key": {
+      "K": {
+        "item": "tengai:part_kame"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:kame_halberd",
+      "count": 1
+    }
+  }
+}

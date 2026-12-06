@@ -8,18 +8,28 @@
       },
       "textures": {
         "default": "textures/entity/vindicator",
-        "tengai_s0": "textures/entity/tengai/b_vindicator_ura",
-        "tengai_s1": "textures/entity/tengai/b_vindicator_hai",
-        "tengai_s2": "textures/entity/tengai/b_vindicator_en",
-        "tengai_s3": "textures/entity/tengai/b_vindicator_kyo",
-        "tengai_s4": "textures/entity/tengai/b_vindicator_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_vindicator/ura_onohei",
+        "tengai_s1": "textures/entity/tengai/b_vindicator/sakasa_ono",
+        "tengai_s2": "textures/entity/tengai/b_vindicator/kubikari",
+        "tengai_s3": "textures/entity/tengai/b_vindicator/tate_ono",
+        "tengai_s4": "textures/entity/tengai/b_vindicator/kyoran_ono",
+        "tengai_s5": "textures/entity/tengai/b_vindicator/ura_shinobi",
+        "tengai_s6": "textures/entity/tengai/b_vindicator/ura_bugyo",
+        "tengai_s7": "textures/entity/tengai/b_vindicator/ura_bugyo_f1",
+        "tengai_s8": "textures/entity/tengai/b_vindicator/sakasa_kenkaku",
+        "tengai_s9": "textures/entity/tengai/b_vindicator/sakasa_kenkaku_f1",
+        "tengai_s10": "textures/entity/tengai/b_vindicator/ura_kotei",
+        "tengai_s11": "textures/entity/tengai/b_vindicator/ura_kotei_f1",
+        "tengai_s12": "textures/entity/tengai/b_vindicator/ura_kotei_f2",
+        "tengai_s13": "textures/entity/tengai/b_vindicator/ura_kengo",
+        "tengai_s14": "textures/entity/tengai/b_vindicator/ura_kengo_f1"
       },
       "geometry": {
         "default": "geometry.vindicator.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#601312",
+        "overlay_color": "#ff3040"
       },
       "scripts": {
         "scale": "0.9375",

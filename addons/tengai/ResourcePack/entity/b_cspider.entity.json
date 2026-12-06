@@ -9,10 +9,10 @@
       },
       "textures": {
         "default": "textures/entity/spider/cave_spider",
-        "tengai_s0": "textures/entity/tengai/b_cspider_ura",
-        "tengai_s1": "textures/entity/tengai/b_cspider_hai",
-        "tengai_s2": "textures/entity/tengai/b_cspider_kotsu",
-        "tengai_s3": "textures/entity/tengai/b_cspider_fu"
+        "tengai_s0": "textures/entity/tengai/b_cspider/ko_gumo",
+        "tengai_s1": "textures/entity/tengai/b_cspider/hari_gumo",
+        "tengai_s2": "textures/entity/tengai/b_cspider/mure_gumo",
+        "tengai_s3": "textures/entity/tengai/b_cspider/kumo_no_ito"
       },
       "geometry": {
         "default": "geometry.spider.v1.8"
@@ -34,8 +34,8 @@
         "controller.render.tengai.b_cspider"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#63625d",
+        "overlay_color": "#ffa040"
       }
     }
   }

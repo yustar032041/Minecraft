@@ -10,7 +10,8 @@
 
 ```
 python tools/tengai_gen.py      # MOB・ブロック・アイテム・見た目を作り直す（生成物は直接いじらない。Pillow と numpy、バニラの資料を取るための gh が必要）
-                                 # 図鑑の体・皮・描き込んだ絵は tools/tengai_bestiary_gen.py・tengai_texture.py・tengai_art/ から
+                                 # 図鑑の体は tools/tengai_bestiary_gen.py、種族・形態ごとの専用の絵は tengai_designs.py（意匠）・
+                                 # tengai_painter.py（描き方）・tengai_geometry.py（モデルの面の配置）、アイテムの絵は tengai_art/ から
 python tools/build_mcaddon.py --pack-root addons/tengai --output build/tengai.mcaddon
 node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --experimental-default-type=module --test tests/tengai_*.test.mjs
 ```
@@ -37,12 +38,14 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `pillar_gods.js` | ウィザーの首と刃、番竜 |
 | `castle.js` | エンドの逆さ城と裏天王 |
 | `sigils.js` | 印（スキル）の効果 |
+| `arms.js` | 天蓋の武具9種：特性（近接で当てたとき）と技（使ったとき） |
 | `menu.js` | 天蓋の書の画面 |
 | `mirror.js` | 空の常設の裏界（初期設定では出さない。設定で出したときだけ） |
 | `store.js` / `chronicle.js` | ワールドへの保存 / 年代記 |
 | `hakkai_link.js` | 八界風記が入っているかの判定、重い仕事の合図 |
 | `core/*.js` | ゲームの API を使わない計算（試験しやすいように分けてある） |
-| `core/bestiary*.js` | 図鑑：体44種・皮8種・位4つ・変異25種・技56種と、種族の表（反転軍 `bestiary_han.js`、眷属 `bestiary_kui.js`、ネザー・エンド・底界 `bestiary_deep.js`、将と災厄 `bestiary_boss.js`） |
+| `core/bestiary*.js` | 図鑑：体44種・皮8種（色の系統）・位4つ・変異25種・技56種と、種族の表（反転軍 `bestiary_han.js`、眷属 `bestiary_kui.js`、ネザー・エンド・底界 `bestiary_deep.js`、将と災厄 `bestiary_boss.js`） |
+| `core/arms.js` | 武具の表（攻撃・待ち時間・特性・技・作り方）と傷の計算 |
 | `core/balance.js` / `core/gear_table.js` | 装備から強さの段を決める計算 / 八界風記の装備の攻撃・防具の表（生成） |
 
 ## 試験
@@ -54,4 +57,6 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `tests/tengai_mirror_runtime.test.mjs` | 模擬ワールドで空の裏界を作る流れ |
 | `tests/tengai_war_runtime.test.mjs` | 模擬ワールドで、物語の始まりから結末・次の周期までの通し |
 | `tests/tengai_monsters_runtime.test.mjs` | 模擬ワールドで図鑑の敵300種を出し、技・形態変化・倒れたとき・盗み・八界風記への知らせを確かめる |
+| `tests/tengai_arms_runtime.test.mjs` | 模擬ワールドで武具9種の特性と技、将・災厄の一撃の上限 |
+| `tests/tengai_looks.test.mjs` | 種族・形態ごとの専用テクスチャ（378枚）と、体の定義・描き方の表がそろっているか |
 | `tests/hakkai_tengai_link.test.mjs` | 八界風記側の受け口（`tengai_link.js`）：将・災厄を体幹と被ダメージの床でボスとして扱う |

@@ -9,11 +9,16 @@
       },
       "textures": {
         "default": "textures/entity/silverfish",
-        "tengai_s0": "textures/entity/tengai/b_silverfish_ura",
-        "tengai_s1": "textures/entity/tengai/b_silverfish_hai",
-        "tengai_s2": "textures/entity/tengai/b_silverfish_shin",
-        "tengai_s3": "textures/entity/tengai/b_silverfish_kotsu",
-        "tengai_s4": "textures/entity/tengai/b_silverfish_fu"
+        "tengai_s0": "textures/entity/tengai/b_silverfish/shimi",
+        "tengai_s1": "textures/entity/tengai/b_silverfish/ishi_kui",
+        "tengai_s2": "textures/entity/tengai/b_silverfish/hone_kui",
+        "tengai_s3": "textures/entity/tengai/b_silverfish/kui_mushi",
+        "tengai_s4": "textures/entity/tengai/b_silverfish/kabe_kui",
+        "tengai_s5": "textures/entity/tengai/b_silverfish/sokai_mushi",
+        "tengai_s6": "textures/entity/tengai/b_silverfish/tesso",
+        "tengai_s7": "textures/entity/tengai/b_silverfish/tesso_f1",
+        "tengai_s8": "textures/entity/tengai/b_silverfish/ishi_no_ou",
+        "tengai_s9": "textures/entity/tengai/b_silverfish/ishi_no_ou_f1"
       },
       "geometry": {
         "default": "geometry.silverfish"
@@ -30,8 +35,8 @@
         "controller.render.tengai.b_silverfish"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#716e6a",
+        "overlay_color": "#ffa040"
       }
     }
   }

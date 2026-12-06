@@ -9,18 +9,21 @@
       "textures": {
         "default": "textures/entity/goat/goat",
         "baby": "textures/entity/goat/goat_baby",
-        "tengai_s0": "textures/entity/tengai/b_goat_ura",
-        "tengai_s1": "textures/entity/tengai/b_goat_hai",
-        "tengai_s2": "textures/entity/tengai/b_goat_kyo",
-        "tengai_s3": "textures/entity/tengai/b_goat_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_goat/hai_yagi",
+        "tengai_s1": "textures/entity/tengai/b_goat/tsuno_yagi",
+        "tengai_s2": "textures/entity/tengai/b_goat/kyo_yagi",
+        "tengai_s3": "textures/entity/tengai/b_goat/iwa_yagi",
+        "tengai_s4": "textures/entity/tengai/b_goat/tenkai_yagi",
+        "tengai_s5": "textures/entity/tengai/b_goat/kirin_modoki",
+        "tengai_s6": "textures/entity/tengai/b_goat/kirin_modoki_f1"
       },
       "geometry": {
         "default": "geometry.goat",
         "baby": "geometry.goat.baby"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#6a6864",
+        "overlay_color": "#ffa040"
       },
       "scripts": {
         "pre_animation": [

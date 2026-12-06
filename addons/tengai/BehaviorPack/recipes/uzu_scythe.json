@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:uzu_scythe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": [
+      {
+        "item": "tengai:part_uzu"
+      }
+    ],
+    "pattern": [
+      "UUT",
+      " S ",
+      "S  "
+    ],
+    "key": {
+      "U": {
+        "item": "tengai:part_uzu"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:uzu_scythe",
+      "count": 1
+    }
+  }
+}

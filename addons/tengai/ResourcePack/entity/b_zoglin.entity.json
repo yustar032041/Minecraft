@@ -9,17 +9,19 @@
       "textures": {
         "default": "textures/entity/zoglin/zoglin",
         "baby": "textures/entity/zoglin/zoglin_baby",
-        "tengai_s0": "textures/entity/tengai/b_zoglin_ura",
-        "tengai_s1": "textures/entity/tengai/b_zoglin_kotsu",
-        "tengai_s2": "textures/entity/tengai/b_zoglin_fu"
+        "tengai_s0": "textures/entity/tengai/b_zoglin/kusare_inoshishi",
+        "tengai_s1": "textures/entity/tengai/b_zoglin/hone_inoshishi",
+        "tengai_s2": "textures/entity/tengai/b_zoglin/inoshishi_gami",
+        "tengai_s3": "textures/entity/tengai/b_zoglin/inoshishi_gami_f1",
+        "tengai_s4": "textures/entity/tengai/b_zoglin/hone_inoshishi_n"
       },
       "geometry": {
         "default": "geometry.hoglin",
         "baby": "geometry.hoglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#5a4626",
-        "overlay_color": "#dccca0"
+        "base_color": "#475523",
+        "overlay_color": "#c0ff40"
       },
       "scripts": {
         "pre_animation": [

@@ -13,17 +13,16 @@
         "suffocated_saddled": "textures/entity/strider/strider_suffocated_saddled",
         "baby_default": "textures/entity/strider/strider_baby",
         "baby_suffocated": "textures/entity/strider/strider_cold_baby",
-        "tengai_s0": "textures/entity/tengai/b_strider_ura",
-        "tengai_s1": "textures/entity/tengai/b_strider_en",
-        "tengai_s2": "textures/entity/tengai/b_strider_hyo"
+        "tengai_s0": "textures/entity/tengai/b_strider/yogan_aruki",
+        "tengai_s1": "textures/entity/tengai/b_strider/hyogoku_aruki"
       },
       "geometry": {
         "default": "geometry.strider",
         "baby": "geometry.strider.baby"
       },
       "spawn_egg": {
-        "base_color": "#4a1004",
-        "overlay_color": "#f06a10"
+        "base_color": "#834613",
+        "overlay_color": "#ff9a20"
       },
       "scripts": {
         "pre_animation": [

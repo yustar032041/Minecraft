@@ -19,6 +19,7 @@ import { godsSummary } from './pillar_gods.js';
 import { castleInfo } from './castle.js';
 import { activeIslands, nightThreat } from './island.js';
 import { getLoadout, loadoutText, toggle } from './sigils.js';
+import { armsText } from './arms.js';
 import { chronicleList } from './chronicle.js';
 import { advanceChapter, finishCycle, recordsRead, startStory } from './story.js';
 import { isStoryDim, seedNum } from './common.js';
@@ -123,6 +124,7 @@ export async function openMenu(player) {
   const add = (label, id) => { form.button(label); actions.push(id); };
   if (started) add('楔と災厄', 'kusabi');
   add('印（スキル）', 'sigil');
+  add('天蓋の武具', 'arms');
   add('遊び方', 'help');
   if (started) add('年代記', 'chronicle');
   add('裏の記録', 'records');
@@ -136,6 +138,9 @@ export async function openMenu(player) {
       await new ActionFormData().title('楔と災厄').body(kusabiText()).button('戻る').show(player);
       return openMenu(player);
     case 'sigil': return sigilMenu(player);
+    case 'arms':
+      await new ActionFormData().title('天蓋の武具').body(`天蓋の敵への傷が 35% 大きい。使う（右クリック）と技が出る。\n\n${armsText()}`).button('戻る').show(player);
+      return openMenu(player);
     case 'help': return pages(player, '遊び方', HOW_TO_PLAY);
     case 'chronicle': {
       const list = chronicleList();

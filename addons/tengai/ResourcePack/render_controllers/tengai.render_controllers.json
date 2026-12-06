@@ -21,7 +21,15 @@
             "Texture.tengai_s4",
             "Texture.tengai_s5",
             "Texture.tengai_s6",
-            "Texture.tengai_s7"
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12",
+            "Texture.tengai_s13",
+            "Texture.tengai_s14",
+            "Texture.tengai_s15"
           ]
         }
       },
@@ -49,7 +57,12 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9"
           ]
         }
       },
@@ -76,7 +89,10 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
           ]
         }
       },
@@ -103,7 +119,14 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -157,7 +180,16 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12",
+            "Texture.tengai_s13"
           ]
         }
       },
@@ -183,7 +215,9 @@
         "textures": {
           "Array.tengai_skins": [
             "Texture.tengai_s0",
-            "Texture.tengai_s1"
+            "Texture.tengai_s1",
+            "Texture.tengai_s2",
+            "Texture.tengai_s3"
           ]
         }
       },
@@ -214,7 +248,8 @@
         "textures": {
           "Array.tengai_skins": [
             "Texture.tengai_s0",
-            "Texture.tengai_s1"
+            "Texture.tengai_s1",
+            "Texture.tengai_s2"
           ]
         }
       },
@@ -241,7 +276,12 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8"
           ]
         }
       },
@@ -283,7 +323,17 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12",
+            "Texture.tengai_s13",
+            "Texture.tengai_s14"
           ]
         }
       },
@@ -311,7 +361,9 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
           ]
         }
       },
@@ -353,7 +405,15 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12"
           ]
         }
       },
@@ -382,7 +442,12 @@
             "Texture.tengai_s2",
             "Texture.tengai_s3",
             "Texture.tengai_s4",
-            "Texture.tengai_s5"
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -409,7 +474,16 @@
             "Texture.tengai_s3",
             "Texture.tengai_s4",
             "Texture.tengai_s5",
-            "Texture.tengai_s6"
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12",
+            "Texture.tengai_s13",
+            "Texture.tengai_s14",
+            "Texture.tengai_s15"
           ]
         }
       },
@@ -517,7 +591,12 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9"
           ]
         }
       },
@@ -571,7 +650,10 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
           ]
         }
       },
@@ -601,7 +683,11 @@
             "Texture.tengai_s3",
             "Texture.tengai_s4",
             "Texture.tengai_s5",
-            "Texture.tengai_s6"
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -631,7 +717,11 @@
             "Texture.tengai_s3",
             "Texture.tengai_s4",
             "Texture.tengai_s5",
-            "Texture.tengai_s6"
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -658,7 +748,9 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
           ]
         }
       },
@@ -690,7 +782,9 @@
             "Texture.tengai_s2",
             "Texture.tengai_s3",
             "Texture.tengai_s4",
-            "Texture.tengai_s5"
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
           ]
         }
       },
@@ -712,7 +806,15 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11"
           ]
         }
       },
@@ -749,7 +851,10 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
           ]
         }
       },
@@ -775,7 +880,9 @@
           "Array.tengai_skins": [
             "Texture.tengai_s0",
             "Texture.tengai_s1",
-            "Texture.tengai_s2"
+            "Texture.tengai_s2",
+            "Texture.tengai_s3",
+            "Texture.tengai_s4"
           ]
         }
       },
@@ -802,7 +909,14 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -827,8 +941,7 @@
         "textures": {
           "Array.tengai_skins": [
             "Texture.tengai_s0",
-            "Texture.tengai_s1",
-            "Texture.tengai_s2"
+            "Texture.tengai_s1"
           ]
         }
       },
@@ -855,7 +968,13 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9"
           ]
         }
       },
@@ -883,7 +1002,8 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
           ]
         }
       },
@@ -910,7 +1030,10 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
           ]
         }
       },
@@ -938,7 +1061,13 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10"
           ]
         }
       },
@@ -964,8 +1093,7 @@
           "Array.tengai_skins": [
             "Texture.tengai_s0",
             "Texture.tengai_s1",
-            "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s2"
           ]
         }
       },
@@ -992,7 +1120,11 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
           ]
         }
       },
@@ -1022,7 +1154,13 @@
             "Texture.tengai_s3",
             "Texture.tengai_s4",
             "Texture.tengai_s5",
-            "Texture.tengai_s6"
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12"
           ]
         }
       },
@@ -1089,7 +1227,10 @@
             "Texture.tengai_s2",
             "Texture.tengai_s3",
             "Texture.tengai_s4",
-            "Texture.tengai_s5"
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8"
           ]
         }
       },
@@ -1114,7 +1255,17 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11",
+            "Texture.tengai_s12",
+            "Texture.tengai_s13",
+            "Texture.tengai_s14"
           ]
         }
       },
@@ -1146,7 +1297,12 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9"
           ]
         }
       },
@@ -1183,7 +1339,9 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
           ]
         }
       },
@@ -1211,7 +1369,8 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
           ]
         }
       },
@@ -1239,7 +1398,10 @@
             "Texture.tengai_s1",
             "Texture.tengai_s2",
             "Texture.tengai_s3",
-            "Texture.tengai_s4"
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7"
           ]
         }
       },
@@ -1266,7 +1428,9 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5"
           ]
         }
       },
@@ -1290,7 +1454,13 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6",
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9"
           ]
         }
       },
@@ -1326,7 +1496,10 @@
             "Texture.tengai_s0",
             "Texture.tengai_s1",
             "Texture.tengai_s2",
-            "Texture.tengai_s3"
+            "Texture.tengai_s3",
+            "Texture.tengai_s4",
+            "Texture.tengai_s5",
+            "Texture.tengai_s6"
           ]
         }
       },
@@ -1363,7 +1536,11 @@
             "Texture.tengai_s4",
             "Texture.tengai_s5",
             "Texture.tengai_s6",
-            "Texture.tengai_s7"
+            "Texture.tengai_s7",
+            "Texture.tengai_s8",
+            "Texture.tengai_s9",
+            "Texture.tengai_s10",
+            "Texture.tengai_s11"
           ]
         }
       }

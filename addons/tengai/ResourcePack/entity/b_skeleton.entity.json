@@ -8,18 +8,27 @@
       },
       "textures": {
         "default": "textures/entity/skeleton/skeleton",
-        "tengai_s0": "textures/entity/tengai/b_skeleton_ura",
-        "tengai_s1": "textures/entity/tengai/b_skeleton_shin",
-        "tengai_s2": "textures/entity/tengai/b_skeleton_en",
-        "tengai_s3": "textures/entity/tengai/b_skeleton_kyo",
-        "tengai_s4": "textures/entity/tengai/b_skeleton_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_skeleton/ura_yumi",
+        "tengai_s1": "textures/entity/tengai/b_skeleton/hone_shashu",
+        "tengai_s2": "textures/entity/tengai/b_skeleton/sakasa_yumi",
+        "tengai_s3": "textures/entity/tengai/b_skeleton/yami_yumi",
+        "tengai_s4": "textures/entity/tengai/b_skeleton/hi_ya",
+        "tengai_s5": "textures/entity/tengai/b_skeleton/hone_ninja",
+        "tengai_s6": "textures/entity/tengai/b_skeleton/ura_kyudo",
+        "tengai_s7": "textures/entity/tengai/b_skeleton/kotsu_taisho",
+        "tengai_s8": "textures/entity/tengai/b_skeleton/kotsu_taisho_f1",
+        "tengai_s9": "textures/entity/tengai/b_skeleton/kotsu_taisho_f2",
+        "tengai_s10": "textures/entity/tengai/b_skeleton/tenjin_hei",
+        "tengai_s11": "textures/entity/tengai/b_skeleton/sokai_yumi",
+        "tengai_s12": "textures/entity/tengai/b_skeleton/kyokotsu",
+        "tengai_s13": "textures/entity/tengai/b_skeleton/kyokotsu_f1"
       },
       "geometry": {
         "default": "geometry.skeleton.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#06303a",
-        "overlay_color": "#1aa0a8"
+        "base_color": "#68171f",
+        "overlay_color": "#ff3040"
       },
       "scripts": {
         "pre_animation": [

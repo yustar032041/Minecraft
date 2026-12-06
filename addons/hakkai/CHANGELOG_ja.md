@@ -1,3 +1,10 @@
+# v7.2.8（銃が頭を貫通して前が見えない不具合の根本修正）
+
+- 原因の調査：`tools/preview_attachable.py` の束ね方（rightitem の -24 のずれ、一人称の rightArm [95,-45,115]／[13.5,-10,12]）で、各クリップの最大の姿勢での銃の点を計算。一人称でライフルの `reload_feed` が画面の中央を覆う割合 0.92（静止の構え 0.23）、三人称でピストルの `reload_close` の頭への重なり 0.151 などを確認。
+- `tools/build_war_firearm_animations.py`：クリップの回転をすべて `variable.is_first_person ? 0 : <値>` にし、一人称は `rightarm` の位置を下げるだけ（`FP_DIP`：reload_open -7・reload_feed -9・reload_close -6、撃つときは反動に比例、empty -1.5）。三人称は `make_safe` で各キーフレームを `HEAD_BOX`（頭の箱を1.5px広げたもの）に銃の点が入らなくなるまで 0.1 刻みで縮める。`animations/war_firearms.animation.json` を作り直し（42クリップ）。
+- `war_firearms.js`：銃を手に持った時点で `steady()`（バニラの食べる・飲むの腕の持ち上げの打ち消し）を1回呼ぶ（`steadied`、持ち替え・退出で消す）。これまでは使い始めのときだけだった。
+- 試験：`tests/war_firearms.test.mjs`（一人称のゲート、持っただけで steady）、`tests/test_held_poses.py`（全クリップで三人称の頭への重なり0・一人称では回転0）。
+
 # v7.2.7（天蓋戦争との連携：将・災厄をボスとして扱う）
 
 - 新規 `tengai_link.js`：`system.afterEvents.scriptEventReceive`（`namespaces:['tengai']`）で天蓋戦争の `tengai:hello`（版）・`tengai:boss`（`{id,rank,name,poise}`）・`tengai:boss_end`（`{id}`）を受ける。図鑑の敵は体（`tengai:b_<体>`）を雑魚と共有するので、エンティティID ごとに大物を覚える（最大64体、古いものから忘れる。体幹は60〜400に丸める）。種類で決まる大物 `TENGAI_MAJOR_TYPES`（`ura_tenno`・`pillar_guardian`・`kui_hai|houten|kame|uro|uzu`・`dragon_form`・`wither_form`）。ワールドには書かない。

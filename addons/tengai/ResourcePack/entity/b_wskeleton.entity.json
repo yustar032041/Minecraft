@@ -8,10 +8,15 @@
       },
       "textures": {
         "default": "textures/entity/skeleton/wither_skeleton",
-        "tengai_s0": "textures/entity/tengai/b_wskeleton_ura",
-        "tengai_s1": "textures/entity/tengai/b_wskeleton_hai",
-        "tengai_s2": "textures/entity/tengai/b_wskeleton_kyo",
-        "tengai_s3": "textures/entity/tengai/b_wskeleton_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_wskeleton/ura_bosho",
+        "tengai_s1": "textures/entity/tengai/b_wskeleton/hakaba_kenshi",
+        "tengai_s2": "textures/entity/tengai/b_wskeleton/ura_kanrei",
+        "tengai_s3": "textures/entity/tengai/b_wskeleton/ura_kanrei_f1",
+        "tengai_s4": "textures/entity/tengai/b_wskeleton/sumi_bosho",
+        "tengai_s5": "textures/entity/tengai/b_wskeleton/hakamori_ou",
+        "tengai_s6": "textures/entity/tengai/b_wskeleton/hakamori_ou_f1",
+        "tengai_s7": "textures/entity/tengai/b_wskeleton/gashadokuro",
+        "tengai_s8": "textures/entity/tengai/b_wskeleton/gashadokuro_f1"
       },
       "geometry": {
         "default": "geometry.skeleton.wither.v1.8"
@@ -89,8 +94,8 @@
         "controller.render.tengai.b_wskeleton"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#620e2b",
+        "overlay_color": "#ff3040"
       },
       "enable_attachables": true
     }

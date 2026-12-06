@@ -9,11 +9,16 @@
       "textures": {
         "default": "textures/entity/vex/vex",
         "charging": "textures/entity/vex/vex_charging",
-        "tengai_s0": "textures/entity/tengai/b_vex_ura",
-        "tengai_s1": "textures/entity/tengai/b_vex_en",
-        "tengai_s2": "textures/entity/tengai/b_vex_hyo",
-        "tengai_s3": "textures/entity/tengai/b_vex_kyo",
-        "tengai_s4": "textures/entity/tengai/b_vex_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_vex/ura_kooni",
+        "tengai_s1": "textures/entity/tengai/b_vex/hi_kooni",
+        "tengai_s2": "textures/entity/tengai/b_vex/kage_kooni",
+        "tengai_s3": "textures/entity/tengai/b_vex/kooni_gashira",
+        "tengai_s4": "textures/entity/tengai/b_vex/rensa_kooni",
+        "tengai_s5": "textures/entity/tengai/b_vex/hi_no_ko",
+        "tengai_s6": "textures/entity/tengai/b_vex/shiro_kooni",
+        "tengai_s7": "textures/entity/tengai/b_vex/tsukiyomi_kooni",
+        "tengai_s8": "textures/entity/tengai/b_vex/hanten_seirei",
+        "tengai_s9": "textures/entity/tengai/b_vex/hanten_seirei_f1"
       },
       "geometry": {
         "default": "geometry.vex.v1.8"
@@ -61,8 +66,8 @@
         "controller.render.tengai.b_vex"
       ],
       "spawn_egg": {
-        "base_color": "#4a1004",
-        "overlay_color": "#f06a10"
+        "base_color": "#6f192a",
+        "overlay_color": "#ff3040"
       },
       "held_item_ignores_lighting": true
     }

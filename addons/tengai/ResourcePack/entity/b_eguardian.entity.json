@@ -11,10 +11,12 @@
         "default": "textures/entity/guardian",
         "elder": "textures/entity/guardian_elder",
         "beam": "textures/entity/guardian_beam",
-        "tengai_s0": "textures/entity/tengai/b_eguardian_ura",
-        "tengai_s1": "textures/entity/tengai/b_eguardian_shin",
-        "tengai_s2": "textures/entity/tengai/b_eguardian_kyo",
-        "tengai_s3": "textures/entity/tengai/b_eguardian_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_eguardian/shinkai_me",
+        "tengai_s1": "textures/entity/tengai/b_eguardian/yamata",
+        "tengai_s2": "textures/entity/tengai/b_eguardian/yamata_f1",
+        "tengai_s3": "textures/entity/tengai/b_eguardian/yamata_f2",
+        "tengai_s4": "textures/entity/tengai/b_eguardian/dodomeki",
+        "tengai_s5": "textures/entity/tengai/b_eguardian/dodomeki_f1"
       },
       "geometry": {
         "default": "geometry.guardian.v1.8",
@@ -54,8 +56,8 @@
         "controller.render.tengai.b_eguardian"
       ],
       "spawn_egg": {
-        "base_color": "#06303a",
-        "overlay_color": "#1aa0a8"
+        "base_color": "#195456",
+        "overlay_color": "#40fff0"
       }
     }
   }

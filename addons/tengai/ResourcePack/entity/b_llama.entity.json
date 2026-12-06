@@ -34,10 +34,9 @@
         "baby_brown": "textures/entity/llama/llama_brown_baby",
         "baby_gray": "textures/entity/llama/llama_gray_baby",
         "baby_decor_wandering_trader": "textures/entity/llama/trader_llama_baby",
-        "tengai_s0": "textures/entity/tengai/b_llama_ura",
-        "tengai_s1": "textures/entity/tengai/b_llama_hai",
-        "tengai_s2": "textures/entity/tengai/b_llama_kyo",
-        "tengai_s3": "textures/entity/tengai/b_llama_fu"
+        "tengai_s0": "textures/entity/tengai/b_llama/tsuba_hai",
+        "tengai_s1": "textures/entity/tengai/b_llama/doku_tsuba",
+        "tengai_s2": "textures/entity/tengai/b_llama/kyo_tsuba"
       },
       "geometry": {
         "default": "geometry.llama.v1.8",
@@ -58,8 +57,8 @@
         "controller.render.tengai.b_llama"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#6b6a66",
+        "overlay_color": "#ffa040"
       },
       "scripts": {
         "scale": "query.is_baby ? 2.0 : 1.0"

@@ -9,12 +9,14 @@
       },
       "textures": {
         "default": "textures/entity/blaze",
-        "tengai_s0": "textures/entity/tengai/b_blaze_ura",
-        "tengai_s1": "textures/entity/tengai/b_blaze_hai",
-        "tengai_s2": "textures/entity/tengai/b_blaze_en",
-        "tengai_s3": "textures/entity/tengai/b_blaze_hyo",
-        "tengai_s4": "textures/entity/tengai/b_blaze_kyo",
-        "tengai_s5": "textures/entity/tengai/b_blaze_kotsu"
+        "tengai_s0": "textures/entity/tengai/b_blaze/en_rei",
+        "tengai_s1": "textures/entity/tengai/b_blaze/kori_rei",
+        "tengai_s2": "textures/entity/tengai/b_blaze/hai_rei",
+        "tengai_s3": "textures/entity/tengai/b_blaze/sakasa_en",
+        "tengai_s4": "textures/entity/tengai/b_blaze/enrei_osa",
+        "tengai_s5": "textures/entity/tengai/b_blaze/enrei_osa_f1",
+        "tengai_s6": "textures/entity/tengai/b_blaze/onibi_ou",
+        "tengai_s7": "textures/entity/tengai/b_blaze/onibi_ou_f1"
       },
       "geometry": {
         "default": "geometry.blaze"
@@ -38,8 +40,8 @@
         "controller.render.tengai.b_blaze"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#6d1d1a",
+        "overlay_color": "#ff3040"
       }
     }
   }

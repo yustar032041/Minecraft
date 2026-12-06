@@ -9,17 +9,17 @@
       "textures": {
         "default": "textures/entity/piglin/zombie_piglin",
         "baby": "textures/entity/piglin/zombie_piglin_baby",
-        "tengai_s0": "textures/entity/tengai/b_zpigman_ura",
-        "tengai_s1": "textures/entity/tengai/b_zpigman_hyo",
-        "tengai_s2": "textures/entity/tengai/b_zpigman_fu"
+        "tengai_s0": "textures/entity/tengai/b_zpigman/shiryo_buta",
+        "tengai_s1": "textures/entity/tengai/b_zpigman/kusare_buta",
+        "tengai_s2": "textures/entity/tengai/b_zpigman/hyogoku_hei"
       },
       "geometry": {
         "default": "geometry.piglin",
         "baby": "geometry.piglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#1c3a5a",
-        "overlay_color": "#8cc4e8"
+        "base_color": "#720b0a",
+        "overlay_color": "#ff3040"
       },
       "scripts": {
         "pre_animation": [

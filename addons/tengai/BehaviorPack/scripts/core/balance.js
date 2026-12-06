@@ -3,6 +3,7 @@
 // 八界風記の装備（gear_183/184 の攻撃力 32〜33、ult の防具など）は gear_table.js（tools/tengai_gen.py が
 // 八界風記のアイテム定義から作る）で点を引く。八界風記の最強装備でようやく段 5 になる。
 import { GEAR } from './gear_table.js';
+import { ARMS } from './arms.js';
 
 // バニラ（攻撃力・守り）
 export const VANILLA_GEAR = Object.freeze({
@@ -10,7 +11,6 @@ export const VANILLA_GEAR = Object.freeze({
   'minecraft:iron_sword': [6, 0], 'minecraft:diamond_sword': [7, 0], 'minecraft:netherite_sword': [8, 0],
   'minecraft:wooden_axe': [3, 0], 'minecraft:stone_axe': [4, 0], 'minecraft:iron_axe': [5, 0], 'minecraft:diamond_axe': [6, 0],
   'minecraft:netherite_axe': [7, 0], 'minecraft:mace': [7, 0], 'minecraft:trident': [9, 0], 'minecraft:bow': [6, 0], 'minecraft:crossbow': [7, 0],
-  'tengai:tenkou_blade': [9, 0], 'tengai:kusabi_hammer': [6, 0],
   'minecraft:leather_helmet': [0, 1], 'minecraft:leather_chestplate': [0, 3], 'minecraft:leather_leggings': [0, 2], 'minecraft:leather_boots': [0, 1],
   'minecraft:chainmail_helmet': [0, 2], 'minecraft:chainmail_chestplate': [0, 5], 'minecraft:chainmail_leggings': [0, 4], 'minecraft:chainmail_boots': [0, 1],
   'minecraft:golden_helmet': [0, 2], 'minecraft:golden_chestplate': [0, 5], 'minecraft:golden_leggings': [0, 3], 'minecraft:golden_boots': [0, 1],
@@ -24,8 +24,11 @@ export const VANILLA_GEAR = Object.freeze({
 export const TIER_POINTS = Object.freeze([0, 18, 30, 45, 62, 80]);
 export const TIER_NAMES = Object.freeze(['素', '鉄', '金剛', '風記', '八界', '極']);
 
+// 天蓋の武具（core/arms.js）。杖は技の威力で数える
+export const ARM_GEAR = Object.freeze(Object.fromEntries(Object.entries(ARMS).map(([k, a]) => [`tengai:${k}`, [Math.max(a.dmg, a.skill), 0]])));
+
 export function gearOf(typeId) {
-  return GEAR[typeId] ?? VANILLA_GEAR[typeId] ?? [0, 0];
+  return GEAR[typeId] ?? ARM_GEAR[typeId] ?? VANILLA_GEAR[typeId] ?? [0, 0];
 }
 
 /**

@@ -13,12 +13,15 @@
       "textures": {
         "default": "textures/entity/creaking/creaking",
         "eyes": "textures/entity/creaking/creaking_eyes",
-        "tengai_s0": "textures/entity/tengai/b_creaking_ura",
-        "tengai_s1": "textures/entity/tengai/b_creaking_hai",
-        "tengai_s2": "textures/entity/tengai/b_creaking_shin",
-        "tengai_s3": "textures/entity/tengai/b_creaking_en",
-        "tengai_s4": "textures/entity/tengai/b_creaking_kyo",
-        "tengai_s5": "textures/entity/tengai/b_creaking_fu"
+        "tengai_s0": "textures/entity/tengai/b_creaking/kishimi",
+        "tengai_s1": "textures/entity/tengai/b_creaking/ura_kishimi",
+        "tengai_s2": "textures/entity/tengai/b_creaking/kareki_hei",
+        "tengai_s3": "textures/entity/tengai/b_creaking/kodama_gaeshi",
+        "tengai_s4": "textures/entity/tengai/b_creaking/sokai_kishimi",
+        "tengai_s5": "textures/entity/tengai/b_creaking/kaenju",
+        "tengai_s6": "textures/entity/tengai/b_creaking/kaenju_f1",
+        "tengai_s7": "textures/entity/tengai/b_creaking/kodama_ou",
+        "tengai_s8": "textures/entity/tengai/b_creaking/kodama_ou_f1"
       },
       "render_controllers": [
         "controller.render.tengai.b_creaking",
@@ -69,8 +72,8 @@
         "twitch": "mob.creaking.twitch"
       },
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#686763",
+        "overlay_color": "#ffa040"
       }
     }
   }

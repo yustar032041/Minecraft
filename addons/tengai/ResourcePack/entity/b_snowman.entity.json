@@ -9,10 +9,10 @@
       },
       "textures": {
         "default": "textures/entity/snow_golem",
-        "tengai_s0": "textures/entity/tengai/b_snowman_ura",
-        "tengai_s1": "textures/entity/tengai/b_snowman_hai",
-        "tengai_s2": "textures/entity/tengai/b_snowman_en",
-        "tengai_s3": "textures/entity/tengai/b_snowman_hyo"
+        "tengai_s0": "textures/entity/tengai/b_snowman/ura_yukidaruma",
+        "tengai_s1": "textures/entity/tengai/b_snowman/fubuki_daruma",
+        "tengai_s2": "textures/entity/tengai/b_snowman/hai_hohei",
+        "tengai_s3": "textures/entity/tengai/b_snowman/gokuen_daruma"
       },
       "geometry": {
         "default": "geometry.snowgolem.v1.8"
@@ -30,8 +30,8 @@
         "controller.render.tengai.b_snowman"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#92c4d8",
+        "overlay_color": "#80e8ff"
       }
     }
   }

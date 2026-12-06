@@ -9,11 +9,12 @@
       "textures": {
         "default": "textures/entity/polar_bear",
         "baby": "textures/entity/polar_bear/polar_bear_baby",
-        "tengai_s0": "textures/entity/tengai/b_bear_ura",
-        "tengai_s1": "textures/entity/tengai/b_bear_hai",
-        "tengai_s2": "textures/entity/tengai/b_bear_en",
-        "tengai_s3": "textures/entity/tengai/b_bear_hyo",
-        "tengai_s4": "textures/entity/tengai/b_bear_kyo"
+        "tengai_s0": "textures/entity/tengai/b_bear/hai_kuma",
+        "tengai_s1": "textures/entity/tengai/b_bear/hi_kuma",
+        "tengai_s2": "textures/entity/tengai/b_bear/kori_kuma",
+        "tengai_s3": "textures/entity/tengai/b_bear/tsukinowa",
+        "tengai_s4": "textures/entity/tengai/b_bear/onikuma",
+        "tengai_s5": "textures/entity/tengai/b_bear/onikuma_f1"
       },
       "geometry": {
         "default": "geometry.polarbear",
@@ -37,8 +38,8 @@
         "controller.render.tengai.b_bear"
       ],
       "spawn_egg": {
-        "base_color": "#3c3b3a",
-        "overlay_color": "#a39e97"
+        "base_color": "#666460",
+        "overlay_color": "#ffa040"
       }
     }
   }

@@ -55,6 +55,27 @@
     },
     "tengai_kusabi_hammer": {
       "textures": "textures/items/tengai_kusabi_hammer"
+    },
+    "tengai_kame_halberd": {
+      "textures": "textures/items/tengai_kame_halberd"
+    },
+    "tengai_hai_spear": {
+      "textures": "textures/items/tengai_hai_spear"
+    },
+    "tengai_uzu_scythe": {
+      "textures": "textures/items/tengai_uzu_scythe"
+    },
+    "tengai_uro_twinblade": {
+      "textures": "textures/items/tengai_uro_twinblade"
+    },
+    "tengai_houten_greatsword": {
+      "textures": "textures/items/tengai_houten_greatsword"
+    },
+    "tengai_ura_staff": {
+      "textures": "textures/items/tengai_ura_staff"
+    },
+    "tengai_tenno_tachi": {
+      "textures": "textures/items/tengai_tenno_tachi"
     }
   }
 }
