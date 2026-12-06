@@ -720,6 +720,9 @@
     },
     "hakkai_vessel_cannon_bottom": {
       "textures": "textures/blocks/hakkai_vessel_cannon_bottom"
+    },
+    "hakkai_village_gate_veil": {
+      "textures": "textures/blocks/hakkai_village_gate_veil"
     }
   }
 }

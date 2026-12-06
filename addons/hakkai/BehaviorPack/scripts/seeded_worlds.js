@@ -1,6 +1,6 @@
 import { BlockVolume, BlockPermutation, ItemStack, LiquidType } from '@minecraft/server';
 import { darkDungeonColumn, darkEntranceColumn, DARK_DUNGEON_FLOOR } from './dark_dungeon_plan.js';
-import { claimedRepeatPlan, factoryVariant } from './seeded_repeat_sites.js';
+import { GUARANTEED_FACTORY_CELLS, claimedRepeatPlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
 import { deepColumn, oreVeins, oresOutside, DEEP_FLOOR } from './deep_underground.js';
 import { guardedDimension, playerCells } from './guarded_dimension.js';
@@ -927,6 +927,15 @@ export function setupSeededWorlds(ctx){
  const repeatSiteByKey=key=>{const m=/^seed_repeat_([0-7])_(-?\d+)_(-?\d+)_v1$/.exec(key??'');if(!m)return undefined;
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
+ // v7.2.10: factory villages (planned, built or blocked) in the cells around (x,z).
+ // state: 0 planned (not placed yet), 1 built, 2 blocked (never placed).
+ const factoryVillagesNear=(r,x,z,reach=1)=>{const gx=Math.floor(x/256),gz=Math.floor(z/256),out=[];
+  for(let i=-reach;i<=reach;i++)for(let j=-reach;j<=reach;j++){const site=repeatAt(r,(gx+i)*256+128,(gz+j)*256+128);if(site?.templateId===59)out.push({site,state:num(world,site.repeatKey)||0});}
+  // A world that already built other sites in all four arrival cells gets a
+  // gate on open ground just north of the arrival point instead (state 2 = no village).
+  if(Math.hypot(x,z)<256*(reach+1)&&!GUARANTEED_FACTORY_CELLS.some(([a,b])=>repeatAt(r,a*256+128,b*256+128)?.templateId===59))
+   out.push({site:Object.freeze({id:59,dim:r,x:0,z:-40,repeatKey:`seed_arrival_gate_${r}_v1`,templateId:59,guaranteed:true,arrival:true}),state:2});
+  return out;};
  const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
  return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
   // Great gates and relic sites (realm_monuments.js), warmed like the others.
@@ -938,5 +947,5 @@ export function setupSeededWorlds(ctx){
    within:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.monuments.within(r,x0,z0,x1,z1);},
    near:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.monuments.near(r,Math.floor(x),Math.floor(z));}
   }),
-  tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
+  tick,biomeAt,isGenerated,prepareDarkRoom,repeatSiteAt,repeatSiteByKey,factoryVillagesNear,factoryVariant:(x,z)=>factoryVariant(x,z,hash),isMoonGrove:l=>Boolean(l&&num(world,`seed_moon_grove_${Math.floor(l.x/CHUNK)}_${Math.floor(l.z/CHUNK)}_v1`)&&moonGroveAt(Math.floor(l.x),Math.floor(l.z),noise))};
 }

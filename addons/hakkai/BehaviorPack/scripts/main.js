@@ -150,6 +150,7 @@ import { setupFrontierWorlds } from './frontier_worlds.js';
 import { isNaturalSite, initializeNaturalSitePlans, siteBounds, inSite } from './natural_sites.js';
 import { setupSeededWorlds } from './seeded_worlds.js';
 import { createRealmCompass } from './realm_compass.js';
+import { createVillageGates } from './village_gate.js';
 import { createRealmGates, readGates, realmOpen, passedCount, GATE_KEY, gatePassed, nextName as gateNextName } from './realm_gates.js';
 import { createRealmRelics, RELIC_PERSONAL_KEY, readRelicPersonal, realmsCleared, KINGDOM_RELIC_BONUS } from './realm_relics.js';
 import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
@@ -6459,7 +6460,7 @@ function kingdomManageOpen(p,t,charter){
 // ---------- Overworld three-layer exploration (surface_frontier.js) ----------
 let surfaceFrontierCache,surfaceFrontierStarted=false;
 let skySafety;
-let realmGates,realmRelicsCache,landmarkFinds,realmCompass,undergroundSpawns;
+let realmGates,realmRelicsCache,landmarkFinds,realmCompass,undergroundSpawns,villageGates;
 function frontierBlocked(d,c,r){
  for(const t of townCache.values())if(t.d.id===d.id&&Math.hypot(t.l.x-c.x,t.l.z-c.z)<r)return true;
  try{const s=kingdomStateNow();if(s&&s.members.some(m=>m.dim===d.id&&Math.hypot(m.x-c.x,m.z-c.z)<r))return true;}catch{}
@@ -7168,7 +7169,7 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
    }
  },12);
 });
-safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);realmCompass?.clear(playerId);hostilePressure.clear(playerId);undergroundSpawns?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
+safeSub('world','after','playerLeave',({playerId})=>{kingdomDepths.leave(playerId);try{if(typeof playerPoise!=='undefined')playerPoise?.clear(playerId);}catch{}realmGates?.clear(playerId);villageGates?.clear(playerId);realmCompass?.clear(playerId);hostilePressure.clear(playerId);undergroundSpawns?.clear(playerId);villageWar.leave(playerId);handTiming?.clear(playerId);if(typeof rushArena!=='undefined')rushArena?.leave(playerId);if(typeof warFirearms!=='undefined')warFirearms.leave(playerId);if(typeof waterSkiff!=='undefined')waterSkiff.unmount({id:playerId});if(typeof warMech!=='undefined')warMech.unmount({id:playerId});if(typeof warSentry!=='undefined')warSentry.clear({id:playerId});sessions.delete(playerId);TOME_SELECTIONS.delete(playerId);mobSystem?.clearMarks(playerId);customShield.clear(playerId);shrineChiefs.clearPlayer(playerId);expeditionRecords?.clear(playerId);wardenArena?.clearPlayer(playerId);wardenBoss?.clearMusic(playerId);combatCharge?.clear(playerId);weaponTrace?.clear(playerId);bowTrail?.clear(playerId);actionCombat?.clear(playerId);combatResonance?.clear(playerId);combatGuard?.clear(playerId);combatRoll?.clear(playerId);combatParry?.clear(playerId);airDash?.clear(playerId);airStrike?.clear(playerId);combatUltimate?.clear(playerId);});
 // ASCII only: the Switch/Japanese font draws ■□ as empty boxes.
 const bar=n=>{const k=Math.max(0,Math.min(10,Math.round(n/10)));return '|'.repeat(k)+'§8'+'|'.repeat(10-k);};
 // Keep HUD control codes out of the extra player-facing text. Consecutive
@@ -7496,11 +7497,18 @@ safeSub('world','after','worldLoad',()=>{
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),
    drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward});
   system.runInterval(()=>realmRelicsCache.tick(),1);
-  realmCompass=createRealmCompass({world,ns,gateFor:(r,x,z)=>seededWorlds.monuments.nearestGate(r,x,z,1),report});
+  // v7.2.10: every factory village holds a gate to the next realm (village_gate.js);
+  // the four cells around each realm's arrival point always hold a village.
+  const factoryVillagesNear=(r,x,z,reach=1)=>{const list=seededWorlds.factoryVillagesNear(r,x,z,reach);const v=travelSites.get(FACTORY_VILLAGE_ID);
+   if(v&&dimID(v.dim)===dimID(r)&&num(world,`built_${v.id}`)&&Math.hypot(v.x-x,v.z-z)<256*(reach+1))list.push({site:v,state:1});return list;};
+  villageGates=createVillageGates({world,villagesNear:factoryVillagesNear,pass:(p,r,g,t)=>realmGates.pass(p,r,g,t),num,property,notice:(p,m)=>notice(p,m,120),bar:(p,m)=>notice(p,m,10),report});
+  villageGates.useSystem(system);
+  // The compass points to the nearer of the village gate and the great gate.
+  realmCompass=createRealmCompass({world,ns,gateFor:(r,x,z)=>{const g=seededWorlds.monuments.nearestGate(r,x,z,1),v=villageGates.nearestFor(r,x,z);return v&&(!g||v.dist<Math.hypot(g.x-x,g.z-z))?v:g;},report});
   undergroundSpawns=createUndergroundSpawns({ns,peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,
    blocked:(d,at)=>places.slice(0,9).some(s=>dimID(s.dim)===d.id&&Math.hypot(at.x-s.x,at.z-s.z)<24)||disallowHostileSpawn(d,at,hostileSpawnContext()),report});
   landmarkFinds=createLandmarkDiscovery({near:(r,x,z)=>seededWorlds.landmarkNear(r,x,z),notice:(p,m)=>notice(p,m,120),report});
-  system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
+  system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){realmGates.playerTick(p,t);villageGates.playerTick(p,t);if(t%20<4)villageGates.sparkle(p);undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);}}}},4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));

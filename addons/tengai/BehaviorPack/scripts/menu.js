@@ -2,7 +2,7 @@
 import { PlayerPermissionLevel, world } from '@minecraft/server';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
 import {
-  LINKS, LINK_LABELS, PROTECTS, PROTECT_LABELS, RIFTS, RIFT_LABELS, SCALES, SCALE_LABELS, settingsFromForm,
+  LINKS, LINK_LABELS, PROTECTS, PROTECT_LABELS, SCALES, SCALE_LABELS, settingsFromForm,
 } from './core/settings.js';
 import { chapterLabel, dayLabel, daysUntilStart, newStory } from './core/story_core.js';
 import { FACTION_LABELS, UNIT_LABELS, UNITS, dominant, shares, skyHeight } from './core/regions.js';
@@ -209,8 +209,6 @@ export async function openSettings(player) {
     .dropdown('規模（島の大きさ・敵の多さ・逆さ城の広さ）', [...SCALE_LABELS], { defaultValueIndex: SCALES.indexOf(s.scale) })
     .dropdown('地形破壊の守り', [...PROTECT_LABELS], { defaultValueIndex: PROTECTS.indexOf(s.protect) })
     .dropdown('八界風記との連動の深さ', [...LINK_LABELS], { defaultValueIndex: LINKS.indexOf(s.link) })
-    .dropdown('空の裏界の裂け目（常設の空を出すときだけ）', [...RIFT_LABELS], { defaultValueIndex: RIFTS.indexOf(s.rifts) })
-    .toggle('空の裏界を常に出す（重い・地上が暗くなる）', { defaultValue: s.mirror })
     .toggle('勢力の霧', { defaultValue: s.fog })
     .submitButton('保存');
   const res = await form.show(player);

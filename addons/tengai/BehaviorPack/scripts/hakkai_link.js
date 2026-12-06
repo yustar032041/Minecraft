@@ -29,7 +29,7 @@ export function announceHeavy(on) {
 
 // 八界風記に「天蓋戦争が入っている」ことを知らせる（八界風記 v7.2.7 以降が受け取る）。
 // 将・災厄の知らせ（tengai:boss / tengai:boss_end）は monsters.js が送る。
-export const TENGAI_VERSION = '1.5.0';
+export const TENGAI_VERSION = '1.5.1';
 export function announceHello() {
   system.runTimeout(() => {
     if (!hakkaiPresent()) return;

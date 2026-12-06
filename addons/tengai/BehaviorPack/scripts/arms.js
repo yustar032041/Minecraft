@@ -283,7 +283,7 @@ export const ARM_STYLE = Object.freeze({
   uzu_scythe: { trail: 'minecraft:water_splash_particle_manual', aura: 'minecraft:conduit_attack_emitter', heavy: false },
   uro_twinblade: { trail: 'minecraft:basic_portal_particle', aura: 'minecraft:sculk_charge_pop_particle', heavy: false },
   houten_greatsword: { trail: 'minecraft:mobflame_single', aura: 'minecraft:colored_flame_particle', heavy: true },
-  ura_staff: { trail: 'minecraft:soul_particle', aura: 'minecraft:evoker_spell', heavy: false },
+  ura_staff: { trail: 'minecraft:soul_particle', aura: 'minecraft:basic_portal_particle', heavy: false },
 });
 function motion(player, name, len = 0.15) {
   try { player.playAnimation(`animation.tengai.arm.${name}`, { blendOutTime: len, stopExpression: 'query.any_animation_finished' }); } catch { /* 動かない */ }

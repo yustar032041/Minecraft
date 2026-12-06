@@ -14,17 +14,14 @@ export const PROTECT_LABELS = Object.freeze(['守りなし（全部壊れる）'
 export const LINKS = Object.freeze(['deep', 'light']);
 export const LINK_LABELS = Object.freeze(['深い（大門の防衛戦まで）', '浅い（味方として加わるだけ）']);
 
-export const RIFTS = Object.freeze(['few', 'normal', 'many']);
-export const RIFT_LABELS = Object.freeze(['少ない', '普通', '多い']);
-export const RIFT_RATIO = Object.freeze({ few: 0.1, normal: 0.2, many: 0.32 });
+// v1.5.1：「空の裏界を常に出す」と、その裂け目の多さの設定はなくした（裏界は落ちてくるときだけ現れる）。
+// 前の版で保存された mirror / rifts は読み込むときに捨てる。
 
 export const DEFAULTS = Object.freeze({
   startDay: 3,      // 物語が始まる日（3日目）
   scale: 'max',     // 規模
   protect: 'none',  // 地形破壊の守り（全てを破壊しつくす終末世界）
   link: 'deep',     // 八界風記との連動の深さ
-  rifts: 'normal',  // 裏界の裂け目（光が差しこむ穴）の多さ
-  mirror: false,    // 空の裏界を常に出すか（重く、地上が暗くなるので初期は出さない。裏界は落ちてくるときだけ現れる）
   fog: true,        // 裏界の霧
 });
 
@@ -38,8 +35,6 @@ export function normalizeSettings(raw) {
     scale: pick(SCALES, s.scale, DEFAULTS.scale),
     protect: pick(PROTECTS, s.protect, DEFAULTS.protect),
     link: pick(LINKS, s.link, DEFAULTS.link),
-    rifts: pick(RIFTS, s.rifts, DEFAULTS.rifts),
-    mirror: typeof s.mirror === 'boolean' ? s.mirror : DEFAULTS.mirror,
     fog: typeof s.fog === 'boolean' ? s.fog : DEFAULTS.fog,
   };
 }
@@ -54,8 +49,6 @@ export function settingsFromForm(values, previous) {
     scale: at(1, SCALES, 'scale'),
     protect: at(2, PROTECTS, 'protect'),
     link: at(3, LINKS, 'link'),
-    rifts: at(4, RIFTS, 'rifts'),
-    mirror: typeof v[5] === 'boolean' ? v[5] : prev.mirror,
-    fog: typeof v[6] === 'boolean' ? v[6] : prev.fog,
+    fog: typeof v[4] === 'boolean' ? v[4] : prev.fog,
   });
 }

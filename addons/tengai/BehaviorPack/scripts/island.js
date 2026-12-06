@@ -90,15 +90,91 @@ function* prepare(dimension, isl) {
   isl.cubes = planIsland(columns, { ...isl.size, ref: isl.ref, flip: isl.flip });
 }
 
+// 予兆（v1.5.1）：火の柱ではなく、落ちてくる裏界の地面そのもののかけらが先に降ってくる。
+// 以前の minecraft:mobflame_emitter は「燃えている者」に付ける粒で、空に出すと消えずに火の柱が残っていた。
+// ここで使う粒は、すべて自分で消えるものだけ（試験 tests/tengai_island_fx.test.mjs で確かめる）。
+export const SKY_FX = Object.freeze({
+  smoke: 'minecraft:campfire_tall_smoke_particle', // 1 つずつ出して 9 秒で消える煙
+  dust: 'minecraft:basic_smoke_particle',
+  tear: 'minecraft:sculk_soul_particle',           // 空の裂け目
+  burst: 'minecraft:large_explosion',
+  impact: 'minecraft:huge_explosion_emitter',
+  sparks: 'minecraft:lava_particle',               // 熱い岩のはぜ
+});
+const SHARD_TICKS = 34;
+const MAX_SHARDS = 14;
+const shards = [];
+
 function omen(dimension, isl) {
-  if (isl.t % 10 !== 0) return;
   const { x, z } = isl.center;
-  for (let y = isl.ref + 10; y < Math.min(300, isl.ref + 160); y += 18) {
+  if (isl.t % 10 === 0) {
     try {
-      dimension.spawnParticle('minecraft:mobflame_emitter', { x, y, z });
-      if (y % 36 === 0) dimension.spawnParticle('minecraft:campfire_tall_smoke_particle', { x, y, z });
+      const top = Math.min(300, isl.ref + 150);
+      // 空の裂け目：高いところで魂の粒が散り、ときどき裂ける
+      for (let k = 0; k < 4; k++) dimension.spawnParticle(SKY_FX.tear, { x: x + (Math.random() - 0.5) * 10, y: top + (Math.random() - 0.5) * 4, z: z + (Math.random() - 0.5) * 10 });
+      if (isl.t % 40 === 0) dimension.spawnParticle(SKY_FX.burst, { x, y: top, z });
+      // 落ちてくる場所を示す煙の柱（自分で消える）
+      if (isl.t % 20 === 0) for (let y = isl.ref + 4; y < top; y += 24) dimension.spawnParticle(SKY_FX.smoke, { x, y, z });
     } catch { /* 読み込まれていない */ }
   }
+  // かけらの雨：予兆の後半ほど多く降る
+  const every = isl.t < OMEN_TICKS / 2 ? 24 : 12;
+  if (isl.cubes.length && isl.t % every === 0) launchShard(dimension, isl);
+}
+
+// 裏界の地面のかけら（小さな隕石）。島の見た目の中から 1 つ選び、斜めに降らせる。
+// 落ちたところには小さなくぼみができ、かけらの地面がそこに残る。
+function launchShard(dimension, isl) {
+  if (shards.length >= MAX_SHARDS) return;
+  const c = isl.cubes[Math.floor(Math.random() * isl.cubes.length)];
+  const span = Math.max(6, isl.size.radius * isl.size.cube * 1.4);
+  const a = Math.random() * Math.PI * 2, r = span * (0.35 + Math.random() * 0.75);
+  const x = Math.floor(isl.center.x + Math.cos(a) * r) + 0.5, z = Math.floor(isl.center.z + Math.sin(a) * r) + 0.5;
+  const ground = surfaceY(dimension, Math.floor(x), Math.floor(z));
+  if (ground === undefined) return;
+  const from = { x: x + (Math.random() - 0.5) * 30, y: Math.min(300, isl.ref + 150 + Math.random() * 20), z: z + (Math.random() - 0.5) * 30 };
+  try {
+    const e = dimension.spawnEntity('tengai:falling_block', from);
+    e.setProperty('tengai:look', c.variant ?? variantIndex('deepslate') ?? 0);
+    e.setProperty('tengai:size', Math.random() < 0.6 ? 1 : 2);
+    shards.push({ e, dimension, from, to: { x, y: ground + 1, z }, block: c.block, t: 0 });
+  } catch { /* 出せなければ降らない */ }
+}
+
+function tickShards() {
+  for (let i = shards.length - 1; i >= 0; i--) {
+    const s = shards[i];
+    s.t++;
+    const y = fallY(s.t, SHARD_TICKS, s.from.y, s.to.y);
+    const k = s.from.y === s.to.y ? 1 : (s.from.y - y) / (s.from.y - s.to.y);
+    const at = { x: s.from.x + (s.to.x - s.from.x) * k, y, z: s.from.z + (s.to.z - s.from.z) * k };
+    try {
+      if (s.e.isValid) s.e.teleport(at);
+      if (s.t % 2 === 0) s.dimension.spawnParticle(SKY_FX.dust, { x: at.x, y: at.y + 1.5, z: at.z });
+      if (s.t % 5 === 0) s.dimension.spawnParticle(SKY_FX.smoke, { x: at.x, y: at.y + 2, z: at.z });
+    } catch { /* 読み込みの外 */ }
+    if (s.t < SHARD_TICKS) continue;
+    shards.splice(i, 1);
+    try { if (s.e.isValid) s.e.remove(); } catch { /* 消えていた */ }
+    shardImpact(s);
+  }
+}
+
+function shardImpact(s) {
+  const { dimension, to } = s;
+  try {
+    dimension.spawnParticle(SKY_FX.burst, to);
+    for (let k = 0; k < 4; k++) dimension.spawnParticle(SKY_FX.sparks, { x: to.x + (Math.random() - 0.5) * 2, y: to.y, z: to.z + (Math.random() - 0.5) * 2 });
+    for (const e of dimension.getEntities({ location: to, maxDistance: 3, excludeFamilies: ['tengai_fx', 'tengai_han', 'tengai_kui'] })) {
+      try { e.applyDamage(e.typeId === 'minecraft:player' ? 3 : 6); } catch { /* 当たらない */ }
+    }
+  } catch { /* 読み込まれていない */ }
+  soundAll('random.explode', OVERWORLD, to, 64, { volume: 0.35, pitch: 1.2 + Math.random() * 0.4 });
+  const seed = Math.floor(to.x * 13 + to.z * 7);
+  enqueue(OVERWORLD, [
+    ...planCrater({ x: to.x, y: to.y - 1, z: to.z }, 2, seed, { depthRatio: 0.5, clearAbove: 3 }),
+    { k: 'set', x: Math.floor(to.x), y: Math.floor(to.y) - 2, z: Math.floor(to.z), b: s.block ?? 'deepslate' },
+  ], { label: '裏界のかけら', source: to });
 }
 
 function spawnCubes(dimension, isl) {
@@ -192,8 +268,14 @@ function tick() {
       }
     } else if (isl.phase === 'fall') {
       moveCubes(isl);
-      if (isl.t % 8 === 0) {
-        try { dimension.spawnParticle('minecraft:lava_particle', { x: isl.center.x, y: fallY(isl.t, FALL_TICKS, isl.fromY, isl.ref), z: isl.center.z }); } catch { /* 演出だけ */ }
+      // 落ちてくる大地の尾：煙と土ぼこり（自分で消える粒だけ）
+      if (isl.t % 4 === 0) {
+        const y = fallY(isl.t, FALL_TICKS, isl.fromY, isl.ref);
+        const span = isl.size.radius * isl.size.cube;
+        try {
+          for (let k = 0; k < 3; k++) dimension.spawnParticle(SKY_FX.smoke, { x: isl.center.x + (Math.random() - 0.5) * span * 2, y: y + isl.size.cube * 2, z: isl.center.z + (Math.random() - 0.5) * span * 2 });
+          if (isl.t % 12 === 0) dimension.spawnParticle(SKY_FX.burst, { x: isl.center.x + (Math.random() - 0.5) * span, y: y - isl.size.cube, z: isl.center.z + (Math.random() - 0.5) * span });
+        } catch { /* 演出だけ */ }
       }
       if (isl.t >= FALL_TICKS) {
         land(dimension, isl);
@@ -276,16 +358,20 @@ export function nightThreat(target, opts = {}) {
 // ---- 隕石（崩天竜の災害と、ときどき落ちてくる小さなかけら） ---------------
 
 const meteors = [];
-export function dropMeteor(dimId, at, { size = 2, radius = 3, damage = 10 } = {}) {
+// 隕石の見た目：裏界の地面（v1.5.1 から。前は燃える石だった）
+export const METEOR_GROUND = Object.freeze(['cobbled_deepslate', 'soul_soil', 'pale_moss_block', 'deepslate', 'blackstone', 'packed_mud', 'tuff']);
+export const METEOR_MOLTEN = Object.freeze(['blackstone', 'netherrack', 'obsidian', 'basalt']);
+export function dropMeteor(dimId, at, { size = 2, radius = 3, damage = 10, looks = METEOR_GROUND, burn = false } = {}) {
   const dimension = dim(dimId);
   const moved = deflectFall(dimId, at, radius + 1, { cost: 0 });
   if (moved) at = { x: moved.x, y: surfaceY(dimension, Math.floor(moved.x), Math.floor(moved.z)) ?? at.y, z: moved.z };
   try {
     const fromY = Math.min(300, at.y + 60);
     const e = dimension.spawnEntity('tengai:falling_block', { x: at.x, y: fromY, z: at.z });
-    e.setProperty('tengai:look', variantIndex(Math.random() < 0.5 ? 'netherrack' : 'obsidian') ?? 0);
+    const block = looks[Math.floor(Math.random() * looks.length)];
+    e.setProperty('tengai:look', variantIndex(block) ?? variantIndex('deepslate') ?? 0);
     e.setProperty('tengai:size', size);
-    meteors.push({ e, dimId, at, fromY, t: 0, radius, damage });
+    meteors.push({ e, dimId, at, fromY, t: 0, radius, damage, block, burn, size });
     return true;
   } catch {
     return false;
@@ -300,7 +386,8 @@ function tickMeteors() {
     try {
       const y = fallY(m.t, T, m.fromY, m.at.y);
       if (m.e.isValid) m.e.teleport({ x: m.at.x, y, z: m.at.z });
-      if (m.t % 4 === 0) m.e.dimension.spawnParticle('minecraft:basic_flame_particle', { x: m.at.x, y: y + 1, z: m.at.z });
+      if (m.t % 2 === 0) m.e.dimension.spawnParticle(SKY_FX.dust, { x: m.at.x, y: y + 1 + m.size / 2, z: m.at.z });
+      if (m.t % 5 === 0) m.e.dimension.spawnParticle(SKY_FX.smoke, { x: m.at.x, y: y + 2, z: m.at.z });
     } catch { /* 消えた */ }
     if (m.t < T) continue;
     meteors.splice(i, 1);
@@ -310,7 +397,7 @@ function tickMeteors() {
       dimension.spawnParticle('minecraft:large_explosion', m.at);
       for (const e of dimension.getEntities({ location: m.at, maxDistance: m.radius + 2, excludeFamilies: ['tengai_fx', 'tengai_kui'] })) {
         if (hostileTo(e) && e.typeId !== 'minecraft:player') continue;
-        try { e.applyDamage(m.damage); e.setOnFire(3, true); } catch { /* 当たらない */ }
+        try { e.applyDamage(m.damage); if (m.burn) e.setOnFire(3, true); } catch { /* 当たらない */ }
       }
     } catch { /* 読み込まれていない */ }
     soundAll('random.explode', m.dimId, m.at, 96, { volume: 0.7, pitch: 0.8 });
@@ -319,6 +406,8 @@ function tickMeteors() {
     enqueue(m.dimId, [
       ...planCrater(m.at, m.radius, seed, { depthRatio: 0.6, clearAbove: 6 }),
       ...(m.radius >= 2 ? planTransform({ x: m.at.x, y: m.at.y, z: m.at.z }, m.radius, 'tenkou', seed, { depth: 2, chance: 0.5 }) : []),
+      // 落ちてきた地面の塊が、くぼみの底に残る
+      { k: 'box', from: { x: Math.floor(m.at.x) - 1, y: Math.floor(m.at.y) - Math.round(m.radius * 0.6), z: Math.floor(m.at.z) - 1 }, to: { x: Math.floor(m.at.x) + 1, y: Math.floor(m.at.y) - Math.round(m.radius * 0.6) + 1, z: Math.floor(m.at.z) + 1 }, b: m.block },
     ], { label: '隕石', source: m.at });
   }
 }
@@ -362,6 +451,7 @@ function schedule() {
 export function initIslands() {
   system.runInterval(tick, 1);
   system.runInterval(tickMeteors, 1);
+  system.runInterval(tickShards, 1);
   system.runInterval(tickRisings, 1);
   system.runInterval(schedule, 100);
 }

@@ -28,8 +28,10 @@ test('ユーザーの回答どおりの初期設定（3日目・最大・全部�
 });
 
 test('設定画面の値を設定に戻す', () => {
-  const s = settingsFromForm([5, 0, 1, 1, 2, false, true], DEFAULTS);
-  assert.deepEqual(s, { startDay: 5, scale: 'standard', protect: 'ward', link: 'light', rifts: 'many', mirror: false, fog: true });
+  const s = settingsFromForm([5, 0, 1, 1, true], DEFAULTS);
+  assert.deepEqual(s, { startDay: 5, scale: 'standard', protect: 'ward', link: 'light', fog: true });
+  // v1.5.1：「空の裏界を常に出す」設定はなくなった（前の版で保存された値は捨てる）
+  assert.deepEqual(Object.keys(normalizeSettings({ mirror: true, rifts: 'many' })).sort(), ['fog', 'link', 'protect', 'scale', 'startDay']);
   assert.deepEqual(settingsFromForm([], DEFAULTS), { ...DEFAULTS });
 });
 

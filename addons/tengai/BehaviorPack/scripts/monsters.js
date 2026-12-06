@@ -745,6 +745,45 @@ function think(st) {
   }
 }
 
+// v1.5.0 透明化の見直し。これまでは「6 ブロック以内に誰もいなければ透明」だったので、遠くからは見えず、
+// 探しても見つからなかった。今は戦っているときだけ、短く（3 秒）消えて、5 秒は姿を見せる。
+// 消えている間も足もとに影のゆらぎが出て、当てると 4 秒は姿が戻る。誰も近くにいない（20 ブロック）ときは消えない
+const CLOAK_ON = 60, CLOAK_OFF = 100, REVEAL_TICKS = 80, CLOAK_RANGE = 20;
+function cloakTick(st, target) {
+  const e = st.entity;
+  const tick = system.currentTick;
+  const fighting = target && valid(target) && playersNear(e, CLOAK_RANGE).length > 0;
+  if (!fighting || (st.revealUntil ?? 0) > tick) { uncloak(st); return; }
+  if (st.cloaked) {
+    if (tick >= st.cloakUntil) { uncloak(st); st.cloakNext = tick + CLOAK_OFF; }
+  } else if (tick >= (st.cloakNext ?? 0)) {
+    st.cloaked = true; st.cloakUntil = tick + CLOAK_ON;
+    effect(e, 'invisibility', CLOAK_ON + 5);
+    fx(e.dimension, 'minecraft:campfire_tall_smoke_particle', center(e));
+  }
+}
+function uncloak(st) {
+  if (!st.cloaked && !st.cloakEver) return;
+  st.cloaked = false;
+  try { st.entity.removeEffect('invisibility'); } catch { /* なし */ }
+}
+// 消えている敵のゆらぎ（毎秒）。透明の効果がついている図鑑の敵は、どれでも居場所がわかる
+function shimmer() {
+  for (const st of live.values()) {
+    const e = st.entity;
+    if (!valid(e)) continue;
+    let inv = false;
+    try { inv = Boolean(e.getEffect('invisibility')); } catch { /* 分からない */ }
+    if (!inv) continue;
+    st.cloakEver = true;
+    const l = e.location;
+    fx(e.dimension, 'minecraft:sculk_soul_particle', { x: l.x, y: l.y + 0.2, z: l.z });
+    fx(e.dimension, 'minecraft:basic_portal_particle', { x: l.x, y: l.y + 1, z: l.z });
+    // 透明が残りすぎている（ほかの理由でついた長い透明）ときは、誰も近くにいなければ外す
+    if (!playersNear(e, CLOAK_RANGE).length) try { e.removeEffect('invisibility'); } catch { /* なし */ }
+  }
+}
+
 function passive(st, target) {
   const e = st.entity;
   const h = hp(e);
@@ -754,11 +793,7 @@ function passive(st, target) {
     effect(e, 'strength', 60, 1); effect(e, 'speed', 60, 1);
     if (!st.enraged) { st.enraged = true; say(e, `§c${e.nameTag ?? ''}§c が怒り狂った！`, 32); fx(e.dimension, 'minecraft:villager_angry', center(e)); }
   }
-  if (st.has('invis')) {
-    const near = playersNear(e, 6).length > 0;
-    if (!near) effect(e, 'invisibility', 60);
-    else try { e.removeEffect('invisibility'); } catch { /* なし */ }
-  }
+  if (st.has('invis')) cloakTick(st, target);
   if (st.has('curse')) for (const p of playersNear(e, 7)) { effect(p, 'weakness', 60, 0); effect(p, 'mining_fatigue', 60, 0); }
   if (st.has('banner')) for (const o of allies(st, 9)) effect(o, 'strength', 60, 0);
   if (st.has('trail')) { fx(e.dimension, 'minecraft:basic_flame_particle', e.location); for (const p of playersNear(e, 1.8)) { try { p.setOnFire(3, true); } catch { /* 燃えない */ } } }
@@ -848,6 +883,7 @@ function onHurtAfter({ hurtEntity, damageSource, damage }) {
   const me = live.get(hurtEntity?.id);
   if (me) {
     if (src) me.lastAttacker = src;
+    if (isPlayer(src)) { me.revealUntil = system.currentTick + REVEAL_TICKS; if (me.cloaked || me.cloakEver) uncloak(me); } // 当てると姿が戻る
     if (isPlayer(src)) {
       if (damageSource.cause === 'projectile' || damageSource.damagingProjectile) me.rangedHits = (me.rangedHits ?? 0) + 1;
       else if (damageSource.cause === 'entityAttack') me.meleeHits = (me.meleeHits ?? 0) + 1;
@@ -1053,6 +1089,7 @@ export function liveStats() {
 export function initMonsters() {
   system.runInterval(loop, 10);
   system.runInterval(reannounce, 20 * 30);
+  system.runInterval(() => { try { shimmer(); } catch { /* 次の回 */ } }, 20);
   system.runTimeout(scanAll, 60);
   world.afterEvents.entityHurt.subscribe(onHurtAfter);
   world.afterEvents.entityDie.subscribe(onDie);

@@ -99,7 +99,13 @@ async function run() {
     const han0 = regionAt('minecraft:overworld', 12, 0).region.h;
     script('tengai:island');
     assert.ok(player.titles.some(([t]) => t.includes('空が落ちてくる')));
-    T.advance(200, 400000);
+    T.particleIds.clear();
+    // v1.5.1：予兆は火の柱ではなく、裏界の地面のかけら（小さな隕石）が先に降ってくる
+    T.advance(110, 400000);
+    const shards = ents('tengai:falling_block');
+    assert.ok(shards.length >= 1, `先に降るかけら ${shards.length}`);
+    assert.ok(shards.every(e => e.getProperty('tengai:size') <= 2), 'かけらは小さい');
+    T.advance(90, 400000);
     const falling = ents('tengai:falling_block');
     assert.ok(falling.length >= 20, `落ちる立方体 ${falling.length}`);
     for (const e of falling) {
@@ -112,6 +118,9 @@ async function run() {
     T.advance(80, 400000);
     idle();
     assert.equal(ents('tengai:falling_block').length, 0, '着地したら見た目のエンティティは消える');
+    // 消えない粒（燃える者に付ける炎など）を空に出さない
+    for (const id of ['minecraft:mobflame_emitter', 'minecraft:evoker_spell']) assert.ok(!T.particleIds.has(id), `消えない粒 ${id}`);
+    assert.ok(T.particleIds.has('minecraft:campfire_tall_smoke_particle'), '煙の尾');
     let core = 0, soul = 0;
     for (const [k, v] of T.blocks) {
       if (k.includes(':')) continue;

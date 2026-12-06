@@ -1,0 +1,8 @@
+[
+  {
+    "flipbook_texture": "textures/blocks/hakkai_village_gate_veil",
+    "atlas_tile": "hakkai_village_gate_veil",
+    "ticks_per_frame": 3,
+    "blend_frames": true
+  }
+]

@@ -2,7 +2,7 @@
 // 名前はすべて tengai: / tengai_ で始め、八界風記と同時に入れてもぶつからないようにする。
 import { ItemStack, system, world } from '@minecraft/server';
 import { getStory } from './store.js';
-import { clearMirrorAround, initMirror, mirrorStats, setMirrorPaused } from './mirror.js';
+import { clearMirrorAround, mirrorStats } from './mirror.js';
 import { advanceChapter, finishCycle, initStory, readNextRecord, startStory } from './story.js';
 import { isOperator, openMenu, statusText } from './menu.js';
 import { initThrottle } from './common.js';
@@ -96,12 +96,10 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity, message }) 
     case 'tengai:chapter': say(advanceChapter(true) ? '§7次の章へ進めました。' : '§7進められません。'); break;
     case 'tengai:giant': if (player) wakeGiant('kame', player.location); break;
     case 'tengai:ending': finishCycle('scriptevent'); break;
-    case 'tengai:pause': setMirrorPaused(true); say('§6[天蓋戦争]§r 空の裏界づくりを止めました。'); break;
-    case 'tengai:resume': setMirrorPaused(false); say('§6[天蓋戦争]§r 空の裏界づくりを再開しました。'); break;
     case 'tengai:clear':
+      // 前の版の設定「空の裏界を常に出す」で空に写した裏界を、近くだけ消す
       if (!player) break;
-      setMirrorPaused(true);
-      say(`§6[天蓋戦争]§r 近くの空の裏界を ${clearMirrorAround(player, 10)} チャンク消して、止めました。`);
+      say(`§6[天蓋戦争]§r 近くの空の裏界（前の版の常設の空）を ${clearMirrorAround(player, 10)} チャンク消しました。`);
       break;
     case 'tengai:mob': {
       // /scriptevent tengai:mob <種族の id>（省略で無作為）。図鑑の敵を目の前に出す
@@ -118,7 +116,7 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity, message }) 
       const d = destructionStats();
       const L = liveStats();
       say(`図鑑の敵 ${L.total}体（雑兵${L.z}・精鋭${L.e}・将${L.c}・災厄${L.d}）`);
-      say(`破壊 ${d.jobs}件・${d.blocks}ブロック（待ち ${d.queue}・守りでよけた ${d.skipped}・後回し ${d.deferred}）／空の裏界 ${m.saved}チャンク`);
+      say(`破壊 ${d.jobs}件・${d.blocks}ブロック（待ち ${d.queue}・守りでよけた ${d.skipped}・後回し ${d.deferred}）${m.saved ? `／前の版の空の裏界の残り ${m.saved}チャンク（tengai:clear で消せます）` : ''}`);
       break;
     }
     default: break;
@@ -141,5 +139,4 @@ initCastle();
 initSigils();
 initArms();
 initStory();
-initMirror();
 announceHello();

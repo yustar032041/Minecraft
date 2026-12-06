@@ -9,7 +9,7 @@ import {
   OVERWORLD, currentDay, dim, dist2, familyOf, findSpot, soundAll, storyPlayers, surfaceY, titleAll,
 } from './common.js';
 import { regionEvent } from './world_change.js';
-import { dropMeteor } from './island.js';
+import { METEOR_MOLTEN, dropMeteor } from './island.js';
 import { chronicle } from './chronicle.js';
 
 const STEP_TICKS = 10;
@@ -257,7 +257,7 @@ function disaster(e, type, b) {
           for (let i = 0; i < 2; i++) {
             const at = { x: p.location.x + (Math.random() - 0.5) * 24, z: p.location.z + (Math.random() - 0.5) * 24 };
             const y = surfaceY(e.dimension, Math.floor(at.x), Math.floor(at.z));
-            if (y !== undefined) dropMeteor(OVERWORLD, { x: at.x, y, z: at.z }, { size: 2, radius: busy ? 2 : 3, damage: 9 });
+            if (y !== undefined) dropMeteor(OVERWORLD, { x: at.x, y, z: at.z }, { size: 2, radius: busy ? 2 : 3, damage: 9, looks: METEOR_MOLTEN, burn: true });
           }
         }
       }
@@ -268,7 +268,8 @@ function disaster(e, type, b) {
           const p = groundAt(e, { x: loc.x + (t.x - loc.x) * (i / 4), z: loc.z + (t.z - loc.z) * (i / 4) });
           if (!p) continue;
           job(planTransform(p, 3, 'nether', s + i, { depth: 2, chance: 0.8 }), '崩天の息', p);
-          system.runTimeout(() => { try { e.dimension.spawnParticle('minecraft:mobflame_emitter', { x: p.x, y: p.y + 1, z: p.z }); } catch { /* 演出 */ } }, i * 3);
+          // （mobflame_emitter は空や地面に出すと消えないので、1 回で消える炎の粒を散らす）
+          system.runTimeout(() => { try { for (let k = 0; k < 6; k++) e.dimension.spawnParticle('minecraft:mobflame_single', { x: p.x + (Math.random() - 0.5) * 3, y: p.y + 1 + Math.random(), z: p.z + (Math.random() - 0.5) * 3 }); e.dimension.spawnParticle('minecraft:large_explosion', { x: p.x, y: p.y + 1, z: p.z }); } catch { /* 演出 */ } }, i * 3);
         }
         soundAll('mob.enderdragon.flap', OVERWORLD, loc, 96, { volume: 1, pitch: 0.5 });
       }
@@ -276,7 +277,7 @@ function disaster(e, type, b) {
         // 崩天落とし：天を割る大きな隕石
         const p = groundAt(e, { x: b.target.location.x + (Math.random() - 0.5) * 8, z: b.target.location.z + (Math.random() - 0.5) * 8 });
         if (p) {
-          dropMeteor(OVERWORLD, p, { size: 4, radius: busy ? 4 : 7, damage: 16 });
+          dropMeteor(OVERWORLD, p, { size: 4, radius: busy ? 4 : 7, damage: 16, looks: METEOR_MOLTEN, burn: true });
           titleNear(e, '§c天が崩れる', '§7崩天竜が空を割った');
           shake(e, 0.5, 2, 96);
         }

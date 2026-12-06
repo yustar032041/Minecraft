@@ -42,6 +42,7 @@ const T = {
   players: [],
   entities: [],
   particles: 0,
+  particleIds: new Set(),
   fills: 0,
   errors: [],
 };
@@ -226,7 +227,7 @@ class Dimension {
   }
   getEntities(o = {}) { return [...T.entities, ...T.players].filter(e => e.dimension === this && matchEntity(e, o)); }
   getPlayers(o = {}) { return T.players.filter(p => p.dimension === this && matchEntity(p, o)); }
-  spawnParticle() { T.particles++; }
+  spawnParticle(id) { T.particles++; T.particleIds.add(id); }
   createExplosion() { return true; }
   runCommand() { return { successCount: 1 }; }
 }

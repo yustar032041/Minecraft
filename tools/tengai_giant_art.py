@@ -157,7 +157,7 @@ def apply(g: dict, ce: dict, key: str) -> None:
     ident = f'geometry.tengai.giant_{key}'
     out = {'format_version': '1.12.0', 'minecraft:geometry': [{
         'description': {'identifier': ident, 'texture_width': tw, 'texture_height': th * 2,
-                        'visible_bounds_width': 8, 'visible_bounds_height': 8, 'visible_bounds_offset': [0, 2, 0]},
+                        'visible_bounds_width': 16, 'visible_bounds_height': 16, 'visible_bounds_offset': [0, 6, 0]},
         'bones': bones + new_bones}]}
     path = RP / 'models' / 'entity' / f'tengai_giant_{key}.geo.json'
     path.parent.mkdir(parents=True, exist_ok=True)

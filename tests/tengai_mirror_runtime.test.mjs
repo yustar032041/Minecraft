@@ -1,11 +1,13 @@
-// 天蓋戦争：模擬ワールドで「3日目に物語が始まり、（設定で常設にしたときだけ）空に裏界ができる」流れを通しで試す。
-// 空の常設の裏界は初期設定では出さない（裏界は落ちてくるときだけ現れる）。ここでは設定で出したときの動きを確かめる。
+// 天蓋戦争：模擬ワールドで「3日目に物語が始まる」流れを通しで試す。
+// v1.5.1：設定「空の裏界を常に出す」はなくなった。前の版でその設定を保存していたワールドでも、空には何も作らない。
+// 前の版で作った空の裏界の残りは /scriptevent tengai:clear で消せる。
 // 実行：node --experimental-loader ./tests/tengai_world_loader.mjs --test tests/tengai_mirror_runtime.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { riftAt, CEIL } from '../addons/tengai/BehaviorPack/scripts/core/mirror_core.js';
+import { maskSet, regionOfChunk } from '../addons/tengai/BehaviorPack/scripts/core/region_mask.js';
 
 await import('@minecraft/server');
 const T = globalThis.__tengaiWorld;
@@ -106,68 +108,24 @@ test('いる地域の勢力の霧がかかる（始まったばかりは表の�
   assert.ok(player.fogSettings.stack.some(f => f.id === 'tengai:fog_omote' && f.tag === 'tengai_fog'));
 });
 
-test('読み込まれたチャンクが空に逆さまに写る', () => {
+test('前の版の設定（常に出す）が残っていても、空には何も作らない', () => {
   runUntilIdle();
-  assert.equal(T.jobs.length, 0);
-  // 地面：草は天井（296）に、土は上へ、石はさらに上、一番上は魂の土
-  const g = findArea(-10, -10, 1);
-  assert.ok(['minecraft:pale_moss_block', 'minecraft:magma', 'minecraft:shroomlight'].includes(at(g.x, CEIL, g.z)));
-  assert.equal(at(g.x, CEIL + 3, g.z), 'minecraft:soul_soil');
-  assert.equal(at(g.x, CEIL + 7, g.z), 'minecraft:deepslate');
-  assert.equal(at(g.x, CEIL + 9, g.z), 'minecraft:soul_soil');
-  // 木は下向きにぶら下がる
-  for (let y = 65; y <= 69; y++) assert.equal(at(tree.x, CEIL - (y - 64), tree.z), 'minecraft:basalt');
-  assert.equal(at(tree.x, CEIL - 6, tree.z), 'minecraft:pale_oak_leaves');
-  assert.equal(T.blocks.get(`${tree.x},${CEIL - 6},${tree.z}`).states.persistent_bit, true);
-  // 拠点の形がそのまま逆さまに分かる
-  assert.equal(at(house.x + 1, CEIL - 1, house.z + 1), 'minecraft:pale_oak_planks');
-  assert.equal(at(house.x + 1, CEIL - 4, house.z + 1), 'minecraft:pale_oak_stairs');
-  assert.equal(T.blocks.get(`${house.x + 1},${CEIL - 4},${house.z + 1}`).states.upside_down_bit, true);
-  // 海は燃える色のガラスに、砂は魂の砂に
-  assert.equal(at(sea.x, CEIL + 2, sea.z), 'minecraft:orange_stained_glass');
-  assert.equal(at(sea.x, CEIL + 11, sea.z), 'minecraft:soul_sand');
+  T.advance(1200, 200000);
+  for (const [k] of T.blocks) assert.ok(Number(k.split(',')[1]) < 230, `空に置いた ${k}`);
+  assert.ok(!T.sent.some(([id, m]) => id === 'tengai:heavy' && m === '1'), '重い処理の知らせも出さない');
+  assert.equal(mirrorStats().saved, 0);
 });
 
-test('裂け目・高い山・読み込まれていない場所には置かない', () => {
-  for (let x = -32; x < 48; x++) for (let z = -32; z < 48; z++) {
-    if (open(x, z)) continue;
-    for (let y = 230; y <= 319; y++) assert.equal(at(x, y, z), undefined, `裂け目 ${x},${y},${z}`);
-  }
-  for (let y = 230; y <= 263; y++) assert.ok(at(MOUNT.x, y, MOUNT.z) === undefined, `山 ${y}`);
-  for (const [k] of T.blocks) {
-    const [x, , z] = k.split(',').map(Number);
-    assert.ok(Math.abs(Math.floor(x / 16)) <= 2 && Math.abs(Math.floor(z / 16)) <= 2, `読み込み外 ${k}`);
-  }
-  for (const [k] of T.blocks) assert.ok(Number(k.split(',')[1]) >= 230, `高さ230より下 ${k}`);
-});
-
-test('できたチャンクは記録され、同じ場所を二度作らない', () => {
-  assert.equal(mirrorStats().saved, 25);
-  const size = T.blocks.size;
-  T.advance(400, 200000);
-  assert.equal(T.blocks.size, size);
-  assert.ok(T.sent.some(([id, m]) => id === 'tengai:heavy' && m === '1'));
-  assert.deepEqual(T.sent.at(-1), ['tengai:heavy', '0']);
-});
-
-test('新しく読み込まれたチャンクにも広がる', () => {
-  const old = T.loaded;
-  T.loaded = (cx, cz) => old(cx, cz) || (cx === 3 && cz === 0);
-  T.advance(200);
-  runUntilIdle();
-  assert.equal(mirrorStats().saved, 26);
-});
-
-test('試作用：近くの裏界を消して止め、再開するとまた作る', () => {
+test('前の版で作った空の裏界の残りは tengai:clear で消える', () => {
+  const { rx, rz, index } = regionOfChunk(0, 0);
+  T.props.set(`tengai:mir_${rx}_${rz}`, maskSet('', index, true));
+  T.blocks.set(`${tree.x},${CEIL - 1},${tree.z}`, { id: 'minecraft:basalt' });
+  assert.equal(mirrorStats().saved, 1);
   for (const fn of T.events.script) fn({ id: 'tengai:clear', sourceEntity: player });
   assert.ok(T.fills > 0);
   assert.equal(at(tree.x, CEIL - 1, tree.z), 'minecraft:air');
-  T.advance(1400, 200000);
-  assert.equal(at(tree.x, CEIL - 1, tree.z), 'minecraft:air', '止めている間は作らない');
-  for (const fn of T.events.script) fn({ id: 'tengai:resume', sourceEntity: player });
-  T.advance(100);
-  runUntilIdle();
-  assert.equal(at(tree.x, CEIL - 1, tree.z), 'minecraft:basalt');
+  assert.equal(mirrorStats().saved, 0);
+  assert.ok(player.messages.some(m => m.includes('1 チャンク消しました')));
 });
 
 test('八界風記が入っていれば状況に出る', () => {

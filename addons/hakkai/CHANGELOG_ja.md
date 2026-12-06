@@ -1,3 +1,11 @@
+# v7.2.10（どの界にも風車村の門：次の界へ渡るネザーゲート風の門）
+
+- `seeded_repeat_sites.js`：`GUARANTEED_FACTORY_CELLS`（中心のまわりの4区画）には、ほかの遺構を建てていない限り風車工場村を必ず計画する（`repeatSitePlan(..., {force})`。重なるときは区画の中で8ブロックずつずらす。`guaranteed` の印）。60種のシードで全界・全区画に建つことを確認。
+- 新しいスクリプト `village_gate.js`：風車工場村の鐘から見た4か所の候補（全4種の村で草地・上が空いていることを構造物から確認）に、黒曜石の枠と光の幕 `hakkai:village_gate_veil`（当たり判定なし・光る・壊れない・パラパラ漫画のテクスチャ）を置く。幕に入って10ティックで `realm_gates.pass`（大門と同じ解放・記念品・移動）。村を置けなかった必ず建つ区画は、地面に門だけを立てる。到着地点まわりの4区画がすべてほかの遺構なら、到着地点の北の地面に立てる。
+- `seeded_worlds.js`：`factoryVillagesNear`（計画中・建った・置けなかった風車工場村）を公開。
+- `main.js`：門の毎ティックの処理、到着時の方角の案内、コンパスの `gateFor` を村の門と大門の近いほうにする。
+- 試験 `tests/village_gate.test.mjs`。
+
 # v7.2.9（銃が胴に張りつく不具合の本当の原因：骨の名前）
 
 - `models/entity/war_held.geo.json`：骨 `body` を `frame` に改名（`tools/build_war_held_models.py`・`tools/build_held_poses.py`）。アタッチャブルの骨はプレイヤーの骨と同じ名前だとその骨に重なって動く（防具の仕組み）ため、銃の本体が右手ではなく胴に付いていた。オフラインのプレビュー（`tools/preview_attachable.py`）はこれを再現していなかった。
