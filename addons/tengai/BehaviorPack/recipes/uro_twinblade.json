@@ -1,5 +1,5 @@
 {
-  "format_version": "1.20.10",
+  "format_version": "1.21.90",
   "minecraft:recipe_shaped": {
     "description": {
       "identifier": "tengai:uro_twinblade"
@@ -9,7 +9,7 @@
     ],
     "unlock": [
       {
-        "item": "tengai:part_uro"
+        "context": "AlwaysUnlocked"
       }
     ],
     "pattern": [

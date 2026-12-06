@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createHostilePressure,REALM_DAMAGE,REALM_TOUGHNESS,pierceShare,raiseFor,MAX_RAISE} from '../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js';
+import {createHostilePressure,REALM_DAMAGE,REALM_TOUGHNESS,pierceShare,raiseFor,MAX_RAISE,FIXED_DAMAGE} from '../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js';
 import {REALM_MOB_MULTIPLIERS} from '../addons/hakkai/BehaviorPack/scripts/realm_balance.js';
 
 const player=(dim='hakkai:realm_0')=>({id:'p',typeId:'minecraft:player',dimension:{id:dim}});
@@ -90,4 +90,39 @@ test('v7.2.5 武人: duelists pierce armor far more than ordinary monsters, grow
  const e={hurtEntity:{id:'p',typeId:'minecraft:player',isValid:true,dimension:{id:'minecraft:overworld'}},damageSource:{damagingEntity:duel(2)},damage:20};
  hp.beforePlayerHurt(e);t+=3;hp.tick();assert.deepEqual(taken,[Math.round(20*DUELIST_PIERCE[2])]);
  assert.match(fs.readFileSync('addons/hakkai/BehaviorPack/scripts/war_duelist.js','utf8'),/const BASE=\[9,14,19\]/);
+});
+test('v7.2.11 最低固定ダメージ: the real health loss decides, not the reported damage',async()=>{
+ const {FLOOR_CAUSES}=await import('../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js');
+ let t=0;const taken=[],queue=[];
+ const hpOf=new Map();
+ const mk=(id,dim='minecraft:overworld',hp=20)=>{hpOf.set(id,hp);return {id,typeId:'minecraft:player',isValid:true,dimension:{id:dim}};};
+ const hp=createHostilePressure({now:()=>t,isHostile:e=>e.typeId!=='minecraft:cow',health:p=>hpOf.get(p.id),later:(fn,n)=>queue.push([t+n,fn]),
+  trueDamage:(p,n)=>{taken.push(n);hpOf.set(p.id,hpOf.get(p.id)-n);}});
+ const run=()=>{t+=1;for(const q of queue.splice(0))q[1]();};
+ // Full 八界風記 armor: the event reports 0.6, the game drops it, health does not move.
+ // The old top-up (round(1 - 0.6) = 0) added nothing: no damage at all. Now 1 always lands.
+ const p=mk('p');let e={hurtEntity:p,damageSource:{damagingEntity:mob('minecraft:zombie','minecraft:overworld'),cause:'entityAttack'},damage:3};
+ hp.beforePlayerHurt(e);hp.afterPlayerHurt(p,.6);assert.deepEqual(taken,[]);run();
+ assert.deepEqual(taken,[1]);assert.equal(hpOf.get('p'),19);
+ // Realm 7: the floor follows the realm (pierce share of the scaled hit).
+ const q=mk('q','hakkai:realm_7');t+=20;e={hurtEntity:q,damageSource:{damagingEntity:mob('hakkai:foe_7_0','hakkai:realm_7'),cause:'entityAttack'},damage:10};
+ hp.beforePlayerHurt(e);hpOf.set('q',19);run();assert.equal(taken.at(-1),Math.round(10*REALM_DAMAGE[7]*pierceShare(7)-1));
+ // Enough really got through: nothing more.
+ taken.length=0;t+=20;e={hurtEntity:p,damageSource:{damagingEntity:mob(),cause:'entityAttack'},damage:10};hp.beforePlayerHurt(e);hpOf.set('p',10);run();assert.deepEqual(taken,[]);
+ // Magic, explosions, sonic boom: only the floor, the hit itself is not scaled.
+ assert.ok(FLOOR_CAUSES.has('magic')&&FLOOR_CAUSES.has('entityExplosion')&&FLOOR_CAUSES.has('sonicBoom')&&!FLOOR_CAUSES.has('fall'));
+ t+=20;const r=mk('r','hakkai:realm_5');e={hurtEntity:r,damageSource:{damagingEntity:mob('hakkai:foe_5_0','hakkai:realm_5'),cause:'magic'},damage:8};
+ hp.beforePlayerHurt(e,{scale:false});assert.equal(e.damage,8);run();assert.deepEqual(taken,[Math.round(Math.max(FIXED_DAMAGE.realms[5],8*pierceShare(5)))]);
+ // A later handler (FUSHI totem) cancelled the hit: no floor. A dead player: no floor.
+ taken.length=0;t+=20;const s=mk('s');e={hurtEntity:s,damageSource:{damagingEntity:mob()},damage:6};hp.beforePlayerHurt(e);hp.forget('s');run();assert.deepEqual(taken,[]);
+ t+=20;e={hurtEntity:s,damageSource:{damagingEntity:mob()},damage:6};hp.beforePlayerHurt(e);hpOf.set('s',0);run();assert.deepEqual(taken,[]);
+ // Two monsters in the same tick: one floor (the larger), not two.
+ t+=20;const u=mk('u');for(const d of [3,9])hp.beforePlayerHurt({hurtEntity:u,damageSource:{damagingEntity:mob()},damage:d});run();
+ assert.deepEqual(taken,[Math.round(Math.max(FIXED_DAMAGE.world,9*pierceShare(-1)))]);
+ // Bosses too, with their own share.
+ taken.length=0;t+=20;const b=mk('b','hakkai:realm_2');hp.beforePlayerHurt({hurtEntity:b,damageSource:{damagingEntity:mob('hakkai:time_warden','hakkai:realm_2')},damage:30});run();assert.deepEqual(taken,[12]);
+ const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
+ assert.match(main,/later:\(fn,ticks\)=>system\.runTimeout\(fn,ticks\)/);
+ assert.match(main,/FLOOR_CAUSES\.has\(e\.damageSource\.cause\)\)\{\r?\n\s*\/\/[^\n]*\r?\n\s*try\{hostilePressure\.beforePlayerHurt\(e,\{scale:false\}\);\}catch\{\}/);
+ assert.match(main,/fushiTotem\?\.before\(e\);\}catch\{\}\r?\n if\(e\.cancel&&playerVictim\)try\{hostilePressure\.forget\(victim\.id\);\}catch\{\}/);
 });

@@ -22,6 +22,7 @@ import { initArms, useArm } from './arms.js';
 import { initMonsters, liveStats, spawnSpecies } from './monsters.js';
 import { SPECIES, SPECIES_BY_ID } from './core/bestiary.js';
 import { announceHello } from './hakkai_link.js';
+import { initDamageFloor } from './damage_floor.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
@@ -138,5 +139,6 @@ initPillarGods();
 initCastle();
 initSigils();
 initArms();
+initDamageFloor();
 initStory();
 announceHello();

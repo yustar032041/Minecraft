@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import {EntityDamageCause as Cause,GameMode} from '@minecraft/server';
 import {setupPlayerPoise,PLAYER_POISE} from '../addons/hakkai/BehaviorPack/scripts/player_poise.js';
 import {setHint,peekHint,hasTrait,clearHints} from '../addons/hakkai/BehaviorPack/scripts/combat_hints.js';
+import {FLOOR_CAUSES} from '../addons/hakkai/BehaviorPack/scripts/hostile_pressure.js';
 const src=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const code=src.slice(src.indexOf("safeSub('world','before','entityHurt'"),src.indexOf('const _melee='));
 function harness(extra={}){
@@ -15,7 +16,7 @@ function harness(extra={}){
   getComponent:id=>id==='minecraft:health'?{currentValue:20,effectiveMax:20}:undefined,addEffect(){},playSound(){},onScreenDisplay:{setTitle(){}}};
  const playerPoise=setupPlayerPoise({system});
  const ctx={safeSub:(a,b,c,fn)=>handler=fn,system,EntityDamageCause:Cause,isCreative:()=>false,armorItems:()=>[],num:()=>0,gear:new Map(),selected:()=>undefined,state:()=>s,_melee:/_sword$/,
-  combatGuard:{scale:(_p,_g,_s,_t,n)=>n*.3},guardStaminaHit:()=>{},hostilePressure:{beforePlayerHurt(){},beforeMobHurt(){}},playerPoise,PLAYER_POISE,peekHint,hasTrait,...extra};
+  combatGuard:{scale:(_p,_g,_s,_t,n)=>n*.3},guardStaminaHit:()=>{},hostilePressure:{beforePlayerHurt(){},beforeMobHurt(){},forget(){}},FLOOR_CAUSES,playerPoise,PLAYER_POISE,peekHint,hasTrait,...extra};
  vm.createContext(ctx);vm.runInContext(code,ctx);
  const foe={id:'foe',typeId:'hakkai:war_duelist',isValid:true,location:{x:2,y:64,z:0}};
  const hit=(damage=10,victim=p,attacker=foe,cause=Cause.entityAttack)=>{const e={hurtEntity:victim,damage,cancel:false,damageSource:{cause,damagingEntity:attacker}};handler(e);return e;};

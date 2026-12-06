@@ -26,11 +26,19 @@ CACHE = Path('/tmp/tengai_vanilla')
 SAMPLES = 'repos/Mojang/bedrock-samples/contents/resource_pack'
 
 
-def vanilla(path: str) -> dict:
+# アドオンの client_entity で確実に読める形式。バニラ側は 1.26.0 などの新しい形式へ移っているが、
+# それをそのまま写すと、ゲームがその見た目を丸ごと読み捨てる（卵の絵が出ず、敵が透明になる）。
+# 新しい形式のものは、古い形式だった最後の版（v1.21.120）から写す。
+CLASSIC_CE_FORMATS = ('1.8.0', '1.10.0')
+CLASSIC_REF = 'v1.21.120.4'
+
+
+def vanilla(path: str, ref: str | None = None) -> dict:
     CACHE.mkdir(parents=True, exist_ok=True)
-    local = CACHE / path.replace('/', '__')
+    local = CACHE / (path.replace('/', '__') + (f'@{ref}' if ref else ''))
     if not local.exists():
-        raw = subprocess.run(['gh', 'api', f'{SAMPLES}/{path}', '-H', 'Accept: application/vnd.github.raw'],
+        url = f'{SAMPLES}/{path}' + (f'?ref={ref}' if ref else '')
+        raw = subprocess.run(['gh', 'api', url, '-H', 'Accept: application/vnd.github.raw'],
                              check=True, capture_output=True, text=True).stdout
         local.write_text(raw, encoding='utf-8')
     text = re.sub(r'(?<![:"])//[^\n]*', '', local.read_text(encoding='utf-8'))
@@ -378,6 +386,9 @@ def client_entity(m) -> tuple[dict, dict]:
         src = vanilla_old('zombie10')
     else:
         src = vanilla(f"entity/{look['ce']}.entity.json")
+        if src.get('format_version') not in CLASSIC_CE_FORMATS:
+            src = vanilla(f"entity/{look['ce']}.entity.json", CLASSIC_REF)
+    assert src.get('format_version') in CLASSIC_CE_FORMATS, (ident, src.get('format_version'))
     ce = copy.deepcopy(src['minecraft:client_entity'])
     d = ce['description']
     d['identifier'] = ident
@@ -405,7 +416,7 @@ def client_entity(m) -> tuple[dict, dict]:
     d['render_controllers'] = [f'controller.render.tengai.{short}']
     d['spawn_egg'] = {'base_color': m['egg'][0], 'overlay_color': m['egg'][1]}
     rc = render_controller(look, short)
-    fmt = '1.10.0' if look.get('humanoid') else src.get('format_version', '1.10.0')
+    fmt = '1.10.0' if look.get('humanoid') else src['format_version']
     return {'format_version': fmt, 'minecraft:client_entity': ce}, rc
 
 
@@ -579,18 +590,22 @@ def item_json(key, name_key, *, stack=64, use=False, glint=False, extra=None):
         'components': comps}}
 
 
+# レシピは最初からレシピ本に見える（材料を拾うまで隠さない。うちのアドオン共通の決まり：tools/sync_crafting_unlocks.py）
+ALWAYS_UNLOCKED = [{'context': 'AlwaysUnlocked'}]
+
+
 def shapeless(key, ingredients, result, count=1):
-    return {'format_version': '1.20.10', 'minecraft:recipe_shapeless': {
+    return {'format_version': '1.21.90', 'minecraft:recipe_shapeless': {
         'description': {'identifier': f'tengai:{key}'}, 'tags': ['crafting_table'],
-        'unlock': [{'item': ingredients[0][0]}],
+        'unlock': ALWAYS_UNLOCKED,
         'ingredients': [{'item': i, 'count': c} for i, c in ingredients],
         'result': {'item': result, 'count': count}}}
 
 
 def shaped(key, pattern, keymap, result, count=1):
-    return {'format_version': '1.20.10', 'minecraft:recipe_shaped': {
+    return {'format_version': '1.21.90', 'minecraft:recipe_shaped': {
         'description': {'identifier': f'tengai:{key}'}, 'tags': ['crafting_table'],
-        'unlock': [{'item': list(keymap.values())[0]}],
+        'unlock': ALWAYS_UNLOCKED,
         'pattern': pattern, 'key': {k: {'item': v} for k, v in keymap.items()},
         'result': {'item': result, 'count': count}}}
 

@@ -18,7 +18,7 @@ import { RECIPE_INDEX, RECIPE_USES } from './recipe_index.js';
 import { JOBS, villagerJob, assignSettlementRole, workstationTick, releaseWorkstation, releaseDeadWorker } from './villager_jobs.js';
 import { inFactoryVillage, suppressVanillaSpawn, VANILLA_HOSTILES, disallowHostileSpawn } from './hostile_spawn_rules.js';
 import { createUndergroundSpawns } from './underground_spawn.js';
-import { createHostilePressure } from './hostile_pressure.js';
+import { createHostilePressure, FLOOR_CAUSES } from './hostile_pressure.js';
 import { configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,playerAttacker } from './friendly_fire.js';
 import { placeRepeatSite } from './seeded_repeat_sites.js';
 import { setupBowTrail } from './combat_bow_trail.js';
@@ -7000,7 +7000,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
 function shieldHasStamina(p){try{return isCreative(p)||!(state(p).s<1);}catch{return true;}}
 function guardStaminaHit(p,damage){try{if(isCreative(p))return;const s=state(p);s.s=Math.max(0,s.s-(4+Math.min(20,(Number(damage)||0)*.6)));}catch{}}
 // 雑魚敵の火力（防具貫通）と終盤の界ほど強い敵（hostile_pressure.js）。
-const hostilePressure=createHostilePressure({now:()=>system.currentTick,trueDamage:(p,amount)=>{if(isCreative(p))return;const h=p.getComponent('minecraft:health');if(!h||!(h.currentValue>0))return;h.setCurrentValue(Math.max(0,h.currentValue-amount));},
+const hostilePressure=createHostilePressure({now:()=>system.currentTick,later:(fn,ticks)=>system.runTimeout(fn,ticks),trueDamage:(p,amount)=>{if(isCreative(p))return;const h=p.getComponent('minecraft:health');if(!h||!(h.currentValue>0))return;h.setCurrentValue(Math.max(0,h.currentValue-amount));},
  isHostile:e=>{try{if(creatureVisualProfiles.get(e.typeId)?.temper==='hostile'||VANILLA_HOSTILES.has(e.typeId)||e.typeId==='hakkai:war_duelist')return true;return e.getComponent('minecraft:type_family')?.hasTypeFamily('monster')===true;}catch{return false;}},
  exempt:e=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(e.id));}catch{return false;}}});
 let rushHurtAvailable=false;
@@ -7040,6 +7040,9 @@ safeSub('world','before','entityHurt',e=>{
    if(armored)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.armoredDamage:.8;
    try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
    try{hostilePressure.beforePlayerHurt(e);}catch{}
+ }else if(playerVictim&&!isCreative(victim)&&e.damageSource?.damagingEntity&&FLOOR_CAUSES.has(e.damageSource.cause)){
+   // 魔法・爆発・衝撃波なども、防具がどれだけ強くても最低固定ダメージは通る（倍率はかけない）
+   try{hostilePressure.beforePlayerHurt(e,{scale:false});}catch{}
  }
  const p=e.damageSource.damagingEntity;
  if(p?.typeId==='minecraft:player'&&e.damageSource.cause===EntityDamageCause.entityAttack&&!isCreative(p)){
@@ -7051,6 +7054,7 @@ safeSub('world','before','entityHurt',e=>{
  }
  try{if(e.hurtEntity?.typeId!=='minecraft:player')hostilePressure.beforeMobHurt(e);}catch{}
  try{fushiTotem?.before(e);}catch{}
+ if(e.cancel&&playerVictim)try{hostilePressure.forget(victim.id);}catch{}
 });
 const _melee=/_(sword|axe)$/;
 const armorSlots=[EquipmentSlot.Head,EquipmentSlot.Chest,EquipmentSlot.Legs,EquipmentSlot.Feet];

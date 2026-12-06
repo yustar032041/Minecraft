@@ -238,6 +238,10 @@ def refs(obj, name: str) -> bool:
 
 def body_client(g, key, body, data, skins_meta):
     src = g['vanilla'](f"entity/{body['ce']}.entity.json")
+    if src.get('format_version') not in g['CLASSIC_CE_FORMATS']:
+        # 新しい形式（1.26.0 など）を写すと、見た目が丸ごと読み捨てられて卵も敵も透明になる
+        src = g['vanilla'](f"entity/{body['ce']}.entity.json", g['CLASSIC_REF'])
+    assert src.get('format_version') in g['CLASSIC_CE_FORMATS'], (key, src.get('format_version'))
     ce = copy.deepcopy(src['minecraft:client_entity'])
     d = ce['description']
     d['identifier'] = f'tengai:b_{key}'
@@ -296,7 +300,7 @@ def body_client(g, key, body, data, skins_meta):
     pal = D.design_for(first)['pal']
     hexc = lambda c: '#%02x%02x%02x' % tuple(int(max(0, min(255, v))) for v in c)  # noqa: E731
     d['spawn_egg'] = {'base_color': hexc(pal['base']), 'overlay_color': hexc(pal['glow'])}
-    return {'format_version': src.get('format_version', '1.10.0'), 'minecraft:client_entity': ce}, rcs_out, src_tex
+    return {'format_version': src['format_version'], 'minecraft:client_entity': ce}, rcs_out, src_tex
 
 
 # ---------------------------------------------------------------- 既存の 18 体

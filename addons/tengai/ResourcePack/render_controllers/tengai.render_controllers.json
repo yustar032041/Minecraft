@@ -104,7 +104,7 @@
       }
     },
     "controller.render.tengai.b_zvillager": {
-      "geometry": "query.is_baby? Geometry.baby : Geometry.default",
+      "geometry": "Geometry.default",
       "materials": [
         {
           "*": "Material.default"

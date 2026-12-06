@@ -54,48 +54,76 @@ export function raiseFor(ratio,share){
 
 // ctx: isHostile(entity) -> bool (ordinary hostile monsters), exempt(entity)
 // -> bool (rush arena enemies and the like), now() -> tick.
-export function createHostilePressure({isHostile=()=>false,exempt=()=>false,now=()=>0,trueDamage=()=>{}}={}){
+// v7.2.11 最低固定ダメージの確定: the damage reported by the hurt event is not what
+// the player really loses. Against strong armor it reports fractions such as
+// 0.6 that the game then drops, so the old top-up (floor - reported, rounded)
+// added nothing and the player took no damage at all. Now the real loss is
+// measured from health: health(player) before the hit and again one tick later
+// (later(fn,1)); whatever is missing up to the floor is taken directly.
+// Also every hostile cause counts (magic, explosions, sonic boom ...), not only
+// melee and arrows; those other causes only get the floor, not the scaling.
+export const FLOOR_CAUSES=new Set(['entityAttack','projectile','magic','entityExplosion','sonicBoom','lightning','freezing','fireworks','ramAttack','maceSmash','wither','charging','none','override']);
+const readHealth=p=>{try{const v=p?.getComponent?.('minecraft:health')?.currentValue;return Number.isFinite(v)?v:undefined;}catch{return undefined;}};
+export function createHostilePressure({isHostile=()=>false,exempt=()=>false,now=()=>0,trueDamage=()=>{},health=readHealth,later}={}){
  const through=new Map(),pending=new Map(),scripted=new Map();
  const ordinary=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&!isBoss(e)&&isHostile(e)&&!exempt(e));}catch{return false;}};
  // mob_system calls this right before applying an already scaled hit.
  function markScripted(target){scripted.set(target.id,now());}
  // A hit on a player, after guards and the like have scaled e.damage.
  const boss=e=>{try{return Boolean(e?.isValid!==false&&e.typeId!=='minecraft:player'&&isBoss(e)&&!exempt(e));}catch{return false;}};
- function beforePlayerHurt(e){
+ // Remember a hit. Hits in the same tick share one entry (the game's hurt
+ // cooldown lets only one of them land): the larger floor, the first health.
+ function remember(p,hit){
+  const old=pending.get(p.id);
+  if(old&&old.tick===hit.tick){old.floor=Math.max(old.floor,hit.floor);old.dealt=Math.max(old.dealt,hit.dealt);return;}
+  if(old)resolve(p.id,old);
+  hit.hp0=health(p);pending.set(p.id,hit);
+  if(hit.hp0!==undefined&&typeof later==='function')try{later(()=>{if(pending.get(p.id)===hit)resolve(p.id,hit);},1);}catch{}
+ }
+ // opts.scale=false: causes other than melee and arrows get only the floor.
+ function beforePlayerHurt(e,{scale=true}={}){
   const p=e.hurtEntity,src=e.damageSource?.damagingEntity;
   if(e.cancel||!(e.damage>0))return;
   const realm=realmIndex(p.dimension?.id),t=now();
-  if(boss(src)){scripted.delete(p.id);pending.set(p.id,{tick:t,dealt:e.damage,floor:damageFloor(e.damage,realm,true),boss:true,entity:p});return;}
+  if(boss(src)){scripted.delete(p.id);remember(p,{tick:t,dealt:e.damage,floor:damageFloor(e.damage,realm,true),boss:true,entity:p});return;}
   if(!ordinary(src))return;
   const marked=scripted.get(p.id);scripted.delete(p.id);
-  if(realm>=0&&marked!==t)e.damage*=REALM_DAMAGE[realm];
+  if(scale&&realm>=0&&marked!==t)e.damage*=REALM_DAMAGE[realm];
   const rank=duelistRank(src),floor=damageFloor(e.damage,realm,false,rank);
-  const ratio=through.get(p.id)??1;
-  e.damage*=raiseFor(ratio,rank>=0?DUELIST_PIERCE[rank]:pierceShare(realm));
-  pending.set(p.id,{tick:t,dealt:e.damage,floor,entity:p});
+  if(scale){const ratio=through.get(p.id)??1;e.damage*=raiseFor(ratio,rank>=0?DUELIST_PIERCE[rank]:pierceShare(realm));}
+  remember(p,{tick:t,dealt:e.damage,floor,entity:p,learn:scale});
  }
  // Apply the part of the floor the armor took away.
  function topUp(hit,taken){
-  const missing=Math.round(hit.floor-Math.max(0,taken));
-  if(missing<1||!hit.entity)return;
-  try{if(hit.entity.isValid===false)return;trueDamage(hit.entity,missing);}catch{}
+  const missing=Math.round((hit.floor-Math.max(0,taken))*100)/100;
+  if(!(missing>=.5)||!hit.entity)return;
+  try{if(hit.entity.isValid===false)return;trueDamage(hit.entity,Math.max(1,Math.round(missing)));}catch{}
  }
- // The damage the player really took (after armor and effects).
+ // Settle a hit: the real loss is the health difference when it can be read,
+ // otherwise the damage the hurt event reported (0 when no event came).
+ function resolve(id,hit){
+  pending.delete(id);
+  let taken=hit.reported??0;
+  if(hit.hp0!==undefined){const now_=health(hit.entity);if(now_!==undefined){if(now_<=0)return;taken=hit.hp0-now_;}}
+  if(!hit.boss&&hit.learn!==false)learn(id,Math.max(0,taken)/hit.dealt);
+  topUp(hit,taken);
+ }
+ // The damage the hurt event reported. Without a readable health it settles
+ // the hit at once (the old way); otherwise the health check one tick later does.
  function afterPlayerHurt(p,damage){
   const hit=pending.get(p.id);if(!hit||now()-hit.tick>2)return;
-  pending.delete(p.id);
-  if(!hit.boss)learn(p.id,Math.max(0,damage)/hit.dealt);
-  topUp(hit,damage);
+  hit.reported=Math.max(hit.reported??0,Number(damage)||0);
+  if(hit.hp0===undefined||typeof later!=='function')resolve(p.id,hit);
  }
  function learn(id,sample){
   if(!Number.isFinite(sample))return;
   const old=through.get(id);
   through.set(id,old===undefined?Math.min(1,sample):old+(Math.min(1,sample)-old)*LEARN);
  }
- // A fully absorbed hit may not report an after event: count it as 0.
+ // A fully absorbed hit may not report an after event: settle it here.
  function tick(){
   const t=now();
-  for(const [id,hit] of pending)if(t-hit.tick>2){pending.delete(id);if(!hit.boss)learn(id,0);topUp(hit,0);}
+  for(const [id,hit] of pending)if(t-hit.tick>2)resolve(id,hit);
   for(const [id,at] of scripted)if(t-at>2)scripted.delete(id);
  }
  // Players' damage to ordinary hostile monsters of the realms.
@@ -106,5 +134,7 @@ export function createHostilePressure({isHostile=()=>false,exempt=()=>false,now=
   e.damage/=REALM_TOUGHNESS[realm];
  }
  function clear(id){through.delete(id);pending.delete(id);scripted.delete(id);}
- return {beforePlayerHurt,afterPlayerHurt,beforeMobHurt,markScripted,tick,clear,ratio:id=>through.get(id)};
+ // A later handler cancelled this tick's hit (FUSHI totem and the like): no floor.
+ function forget(id){const hit=pending.get(id);if(hit&&hit.tick===now())pending.delete(id);}
+ return {beforePlayerHurt,afterPlayerHurt,beforeMobHurt,markScripted,tick,clear,forget,ratio:id=>through.get(id)};
 }

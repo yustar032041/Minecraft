@@ -98,8 +98,8 @@ def main():
     parser.add_argument('--output', required=True, help='destination ending in .mcaddon')
     parser.add_argument('--pack-root', default=str(PACK_ROOT), help='folder holding BehaviorPack/ and ResourcePack/')
     args = parser.parse_args()
-    # The crafting-unlock check knows only the 8界風記 pack.
-    count = build(args.output, args.pack_root, check_unlocks=pathlib.Path(args.pack_root).resolve() == PACK_ROOT.resolve())
+    # The crafting-unlock check covers every add-on (addons/*).
+    count = build(args.output, args.pack_root, check_unlocks=True)  # どのアドオンもレシピは最初から見える
     print(f'Addon built: {args.output} ({count} files); Bedrock import and gameplay have not been verified')
 
 
