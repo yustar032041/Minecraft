@@ -1,3 +1,8 @@
+# v7.2.9（銃が胴に張りつく不具合の本当の原因：骨の名前）
+
+- `models/entity/war_held.geo.json`：骨 `body` を `frame` に改名（`tools/build_war_held_models.py`・`tools/build_held_poses.py`）。アタッチャブルの骨はプレイヤーの骨と同じ名前だとその骨に重なって動く（防具の仕組み）ため、銃の本体が右手ではなく胴に付いていた。オフラインのプレビュー（`tools/preview_attachable.py`）はこれを再現していなかった。
+- 試験 `tests/war_firearms.test.mjs`：手に持つ物のモデルにプレイヤーの骨の名前（body/head/rightArm/leftArm/rightLeg/leftLeg/waist/root など）を使わない。
+
 # v7.2.8（銃が頭を貫通して前が見えない不具合の根本修正）
 
 - 原因の調査：`tools/preview_attachable.py` の束ね方（rightitem の -24 のずれ、一人称の rightArm [95,-45,115]／[13.5,-10,12]）で、各クリップの最大の姿勢での銃の点を計算。一人称でライフルの `reload_feed` が画面の中央を覆う割合 0.92（静止の構え 0.23）、三人称でピストルの `reload_close` の頭への重なり 0.151 などを確認。

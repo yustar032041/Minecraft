@@ -58,8 +58,8 @@
         "controller.render.tengai.kui_minion"
       ],
       "spawn_egg": {
-        "base_color": "#404040",
-        "overlay_color": "#909090"
+        "texture": "tengai_egg_kui_minion",
+        "texture_index": 0
       }
     }
   }

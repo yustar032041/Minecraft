@@ -57,8 +57,8 @@
         "controller.render.tengai.b_llama"
       ],
       "spawn_egg": {
-        "base_color": "#6b6a66",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_llama",
+        "texture_index": 0
       },
       "scripts": {
         "scale": "query.is_baby ? 2.0 : 1.0"

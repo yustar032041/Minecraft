@@ -87,7 +87,7 @@ def scripted_body():
         'minecraft:movement': {'value': 0}, 'minecraft:knockback_resistance': {'value': 1},
         'minecraft:fire_immune': {},
         'minecraft:damage_sensor': {'triggers': [
-            {'cause': c, 'deals_damage': 'no'} for c in ['fall', 'suffocation', 'lava', 'fire', 'fire_tick', 'drowning', 'block_explosion', 'entity_explosion', 'fly_into_wall', 'magma']
+            {'cause': c, 'deals_damage': 'no'} for c in ['fall', 'suffocation', 'lava', 'fire', 'fire_tick', 'drowning', 'block_explosion', 'entity_explosion', 'fly_into_wall', 'magma', 'contact', 'freezing']
         ]},
     }
 
@@ -245,14 +245,30 @@ def elder_events():
     return {f'tengai:elder_{i}': {'add': {'component_groups': [f'tengai:elder_{i}']}} for i in (1, 2, 3)}
 
 
+# v1.5.0 裏の自分：近づいたプレイヤーの装備を写し、その戦い方（近接・射撃・天蓋の武具の技・盾）をまねる。
+# 強さ・技・持ち替えは scripts/ura_self.js。ここでは体と、戦い方ごとの動き（近接／間合いを取る）だけを用意する。
+URA_SLOTS = ['slot.weapon.mainhand', 'slot.weapon.offhand', 'slot.armor.head', 'slot.armor.chest', 'slot.armor.legs', 'slot.armor.feet']
 mob('tengai:ura_self', '裏の自分', ('#000000', '#5a3a8a'),
     {'ce': 'zombie10', 'rc': 'zombie', 'tint': 'ura', 'humanoid': True},
-    merge(family('tengai_han', 'tengai_ura', 'monster', 'mob'), health(90), walker(0.34), melee(7, speed=1.25),
+    merge(family('tengai_han', 'tengai_ura', 'tengai_major', 'monster', 'mob'), health(400), walker(0.36),
           targets([{'test': 'is_family', 'subject': 'other', 'value': 'player'}, {'test': 'is_family', 'subject': 'other', 'value': 'tengai_omote'}], 48),
-          boss('裏の自分', 40), loot('ura_self'),
-          {'minecraft:collision_box': {'width': 0.6, 'height': 1.9}, 'minecraft:knockback_resistance': {'value': 0.4},
-           'minecraft:experience_reward': {'on_death': '40'}, 'minecraft:nameable': {'always_show': True, 'allow_name_tag_renaming': False}}),
-    elder(90), elder_events())
+          boss('裏の自分', 48), loot('ura_self'),
+          # 写した装備は落とさない（八界風記の最強装備が増えないように）
+          {'minecraft:equipment': {'table': 'loot_tables/tengai/equipment/none.json',
+                                   'slot_drop_chance': [{'slot': sl, 'drop_chance': 0} for sl in URA_SLOTS]},
+           'minecraft:collision_box': {'width': 0.6, 'height': 1.9}, 'minecraft:knockback_resistance': {'value': 0.6},
+           'minecraft:fire_immune': {}, 'minecraft:breathable': {'breathes_air': True, 'breathes_water': True, 'total_supply': 15, 'suffocate_time': 0},
+           'minecraft:persistent': {},
+           'minecraft:experience_reward': {'on_death': '80'}, 'minecraft:nameable': {'always_show': True, 'allow_name_tag_renaming': False}}),
+    {**elder(400),
+     'tengai:style_melee': melee(4, speed=1.3),
+     'tengai:style_ranged': {'minecraft:shooter': {'def': 'minecraft:arrow'},
+                             'minecraft:behavior.ranged_attack': {'priority': 3, 'attack_interval_min': 2.5, 'attack_interval_max': 4,
+                                                                  'attack_radius': 16, 'speed_multiplier': 1.2}}},
+    {**elder_events(),
+     'tengai:style_melee': {'add': {'component_groups': ['tengai:style_melee']}, 'remove': {'component_groups': ['tengai:style_ranged']}},
+     'tengai:style_ranged': {'add': {'component_groups': ['tengai:style_ranged']}, 'remove': {'component_groups': ['tengai:style_melee']}},
+     'minecraft:entity_spawned': {'add': {'component_groups': ['tengai:style_melee']}}})
 mob('tengai:pillar_guardian', '天柱の守護者', ('#000000', '#d0d0d0'),
     {'ce': 'vindicator', 'rc': 'vindicator', 'tint': 'guardian', 'arms': True, 'scale': '1.9'},
     merge(family('tengai_han', 'tengai_boss', 'monster', 'mob'), health(260), walker(0.3), melee(12),
@@ -274,18 +290,21 @@ mob('tengai:kui_minion', '灰の眷属', ('#404040', '#909090'),
           {'minecraft:collision_box': {'width': 0.6, 'height': 2.5},
            'minecraft:experience_reward': {'on_death': 'query.last_hit_by_player ? 7 : 0'}, 'minecraft:nameable': {}}))
 
+# v1.5.0：見た目の大きさ（scale）・当たり判定（w, h）を合わせた（scripts/giants.js の GIANT_BODY と同じ大きさ）。
+# 体力も倍にした（1 撃で減る量は giants.js で最大体力の 4% まで）
 GIANT_SPECS = [
-    ('kame', '地鳴りの大亀', 'turtle', 'turtle', '14', 1700, ('#3a2a18', '#7a9a50'), (6, 5)),
-    ('houten', '崩天竜', 'phantom', 'phantom', '9', 1500, ('#3a0800', '#e05010'), (6, 3)),
-    ('hai', '灰の巨人', 'iron_golem', 'iron_golem', '8', 2000, ('#303030', '#a0a0a0'), (5, 12)),
-    ('uzu', '渦の王', 'elder_guardian', 'guardian', '5', 1600, ('#002838', '#40a0c0'), (6, 6)),
-    ('uro', '虚', 'enderman', 'enderman', '7', 1800, ('#0a0010', '#6020a0'), (4, 12)),
+    ('kame', '地鳴りの大亀', 'turtle', 'turtle', '5.5', 3400, ('#3a2a18', '#7a9a50'), (12, 6)),
+    ('houten', '崩天竜', 'phantom', 'phantom', '6.5', 3000, ('#3a0800', '#e05010'), (10, 4)),
+    ('hai', '灰の巨人', 'iron_golem', 'iron_golem', '6.7', 4000, ('#303030', '#a0a0a0'), (10, 18)),
+    ('uzu', '渦の王', 'elder_guardian', 'guardian', '4.3', 3200, ('#002838', '#40a0c0'), (10, 10)),
+    ('uro', '虚', 'enderman', 'enderman', '7', 3600, ('#0a0010', '#6020a0'), (4, 20)),
 ]
 for key, name, ce, rc, scale, hp, egg, (w, h) in GIANT_SPECS:
-    mob(f'tengai:kui_{key}', name, egg, {'ce': ce, 'rc': rc, 'tint': key, 'scale': scale, 'elder_tex': ce == 'elder_guardian'},
+    mob(f'tengai:kui_{key}', name, egg, {'ce': ce, 'rc': rc, 'tint': key, 'scale': scale, 'elder_tex': ce == 'elder_guardian', 'giant': key},
         merge(family('tengai_kui', 'tengai_giant', 'tengai_boss', 'monster', 'mob'), health(hp), scripted_body(),
-              boss(name, 160), loot(f'giant_{key}'),
+              {'minecraft:boss': {'name': name, 'hud_range': 160, 'should_darken_sky': True}}, loot(f'giant_{key}'),
               {'minecraft:collision_box': {'width': w, 'height': h}, 'minecraft:attack': {'damage': 16},
+               'minecraft:breathable': {'breathes_air': True, 'breathes_water': True, 'breathes_solids': True, 'total_supply': 15, 'suffocate_time': 0},
                'minecraft:experience_reward': {'on_death': '300'}, 'minecraft:nameable': {}}),
         elder(hp), elder_events())
 
@@ -443,6 +462,9 @@ def render_controller(look, short):
     else:
         r, g, b, a = TINT[t]
         rc['overlay_color'] = {'r': str(r), 'g': str(g), 'b': str(b), 'a': str(a)}
+    if look.get('giant'):  # 天喰いは専用の絵なので色を重ねない（ひびや火口の光が濁らないように）。傷つくと赤く光る
+        rc['overlay_color'] = {'r': '1.0', 'g': '0.25', 'b': '0.05',
+                               'a': "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"}
     return {f'controller.render.tengai.{short}': rc}
 
 
@@ -495,6 +517,9 @@ BLOCKS = {
     'tenkou_ore': {'name': '天鉱', 'light': 4, 'mine': 4.5, 'resist': 9, 'color': '#2a3a48', 'sound': 'deepslate', 'loot': True},
     'ward': {'name': '結界石', 'light': 6, 'mine': 3.0, 'resist': 1200, 'color': '#d8e8f0', 'sound': 'stone'},
     'forge': {'name': '楔炉の炉心', 'light': 14, 'mine': False, 'resist': 3600000, 'color': '#ff8020', 'sound': 'stone'},
+    # v1.5.0 落ちてくる裏界への対処法（scripts/shizume.js）。力（tengai:charge 0〜4）が尽きると光が消える
+    'shizume': {'name': '天鎮めの灯', 'light': 15, 'mine': 2.5, 'resist': 3600000, 'color': '#a0e8ff', 'sound': 'amethyst_block',
+                'states': {'tengai:charge': [0, 1, 2, 3, 4]}, 'off_texture': 'tengai_shizume_off'},
 }
 
 
@@ -514,9 +539,19 @@ def block_json(key, spec):
         comps['minecraft:destructible_by_mining'] = {'seconds_to_destroy': spec['mine']}
     if spec.get('loot'):
         comps['minecraft:loot'] = f'loot_tables/tengai/blocks/{key}.json'
-    return {'format_version': '1.26.60', 'minecraft:block': {
-        'description': {'identifier': f'tengai:{key}', 'menu_category': {'category': 'construction'}},
-        'components': comps}}
+    desc = {'identifier': f'tengai:{key}', 'menu_category': {'category': 'construction'}}
+    block = {'description': desc, 'components': comps}
+    if spec.get('states'):
+        desc['states'] = spec['states']
+        state = next(iter(spec['states']))
+        block['permutations'] = [
+            {'condition': f"q.block_state('{state}') == 0", 'components': {
+                'minecraft:light_emission': 2,
+                'minecraft:material_instances': {'*': {'texture': spec['off_texture'], 'render_method': 'opaque'}}}},
+            {'condition': f"q.block_state('{state}') == 1", 'components': {'minecraft:light_emission': 9}},
+            {'condition': f"q.block_state('{state}') == 2", 'components': {'minecraft:light_emission': 12}},
+        ]
+    return {'format_version': '1.26.60', 'minecraft:block': block}
 
 
 # ---------------------------------------------------------------- アイテム
@@ -618,6 +653,8 @@ def pixel_art():
         'tenkou_ore': ((48, 50, 56, 255), (90, 230, 255, 255), 'ore'),
         'ward': ((200, 210, 216, 255), (60, 140, 200, 255), 'rune'),
         'forge': ((40, 34, 36, 255), (255, 140, 40, 255), 'fire'),
+        'shizume': ((40, 60, 80, 255), (160, 232, 255, 255), 'crystal'),
+        'shizume_off': ((40, 44, 52, 255), (70, 90, 110, 255), 'crystal'),
     }
     for i, (k, (base, acc, kind)) in enumerate(blocks.items()):
         out[f'textures/blocks/tengai_{k}.png'] = img(100 + i, base, acc, kind)
@@ -723,6 +760,9 @@ def main():
         write(BP / 'entities' / f'{short}.json', m['bp'])
         ce, rc = client_entity(m)
         tbg.upgrade_existing(globals(), ce, short, best['skins'])
+        if m['look'].get('giant'):  # v1.5.0 天喰いの災害級の姿（部位を足した形と、その絵）
+            import tengai_giant_art
+            tengai_giant_art.apply(globals(), ce, m['look']['giant'])
         write(RP / 'entity' / f'{short}.entity.json', ce)
         rcs.update(rc)
         lang.append(f"entity.{m['id']}.name={m['name']}")
@@ -733,12 +773,16 @@ def main():
     write(RP / 'models' / 'entity' / 'tengai_cube.geo.json', geo)
     rcs.update(rc)
     lang.append('entity.tengai:falling_block.name=落ちてくる裏界')
+    import tengai_arm_motion  # v1.5.0 武具の技の体の動き
+    tengai_arm_motion.build(RP)
     write(RP / 'render_controllers' / 'tengai.render_controllers.json', {'format_version': '1.8.0', 'render_controllers': rcs})
 
     terrain = {'resource_pack_name': 'tengai', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4, 'texture_data': {}}
     for key, spec in BLOCKS.items():
         write(BP / 'blocks' / f'{key}.json', block_json(key, spec))
         terrain['texture_data'][f'tengai_{key}'] = {'textures': f'textures/blocks/tengai_{key}'}
+        if spec.get('off_texture'):
+            terrain['texture_data'][spec['off_texture']] = {'textures': f"textures/blocks/{spec['off_texture']}"}
         lang.append(f'tile.tengai:{key}.name={spec["name"]}')
     write(RP / 'textures' / 'terrain_texture.json', terrain)
 
@@ -770,6 +814,11 @@ def main():
         lang.append(f"item.tengai:{key}.name={a['name']}")
     for key in [*PARTS, *SIGIL_ITEMS, 'ura_record', *arms]:
         item_tex['texture_data'][f'tengai_{key}'] = {'textures': f'textures/items/tengai_{key}'}
+    # v1.5.0 スポーンエッグ：1 体ずつ専用の絵（顔入りの卵）。spawn_egg を texture 指定に書き換える
+    import tengai_eggs
+    boss_rank = {'kui_kame': 'd', 'kui_houten': 'd', 'kui_hai': 'd', 'kui_uzu': 'd', 'kui_uro': 'd', 'ura_tenno': 'd',
+                 'wither_form': 'd', 'dragon_form': 'd', 'pillar_guardian': 'c', 'ura_self': 'c', 'han_siege': 'c'}
+    item_tex['texture_data'].update(tengai_eggs.build(RP, boss_rank))
     write(RP / 'textures' / 'item_texture.json', item_tex)
 
     # 作り方
@@ -784,6 +833,8 @@ def main():
     for key, a in arms.items():
         pattern, keys = a['recipe']
         write(rec / f'{key}.json', shaped(key, pattern, keys, f'tengai:{key}'))
+    write(rec / 'shizume.json', shaped('shizume', ['TAT', 'SLS', 'TAT'], {'T': 'tengai:tenkou', 'A': 'minecraft:amethyst_shard',
+                                                                       'S': 'tengai:ura_shard', 'L': 'minecraft:lantern'}, 'tengai:shizume'))
     write(rec / 'ward.json', shaped('ward', ['BBB', 'BTB', 'BBB'], {'B': 'minecraft:stone_bricks', 'T': 'tengai:tenkou'}, 'tengai:ward', 4))
 
     # 落とし物
@@ -809,6 +860,7 @@ def main():
     write(eq / 'sky.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'minecraft:iron_sword', 'weight': 1}]}]})
     write(eq / 'guardian.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'minecraft:netherite_axe', 'weight': 1}]}]})
     write(eq / 'tenno.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'minecraft:netherite_sword', 'weight': 1}]}]})
+    write(eq / 'none.json', {'pools': []})
     write(eq / 'merc.json', {'pools': [{'rolls': 1, 'entries': [{'type': 'item', 'name': 'minecraft:golden_sword', 'weight': 1}]}]})
 
     for key, (a, w, s, e) in FOGS.items():

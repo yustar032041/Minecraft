@@ -21,6 +21,12 @@
     },
     "tengai_forge": {
       "textures": "textures/blocks/tengai_forge"
+    },
+    "tengai_shizume": {
+      "textures": "textures/blocks/tengai_shizume"
+    },
+    "tengai_shizume_off": {
+      "textures": "textures/blocks/tengai_shizume_off"
     }
   }
 }

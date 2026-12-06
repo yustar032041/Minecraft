@@ -11,7 +11,7 @@
         "default": "textures/entity/tengai/m_kui_houten_default"
       },
       "geometry": {
-        "default": "geometry.phantom"
+        "default": "geometry.tengai.giant_houten"
       },
       "scripts": {
         "pre_animation": [
@@ -28,7 +28,7 @@
           "move"
         ],
         "should_update_effects_offscreen": "1.0",
-        "scale": "9"
+        "scale": "6.5"
       },
       "animations": {
         "phantom_base_pose": "animation.phantom.base_pose",
@@ -50,8 +50,8 @@
         "controller.render.tengai.kui_houten"
       ],
       "spawn_egg": {
-        "base_color": "#3a0800",
-        "overlay_color": "#e05010"
+        "texture": "tengai_egg_kui_houten",
+        "texture_index": 0
       }
     }
   }

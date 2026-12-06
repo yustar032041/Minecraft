@@ -21,8 +21,8 @@
         "baby": "geometry.strider.baby"
       },
       "spawn_egg": {
-        "base_color": "#834613",
-        "overlay_color": "#ff9a20"
+        "texture": "tengai_egg_b_strider",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

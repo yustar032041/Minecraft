@@ -1766,10 +1766,10 @@
         "Texture.default"
       ],
       "overlay_color": {
-        "r": "0.3",
-        "g": "0.22",
-        "b": "0.14",
-        "a": "0.193"
+        "r": "1.0",
+        "g": "0.25",
+        "b": "0.05",
+        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
     "controller.render.tengai.kui_houten": {
@@ -1791,10 +1791,10 @@
         "Texture.default"
       ],
       "overlay_color": {
-        "r": "0.75",
-        "g": "0.15",
-        "b": "0.0",
-        "a": "0.231"
+        "r": "1.0",
+        "g": "0.25",
+        "b": "0.05",
+        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
     "controller.render.tengai.kui_hai": {
@@ -1808,10 +1808,10 @@
         "Texture.default"
       ],
       "overlay_color": {
-        "r": "0.32",
-        "g": "0.32",
-        "b": "0.32",
-        "a": "0.286"
+        "r": "1.0",
+        "g": "0.25",
+        "b": "0.05",
+        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
     "controller.render.tengai.kui_uzu": {
@@ -1825,10 +1825,10 @@
         "Texture.elder"
       ],
       "overlay_color": {
-        "r": "0.0",
-        "g": "0.3",
-        "b": "0.55",
-        "a": "0.193"
+        "r": "1.0",
+        "g": "0.25",
+        "b": "0.05",
+        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
     "controller.render.tengai.kui_uro": {
@@ -1850,10 +1850,10 @@
         "Texture.default"
       ],
       "overlay_color": {
-        "r": "0.15",
-        "g": "0.0",
-        "b": "0.32",
-        "a": "0.264"
+        "r": "1.0",
+        "g": "0.25",
+        "b": "0.05",
+        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
     "controller.render.tengai.wither_form": {

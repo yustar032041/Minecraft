@@ -27,8 +27,8 @@
         "controller.render.tengai.b_endermite"
       ],
       "spawn_egg": {
-        "base_color": "#330f44",
-        "overlay_color": "#d070ff"
+        "texture": "tengai_egg_b_endermite",
+        "texture_index": 0
       }
     }
   }

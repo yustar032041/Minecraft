@@ -13,8 +13,8 @@
         "default": "geometry.pillager"
       },
       "spawn_egg": {
-        "base_color": "#3a0f14",
-        "overlay_color": "#c26b33"
+        "texture": "tengai_egg_han_archer",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

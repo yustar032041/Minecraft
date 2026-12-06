@@ -92,6 +92,12 @@ function onPlayerMelee(player, target, damage) {
   if (res.meteor) meteorAt(player, target.location, res.meteor, 2);
   if (res.mark) { marks.set(target.id, tickNow() + 200); fx(dimension, 'minecraft:villager_angry', { x: target.location.x, y: target.location.y + 2, z: target.location.z }); }
   if (n % 3 === 0 || n % 4 === 0) fx(dimension, 'minecraft:critical_hit_emitter', target.location);
+  // v1.5.0 ふつうの一撃にも武具の色の斬撃の弧と、重さに合った振りをつける
+  const st = ARM_STYLE[arm.key];
+  if (st) {
+    slashArc(player, st.trail, { radius: 1.9, span: st.heavy ? 70 : 120, height: st.heavy ? 1.8 : 1.1, tilt: st.heavy ? -1.2 : (n % 2 ? 0.5 : -0.5), steps: 7, ticks: 2 });
+    if (n % 3 === 0) motion(player, st.heavy ? 'swing_heavy' : 'swing_light', 0.1);
+  }
 }
 
 function onHurt({ hurtEntity, damageSource, damage }) {
@@ -144,7 +150,7 @@ const SKILLS = Object.freeze({
     }
     const from = { x: start.x, y: start.y + 0.9, z: start.z };
     lineHits(player, from, flat, dist + 1.5, 1.6, o => skillDamage(key, { foe: hostileTo(o) }), o => fx(dimension, 'minecraft:critical_hit_emitter', o.location));
-    for (let d = 0; d <= dist; d += 0.5) fx(dimension, 'minecraft:end_rod', { x: start.x + flat.x * d, y: start.y + 1, z: start.z + flat.z * d });
+    for (let d = 0; d <= dist; d += 0.5) fx(dimension, 'minecraft:endrod', { x: start.x + flat.x * d, y: start.y + 1, z: start.z + flat.z * d });
     if (dist) try { player.teleport({ x: start.x + flat.x * dist, y: start.y, z: start.z + flat.z * dist }, { keepVelocity: false, checkForBlocks: true }); } catch { /* 進めない */ }
     snd(dimension, 'item.trident.riptide_1', start, 1.6);
     return true;
@@ -252,7 +258,7 @@ const SKILLS = Object.freeze({
     const from = { x: s.x, y: s.y + 1, z: s.z };
     const side = { x: -flat.z, z: flat.x };
     for (let d = 1; d <= 14; d++) system.runTimeout(() => {
-      for (let w = -2; w <= 2; w++) fx(dimension, 'minecraft:end_rod', { x: from.x + flat.x * d + side.x * w * 0.8, y: from.y + Math.abs(w) * 0.2, z: from.z + flat.z * d + side.z * w * 0.8 });
+      for (let w = -2; w <= 2; w++) fx(dimension, 'minecraft:endrod', { x: from.x + flat.x * d + side.x * w * 0.8, y: from.y + Math.abs(w) * 0.2, z: from.z + flat.z * d + side.z * w * 0.8 });
     }, Math.floor(d / 2));
     for (const o of foesNear(dimension, from, 16)) {
       const c = { x: o.location.x, y: o.location.y + 0.9, z: o.location.z };
@@ -265,6 +271,77 @@ const SKILLS = Object.freeze({
   },
 });
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+// ---- v1.5.0 武具の見た目：技の体の動き・斬撃の弧・力の気配・画面の揺れ ----------------------
+// 武具ごとの色（粒子）と重さ。heavy：振りが重く、画面が揺れる
+export const ARM_STYLE = Object.freeze({
+  tenkou_blade: { trail: 'minecraft:endrod', aura: 'minecraft:electric_spark_particle', heavy: false },
+  tenno_tachi: { trail: 'minecraft:endrod', aura: 'minecraft:totem_particle', heavy: true },
+  kusabi_hammer: { trail: 'minecraft:electric_spark_particle', aura: 'minecraft:smash_ground_particle_center', heavy: true },
+  kame_halberd: { trail: 'minecraft:villager_happy', aura: 'minecraft:totem_particle', heavy: true },
+  hai_spear: { trail: 'minecraft:mobflame_single', aura: 'minecraft:lava_particle', heavy: false },
+  uzu_scythe: { trail: 'minecraft:water_splash_particle_manual', aura: 'minecraft:conduit_attack_emitter', heavy: false },
+  uro_twinblade: { trail: 'minecraft:basic_portal_particle', aura: 'minecraft:sculk_charge_pop_particle', heavy: false },
+  houten_greatsword: { trail: 'minecraft:mobflame_single', aura: 'minecraft:colored_flame_particle', heavy: true },
+  ura_staff: { trail: 'minecraft:soul_particle', aura: 'minecraft:evoker_spell', heavy: false },
+});
+function motion(player, name, len = 0.15) {
+  try { player.playAnimation(`animation.tengai.arm.${name}`, { blendOutTime: len, stopExpression: 'query.any_animation_finished' }); } catch { /* 動かない */ }
+}
+// 体の前に斬撃の弧を描く（数ティックかけて流れる）
+export function slashArc(player, particle, { radius = 2.4, span = 150, height = 1.1, tilt = 0, steps = 9, ticks = 4 } = {}) {
+  let yaw = 0;
+  try { yaw = (player.getRotation().y * Math.PI) / 180; } catch { /* 前を向いている */ }
+  const dimension = player.dimension;
+  const base = player.location;
+  const s = (span * Math.PI) / 180;
+  for (let i = 0; i < steps; i++) {
+    const a = yaw - s / 2 + (s * i) / (steps - 1);
+    const at = { x: base.x - Math.sin(a) * radius, y: base.y + height + Math.sin((i / (steps - 1) - 0.5) * Math.PI) * tilt, z: base.z + Math.cos(a) * radius };
+    system.runTimeout(() => fx(dimension, particle, at), Math.floor((i * ticks) / steps));
+  }
+}
+// 足もとから立ちのぼる力の輪
+function auraRing(player, particle, r = 1.4) {
+  const dimension = player.dimension;
+  const at = player.location;
+  for (let k = 0; k < 3; k++) {
+    system.runTimeout(() => {
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        fx(dimension, particle, { x: at.x + Math.cos(a) * r, y: at.y + 0.2 + k * 0.6, z: at.z + Math.sin(a) * r });
+      }
+    }, k * 2);
+  }
+}
+function shakeCam(player, power, secs) {
+  try { player.runCommand(`camerashake add @s ${power} ${secs} rotational`); } catch { /* 揺れない */ }
+}
+// 技ごとの見た目の味つけ（体の動き＋弧＋輪＋揺れ）
+const FLOURISH = Object.freeze({
+  iai: st => [{ radius: 2.6, span: 170, height: 1.0, steps: 13, ticks: 3 }, st],
+  heaven: st => [{ radius: 3.4, span: 200, height: 1.3, tilt: 1.2, steps: 17, ticks: 5 }, st],
+  slam: st => [{ radius: 1.6, span: 60, height: 2.2, tilt: -1.8, steps: 7, ticks: 4 }, st],
+  guard: st => [null, st],
+  lance: st => [{ radius: 2.0, span: 30, height: 1.4, steps: 5, ticks: 2 }, st],
+  whirl: st => [{ radius: 2.8, span: 360, height: 0.9, steps: 20, ticks: 10 }, st],
+  shadow: st => [{ radius: 2.2, span: 120, height: 1.2, tilt: 0.9, steps: 11, ticks: 3 }, st],
+  meteor: st => [{ radius: 2.0, span: 80, height: 3.0, tilt: -2.5, steps: 9, ticks: 6 }, st],
+  bolt: st => [null, st],
+});
+function flourish(player, key, skill) {
+  const st = ARM_STYLE[key];
+  if (!st) return;
+  motion(player, skill);
+  auraRing(player, st.aura);
+  const plan = FLOURISH[skill]?.(st);
+  if (plan?.[0]) {
+    const delay = skill === 'meteor' ? 12 : skill === 'slam' ? 5 : skill === 'heaven' ? 4 : 1;
+    system.runTimeout(() => { if (valid(player)) slashArc(player, st.trail, plan[0]); }, delay);
+  }
+  if (skill === 'heaven' || skill === 'whirl') system.runTimeout(() => { if (valid(player)) slashArc(player, st.aura, { ...(plan?.[0] ?? {}), radius: (plan?.[0]?.radius ?? 2) + 0.8 }); }, 6);
+  if (st.heavy) system.runTimeout(() => { if (valid(player)) shakeCam(player, 0.35, 0.4); }, skill === 'meteor' ? 13 : 6);
+}
 
 export function useArm(player, itemStack) {
   const key = ARM_BY_ITEM[itemStack?.typeId];
@@ -279,6 +356,7 @@ export function useArm(player, itemStack) {
   let ok = false;
   try { ok = SKILLS[a.active.id]?.(player, key) ?? false; } catch { ok = false; }
   if (!ok) return false;
+  flourish(player, key, a.active.id);
   cd[key] = t + a.cd;
   cooldowns.set(player.id, cd);
   try { itemStack.getComponent('minecraft:cooldown')?.startCooldown(player); } catch { /* 見た目だけ */ }

@@ -63,8 +63,8 @@
         ]
       },
       "spawn_egg": {
-        "base_color": "#833b40",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_golem",
+        "texture_index": 0
       }
     }
   }

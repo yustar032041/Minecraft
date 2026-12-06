@@ -14,7 +14,7 @@
         "cracked_none": "textures/entity/iron_golem/cracked_none"
       },
       "geometry": {
-        "default": "geometry.irongolem"
+        "default": "geometry.tengai.giant_hai"
       },
       "animations": {
         "walk": "animation.iron_golem.walk",
@@ -47,11 +47,11 @@
           "move_controller",
           "arm_controller"
         ],
-        "scale": "8"
+        "scale": "6.7"
       },
       "spawn_egg": {
-        "base_color": "#303030",
-        "overlay_color": "#a0a0a0"
+        "texture": "tengai_egg_kui_hai",
+        "texture_index": 0
       }
     }
   }

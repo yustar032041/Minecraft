@@ -67,8 +67,8 @@
         "controller.render.tengai.b_enderman"
       ],
       "spawn_egg": {
-        "base_color": "#24063f",
-        "overlay_color": "#d070ff"
+        "texture": "tengai_egg_b_enderman",
+        "texture_index": 0
       }
     }
   }

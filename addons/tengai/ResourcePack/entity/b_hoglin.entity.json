@@ -23,8 +23,8 @@
         "baby": "geometry.hoglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#686562",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_hoglin",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

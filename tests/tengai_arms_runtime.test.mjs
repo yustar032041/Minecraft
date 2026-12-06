@@ -205,6 +205,6 @@ async function run() {
     const ev = { hurtEntity: e, damage: 1e6, damageSource: { cause: 'entityAttack', damagingEntity: player }, cancel: false };
     for (const fn of T.events.entityHurt ?? []) { try { fn(ev); } catch { /* 後の処理 */ } }
     assert.ok(ev.damage <= Math.max(20, e.hp.max * B.HIT_CAP.d), String(ev.damage));
-    assert.equal(B.HIT_CAP.d, 0.1);
+    assert.equal(B.HIT_CAP.d, 0.08);
   });
 }

@@ -161,7 +161,7 @@ def blade_spec(geo):
 
 
 def gun_spec(name, geo):
-    pts = cube_points(geo, {'body'})
+    pts = cube_points(geo, {'frame'})
     lo = min(p[0] - s[0] / 2 for p, s, _ in pts)
     hi = max(p[0] + s[0] / 2 for p, s, _ in pts)
     gx, gy = GUN_GRIP[name]

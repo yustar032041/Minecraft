@@ -57,8 +57,8 @@
         "controller.render.tengai.b_guardian"
       ],
       "spawn_egg": {
-        "base_color": "#320540",
-        "overlay_color": "#d070ff"
+        "texture": "tengai_egg_b_guardian",
+        "texture_index": 0
       }
     }
   }

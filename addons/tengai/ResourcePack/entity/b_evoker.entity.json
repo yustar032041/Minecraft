@@ -56,8 +56,8 @@
         "controller.render.tengai.b_evoker"
       ],
       "spawn_egg": {
-        "base_color": "#67141b",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_evoker",
+        "texture_index": 0
       }
     }
   }

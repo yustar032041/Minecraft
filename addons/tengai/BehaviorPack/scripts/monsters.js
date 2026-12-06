@@ -177,6 +177,9 @@ export function spawnForKind(dimension, loc, kind, { allowBoss = true } = {}) {
   return spawnSpecies(dimension, loc, species);
 }
 
+// 体力のバー（tools/tengai_bestiary_gen.py の boss_bar_group と同じ名前）
+export function bossBarEvent(speciesId, form = 0) { return `tengai:bar_${speciesId}_${form}`; }
+
 // 見た目と強さを体に入れる
 function setup(e, st, { first = false, hpRatio } = {}) {
   const s = buildStats(st.species, st.affixes, { tier: st.tier, cycle: st.cycle, form: st.form });
@@ -204,6 +207,11 @@ function setup(e, st, { first = false, hpRatio } = {}) {
   st.has = id => s.abilities.some(a => a.id === id);
   st.arg = (id, d = 1) => { const a = s.abilities.find(x => x.id === id); return a ? Number(a.args.at(-1) ?? d) || d : 0; };
   try { e.nameTag = `${RANK_COLOR[st.species.rank] ?? ''}${displayName(st.species, st.affixes, st.form)}`; } catch { /* 名前なし */ }
+  // v1.5.0：体力のバーは種族と形態ごとの名前入り（名前なしのバーは「不明」のまま変わらなかった）
+  if (boss) {
+    const bar = bossBarEvent(st.species.id, st.form);
+    if (st.bar !== bar && trig(e, bar)) st.bar = bar;
+  }
   try { e.setDynamicProperty(SP_KEY, encodeIdentity({ id: st.species.id, affixes: st.affixes, tier: st.tier, form: st.form }) + (st.child ? '|c' : '')); } catch { /* 保存できない */ }
   live.set(e.id, st);
   // 体力の段を変えたあと、割合を保つ（同じティックでは最大値が変わっていないことがあるので、少し後で）
@@ -801,11 +809,17 @@ function wearArmor(v, amount) {
     eq.setEquipment(slot, it);
   } catch { /* 削れない */ }
 }
-// 防具・無敵時間を通さない傷（体力を直接減らす。これで倒れることはない）
-function trueDamage(v, amount) {
+// 防具・無敵時間を通さない傷（体力を直接減らす）。
+// v1.5.0：以前は体力 1 で止まり、どれだけ攻められても倒れなかった（敵が弱く感じる大きな原因）。
+// 体力が尽きる傷なら、ふつうの攻撃として倒す（不死のトーテムや八界風記の守りはそのまま働く）。
+function trueDamage(v, amount, src) {
   const h = hp(v);
-  if (!h) return;
-  try { h.setCurrentValue(Math.max(1, h.currentValue - amount)); } catch { /* 減らせない */ }
+  if (!h || !(amount > 0)) return;
+  try {
+    if (h.currentValue - amount > 0.5) { h.setCurrentValue(h.currentValue - amount); return; }
+    h.setCurrentValue(1);
+    v.applyDamage(1000, src && valid(src) ? { cause: 'entityAttack', damagingEntity: src } : { cause: 'magic' });
+  } catch { /* 減らせない */ }
 }
 
 function onHurtAfter({ hurtEntity, damageSource, damage }) {
@@ -825,7 +839,7 @@ function onHurtAfter({ hurtEntity, damageSource, damage }) {
           const ranged = damageSource.cause === 'projectile' || !!damageSource.damagingProjectile;
           let extra = pierceExtra(st.stats.atk, st.stats.pierce + extraPierce, st.species.rank, hakkaiPresent());
           if (ranged) extra += Math.max(0, st.stats.atk * 0.5 - damage) * 0.5;
-          if (extra >= 0.5) trueDamage(hurtEntity, extra);
+          if (extra >= 0.5) trueDamage(hurtEntity, extra, src);
         }
       } finally { st.busy = false; }
     }

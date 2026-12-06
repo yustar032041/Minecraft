@@ -22,8 +22,8 @@
         "baby": "geometry.goat.baby"
       },
       "spawn_egg": {
-        "base_color": "#6a6864",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_goat",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

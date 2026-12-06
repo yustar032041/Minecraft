@@ -15,7 +15,9 @@ import {
 import { regionAt, regionEvent } from './world_change.js';
 import { elderEvent, spawnInvaders } from './spawner.js';
 import { shares } from './core/regions.js';
-import { islandsTonight } from './core/world_state.js';
+import { islandsTonight, nightPlan } from './core/world_state.js';
+import { deflectFall } from './shizume.js';
+import { mirrorPlayer } from './ura_self.js';
 
 const FALL_TICKS = 90;
 const OMEN_TICKS = 160;
@@ -62,11 +64,14 @@ export function dropIsland(target, opts = {}) {
     land = findSpot(dimension, p.location, 28, 64, 10);
     if (!land) return false;
   }
-  const ground = surfaceY(dimension, Math.floor(land.x), Math.floor(land.z));
-  if (ground === undefined) return false;
   const size = { ...(ISLAND_SIZES[getSettings().scale] ?? ISLAND_SIZES.large) };
   size.maxCubes = Math.max(20, Math.round(size.maxCubes * loadFactor() * (opts.small ? 0.4 : 1)));
   if (opts.small) size.radius = Math.max(2, size.radius - 3);
+  // v1.5.0：天鎮めの灯の守りにかかったら、力を 1 つ使って守りの外へそらす
+  const moved = deflectFall(OVERWORLD, land, Math.round(size.radius * size.cube * 0.95) + 2, { what: '落ちてくる裏界' });
+  if (moved) land = { x: moved.x, y: land.y, z: moved.z };
+  const ground = surfaceY(dimension, Math.floor(land.x), Math.floor(land.z));
+  if (ground === undefined) return false;
   const center = { x: Math.floor(land.x) + 0.5, y: ground, z: Math.floor(land.z) + 0.5 };
   const flip = getWorld().threat !== 'inversion'; // 世界の裏返りのあとは、かつての表の世界（ふつうの色）が落ちてくる
   const isl = { center, size, cubes: [], entities: [], phase: 'omen', t: 0, flip, ref: ground };
@@ -154,10 +159,14 @@ function land(dimension, isl) {
       // 第一章からは、ときどき「裏の自分」が島に乗ってくる
       const story = getStory();
       const near = storyPlayers(OVERWORLD).filter(p => dist2(p.location, c) < 96 * 96);
-      if (story.chapter >= 1 && near.length && Math.random() < 0.3) {
+      // v1.5.0：写し元の装備と戦い方を写して降りてくる（scripts/ura_self.js）。序章でもまれに来る
+      if (near.length && Math.random() < (story.chapter >= 1 ? 0.35 : 0.12)) {
         const who = near[Math.floor(Math.random() * near.length)];
         const e = spawn(dimension, 'tengai:ura_self', { x: c.x, y: top + 2, z: c.z }, { event: elderEvent(story.cycle), name: `裏の${who.name}` });
-        if (e) titleAll(`§5裏の${who.name}`, '§7もう一人のあなたが、島から降りてきた', OVERWORLD, c, 120);
+        if (e) {
+          system.runTimeout(() => mirrorPlayer(e, who), 2);
+          titleAll(`§5裏の${who.name}`, '§7あなたと同じ装備、同じ戦い方で降りてきた', OVERWORLD, c, 120);
+        }
       }
     },
   });
@@ -207,9 +216,11 @@ export function riseUnderworld(target) {
     spot = findSpot(dimension, p.location, 24, 56, 10);
     if (!spot) return false;
   }
+  const size = ISLAND_SIZES[getSettings().scale] ?? ISLAND_SIZES.large;
+  const moved = deflectFall(OVERWORLD, spot, Math.max(8, size.radius * size.cube), { what: 'せり上がる底界' });
+  if (moved) spot = { x: moved.x, y: spot.y, z: moved.z };
   const ground = surfaceY(dimension, Math.floor(spot.x), Math.floor(spot.z));
   if (ground === undefined) return false;
-  const size = ISLAND_SIZES[getSettings().scale] ?? ISLAND_SIZES.large;
   const c = { x: Math.floor(spot.x) + 0.5, y: ground, z: Math.floor(spot.z) + 0.5 };
   risings.push({ c, t: 0, r: Math.max(8, size.radius * size.cube), h: Math.round(6 + size.radius * 1.5) });
   titleAll('§3地の底が割れる', '§7底界がせり上がってくる', OVERWORLD, c, 220);
@@ -258,8 +269,8 @@ function tickRisings() {
 }
 
 // 夜の脅威：ふつうは島が落ちてくるが、天地合一のあとの周期は地の底から来る
-export function nightThreat(target) {
-  return getWorld().threat === 'union' ? riseUnderworld(target) : dropIsland(target);
+export function nightThreat(target, opts = {}) {
+  return getWorld().threat === 'union' ? riseUnderworld(target) : dropIsland(target, opts);
 }
 
 // ---- 隕石（崩天竜の災害と、ときどき落ちてくる小さなかけら） ---------------
@@ -267,6 +278,8 @@ export function nightThreat(target) {
 const meteors = [];
 export function dropMeteor(dimId, at, { size = 2, radius = 3, damage = 10 } = {}) {
   const dimension = dim(dimId);
+  const moved = deflectFall(dimId, at, radius + 1, { cost: 0 });
+  if (moved) at = { x: moved.x, y: surfaceY(dimension, Math.floor(moved.x), Math.floor(moved.z)) ?? at.y, z: moved.z };
   try {
     const fromY = Math.min(300, at.y + 60);
     const e = dimension.spawnEntity('tengai:falling_block', { x: at.x, y: fromY, z: at.z });
@@ -323,16 +336,19 @@ function schedule() {
   if (!story.started || !players.length) return;
   const time = timeOfDay();
   const day = currentDay();
-  if (time >= 13000 && time < 13400 && lastNightDay !== day) {
+  // v1.5.0：ひと晩に何度も落ちてくる。夜に入ったら（途中から入っても）その夜の予定を立てる
+  if (time >= 13000 && time < 22800 && lastNightDay !== day) {
     lastNightDay = day;
     const p = players[0];
     const { region } = regionAt(OVERWORLD, p.location.x, p.location.z);
     const n = islandsTonight(shares(region).han, story.chapter, getWorld());
-    tonight = Array.from({ length: n }, (_, i) => 13600 + i * 2400 + Math.floor(Math.random() * 1200));
+    tonight = nightPlan(n).filter(e => e.at > time - 200);
+    if (tonight.length) titleAll('§c今夜、裏界が落ちてくる', `§7空の裂け目が ${tonight.length} つ開いている`, OVERWORLD, undefined, 99999);
   }
-  if (tonight.length && time >= tonight[0]) {
-    tonight.shift();
-    nightThreat();
+  if (time < 12000 || time >= 23000) tonight = [];
+  if (tonight.length && time >= tonight[0].at && active.length < 3) {
+    const next = tonight.shift();
+    nightThreat(undefined, { small: next.small });
   }
   // 第一章からは、昼でもときどき小さなかけらが落ちてくる
   if (story.chapter >= 1 && system.currentTick - lastAmbient > 20 * 240 && Math.random() < 0.35) {

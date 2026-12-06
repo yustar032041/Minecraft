@@ -13,8 +13,8 @@
         "default": "geometry.vindicator.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#000000",
-        "overlay_color": "#d0d0d0"
+        "texture": "tengai_egg_pillar_guardian",
+        "texture_index": 0
       },
       "scripts": {
         "scale": "(0.9375) * 1.9",

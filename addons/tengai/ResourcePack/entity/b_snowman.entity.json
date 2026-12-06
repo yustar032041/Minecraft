@@ -30,8 +30,8 @@
         "controller.render.tengai.b_snowman"
       ],
       "spawn_egg": {
-        "base_color": "#92c4d8",
-        "overlay_color": "#80e8ff"
+        "texture": "tengai_egg_b_snowman",
+        "texture_index": 0
       }
     }
   }

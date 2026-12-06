@@ -59,7 +59,7 @@ test('last stamina points remain available to before-hurt gate until damage is a
 });
 test('held models exist for each firearm with actual depth and independent silhouettes',()=>{
  const models=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/models/entity/war_held.geo.json'))['minecraft:geometry'];assert.equal(models.length,6);const shapes=new Set();
- for(const id of Object.keys(WAR_GUNS)){const name=id.slice(7),a=JSON.parse(fs.readFileSync(`addons/hakkai/ResourcePack/attachables/${name}.json`))['minecraft:attachable'].description,m=models.find(m=>m.description.identifier===a.geometry.default);assert.equal(a.identifier,id);assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/${a.textures.default}.png`));const cubes=m.bones.find(b=>b.name==='body').cubes;assert.ok(cubes.every(c=>c.size[2]>0));shapes.add(JSON.stringify(cubes));}assert.equal(shapes.size,6);
+ for(const id of Object.keys(WAR_GUNS)){const name=id.slice(7),a=JSON.parse(fs.readFileSync(`addons/hakkai/ResourcePack/attachables/${name}.json`))['minecraft:attachable'].description,m=models.find(m=>m.description.identifier===a.geometry.default);assert.equal(a.identifier,id);assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/${a.textures.default}.png`));const cubes=m.bones.find(b=>b.name==='frame').cubes;assert.ok(cubes.every(c=>c.size[2]>0));shapes.add(JSON.stringify(cubes));}assert.equal(shapes.size,6);
 });
 test('reload never overwrites a gun slot replaced while reserve ammo is debited',()=>{
  const f=fixture(),base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===1)this.slots[0]=new Stack('minecraft:stick')};f.guns.fire(f.p,'hakkai:war_pistol');f.advance(30);assert.equal(f.c.slots[0].typeId,'minecraft:stick');assert.equal(f.c.slots[1].amount,48);assert.equal(f.messages.filter(x=>x.includes('装填')).length,0);
@@ -129,7 +129,7 @@ test('reload tracks additional dynamic properties without erasing them',()=>{
 });
 
 test('six held guns expose detailed, independently rigged parts in neutral position',()=>{
- const models=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/models/entity/war_held.geo.json'))['minecraft:geometry'];const distinct=new Set();for(const m of models){const bones=new Map(m.bones.map(b=>[b.name,b]));assert.deepEqual([...bones.keys()].slice(0,3),['prop','weapon','kick']);for(const name of ['body','slide','magazine','mechanism','casing','muzzle_flash','optic','brake','mag_ext','cycle','tape','rank','left_hand','spare'])assert.ok(bones.has(name),name);assert.equal(bones.get('prop').binding,'q.item_slot_to_bone_name(c.item_slot)');assert.equal(bones.get('weapon').parent,'prop');assert.equal(bones.get('kick').parent,'weapon');for(const name of ['body','magazine','mechanism','left_hand','muzzle_flash']){const b=bones.get(name);assert.equal(b.parent,'kick');assert.ok(b.cubes.length>0,name);assert.equal(b.rotation,undefined);assert.equal(b.position,undefined);}const cubes=m.bones.flatMap(b=>b.cubes??[]);assert.ok(cubes.length>=30);for(const c of cubes){assert.ok(c.size.every(n=>n>=0)&&c.size.filter(n=>n>0).length>=2);for(const face of Object.values(c.uv))assert.ok(face.uv[0]>=0&&face.uv[1]>=0&&face.uv[0]+face.uv_size[0]<=128&&face.uv[1]+face.uv_size[1]<=128);}distinct.add(JSON.stringify(m.bones.find(b=>b.name==='body').cubes));}assert.equal(distinct.size,6);
+ const models=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/models/entity/war_held.geo.json'))['minecraft:geometry'];const distinct=new Set();for(const m of models){const bones=new Map(m.bones.map(b=>[b.name,b]));assert.deepEqual([...bones.keys()].slice(0,3),['prop','weapon','kick']);for(const name of ['frame','slide','magazine','mechanism','casing','muzzle_flash','optic','brake','mag_ext','cycle','tape','rank','left_hand','spare'])assert.ok(bones.has(name),name);assert.equal(bones.get('prop').binding,'q.item_slot_to_bone_name(c.item_slot)');assert.equal(bones.get('weapon').parent,'prop');assert.equal(bones.get('kick').parent,'weapon');for(const name of ['frame','magazine','mechanism','left_hand','muzzle_flash']){const b=bones.get(name);assert.equal(b.parent,'kick');assert.ok(b.cubes.length>0,name);assert.equal(b.rotation,undefined);assert.equal(b.position,undefined);}const cubes=m.bones.flatMap(b=>b.cubes??[]);assert.ok(cubes.length>=30);for(const c of cubes){assert.ok(c.size.every(n=>n>=0)&&c.size.filter(n=>n>0).length>=2);for(const face of Object.values(c.uv))assert.ok(face.uv[0]>=0&&face.uv[1]>=0&&face.uv[0]+face.uv_size[0]<=128&&face.uv[1]+face.uv_size[1]<=128);}distinct.add(JSON.stringify(m.bones.find(b=>b.name==='frame').cubes));}assert.equal(distinct.size,6);
 });
 
 test('the optional fallback session is stable enough to fire and is released on leave',()=>{
@@ -240,4 +240,18 @@ test('firearm player motions never swing the gun across the first-person view an
   for(const v of Object.values(m.rotation).flat())if(typeof v==='string')assert.match(v,/^variable\.is_first_person \? 0\.0 : -?[\d.]+$/,`${name} ${bone}`);else assert.equal(v,0,`${name} ${bone} must be first-person guarded`);
   for(const v of Object.values(m.position??{}).flat())if(typeof v==='string'){const fp=Number(v.split('?')[1].split(':')[0]);assert.ok(fp<=0&&fp>=-10,`${name} dips down only`);}
  }
+});
+
+// v7.2.9 根本原因：アタッチャブルの骨の名前がプレイヤーの骨（body など）と同じだと、ゲームはその骨を
+// プレイヤーの同じ名前の骨に合わせて動かす（防具と同じ仕組み）。銃の本体の骨が "body" だったため、
+// 銃の本体だけが手を離れてプレイヤーの胴（頭の高さ・横向き）に付き、一人称では目の前をふさいでいた。
+test('held item rigs never reuse a player skeleton bone name (the gun frame used to follow the torso)',()=>{
+ const PLAYER=new Set(['root','waist','body','head','hat','cape','rightarm','leftarm','rightitem','leftitem','rightleg','leftleg','rightsleeve','leftsleeve','jacket','rightpants','leftpants','helmet','chestplate','leggings','boots','belt','bodyarmor']);
+ const strip=t=>t.replace(/^\s*\/\/.*$/gm,'');const geos=new Map();
+ for(const f of fs.readdirSync('addons/hakkai/ResourcePack/models/entity')){if(!f.endsWith('.json'))continue;let d;try{d=JSON.parse(strip(fs.readFileSync(`addons/hakkai/ResourcePack/models/entity/${f}`,'utf8')));}catch{continue;}for(const g of d['minecraft:geometry']??[])geos.set(g.description.identifier,g.bones??[]);}
+ let held=0;
+ for(const f of fs.readdirSync('addons/hakkai/ResourcePack/attachables')){const a=JSON.parse(strip(fs.readFileSync(`addons/hakkai/ResourcePack/attachables/${f}`,'utf8')))['minecraft:attachable'].description;
+  for(const id of Object.values(a.geometry??{})){const bones=geos.get(id);if(!bones||!bones.some(b=>b.binding))continue;held++;
+   for(const b of bones)assert.ok(!PLAYER.has(b.name.toLowerCase()),`${a.identifier}: bone "${b.name}" would follow the player's ${b.name}`);}}
+ assert.ok(held>=157,String(held));
 });

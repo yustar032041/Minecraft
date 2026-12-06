@@ -27,8 +27,8 @@
         "breeze_wind_bottom": "geometry.breeze_wind_bottom"
       },
       "spawn_egg": {
-        "base_color": "#777371",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_breeze",
+        "texture_index": 0
       },
       "scripts": {
         "animate": [

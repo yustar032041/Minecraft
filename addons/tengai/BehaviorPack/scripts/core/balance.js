@@ -54,8 +54,9 @@ export function spawnTier(playerTiers = [], chapter = 0) {
 }
 
 // 防具をつらぬく追加の傷の上限（位ごと）。八界風記が入っているときは、八界風記の固定ダメージと重ならないよう減らす
-export const PIERCE_CAP = Object.freeze({ z: 3, e: 5, c: 6, d: 8 });
+// v1.5.0：上限を上げ、八界風記が入っているときの差し引きも小さくした（敵の火力が足りなかった）
+export const PIERCE_CAP = Object.freeze({ z: 4, e: 8, c: 12, d: 18 });
 export function pierceExtra(atk, pierce, rank, hakkai = false) {
-  const p = Math.max(0, pierce - (hakkai ? 0.2 : 0));
+  const p = Math.max(0, pierce - (hakkai ? 0.05 : 0));
   return Math.round(Math.min(PIERCE_CAP[rank] ?? 3, atk * p) * 10) / 10;
 }

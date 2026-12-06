@@ -43,8 +43,8 @@
         "controller.render.tengai.han_caster"
       ],
       "spawn_egg": {
-        "base_color": "#2a0030",
-        "overlay_color": "#8a40b0"
+        "texture": "tengai_egg_han_caster",
+        "texture_index": 0
       }
     }
   }

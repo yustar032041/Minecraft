@@ -46,6 +46,11 @@ SKIN_FOR_MOB = {
 }
 
 
+def boss_bar_group(species_id: str, form: int) -> str:
+    """monsters.js の bossBarEvent() と同じ名前。"""
+    return f'tengai:bar_{species_id}_{form}'
+
+
 def bestiary() -> dict:
     code = f"import('{(SCRIPTS / 'core' / 'bestiary.js').as_posix()}').then(m => process.stdout.write(JSON.stringify(m.exportData())))"
     out = subprocess.run(['node', '--input-type=module', '-e', code], check=True, capture_output=True, text=True).stdout
@@ -184,16 +189,31 @@ def body_bp(g, key, body, data):
     factions = {
         'han': g['merge']({'minecraft:type_family': {'family': ['tengai_han', *fam_base]}}, han_t),
         'han_boss': g['merge']({'minecraft:type_family': {'family': ['tengai_han', 'tengai_boss', 'tengai_major', *fam_base]}},
-                               g['targets'](omote, 48), {'minecraft:boss': {'hud_range': 64, 'should_darken_sky': False}}),
+                               g['targets'](omote, 48)),
         'kui': g['merge']({'minecraft:type_family': {'family': ['tengai_kui', 'tengai_kui_minor', *fam_base]}}, kui_t),
         'kui_boss': g['merge']({'minecraft:type_family': {'family': ['tengai_kui', 'tengai_boss', 'tengai_major', *fam_base]}},
-                               g['targets'](omote + [g['HAN']], 48), {'minecraft:boss': {'hud_range': 64, 'should_darken_sky': False}}),
+                               g['targets'](omote + [g['HAN']], 48)),
     }
     fnames = [f'tengai:{k}' for k in factions]
     for k, comp in factions.items():
         nm = f'tengai:{k}'
         groups[nm] = comp
         events[nm] = {'add': {'component_groups': [nm]}, 'remove': {'component_groups': [x for x in fnames if x != nm]}}
+    # v1.5.0 体力のバー：将・災厄の種族と形態ごとに名前入りのバーを用意する。
+    # 以前は勢力のグループに名前なしの minecraft:boss を入れていたため、バーが「不明」のまま変わらなかった
+    # （バーの名前は付けたときに決まり、あとから nameTag を変えても追いかけない）。
+    bars = []
+    for sp in data['species']:
+        if sp['body'] != key or sp['rank'] not in ('c', 'd'):
+            continue
+        for fi, nm_ in enumerate([sp['name']] + [f.get('name', sp['name']) for f in sp.get('forms') or []]):
+            bars.append((boss_bar_group(sp['id'], fi), nm_, sp['rank']))
+    bar_names = [b[0] for b in bars]
+    for nm, label, rank in bars:
+        groups[nm] = {'minecraft:boss': {'name': label, 'hud_range': 96 if rank == 'd' else 64, 'should_darken_sky': rank == 'd'}}
+        events[nm] = {'add': {'component_groups': [nm]}, 'remove': {'component_groups': [x for x in bar_names if x != nm]}}
+    if bar_names:
+        events['tengai:bar_off'] = {'remove': {'component_groups': bar_names}}
     groups['tengai:mortal'] = g['despawning']()
     groups['tengai:fireproof'] = {'minecraft:fire_immune': {}}
     events['tengai:persist'] = {'remove': {'component_groups': ['tengai:mortal']}}

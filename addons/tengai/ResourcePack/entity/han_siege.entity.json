@@ -16,8 +16,8 @@
         "controller.render.tengai.han_siege"
       ],
       "spawn_egg": {
-        "base_color": "#2a0008",
-        "overlay_color": "#6e5040"
+        "texture": "tengai_egg_han_siege",
+        "texture_index": 0
       },
       "animations": {
         "walk": "animation.ravager.walk",

@@ -43,8 +43,8 @@
         "controller.render.tengai.b_spider"
       ],
       "spawn_egg": {
-        "base_color": "#726f6a",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_spider",
+        "texture_index": 0
       }
     }
   }

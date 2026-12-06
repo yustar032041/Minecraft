@@ -15,8 +15,8 @@
         "baby": "geometry.piglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#a06040",
-        "overlay_color": "#f0c020"
+        "texture": "tengai_egg_piglin_merc",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

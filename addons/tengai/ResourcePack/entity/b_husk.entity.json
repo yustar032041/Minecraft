@@ -188,8 +188,8 @@
       ],
       "enable_attachables": true,
       "spawn_egg": {
-        "base_color": "#696863",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_husk",
+        "texture_index": 0
       }
     }
   }

@@ -44,8 +44,8 @@
         "controller.render.tengai.b_witch"
       ],
       "spawn_egg": {
-        "base_color": "#505f2b",
-        "overlay_color": "#c0ff40"
+        "texture": "tengai_egg_b_witch",
+        "texture_index": 0
       }
     }
   }

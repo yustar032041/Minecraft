@@ -48,8 +48,8 @@
         "controller.render.tengai.wither_form"
       ],
       "spawn_egg": {
-        "base_color": "#101010",
-        "overlay_color": "#e0e0e0"
+        "texture": "tengai_egg_wither_form",
+        "texture_index": 0
       }
     }
   }

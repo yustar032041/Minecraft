@@ -27,8 +27,8 @@
         "default": "geometry.skeleton.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#68171f",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_skeleton",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

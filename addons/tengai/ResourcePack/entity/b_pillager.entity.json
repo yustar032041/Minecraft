@@ -20,8 +20,8 @@
         "default": "geometry.pillager"
       },
       "spawn_egg": {
-        "base_color": "#6d1830",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_pillager",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

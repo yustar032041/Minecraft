@@ -34,8 +34,8 @@
         "controller.render.tengai.b_bat"
       ],
       "spawn_egg": {
-        "base_color": "#686863",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_bat",
+        "texture_index": 0
       }
     }
   }

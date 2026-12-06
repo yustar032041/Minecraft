@@ -164,12 +164,28 @@ export function nextCycleWorld(w, ending, seed, center) {
   return next;
 }
 
-// 夜ごとに落ちる島の数（反転軍の力と周期で増える。再封印のあとは二重の裏界で倍）
+// 夜ごとに落ちる島の数（v1.5.0：ひと晩に何度も落ちてくる。反転軍の力・章・周期で増え、再封印のあとは二重の裏界で 1.5 倍）
+export const ISLANDS_MAX = 8;
 export function islandsTonight(hanShare, chapter, w) {
-  let n = hanShare > 0.5 ? 2 : hanShare > 0.25 ? 1 : chapter === 0 ? 1 : 0;
-  if (chapter >= 2) n += 1;
-  if (w.threat === 'reseal') n *= 2;
-  return Math.min(4, n);
+  let n = 2 + Math.min(3, Math.max(0, chapter));
+  n += hanShare > 0.5 ? 2 : hanShare > 0.25 ? 1 : 0;
+  n += Math.min(2, Math.max(0, (w?.cycle ?? 1) - 1));
+  if (w?.threat === 'reseal') n = Math.ceil(n * 1.5);
+  return Math.min(ISLANDS_MAX, n);
+}
+
+/**
+ * ひと晩の落下の予定（時刻 = world.getTimeOfDay() の値）。夜（13000〜23000）に間をあけて並べる。
+ * 最初の 1 つは大きな島、それ以外は大小を混ぜる（重さと見た目の変化のため）。
+ */
+export function nightPlan(n, rand = Math.random) {
+  const from = 13300, to = 22500;
+  const step = (to - from) / Math.max(1, n);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    out.push({ at: Math.round(from + i * step + rand() * step * 0.6), small: i > 0 && rand() < 0.45 });
+  }
+  return out;
 }
 
 // 楔の防衛戦：誰も守っていない楔は、反転軍の力に応じて夜ごとに削られる

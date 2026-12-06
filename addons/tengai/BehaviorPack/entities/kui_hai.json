@@ -17,8 +17,8 @@
         ]
       },
       "minecraft:health": {
-        "value": 2000,
-        "max": 2000
+        "value": 4000,
+        "max": 4000
       },
       "minecraft:physics": {
         "has_gravity": false,
@@ -76,23 +76,38 @@
           {
             "cause": "magma",
             "deals_damage": "no"
+          },
+          {
+            "cause": "contact",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "freezing",
+            "deals_damage": "no"
           }
         ]
       },
       "minecraft:boss": {
         "name": "灰の巨人",
         "hud_range": 160,
-        "should_darken_sky": false
+        "should_darken_sky": true
       },
       "minecraft:loot": {
         "table": "loot_tables/tengai/entities/giant_hai.json"
       },
       "minecraft:collision_box": {
-        "width": 5,
-        "height": 12
+        "width": 10,
+        "height": 18
       },
       "minecraft:attack": {
         "damage": 16
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "breathes_solids": true,
+        "total_supply": 15,
+        "suffocate_time": 0
       },
       "minecraft:experience_reward": {
         "on_death": "300"
@@ -102,20 +117,20 @@
     "component_groups": {
       "tengai:elder_1": {
         "minecraft:health": {
-          "value": 2700,
-          "max": 2700
+          "value": 5400,
+          "max": 5400
         }
       },
       "tengai:elder_2": {
         "minecraft:health": {
-          "value": 3400,
-          "max": 3400
+          "value": 6800,
+          "max": 6800
         }
       },
       "tengai:elder_3": {
         "minecraft:health": {
-          "value": 4100,
-          "max": 4100
+          "value": 8200,
+          "max": 8200
         }
       }
     },

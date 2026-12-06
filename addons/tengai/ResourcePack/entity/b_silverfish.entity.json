@@ -35,8 +35,8 @@
         "controller.render.tengai.b_silverfish"
       ],
       "spawn_egg": {
-        "base_color": "#716e6a",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_silverfish",
+        "texture_index": 0
       }
     }
   }

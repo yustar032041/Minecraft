@@ -53,8 +53,8 @@
         "controller.render.tengai.b_bee"
       ],
       "spawn_egg": {
-        "base_color": "#787671",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_bee",
+        "texture_index": 0
       }
     }
   }

@@ -72,8 +72,8 @@
         "twitch": "mob.creaking.twitch"
       },
       "spawn_egg": {
-        "base_color": "#686763",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_creaking",
+        "texture_index": 0
       }
     }
   }

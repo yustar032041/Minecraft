@@ -18,8 +18,8 @@
         "baby": "geometry.piglin.baby"
       },
       "spawn_egg": {
-        "base_color": "#720b0a",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_zpigman",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

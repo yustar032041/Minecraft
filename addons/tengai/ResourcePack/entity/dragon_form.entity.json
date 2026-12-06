@@ -216,8 +216,8 @@
         "controller.render.tengai.dragon_form"
       ],
       "spawn_egg": {
-        "base_color": "#101018",
-        "overlay_color": "#c0a040"
+        "texture": "tengai_egg_dragon_form",
+        "texture_index": 0
       }
     }
   }

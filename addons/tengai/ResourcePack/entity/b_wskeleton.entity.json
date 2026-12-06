@@ -94,8 +94,8 @@
         "controller.render.tengai.b_wskeleton"
       ],
       "spawn_egg": {
-        "base_color": "#620e2b",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_wskeleton",
+        "texture_index": 0
       },
       "enable_attachables": true
     }

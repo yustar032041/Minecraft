@@ -41,8 +41,8 @@
         "controller.render.tengai.b_slime_1"
       ],
       "spawn_egg": {
-        "base_color": "#70706a",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_slime",
+        "texture_index": 0
       }
     }
   }

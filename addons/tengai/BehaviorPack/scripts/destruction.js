@@ -8,11 +8,12 @@ import { getSettings, readJson, readString, writeJson, writeString } from './sto
 import { announceHeavy, hakkaiPresent } from './hakkai_link.js';
 import { dim, isStoryDim, loadFactor, perm } from './common.js';
 import { regionEvent } from './world_change.js';
+import { lampGuards } from './shizume.js';
 
 // 壊さないブロック（物語に必要なもの・エンドの出口など）
 export const NEVER = Object.freeze([
   'minecraft:bedrock', 'minecraft:end_portal', 'minecraft:end_portal_frame', 'minecraft:end_gateway',
-  'tengai:kusabi', 'tengai:forge', 'tengai:ward',
+  'tengai:kusabi', 'tengai:forge', 'tengai:ward', 'tengai:shizume',
 ]);
 const NEVER_SET = new Set(NEVER);
 const WARD_KEY = 'tengai:wards';
@@ -140,8 +141,9 @@ export function recentPlacedNear(dimId, loc, r) {
   }
   return out;
 }
-// 結界石の守り（守りの設定が「結界」のときだけ効く）
+// 守られている場所か（天鎮めの灯はいつでも、結界石は守りの設定が「結界」のときだけ）
 export function nearWardAt(dimId, loc) {
+  if (lampGuards(dimId, loc.x, loc.z)) return true; // 天鎮めの灯の守りは、いつでも効く
   if (getSettings().protect !== 'ward') return false;
   return nearWard(dimId, loc.x, loc.z, wards());
 }
@@ -198,6 +200,7 @@ function* runJob(job) {
     const x = op.x ?? op.from?.x, z = op.z ?? op.from?.z;
     if (job.protectCheck && x !== undefined) {
       if (wardList.length && nearWard(job.dimId, x, z, wardList)) { stats.skipped++; continue; }
+      if (lampGuards(job.dimId, x, z)) { stats.skipped++; continue; } // 天鎮めの灯（設定に関係なく効く）
       if (zones.length && inZone(zones, x, z)) { stats.skipped++; continue; }
     }
     try {

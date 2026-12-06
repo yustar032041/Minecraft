@@ -13,7 +13,7 @@
         "beam": "textures/entity/guardian_beam"
       },
       "geometry": {
-        "default": "geometry.guardian.v1.8",
+        "default": "geometry.tengai.giant_uzu",
         "ghost": "geometry.guardian"
       },
       "animations": {
@@ -32,7 +32,7 @@
           "variable.tail_swim = query.life_time < 0.1 ? 0.0 : (variable.tail_swim + variable.tail_animation_speed);",
           "variable.tail_base_angle = Math.sin(variable.tail_swim*20.0);"
         ],
-        "scale": "(2.35) * 5",
+        "scale": "(2.35) * 4.3",
         "animate": [
           "setup",
           "spikes",
@@ -50,8 +50,8 @@
         "controller.render.tengai.kui_uzu"
       ],
       "spawn_egg": {
-        "base_color": "#002838",
-        "overlay_color": "#40a0c0"
+        "texture": "tengai_egg_kui_uzu",
+        "texture_index": 0
       }
     }
   }

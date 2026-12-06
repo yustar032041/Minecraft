@@ -67,6 +67,14 @@
           {
             "cause": "magma",
             "deals_damage": "no"
+          },
+          {
+            "cause": "contact",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "freezing",
+            "deals_damage": "no"
           }
         ]
       },

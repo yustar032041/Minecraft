@@ -178,11 +178,11 @@ def glove(px, py, pz=0):
 # ------------------------------------------------------------------ designs
 def design(name):
     """Return (bones dict, key points).  x = muzzle, y = up, z = width."""
-    b = {k: [] for k in ('body', 'slide', 'magazine', 'mag_ext', 'mechanism', 'casing', 'muzzle_flash', 'backblast',
+    b = {k: [] for k in ('frame', 'slide', 'magazine', 'mag_ext', 'mechanism', 'casing', 'muzzle_flash', 'backblast',
                          'optic', 'brake', 'cycle', 'tape', 'rank', 'left_hand', 'spare')}
     pts = {}
     if name == 'war_pistol':
-        b['body'] += [cube([5, 29, -1.1], [12, 2, 2.2], 'polymer'), cube([5.6, 24.8, -1.2], [3, 4.4, 2.4], 'polymer'),
+        b['frame'] += [cube([5, 29, -1.1], [12, 2, 2.2], 'polymer'), cube([5.6, 24.8, -1.2], [3, 4.4, 2.4], 'polymer'),
                       cube([8.6, 27.4, -.5], [3.4, .4, 1.0], 'polymer'), cube([11.8, 27.4, -.5], [.4, 1.7, 1.0], 'polymer'),
                       cube([9.7, 27.8, -.22], [.4, 1.25, .44], 'chrome'), cube([17.6, 31.5, -.5], [.6, .9, 1.0], 'steel'),
                       cube([13, 29.6, -1.15], [3.6, .5, 2.3], 'rail'), cube([5.2, 28.6, -1.25], [2.4, .5, 2.5], 'polymer')]
@@ -204,7 +204,7 @@ def design(name):
         b['rank'] += [cube([7.4, 31.7, -1.27], [8.4, .25, .05], 'glow'), cube([7.4, 31.7, 1.22], [8.4, .25, .05], 'glow')]
         pts = {'hand': (8.6, 25.6), 'mag': (7.1, 24.4), 'rack': (6.0, 32.0), 'port': (12.0, 32.3)}
     elif name == 'war_rifle':
-        b['body'] += [cube([-7, 26.6, -1.1], [7, 4, 2.2], 'polymer'), cube([-7.6, 26.4, -1.2], [.6, 4.4, 2.4], 'rubber'),
+        b['frame'] += [cube([-7, 26.6, -1.1], [7, 4, 2.2], 'polymer'), cube([-7.6, 26.4, -1.2], [.6, 4.4, 2.4], 'rubber'),
                       cube([-1, 29.4, -.75], [6, 1.6, 1.5], 'polymer'), cube([5, 28.6, -1.1], [8, 1.8, 2.2], 'gunmetal'),
                       cube([4.6, 30.4, -1.2], [10, 2.2, 2.4], 'steel'), cube([5, 32.6, -.6], [9.6, .45, 1.2], 'rail'),
                       cube([5.4, 25.1, -.9], [2.4, 3.6, 1.8], 'polymer'), cube([7.8, 27.7, -.45], [3, .35, .9], 'gunmetal'),
@@ -228,7 +228,7 @@ def design(name):
         b['rank'] += [cube([15.2, 31.0, -1.36], [6.8, .3, .05], 'glow'), cube([15.2, 31.0, 1.31], [6.8, .3, .05], 'glow')]
         pts = {'hand': (18.6, 28.4), 'mag': (11.8, 23.0), 'rack': (4.0, 32.2), 'port': (11.4, 31.3)}
     elif name == 'war_shotgun':
-        b['body'] += [cube([-7, 26.4, -1.1], [7.5, 3.8, 2.2], 'wood'), cube([-7.6, 26.2, -1.2], [.6, 4.2, 2.4], 'rubber'),
+        b['frame'] += [cube([-7, 26.4, -1.1], [7.5, 3.8, 2.2], 'wood'), cube([-7.6, 26.2, -1.2], [.6, 4.2, 2.4], 'rubber'),
                       cube([5, 28.8, -1.2], [7.5, 3.2, 2.4], 'gunmetal'), cube([7, 28.7, -.6], [4, .15, 1.2], 'hole'),
                       cube([5, 25.4, -.9], [2.4, 3.6, 1.8], 'wood'), cube([0.4, 28.5, -1.0], [4.8, 2.0, 2.0], 'wood'),
                       cube([7.6, 27.6, -.45], [3, .35, .9], 'gunmetal'), cube([8.4, 27.9, -.2], [.35, .9, .4], 'chrome'),
@@ -250,7 +250,7 @@ def design(name):
         b['rank'] += [cube([13, 31.85, -.65], [11, .1, 1.3], 'glow')]
         pts = {'hand': (17.2, 27.8), 'mag': (8.6, 28.2), 'rack': (17.2, 27.8), 'port': (9.3, 31.0)}
     elif name == 'war_machine_gun':
-        b['body'] += [cube([-6, 26.8, -1.2], [6, 3.6, 2.4], 'polymer'), cube([-6.6, 26.6, -1.3], [.6, 4.0, 2.6], 'rubber'),
+        b['frame'] += [cube([-6, 26.8, -1.2], [6, 3.6, 2.4], 'polymer'), cube([-6.6, 26.6, -1.3], [.6, 4.0, 2.6], 'rubber'),
                       cube([0, 28.6, -1.6], [15, 3.6, 3.2], 'gunmetal'), cube([5.5, 25, -.9], [2.4, 3.8, 1.8], 'polymer'),
                       cube([8.0, 27.6, -.45], [3, .35, .9], 'gunmetal'), cube([8.8, 27.9, -.2], [.35, .9, .4], 'chrome'),
                       cube([15, 29.3, -1.15], [9, 2.3, 2.3], 'vent'), cube([24, 29.95, -.5], [5, 1, 1], 'steel'),
@@ -273,7 +273,7 @@ def design(name):
         b['rank'] += [cube([0.4, 30.8, -1.65], [14, .3, .05], 'glow'), cube([0.4, 30.8, 1.6], [14, .3, .05], 'glow')]
         pts = {'hand': (17.5, 28.4), 'mag': (10.5, 24.6), 'rack': (10.6, 30.7), 'port': (12.6, 28.8), 'cover': (14.2, 32.5)}
     elif name == 'war_cannon':
-        b['body'] += [cube([-2, 28.6, -2.0], [24, 4.0, 4.0], 'accent'), cube([22, 28.2, -2.4], [3, 4.8, 4.8], 'gunmetal'),
+        b['frame'] += [cube([-2, 28.6, -2.0], [24, 4.0, 4.0], 'accent'), cube([22, 28.2, -2.4], [3, 4.8, 4.8], 'gunmetal'),
                       cube([2, 28.5, -2.1], [1, 4.2, 4.2], 'accent2'), cube([16, 28.5, -2.1], [1, 4.2, 4.2], 'accent2'),
                       cube([5.4, 28.3, -1.0], [3.2, .6, 2.0], 'gunmetal'), cube([5.5, 24.8, -.9], [2.4, 3.6, 1.8], 'polymer'),
                       cube([13, 25.4, -.8], [2, 3.2, 1.6], 'polymer'), cube([12.9, 28.3, -.9], [2.2, .5, 1.8], 'gunmetal'),
@@ -293,7 +293,7 @@ def design(name):
         b['rank'] += [cube([3.2, 32.62, -.4], [12.6, .05, .8], 'glow')]
         pts = {'hand': (14.0, 25.8), 'mag': (-4.0, 30.6), 'rack': (-4.6, 30.6), 'port': (-4.0, 30.6), 'breech': (-4.4, 33.0)}
     elif name == 'war_sniper':
-        b['body'] += [cube([-8, 26.2, -1.2], [8, 4.2, 2.4], 'wood'), cube([-8.6, 26.0, -1.3], [.6, 4.6, 2.6], 'rubber'),
+        b['frame'] += [cube([-8, 26.2, -1.2], [8, 4.2, 2.4], 'wood'), cube([-8.6, 26.0, -1.3], [.6, 4.6, 2.6], 'rubber'),
                       cube([-4, 30.3, -1], [5, .8, 2], 'wood'), cube([0, 28.4, -1.0], [3.6, 2.4, 2.0], 'wood'),
                       cube([3.5, 29.0, -1.0], [9, 2.6, 2.0], 'gunmetal'), cube([4.6, 25.3, -.9], [2.3, 3.7, 1.8], 'wood'),
                       cube([7.2, 27.7, -.45], [3, .35, .9], 'gunmetal'), cube([8.0, 28.0, -.2], [.35, .9, .4], 'chrome'),
@@ -333,7 +333,7 @@ def bone_pivots(name, pts):
     mx, my = pts['mag']
     rx, ry = pts['rack']
     px, py = pts['port']
-    pv = {'kick': [6.5, 27, 0], 'body': [6.5, 27, 0], 'slide': [rx, ry, 0], 'magazine': [mx, my, 0], 'mag_ext': [mx, my, 0],
+    pv = {'kick': [6.5, 27, 0], 'frame': [6.5, 27, 0], 'slide': [rx, ry, 0], 'magazine': [mx, my, 0], 'mag_ext': [mx, my, 0],
           'mechanism': [rx, ry, 0], 'casing': [px, py, 0], 'muzzle_flash': [30, 30.5, 0], 'backblast': [-4.5, 30.6, 0],
           'optic': [10, 33, 0], 'brake': [24, 30, 0], 'cycle': [9, 28, 0], 'tape': [6.5, 26, 0], 'rank': [10, 31, 0],
           'left_hand': [hx, hy, 0], 'spare': [hx, hy, 0]}
@@ -355,7 +355,7 @@ def geometry(name):
     bones = [{'name': 'prop', 'binding': 'q.item_slot_to_bone_name(c.item_slot)', 'pivot': [0, 24, 0]},
              {'name': 'weapon', 'parent': 'prop', 'pivot': [0, 24, 0], 'rotation': [0, 0, 45]},
              {'name': 'kick', 'parent': 'weapon', 'pivot': pv['kick']}]
-    order = ['body', 'slide', 'magazine', 'mag_ext', 'mechanism', 'casing', 'muzzle_flash', 'backblast', 'optic', 'brake',
+    order = ['frame', 'slide', 'magazine', 'mag_ext', 'mechanism', 'casing', 'muzzle_flash', 'backblast', 'optic', 'brake',
              'cycle', 'tape', 'rank', 'left_hand', 'spare']
     for bone in order:
         parent = 'kick'

@@ -26,8 +26,8 @@
         "default": "geometry.ghast"
       },
       "spawn_egg": {
-        "base_color": "#686762",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_ghast",
+        "texture_index": 0
       },
       "animations": {
         "move": "animation.ghast.move",

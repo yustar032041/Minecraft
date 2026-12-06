@@ -19,8 +19,8 @@
         "overlay": "geometry.bogged.armor"
       },
       "spawn_egg": {
-        "base_color": "#485727",
-        "overlay_color": "#c0ff40"
+        "texture": "tengai_egg_b_bogged",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

@@ -11,7 +11,7 @@
         "baby": "textures/entity/turtle/sea_turtle_baby"
       },
       "geometry": {
-        "default": "geometry.turtle",
+        "default": "geometry.tengai.giant_kame",
         "baby": "geometry.turtle.baby"
       },
       "scripts": {
@@ -21,7 +21,7 @@
           "variable.frontLegMultiplier = query.has_rider ? 2.0 : 8.0;",
           "variable.legSpeedMultiplier = query.has_rider ? 2.0 : 5.0;"
         ],
-        "scale": "(query.is_baby ? (1 / 0.16) : 1.0) * 14"
+        "scale": "(query.is_baby ? (1 / 0.16) : 1.0) * 5.5"
       },
       "animations": {
         "general": "animation.turtle.general",
@@ -42,8 +42,8 @@
         "controller.render.tengai.kui_kame"
       ],
       "spawn_egg": {
-        "base_color": "#3a2a18",
-        "overlay_color": "#7a9a50"
+        "texture": "tengai_egg_kui_kame",
+        "texture_index": 0
       }
     }
   }

@@ -28,8 +28,8 @@
         "charged": "geometry.creeper.charged.v1.8"
       },
       "spawn_egg": {
-        "base_color": "#706c69",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_creeper",
+        "texture_index": 0
       },
       "scripts": {
         "pre_animation": [

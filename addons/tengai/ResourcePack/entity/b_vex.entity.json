@@ -66,8 +66,8 @@
         "controller.render.tengai.b_vex"
       ],
       "spawn_egg": {
-        "base_color": "#6f192a",
-        "overlay_color": "#ff3040"
+        "texture": "tengai_egg_b_vex",
+        "texture_index": 0
       },
       "held_item_ignores_lighting": true
     }

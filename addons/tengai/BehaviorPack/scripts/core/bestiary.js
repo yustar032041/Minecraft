@@ -87,9 +87,11 @@ export const RANKS = Object.freeze({
 // ---- 段（装備の強さに合わせた強化。balance.js が決める） ---------------------
 // 体力・攻撃の倍率と、防具を一部つらぬく割合（攻撃の何割を防具なしで通すか）
 // v1.4.0：天蓋の武具（天蓋の敵に 35% 増し）と八界風記の最強装備に合わせて引き上げた
-export const TIER_HP = Object.freeze([1, 1.5, 2.15, 3.0, 4.1, 5.4]);
-export const TIER_ATK = Object.freeze([1, 1.25, 1.55, 1.95, 2.4, 2.9]);
-export const TIER_PIERCE = Object.freeze([0, 0.08, 0.15, 0.22, 0.3, 0.38]);
+// v1.5.0：八界風記の装備（段 4〜5）だと敵がすぐ倒れていたので、上の段を大きく引き上げた
+export const TIER_HP = Object.freeze([1, 1.7, 2.7, 4.2, 6.3, 9.0]);
+export const TIER_ATK = Object.freeze([1, 1.35, 1.8, 2.4, 3.1, 4.0]);
+// 防具をつらぬく割合。八界風記の防具は傷の 8 割以上を消すので、上の段ほど多く通す
+export const TIER_PIERCE = Object.freeze([0.05, 0.15, 0.25, 0.36, 0.48, 0.6]);
 export const cycleMult = cycle => 1 + 0.25 * Math.max(0, (cycle ?? 1) - 1);
 
 // ---- 段階の表（体の定義の component_groups と同じ並び。gen が使う） --------------
@@ -355,7 +357,8 @@ export function artsFor(species) {
   return out;
 }
 // 将・災厄が 1 回で受ける傷の上限（最大体力の割合）。一撃で消し飛ばされず、戦いになるように
-export const HIT_CAP = Object.freeze({ c: 0.2, d: 0.1 });
+// 一撃で減る体力の上限（最大体力に対する割合）。v1.5.0：精鋭にも付け、将・災厄は小さくした
+export const HIT_CAP = Object.freeze({ e: 0.34, c: 0.14, d: 0.08 });
 
 // HP の割合から、今いるべき形態（0 = ふつう）
 export function formFor(species, hpRatio, current = 0) {

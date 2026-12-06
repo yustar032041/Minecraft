@@ -41,8 +41,8 @@
         "controller.render.tengai.b_magma"
       ],
       "spawn_egg": {
-        "base_color": "#7c2911",
-        "overlay_color": "#ff9a20"
+        "texture": "tengai_egg_b_magma",
+        "texture_index": 0
       }
     }
   }

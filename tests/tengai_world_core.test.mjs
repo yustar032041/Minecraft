@@ -7,7 +7,7 @@ import {
   regionOf, shares, skyHeight, spawnPlan, stepRegion, worldTotals,
 } from '../addons/tengai/BehaviorPack/scripts/core/regions.js';
 import {
-  brokenKusabi, dragonSide, endingFor, giantsToWake, intactKusabi, islandsTonight, kusabiCount, kusabiLayout, newWorld,
+  brokenKusabi, dragonSide, endingFor, giantsToWake, intactKusabi, islandsTonight, nightPlan, kusabiCount, kusabiLayout, newWorld,
   nextChapter, nextCycleWorld, normalizeWorld, siegeDamage, witherAwakening,
 } from '../addons/tengai/BehaviorPack/scripts/core/world_state.js';
 import {
@@ -120,8 +120,20 @@ test('物語の状態：天喰いの目覚め・周期・島の数・楔の削�
   assert.equal(next.threat, 'reseal');
   assert.deepEqual(next.oldGiants, [{ type: 'kame', elder: 1 }]);
   assert.equal(giantsToWake(next, 2, 9, next.oldGiants)[0], 'kame');
-  assert.equal(islandsTonight(0.6, 2, next), 4);
-  assert.equal(islandsTonight(0.1, 1, w), 0);
+  // v1.5.0：ひと晩に何度も落ちてくる（序盤でも 2 回以上、終盤は最大 8 回）
+  assert.ok(islandsTonight(0.1, 0, w) >= 2);
+  assert.ok(islandsTonight(0.1, 1, w) >= 3);
+  assert.ok(islandsTonight(0.6, 2, next) > islandsTonight(0.1, 1, w));
+  assert.equal(islandsTonight(0.9, 3, { ...next, cycle: 5 }), 8);
+  for (const n of [2, 5, 8]) {
+    const plan = nightPlan(n, () => 0.5);
+    assert.equal(plan.length, n);
+    assert.equal(plan[0].small, false);
+    for (let i = 0; i < n; i++) {
+      assert.ok(plan[i].at >= 13000 && plan[i].at < 23000, String(plan[i].at));
+      if (i) assert.ok(plan[i].at - plan[i - 1].at >= 600, 'spaced');
+    }
+  }
   assert.equal(siegeDamage(0.5, true, w), 0);
   assert.ok(siegeDamage(0.5, false, next) > siegeDamage(0.5, false, w));
 });

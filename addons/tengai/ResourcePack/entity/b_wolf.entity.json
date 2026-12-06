@@ -132,8 +132,8 @@
         "controller.render.tengai.b_wolf"
       ],
       "spawn_egg": {
-        "base_color": "#777471",
-        "overlay_color": "#ffa040"
+        "texture": "tengai_egg_b_wolf",
+        "texture_index": 0
       },
       "enable_attachables": true
     }

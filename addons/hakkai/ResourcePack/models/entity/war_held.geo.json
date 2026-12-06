@@ -48,7 +48,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,
@@ -3089,7 +3089,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,
@@ -6280,7 +6280,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,
@@ -9691,7 +9691,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,
@@ -13028,7 +13028,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,
@@ -15917,7 +15917,7 @@
           ]
         },
         {
-          "name": "body",
+          "name": "frame",
           "parent": "kick",
           "pivot": [
             6.5,

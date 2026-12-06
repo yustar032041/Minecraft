@@ -58,8 +58,8 @@
         "controller.render.tengai.b_fox"
       ],
       "spawn_egg": {
-        "base_color": "#833300",
-        "overlay_color": "#ff9a20"
+        "texture": "tengai_egg_b_fox",
+        "texture_index": 0
       }
     }
   }
