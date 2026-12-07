@@ -8,7 +8,7 @@ export const MAGIC={
  fire:{cost:12,index:17,name:'炎の環'},moon:{cost:15,index:18,name:'月のまどろみ'}
 };
 // Bosses do not lose knockback immunity and are never put to sleep/staggered.
-function boss(e){return /^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.typeId??'');}
+function boss(e){return /^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.typeId??'');}
 function ring(p,center,r,particle='hakkai:wind_burst'){
  for(let i=0;i<12;i++){const a=i*Math.PI/6;try{p.dimension.spawnParticle(particle,{x:center.x+Math.cos(a)*r,y:center.y+.5,z:center.z+Math.sin(a)*r});}catch{}}
 }

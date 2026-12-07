@@ -63,7 +63,7 @@ export function setupCombatUltimate({system,notice,visibleFrom,selected,handTimi
     }
     let clear=false;try{clear=weapon?weaponLineClear(p,target):visibleFrom(p,target.getHeadLocation());}catch{}if(!clear)continue;
     const landed=applyCombatHit(p,target,profile?ultimateDamage(profile,p.location,target.location)+(authored?authoredUltimateBonus(authored,p.location,target):0):20,profile?-1:2,-1,profile?.push??1.2);
-    const major=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(target.typeId??'');
+    const major=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(target.typeId??'');
     if(landed&&valid()&&castValid()&&combatEffectAllowed(p,target)&&!major&&(!authored||ultimateContains(authored,p.location,view,target.location))&&(!weapon||weaponLineClear(p,target))){
      if(profile)ultimateStatus(p,target,profile);
      else try{target.addEffect('slowness',40,{amplifier:1,showParticles:false});}catch{}

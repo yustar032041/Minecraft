@@ -25,6 +25,8 @@ def xp_for(name):
         return 5
     if re.fullmatch(r'guardian_[0-7]', name):
         return 12
+    if re.fullmatch(r'keeper_[0-9]', name):
+        return 40  # v9.0.0 大建造物の主（何度も戻ってくる）
     return {'fushi': 2, 'fushi_chief': 15, 'eclipse_colossus': 50,
             'time_warden': 100, 'village_archer': 2, 'village_mage': 2,
             'village_watch': 2, 'war_duelist': 6}.get(name)

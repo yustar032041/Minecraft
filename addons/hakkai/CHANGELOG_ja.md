@@ -1,3 +1,39 @@
+# v9.0.0（大型アップデート：大地形・大建造物100種・地形帯32種・建造物の主）
+
+**大地形（`realm_megaforms.js`、新規）**
+- 格子 `MEGA_CELL=448` に1つ（70%）。火山・山脈・天然橋・大穴・段丘・大地溝・浮岩群・巨樹の8種、界ごとに5種（`REALM_MEGAFORMS`、地下5と空6は無し）。水上や他と重なる場所は、場所と種類を変えて4回まで試す。
+- 地面の高さを変える型（火山・山脈・大穴・段丘・大地溝）は `shape`、部品で建てる型（天然橋・浮岩群・巨樹）は `realm_blueprint.js` の部品（`kit()`）で `column` が書く。宝の樽は `cachePoint`（大遺構の宝物庫と同じ格 `relic`）。
+- 塩 9801〜9829。例：シード731の6000²で 草原65・森67・砂漠46・氷59・雷61・時25。
+
+**大建造物100種（`realm_strongholds.js`・`realm_blueprint.js`、新規）**
+- 10の型（塔・城塞・神殿・闘技場・迷宮・巨像・回廊・集落・遺物・宮殿）×10種。界ごとの石材（`PALETTES`）と名前の頭（`STRONG_PREFIX`）。
+- 格子 `STRONG_CELL=288` に1つ（70%）、3回まで試す。高さ・水・傾き・奇景/遺跡/大地形との重なりを避ける。
+- 足場は部品の外枠＋主の場所を含む。主の場所は `standOn` で「足元が固く足と頭が空いている」所へ寄せる。
+- 部品は描き順で上書き（空気で削る）。一部は廃墟（上の方が崩れる）。
+
+**組み込み（`realm_world_shape.js`・`seeded_worlds.js`）**
+- `finish()`：`… landmarks → megaforms → wonders → strongholds → skyRuin → roads`。
+- 大地形・大建造物は `fresh`（その範囲のチャンクが1つも生成されていない）ときだけ置く。答えは `seed_v9site_<id>` に記録して、途中で変わらないようにする。
+- 書き込みは鉱石の後・遺跡の後。プレイヤーのいる列は `guardedDimension`。`'id!p'` は枯れない葉（`persistent_bit`）。
+- 返り値に `megaformNear`・`strongholdNear`・`strongholdsWithin`・`strongholdBoss`・`megaformCache`。
+
+**大地の地形帯32種（`extra_biomes.js` `GRAND_BIOMES`、`data.js` に末尾追加）**
+- 界ごとに4つ。`top`/`patch`（地表の斑）、`accents`（草花）、`relief`（flat/hills/mesas/spikes/terraces/dunes/basin）、`feature`（大岩・大茸・竹・枯れ木・尖り岩・サボテン・肋骨・柱・避雷塔・木）。`terrainStyle` 17〜20。
+- `grandBiomeAt`（塩 1801/1803）は古い地形帯より優先。起伏は `grandRelief`（塩 1811〜1827）、景物はチャンクに1つ（`placeGrandFeature`、塩 1841〜1851、チャンク内に収まる）。
+- 既存チャンクの地形帯の名前は変わらない：`seed_extra_<r>_<cx>_<cz>_v3` が付いたチャンクだけ新しい地形帯として扱う。
+
+**建造物の主10体（`structure_bosses.js`、新規；`tools/build_keeper_art.py`、新規）**
+- `hakkai:keeper_0..9`。型ごとの手組みモデル・材質ごとの模様テクスチャ・動き（待機・歩き・細部・溜め・一撃・接触・詠唱）・クライアント定義・行動定義・ドロップ表を道具で生成（`--check` で照合）。
+- 主の場所から30以内に近づくと出現（ピースフル以外）。倒すと `hakkai:keeper_<r>_<gx>_<gz>` に次の出現時刻（`KEEPER_RESPAWN_MS`＝20分）。生きている間は2体目なし。48以上離れて誰もいなければ戻る。
+- 特技（型ごとに2つ）：beam・nova・slam・guard・charge・blink・summon。どれも予兆（知らせ＋粒子、約1秒）→一撃。体力50%で怒り。
+- 強さ：health_boost `28×界`、力 `floor(界/2)`、界4〜で耐性。報酬：近く40以内の全員に銘品（新しい出所 `keeper` `[.1,.45,.35,.1]`）、宝の地図（倒した人40%・他20%）、界の結晶1〜2と核片3〜6。XP 40。
+- ボス扱いの正規表現すべてに `keeper_[0-9]` を追加。体幹 180。接触時の動き `animation.hakkai.keeper_N_contact`。
+- 大建造物・大地形の発見の知らせ（プレイヤーごと `hakkai:strongholds_v1` / `hakkai:megaforms_v1`）。
+- 試し：`/scriptevent hakkai:keeper [0-9]`。
+
+**テスト**
+- `tests/realm_v9_exploration.test.mjs`（新規）、`seeded_worlds_sim` に大建造物・大地形の書き込みと v3 地形帯の確認、`seed_terrain_helpers` に大地の地形帯の起伏。数の更新：地形帯 +72、生き物 169、XP の内訳。
+
 # v8.0.0（大型アップデート：強敵を強く・探索する意味のある地形・伝説の武器）
 
 **強敵が強敵になるように（バランス）**

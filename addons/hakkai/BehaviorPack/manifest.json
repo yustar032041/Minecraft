@@ -2,9 +2,9 @@
   "format_version": 2,
   "header": {
     "name": "8界風記｜ビヘイビア",
-    "description": "8界風記 v8.0.0。136種のシード地形帯、追加MOBと固有技、20属性の生体核片、巨大レイドボス「終焉の八界王」を収録。",
+    "description": "8界風記 v9.0.0。168種のシード地形帯、大地形8種と大建造物100種、建造物の主10体、追加MOBと固有技、20属性の生体核片、巨大レイドボス「終焉の八界王」を収録。",
     "uuid": "3bf93d37-1da0-4832-acf2-051c3a37898a",
-    "version": [8, 0, 0],
+    "version": [9, 0, 0],
     "min_engine_version": [
       1,
       26,
@@ -15,20 +15,20 @@
     {
       "type": "data",
       "uuid": "a9a5e09a-87e6-494e-9277-e475ebb24d01",
-      "version": [8, 0, 0]
+      "version": [9, 0, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "240e74f2-345c-44ba-a38b-fd5f78d5c242",
-      "version": [8, 0, 0],
+      "version": [9, 0, 0],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "264d2bb6-d9e8-4ed4-9e39-96c2307a7a04",
-      "version": [8, 0, 0]
+      "version": [9, 0, 0]
     },
     {
       "module_name": "@minecraft/server",

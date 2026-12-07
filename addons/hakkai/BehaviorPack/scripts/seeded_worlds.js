@@ -9,7 +9,7 @@ import { nearestQueuedDistance } from './terrain_queue.js';
 import { isNaturalSite, inSite, siteIntersects, siteBounds, blendSiteHeight, FRONTIER_SITES, SKY_FRONTIER_SITES } from './natural_sites.js';
 import { createLandscapeField } from './landscape_regions.js';
 import { valleyProfile } from './terrain_valleys.js';
-import { extraBiomeAt, newerBiomeAt } from './extra_biomes.js';
+import { extraBiomeAt, newerBiomeAt, grandBiomeAt, grandRelief, grandFeature } from './extra_biomes.js';
 import { streamPlan } from './terrain_streams.js';
 import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
@@ -76,7 +76,23 @@ export function setupSeededWorlds(ctx){
  const landscape=createLandscapeField(hash,noise);
  // Built natural sites level the ground (blendSiteHeight) inside the shape
  // pipeline, so roads and water meet them; the sky realm blends in heightFor.
- const shapeWorld=createWorldShape({noise,hash,places,site:(r,x,z,h)=>blendSiteHeight(h,x,z,naturalSites[r]),raw:(r,x,z)=>rawHeight(r,x,z)});
+ // v9.0.0 大地形・大建造物は「まだ1チャンクも作られていない土地」にだけ置く。最初に
+ // 調べた答えをワールドに記録し、建てている途中でも答えが変わらないようにする。
+ const freshLand=(r,x0,z0,x1,z1,id)=>{
+  const k=`seed_v9site_${id}`,known=num(world,k,-1);
+  if(known===1)return true;if(known===0)return false;
+  let ok=true;
+  for(let cx=Math.floor(x0/CHUNK);cx<=Math.floor(x1/CHUNK)&&ok;cx++)for(let cz=Math.floor(z0/CHUNK);cz<=Math.floor(z1/CHUNK);cz++)if(num(world,propKey(r,cx,cz))){ok=false;break;}
+  property(world,k,ok?1:0);return ok;
+ };
+ const shapeWorld=createWorldShape({noise,hash,places,site:(r,x,z,h)=>blendSiteHeight(h,x,z,naturalSites[r]),raw:(r,x,z)=>rawHeight(r,x,z),fresh:freshLand});
+ // 生垣・巨樹の葉は枯れないように（'id!p' は persistent の葉）
+ const perms=new Map();
+ const blockOf=t=>{
+  if(!t.endsWith('!p'))return t;
+  if(!perms.has(t)){let v=t.slice(0,-2);try{v=BlockPermutation.resolve(v,{persistent_bit:true,update_bit:false});}catch{}perms.set(t,v);}
+  return perms.get(t);
+ };
  // Seeded barrel goods (realm_loot.js): each barrel rolls its own.
  function fillBarrel(d,at,realm,grade,label){
   try{
@@ -112,13 +128,16 @@ export function setupSeededWorlds(ctx){
    if(Math.abs(site.x-x)<=half&&Math.abs(site.z-z)<=half)return undefined;
   }
   const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);
-  const extra=num(world,propKey(r,cx,cz))&&num(world,`seed_extra_${r}_${cx}_${cz}_v1`)?newBiomeAt(r,x,z,Boolean(num(world,`seed_extra_${r}_${cx}_${cz}_v2`))):undefined;
+  const extra=num(world,propKey(r,cx,cz))&&num(world,`seed_extra_${r}_${cx}_${cz}_v1`)?newBiomeAt(r,x,z,num(world,`seed_extra_${r}_${cx}_${cz}_v3`)?3:num(world,`seed_extra_${r}_${cx}_${cz}_v2`)?2:1):undefined;
   const id=extra?.profile.id??`hakkai:seed_${r}_${String(biomeIndexAt(r,x,z)).padStart(2,'0')}`,key=biomes[id],profile=families[key];
   return key&&profile?{id,key,profile}:undefined;
  }
- function newBiomeAt(r,x,z,newer=true){
+ function newBiomeAt(r,x,z,level=3){
   // Preserve the established moon-bamboo grove and its recognition semantics.
-  return r===7&&moonGroveAt(x,z,noise)?undefined:(newer?newerBiomeAt:extraBiomeAt)(r,x,z,noise);
+  if(r===7&&moonGroveAt(x,z,noise))return undefined;
+  // v9.0.0 大地の地形帯（3つめの模様）が、古い地形帯より優先する
+  if(level>=3){const g=grandBiomeAt(r,x,z,noise);if(g)return g;}
+  return (level>=2?newerBiomeAt:extraBiomeAt)(r,x,z,noise);
  }
  function heightAt(r,x,z,style){
   return shapeWorld.finish(r,x,z,(rr,xx,zz)=>rawHeight(rr,xx,zz,rr===r&&xx===x&&zz===z?style:undefined));
@@ -133,6 +152,7 @@ export function setupSeededWorlds(ctx){
   relief+=realmRelief(r,x,z,noise)+landscape.sample(r,x,z);
   relief-=valleyProfile(r,x,z,noise).depth;
   const extra=newBiomeAt(r,x,z);if(extra)relief+=extra.weight*(1.5+noise(x,z,120,r,1637)*2);
+  if(extra?.grand)relief+=extra.weight*grandRelief(extra.profile.relief,r,x,z,noise,relief);
   if(r===5)relief=relief*.62+noise(x,z,33,r,47)*7;
   if(r===6){const shape=noise(x+41,z-27,26,r,151)*.82+noise(x-9,z+63,11,r,157)*.38;if(shape<.22-shapeWorld.skyBias(x,z))return -1;relief=relief*.38+Math.max(0,shape-.22)*11;}
   relief+=realmPanorama(r,x,z,noise);
@@ -147,7 +167,7 @@ export function setupSeededWorlds(ctx){
   const layered=style===1&&grain>.65?TOPS[r][(style+2)%12]:style===8&&grain>.72?TOPS[r][7]:wetTop;
   const grove=r===7&&moonGroveAt(x,z,noise);
   const valley=valleyProfile(r,x,z,noise),extra=newBiomeAt(r,x,z);
-  return {top:grove?'minecraft:grass_block':valley.top??realmSurface(r,x,z,noise,hash)??extra?.profile.top??layered,sub:grove?'minecraft:dirt':style===4||style===6?'minecraft:sand':style===3?'minecraft:clay':style===7?'hakkai:moonstone':SUBS[r],rock:style===11?TOPS[r][11]:ROCKS[r],patch};
+  return {top:grove?'minecraft:grass_block':valley.top??realmSurface(r,x,z,noise,hash)??(extra?.grand&&grain>.62?extra.profile.patch:extra?.profile.top)??layered,sub:grove?'minecraft:dirt':style===4||style===6?'minecraft:sand':style===3?'minecraft:clay':style===7?'hakkai:moonstone':SUBS[r],rock:style===11?TOPS[r][11]:ROCKS[r],patch};
  }
  function isReserved(r,x0,z0,x1,z1){
   // 元の接続地形と遠征地形の予約範囲は、生成順序に関係なく保護する。
@@ -271,7 +291,30 @@ export function setupSeededWorlds(ctx){
    const extra=newBiomeAt(r,x,z),y=heightFor(r,x,z);if(!extra||y<0||y+2>MAX_Y||playersNear(d,{x:x+.5,y:y+1,z:z+.5},4))continue;
    const ground=d.getBlock({x,y,z}),above=d.getBlock({x,y:y+1,z});
    if(!ground||ground.typeId!==surfaceFor(r,x,z,y).top||!above?.isAir)continue;
-   d.setBlockType({x,y:y+1,z},extra.profile.accent);
+   if(extra.grand&&!extra.profile.accents.length)continue;
+   d.setBlockType({x,y:y+1,z},extra.grand?extra.profile.accents[Math.floor(hash(x,z,r,1831)*extra.profile.accents.length)]:extra.profile.accent);
+  }
+  placeGrandFeature(d,r,cx,cz);
+ }
+ // v9.0.0 大地の地形帯の景物（大岩・大茸・氷柱・玄武岩の柱など）。中心はチャンクの内側
+ // 4..11 なので、半径3の景物はいつもこのチャンクの中に収まる。空気にだけ置く。
+ function placeGrandFeature(d,r,cx,cz){
+  const x=cx*16+4+Math.floor(hash(cx*29,cz*31,r,1841)*8),z=cz*16+4+Math.floor(hash(cx*37,cz*41,r,1843)*8);
+  const g=newBiomeAt(r,x,z);if(!g?.grand||g.weight<.6)return;
+  const f=g.profile.feature,y=heightFor(r,x,z);if(y<0||y+16>MAX_Y)return;
+  if(f.kind==='flowers'){
+   for(let i=0;i<14;i++){
+    const fx=cx*16+1+Math.floor(hash(cx*7+i,cz*3,r,1845)*14),fz=cz*16+1+Math.floor(hash(cx*5,cz*9+i,r,1847)*14),fy=heightFor(r,fx,fz);
+    if(fy<0||fy+1>MAX_Y||playersNear(d,{x:fx+.5,y:fy+1,z:fz+.5},3))continue;
+    try{if(d.getBlock({x:fx,y:fy,z:fz})?.typeId===g.profile.top&&d.getBlock({x:fx,y:fy+1,z:fz})?.isAir)d.setBlockType({x:fx,y:fy+1,z:fz},g.profile.accents[i%g.profile.accents.length]);}catch{}
+   }
+   return;
+  }
+  if(hash(cx,cz,r,1849)>.55||playersNear(d,{x:x+.5,y:y+3,z:z+.5},6))return;
+  const ground=d.getBlock({x,y,z})?.typeId;if(ground!==g.profile.top&&ground!==g.profile.patch)return;
+  for(const [dx,dy,dz,b] of grandFeature(f,i=>hash(x+i*13,z-i*7,r,1851))){
+   const at={x:x+dx,y:y+dy,z:z+dz};if(at.y>MAX_Y)continue;
+   try{if(d.getBlock(at)?.isAir){const t=blockOf(b);if(typeof t==='string')d.setBlockType(at,t);else d.setBlockPermutation(at,t);}}catch{}
   }
  }
  function placeMoonBamboo(d,cx,cz,shrine){
@@ -699,6 +742,16 @@ export function setupSeededWorlds(ctx){
      for(const [y0,y1] of rc8.carve){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)rd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),'minecraft:air');}
      for(const b of rc8.barrels)if(b.y<=MAX_Y){rd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(rd,{x,y:b.y,z},realm,b.grade,`${rc8.ruin.name}の宝`);}
     }
+    // v9.0.0 大地形（realm_megaforms.js）と大建造物（realm_strongholds.js）：この列だけ書く。
+    for(const c9 of site?[]:[shapeWorld.megaforms.column(realm,x,z,top),shapeWorld.strongholds.column(realm,x,z)]){
+     if(!c9)continue;
+     const ys=[...c9.parts.flatMap(p=>[p[0],p[1]]),...c9.barrels.map(b=>b.y)];
+     const lo=Math.min(...ys),hi=Math.max(...ys);
+     const wd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
+     for(const [y0,y1,type] of c9.parts){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)wd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),blockOf(type));}
+     const label=(c9.site??c9.mega).name;
+     for(const b of c9.barrels)if(b.y<MAX_Y){wd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(wd,{x,y:b.y,z},realm,b.grade,`${label}の宝`);}
+    }
     yield;
    }
   }
@@ -706,7 +759,7 @@ export function setupSeededWorlds(ctx){
   if(W!==null&&!hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),1);
   if(sites.length){property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);return;}
   placePond(d,pond);
-  if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,key,1);return;}
+  if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);property(world,key,1);return;}
   const shrine=realm===7&&placeMoonShrine({dimension:d,cx,cz,hash,heightFor,isGrove:(x,z)=>moonGroveAt(x,z,noise),playersNear,spawnChief:Boolean(world.gameRules?.doMobSpawning),onChief:onShrineChief,report});
   // Preserve the time realm's bamboo groves and shrine, and keep cloud roads
   // unobstructed. Pools already exist and fail spectacle ground validation.
@@ -750,6 +803,7 @@ export function setupSeededWorlds(ctx){
   }
   property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);
+  property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);
   property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);
   if(moonGrove)property(world,`seed_moon_grove_${cx}_${cz}_v1`,1);
  }
@@ -950,7 +1004,7 @@ export function setupSeededWorlds(ctx){
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
  const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
- return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},wonderNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.wonders.near(r,Math.floor(x),Math.floor(z));},wondersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.wonders.within(r,x0,z0,x1,z1);},ruinNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.near(r,Math.floor(x),Math.floor(z));},ruinRoom:(c,x,z)=>shapeWorld.ruins.roomAt(c,Math.floor(x),Math.floor(z)),ruinNearest:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.nearest(r,Math.floor(x),Math.floor(z),budget);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
+ return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},wonderNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.wonders.near(r,Math.floor(x),Math.floor(z));},megaformNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.megaforms.near(r,Math.floor(x),Math.floor(z));},strongholdNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.strongholds.near(r,Math.floor(x),Math.floor(z));},strongholdsWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.strongholds.within(r,x0,z0,x1,z1);},strongholdBoss:c=>shapeWorld.strongholds.bossPoint(c),megaformCache:c=>shapeWorld.megaforms.cachePoint(c),wondersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.wonders.within(r,x0,z0,x1,z1);},ruinNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.near(r,Math.floor(x),Math.floor(z));},ruinRoom:(c,x,z)=>shapeWorld.ruins.roomAt(c,Math.floor(x),Math.floor(z)),ruinNearest:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.nearest(r,Math.floor(x),Math.floor(z),budget);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
   // Great gates and relic sites (realm_monuments.js), warmed like the others.
   monuments:Object.freeze({
    gate:r=>{heightFor(r,0,0);return shapeWorld.monuments.gate(r);},

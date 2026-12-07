@@ -27,7 +27,7 @@ export const isActionWeapon=g=>!!g&&Object.hasOwn(PROFILE,g.kind)&&typeof g.id==
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 export function setupActionCombat({system,gear,selected,state,enabled,visibleFrom,onHit=()=>{},hasCounter=()=>false,consumeCounter=()=>false,counterScale=()=>1,notice=()=>{},report=()=>{},beforeHit=()=>{},assist=()=>undefined,stunned=()=>false,recentlyHurt=()=>false,targetEvading=()=>false}){
  const actions=new Map(),airborne=new Map(),followups=new Map(),artReady=new Map(),sundered=new Map(),bleeding=new Map();
- const MAJOR=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
+ const MAJOR=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
  // Start conservatively if first seen in midair; landing re-arms one strike.
  function tick(p){try{if(p?.isValid&&p.isOnGround)airborne.set(p.id,false);else if(p?.id&&!airborne.has(p.id))airborne.set(p.id,true);}catch{}}
  function eligible(p){

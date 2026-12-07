@@ -2,7 +2,7 @@
 
 生成：`node --experimental-default-type=module tools/audit_mob_combat.mjs`（`--check`で再照合）。JSON、プロフィール、既知のスクリプト分類とクライアントの**別名の存在**を列挙したものです。攻撃可能・発生条件・警告と実ダメージの一致、アニメーションが動くこと、ビジュアル品質や端末・マルチ負荷を証明しません。別名なしも演出なしとは限らず、属性の動的参照・別アニメ・パーティクルや内部挙動は個別確認が必要です。バニラMOB・乗り物3種・支援ロボット1種・描画専用1種・管理者の非生物8剣は除外。8剣は専用検査を参照。
 
-対象 159 種。定義内に近接AI 137 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
+対象 169 種。定義内に近接AI 147 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
 
 - 敵対104種の固有技に構えと系統別の粒子を追加。敵96種の補助関節または胴・頭の仮動作と八界王3系統の専用動作も追加し、見回り2種の近接命中に粒子を追加。近接、波動、移動弾はそれぞれ別の命中検査を使う。実機の見え方は未確認。
 - 八界王の大きな予告輪は半径ごと16〜48点にし、途中で生成に失敗した攻撃は中止。点線の見え方や粒子負荷は実機未確認。
@@ -135,6 +135,16 @@
 | hakkai:guardian_5 | 地下庭園の影守 | 近接 | 守護獣の固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:guardian_6 | 浮島の雲獣 | 近接 | 守護獣の固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:guardian_7 | 終着駅の時守 | 近接 | 守護獣の固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
+| hakkai:keeper_0 | 尖塔の魔導主 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_1 | 城塞の鉄将 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_2 | 神殿の巫女神 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_3 | 剣闘王 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_4 | 迷宮の牛鬼 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_5 | 目覚めた巨像 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_6 | 回廊の影法師 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_7 | 廃村の頭目 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_8 | 遺物の番機 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:keeper_9 | 亡国の王 | 近接 | 大建造物の主・予兆付きの特技2つと怒り（structure_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
 | hakkai:king_guardian_0 | 八界王の影・草原の風鹿 | 近接 | 八界王の特別守護獣・固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:king_guardian_1 | 八界王の影・霧森の苔獣 | 近接 | 八界王の特別守護獣・固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |
 | hakkai:king_guardian_2 | 八界王の影・砂廊の石守 | 近接 | 八界王の特別守護獣・固有技（guardian_boss） | creature_windup、creature_strike、guardian_brace_windup、guardian_brace_strike、guardian_lunge_windup、guardian_lunge_strike、guardian_cast_windup、guardian_cast_strike、native_contact |

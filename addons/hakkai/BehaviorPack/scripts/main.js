@@ -157,6 +157,7 @@ import { createRealmRelics, RELIC_PERSONAL_KEY, readRelicPersonal, realmsCleared
 import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
 import { createLandmarkDiscovery, readFound as readLandmarksFound, LANDMARK_KEY } from './realm_landmark_discovery.js';
 import { createRuinDiscovery } from './realm_ruin_discovery.js';
+import { createStructureBosses } from './structure_bosses.js';
 import { pickRealmWildlife, pickTimedRealmWildlife } from './wildlife_selection.js';
 import { spawnWildlife } from './wildlife_spawn.js';
 import { validWildlifeGround, possibleWildlifeSite } from './wildlife_ground.js';
@@ -3040,6 +3041,7 @@ const chapters=[
  ['最初のサバイバル','(1)ガイド本から旅の地図を開き、始まりの草原へ。(2)木・石・食料を集め、作業台とかまどを用意。(3)畑・釣り・牧場・採集を使って食料を確保。(4)通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。(5)魔法を使うと魔力を消費するので、使いどころを考えよう。(6)ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。どの界も最初から旅の地図と帰還石で渡れますが、後の界ほど敵は強くなります。守護獣は後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
  ['銘品・強敵・宝の地図','八つの界を歩いていると、ときどき二つ名の付いた強敵（〈荒れ風〉など。頭の上に金色の名前、体のまわりに光の粒）が近くに現れます。到着地点から離れて歩いているときだけ、1人につき数分に1回です。倒すと、攻撃した仲間それぞれに「銘品」が1つ、ときどき宝の地図が手に入ります。\n\n銘品は風記の装備に効果を刻んだ一点もので、作業台では作れません。武器は追撃・吸命・会心・凍て・灼熱・疾風・雷鳴・狩人、防具（鎧・兜・靴）は俊足・堅守・跳躍・夜目・再生・反撃。良品（緑）・逸品（青）・秘宝（紫）・伝説（金）の4段階で、伝説は界ごとに1つだけの名のある武器です。大遺構の番人・守護獣・宝からも手に入ります。\n\n宝の地図は使うと宝の方角と距離が分かります。近づくと地図が震え、目印の光が立ちます。4ブロック以内で使うと掘り当て、まわり12ブロックの仲間それぞれに銘品、物資はその場に落ちます。'],
  ['奇景・地下遺跡・覇者','v8.0.0：八つの界に「奇景」が増えました。切り立った台地（坂道で登れて、頂上の真ん中に物資の樽）、深い峡谷（谷底の真ん中に灯りと樽）、岩の柱が林立する奇岩林（いちばん高い柱のてっぺんに樽）、クレーター（鉢の底に鉱石と樽）。近づくと知らせが出ます。さらに地下には「地下遺跡」が眠っています。石の門から階段で降りると、4×4の部屋が通路でつながった迷路で、宝物の間・柱の間・墓所があり、いちばん奥の「覇者の間」に入るとその遺跡の覇者が目覚めます。覇者は怒り・地揺れ・呼び声・再生の特技をすべて使う強敵で、倒すと伝説の銘品が出やすく、宝の地図も必ず手に入ります。祭壇の宝物庫の樽2つは大遺構と同じ格の物資です。空の浮島群では島の上に「天空の宝物殿」が建ちます。'],
+ ['大地形・大建造物・主','v9.0.0：まだ歩いていない土地に、遠くから見える「大地形」（火山・山脈・天然橋・大穴・段丘・大地溝・浮岩群・巨樹）ができます。どれも頂上や底、橋の真ん中などに宝の樽があります。さらに「大建造物」が100種（塔・城塞・神殿・闘技場・迷宮・巨像・回廊・集落・遺物・宮殿の10の型）。中に宝の樽があり、主の場所に近づくと型ごとの専用ボス「主」が現れます。主は予兆（光線の構え・魔力が集まる・大きく振りかぶる など）のあとに特技を使い、体力が半分を切ると怒ります。倒すと近くの仲間全員に銘品、ときどき宝の地図。20分ほどで同じ建造物にまた主が戻ってきます。地形帯も界ごとに4つ増え、巨岩の高原・大茸の森・大砂丘・氷柱の原・玄武岩の柱原・光茸の大洞・水晶の浮礁・歯車の荒原など、地表も起伏も景物も違う32の地形帯を歩けます。'],
  ['伝説の武器','v8.0.0：伝説の銘品（颯・朧月・陽炎・白鏡・鳴神・冥灯・天翔・刻断）は、それぞれ専用の立体モデル（まわりを気の飾りが回る）と、専用の連撃3段・空中・防御・弾き・技・溜め・必殺の動きを持つ独自の武器になりました。武器技を使うと、決まった瞬間に伝説技（千風・月隠れ・陽炎走り・鏡氷陣・神鳴り・鬼火送り・天翔け・刻止め）が重ねて出ます。持っているあいだは体のまわりに気の粒が舞います。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
@@ -7039,7 +7041,7 @@ safeSub('world','before','entityHurt',e=>{
    if(poiseBroken)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.brokenDamage:1.25;
    let armored=false;try{armored=typeof actionCombat!=='undefined'&&actionCombat?.armored?.(victim,system.currentTick)===true;}catch{}
    if(armored)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.armoredDamage:.8;
-   try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
+   try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
    try{hostilePressure.beforePlayerHurt(e);}catch{}
  }else if(playerVictim&&!isCreative(victim)&&e.damageSource?.damagingEntity&&FLOOR_CAUSES.has(e.damageSource.cause)){
    // 魔法・爆発・衝撃波なども、防具がどれだけ強くても最低固定ダメージは通る（倍率はかけない）
@@ -7493,6 +7495,8 @@ discovery.setup(safeSub);
 
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
+let structureKeepers;
+safeSub('world','after','entityDie',e=>{try{structureKeepers?.onDie(e);}catch(err){report('大建造物の主',err);}});
 safeSub('world','after','worldLoad',()=>{
  if(!hasFeature('realms'))return;
  try{
@@ -7517,6 +7521,15 @@ safeSub('world','after','worldLoad',()=>{
   const ruinFinds=createRuinDiscovery({wonderNear:(r,x,z)=>seededWorlds.wonderNear(r,x,z),ruinNear:(r,x,z)=>seededWorlds.ruinNear(r,x,z),ruinRoom:(c,x,z)=>seededWorlds.ruinRoom(c,x,z),world,
    spawnLord:(d,r,at,name)=>discovery?.spawnLord?.(d,r,at,name),peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,notice:(p,m)=>notice(p,m,120),report});
   system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);ruinFinds.playerTick(p);}}}},4);
+  // v9.0.0 大建造物の主と、大建造物・大地形の発見
+  const keepers=createStructureBosses({world,system,strongholdNear:(r,x,z)=>seededWorlds.strongholdNear(r,x,z),strongholdBoss:c=>seededWorlds.strongholdBoss(c),
+   megaformNear:(r,x,z)=>seededWorlds.megaformNear(r,x,z),giveMei:(p,r,source,label)=>discovery?.giveMei?.(p,r,source,label),giveMap:(p,r,label)=>discovery?.giveMap?.(p,r,label),
+   hostiles:r=>wildlife.filter(w=>w.dim===r&&w.temper==='hostile'),peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,notice:(p,m)=>notice(p,m,120),report,
+   materials:r=>[[ns+`crystal_${r}`,1,2],[ns+`shard_${r}`,3,6]],ItemStack});
+  structureKeepers=keepers;
+  safeSub('system','after','scriptEventReceive',e=>{try{if(e.id==='hakkai:keeper'&&e.sourceEntity?.typeId==='minecraft:player')keepers.debugSpawn(e.sourceEntity,e.message);}catch(err){report('主の試し',err);}});
+  system.runInterval(()=>{for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_'))keepers.playerTick(p);},20);
+  system.runInterval(()=>keepers.tick(),4);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));

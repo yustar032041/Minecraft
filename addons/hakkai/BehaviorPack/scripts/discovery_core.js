@@ -28,7 +28,9 @@ export const SOURCES=Object.freeze({
  treasure:Object.freeze([.15,.45,.3,.1]),
  relic:Object.freeze([0,.55,.35,.1]),
  // v8.0.0 地下遺跡の覇者：伝説が出やすい
- lord:Object.freeze([0,.3,.45,.25])
+ lord:Object.freeze([0,.3,.45,.25]),
+ // v9.0.0 大建造物の主：何度も戻ってくるので覇者より控えめ
+ keeper:Object.freeze([.1,.45,.35,.1])
 });
 // v8.0.0 伝説の銘品は専用の武器（hakkai:legend_N、legend_weapons.js）になる
 export const LEGEND_KINDS=Object.freeze(['剣','扇','槍','剣','ハンマー','斧','槍','剣']);

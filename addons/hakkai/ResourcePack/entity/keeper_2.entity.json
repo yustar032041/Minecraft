@@ -1,0 +1,45 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:keeper_2",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/keeper_2"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.keeper_2"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "idle": "animation.hakkai.keeper_2.idle",
+        "walk": "animation.hakkai.keeper_2.walk",
+        "detail": "animation.hakkai.keeper_2.detail",
+        "creature_windup": "animation.hakkai.keeper_2_windup",
+        "creature_strike": "animation.hakkai.keeper_2_strike",
+        "keeper_cast_windup": "animation.hakkai.keeper_2_cast_windup",
+        "keeper_cast_strike": "animation.hakkai.keeper_2_cast_strike",
+        "native_contact": "animation.hakkai.keeper_2_contact"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#e8e4d6",
+        "overlay_color": "#5abec8"
+      }
+    }
+  }
+}

@@ -16,10 +16,11 @@ export const MAJOR_POISE=Object.freeze({
 });
 export const KIND_POISE=Object.freeze({'ハンマー':1.6,'斧':1.35,'槍':1,'剣':1,'扇':.8,'弓':.6,'杖':.7,'盾':1.2});
 export const REGEN_DELAY=60,BREAK_TICKS=60,BOSS_BREAK_TICKS=40,BOSS_RECOVER=400,HUD_TICKS=120;
-export const isMajor=typeId=>Object.hasOwn(MAJOR_POISE,typeId)||/^hakkai:(?:king_)?guardian_[0-7]$/.test(typeId??'');
+export const isMajor=typeId=>Object.hasOwn(MAJOR_POISE,typeId)||/^hakkai:(?:(?:king_)?guardian_[0-7]|keeper_[0-9])$/.test(typeId??'');
 export function poiseMax(typeId,maxHealth){
  if(Object.hasOwn(MAJOR_POISE,typeId))return MAJOR_POISE[typeId];
  if(/^hakkai:king_guardian_[0-7]$/.test(typeId))return 200;
+ if(/^hakkai:keeper_[0-9]$/.test(typeId))return 180;
  if(/^hakkai:guardian_[0-7]$/.test(typeId))return 160;
  if(/^hakkai:ender_[0-7]$/.test(typeId))return 60;
  const hp=Number.isFinite(maxHealth)&&maxHealth>0?maxHealth:20;

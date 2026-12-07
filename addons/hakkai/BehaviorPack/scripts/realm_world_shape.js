@@ -9,6 +9,8 @@ import {createLayers} from './realm_layers.js';
 import {createLandmarks} from './realm_landmarks.js';
 import {createWonders} from './realm_wonders.js';
 import {createRuins,RUIN_SIZE} from './realm_ruins.js';
+import {createMegaforms} from './realm_megaforms.js';
+import {createStrongholds} from './realm_strongholds.js';
 import {FRONTIER_SITES,SKY_FRONTIER_SITES,siteBounds} from './natural_sites.js';
 import {repeatSitePlan} from './seeded_repeat_sites.js';
 export const DEEP_SITES=Object.freeze([[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]]);
@@ -30,7 +32,7 @@ export function recordPoints(places=[]){
 // the gates and relic sites. avoid(r,x,z,radius): ground owned by another
 // system; by default the seed's repeat-site plans (seeded_repeat_sites.js),
 // built or not, so every caller agrees on where the monuments stand.
-export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
+export function createWorldShape({noise,hash,places=[],site,raw,avoid,fresh=()=>true}){
  const records=recordPoints(places);
  if(!avoid){
   const plans=new Map(),plan=(r,gx,gz)=>{const k=`${r}:${gx},${gz}`;if(!plans.has(k)){if(plans.size>4096)plans.clear();plans.set(k,repeatSitePlan(places,r,gx,gz,hash)??null);}return plans.get(k);};
@@ -87,13 +89,20 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
  const fixedBase=(r,x,z)=>blended(r,x,z,raw??lastRaw);
  const ruins=createRuins({hash,base:fixedBase,clear:clearLight,level,avoid:busy});
  const wonders=createWonders({hash,base:fixedBase,clear:clearLight,level,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruins.within(r,x-rad-RUIN_SIZE,z-rad-RUIN_SIZE,x+rad+RUIN_SIZE,z+rad+RUIN_SIZE).some(c=>Math.abs(c.x-x)<rad+RUIN_SIZE/2+c.len+8&&Math.abs(c.z-z)<rad+RUIN_SIZE/2+8)});
+ // v9.0.0 大地形と大建造物：奇景・遺跡とも互いとも重ならない。どちらも fresh（まだ作られて
+ // いない土地）にだけ置くので、既存ワールドの作りかけの地形と継ぎ目ができない。
+ const ruinsHit=(r,x,z,rad)=>ruins.within(r,x-rad-RUIN_SIZE,z-rad-RUIN_SIZE,x+rad+RUIN_SIZE,z+rad+RUIN_SIZE).some(c=>Math.abs(c.x-x)<rad+RUIN_SIZE/2+c.len+8&&Math.abs(c.z-z)<rad+RUIN_SIZE/2+8);
+ const wondersHit=(r,x,z,rad)=>wonders.within(r,x-rad-70,z-rad-70,x+rad+70,z+rad+70).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+8);
+ const megaforms=createMegaforms({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)});
+ const megaHit=(r,x,z,rad)=>megaforms.within(r,x-rad-130,z-rad-130,x+rad+130,z+rad+130).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+10);
+ const strongholds=createStrongholds({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)});
  // 空の宝物殿は、ならした島の上に建つ
  const skyRuin=(r,x,z,h)=>{if(r!==6)return h;const c=ruins.near(r,x,z);if(!c||!c.sky)return h;const lx=x-c.x0,lz=z-c.z0;return lx>=-4&&lz>=-2&&lx<=RUIN_SIZE+2&&lz<=RUIN_SIZE+2?c.F-1:h;};
  function finish(r,x,z,raw){
   lastRaw=raw;
   // The monuments' paved ground is final: no layer, landmark or road on it.
   if(monuments.onPad(r,x,z))return blended(r,x,z,raw);
-  const h=skyRuin(r,x,z,wonders.shape(r,x,z,landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)))));
+  const h=skyRuin(r,x,z,strongholds.shape(r,x,z,wonders.shape(r,x,z,megaforms.shape(r,x,z,landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)))))));
   return roads.smooth(r,x,z,h,(xx,zz)=>blended(r,xx,zz,raw));
  }
  // Sky realm: islands always form around its record points (discovery needs
@@ -131,5 +140,5 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
   const list=roads.near(r,x,z),W=WATER_LEVEL[r];if(!list.length||W==null)return undefined;
   return Math.max(W+1,Math.round(roads.surfaceAt(r,list,(xx,zz)=>blended(r,xx,zz,raw))));
  }
- return {finish,blended,deck,hydro,roads,layers,landmarks,wonders,ruins,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
+ return {finish,blended,deck,hydro,roads,layers,landmarks,wonders,ruins,megaforms,strongholds,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
 }

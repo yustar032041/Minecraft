@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 root=Path(__file__).resolve().parents[1]/'addons/hakkai';bp=root/'BehaviorPack';rp=root/'ResourcePack'
-names=[*(f'guardian_{i}' for i in range(8)),'eclipse_colossus','time_warden','fushi_chief']
+names=[*(f'guardian_{i}' for i in range(8)),'eclipse_colossus','time_warden','fushi_chief',*(f'keeper_{i}' for i in range(10))]
 for name in names:
  ent=json.loads((bp/'entities'/f'{name}.json').read_text())['minecraft:entity']['description']
  client=json.loads((rp/'entity'/f'{name}.entity.json').read_text())['minecraft:client_entity']['description']
@@ -17,4 +17,4 @@ for name in ('eclipse_colossus','time_warden'):
  assert not (bp/'items'/f'{name}_spawn_egg.json').exists()
 tool=(Path(__file__).resolve().parents[1]/'tools/create_warden_content.py').read_text()
 assert "'identifier':'hakkai:time_warden','is_spawnable':True" in tool and "'spawn_egg':{'base_color'" in tool
-print('8 guardians, chief, colossus and warden have native creative inventory egg declarations; no spawn egg recipes (static)')
+print('8 guardians, 10 keepers, chief, colossus and warden have native creative inventory egg declarations; no spawn egg recipes (static)')

@@ -2,7 +2,7 @@
 // This simulates the minimal block API, not Bedrock import, rendering or physics.
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {extraBiomeAt,newerBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {extraBiomeAt,newerBiomeAt,grandBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
 import {streamPlan} from '../addons/hakkai/BehaviorPack/scripts/terrain_streams.js';
 import {biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import { setupSeededWorlds } from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
@@ -397,7 +397,7 @@ console.log('New seeded building placement and late player block protection (moc
  const {noise}=seedFunctions('731');let pos;
  for(let x=600;x<1500&&!pos;x+=16)for(let z=600;z<1500;z+=16){
   const nx=x+8,nz=z+8,profile=newerBiomeAt(0,nx,nz,noise);
-  if(profile?.index===4){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
+  if(profile?.index===4&&!grandBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
  }
  assert.ok(pos);const {x,z,cx,cz}=pos;
  const old=fixture(0,cx,cz,[],undefined,{biomes,families});
@@ -407,6 +407,38 @@ console.log('New seeded building placement and late player block protection (moc
  const fresh=fixture(0,cx,cz,[],undefined,{biomes,families});fresh.generator.tick(fresh.player,20);fresh.run();
  assert.equal(fresh.props.get(`seed_extra_0_${cx}_${cz}_v2`),1);
  assert.equal(fresh.generator.biomeAt(0,{x,z}).id,newerBiomeAt(0,x,z,noise).profile.id);
+}
+// v9.0.0 大建造物と大地形：実際のチャンク生成で、主の立つ場所と宝の樽が書かれる。
+{
+ const sf=seedFunctions('731',[]);sf.height(0,0,0);
+ const c=sf.shape.strongholds.within(0,-1500,-1500,1500,1500)[0];assert.ok(c,'a stronghold');
+ const b=sf.shape.strongholds.bossPoint(c),cx=Math.floor(b.x/16),cz=Math.floor(b.z/16);
+ const f=fixture(0,cx,cz,[],undefined,{biomes,families});f.generator.tick(f.player,20);f.run();
+ assert.notEqual(f.dimension.getBlock({x:b.x,y:b.y-1,z:b.z}).typeId,'minecraft:air',`${c.name} floor`);
+ assert.equal(f.dimension.getBlock({x:b.x,y:b.y,z:b.z}).typeId,'minecraft:air',`${c.name} boss feet`);
+ assert.ok(f.dimension.writes.some(w=>w.type!=='minecraft:air'&&w.y>c.G),`${c.name} rises above the pad`);
+ const m=sf.shape.megaforms.within(0,-2000,-2000,2000,2000).find(q=>q.kind!=='floating');assert.ok(m,'a megaform');
+ const q=sf.shape.megaforms.cachePoint(m),mx=Math.floor(q.x/16),mz=Math.floor(q.z/16);
+ const g=fixture(0,mx,mz,[],undefined,{biomes,families});g.generator.tick(g.player,20);g.run();
+ assert.ok(g.dimension.writes.some(w=>w.x===q.x&&w.z===q.z&&w.type==='minecraft:barrel'),`${m.name} barrel`);
+ assert.ok(g.dimension.inventories.size>0,`${m.name} barrel filled`);
+ console.log(`Stronghold ${c.name} and megaform ${m.name} written by the chunk job (mocked)`);
+}
+// v9.0.0 大地の地形帯：v2 で作ったチャンクは前の地形帯のまま、新しいチャンクだけ変わる。
+{
+ const {noise}=seedFunctions('731');let pos;
+ for(let x=600;x<2500&&!pos;x+=16)for(let z=600;z<2500;z+=16){
+  const nx=x+8,nz=z+8,g=grandBiomeAt(0,nx,nz,noise);
+  if(g&&newerBiomeAt(0,nx,nz,noise)&&g.weight>.9){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
+ }
+ assert.ok(pos);const {x,z,cx,cz}=pos;
+ const old=fixture(0,cx,cz,[],undefined,{biomes,families});
+ for(const v of ['v1','v2'])old.props.set(`seed_extra_0_${cx}_${cz}_${v}`,1);old.props.set(`seed_land_0_${cx}_${cz}_v1`,1);
+ assert.equal(old.generator.biomeAt(0,{x,z}).id,newerBiomeAt(0,x,z,noise).profile.id);
+ const fresh=fixture(0,cx,cz,[],undefined,{biomes,families});fresh.generator.tick(fresh.player,20);fresh.run();
+ assert.equal(fresh.props.get(`seed_extra_0_${cx}_${cz}_v3`),1);
+ assert.equal(fresh.generator.biomeAt(0,{x,z}).id,grandBiomeAt(0,x,z,noise).profile.id);
+ console.log('Grand biome identity only on freshly finished v3 chunks (mocked)');
 }
 // Exercise the actual new large landmark placement on finished terrain in all
 // eight realms, not just the pure plans. Try representative seeded candidates.

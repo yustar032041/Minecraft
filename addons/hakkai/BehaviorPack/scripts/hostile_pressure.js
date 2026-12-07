@@ -43,7 +43,7 @@ export function damageFloor(hit,realm,boss=false,rank=-1){
  const floor=boss?Math.max(BOSS_FIXED,hit*BOSS_SHARE):rank>=0?Math.max(DUELIST_FIXED[rank],hit*DUELIST_PIERCE[rank]):Math.max(fixedDamage(realm),hit*pierceShare(realm));
  return Math.round(Math.min(hit,floor)*100)/100;
 }
-export const BOSS_TYPES=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|warden_.*|(?:king_)?guardian_[0-7].*)|minecraft:(?:wither|ender_dragon|warden|elder_guardian)|tengai:(?:ura_tenno|pillar_guardian|kui_(?:hai|houten|kame|uro|uzu)|dragon_form|wither_form))$/;
+export const BOSS_TYPES=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|warden_.*|(?:king_)?guardian_[0-7].*)|minecraft:(?:wither|ender_dragon|warden|elder_guardian)|tengai:(?:ura_tenno|pillar_guardian|kui_(?:hai|houten|kame|uro|uzu)|dragon_form|wither_form))$/;
 // v7.2.7 天蓋戦争の将・災厄（図鑑の敵）は体を雑魚と共有するので、種類ではなく知らせ（tengai_link.js）で見分ける
 const isBoss=e=>BOSS_TYPES.test(e.typeId)||isTengaiMajor(e);
 export const realmIndex=id=>{const m=/^hakkai:realm_([0-7])$/.exec(id??'');return m?Number(m[1]):-1;};
