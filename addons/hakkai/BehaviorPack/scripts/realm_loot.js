@@ -36,12 +36,14 @@ const RARE=Object.freeze([
 ]);
 const EPIC=Object.freeze([[4,'minecraft:netherite_scrap',1,2,64],[2,'minecraft:enchanted_golden_apple',1,1,64],[2,'minecraft:totem_of_undying',1,1,1],[4,'minecraft:diamond',3,6,64]]);
 // Loot grades. rolls: [min,max] draws; rare/epic/gear: chance per draw.
+// apple: [確率, 最小, 最大] … 金のリンゴ。gapple: 確率 … エンチャントされた金のリンゴ（1個）。
+// （v9.1.0 樽ごとに必ず1回ずつ抽選する。レア枠・特上枠の分とは別）
 export const LOOT_GRADES=Object.freeze({
- cache:Object.freeze({rolls:[3,5],rare:.05,epic:0,gear:0,crystal:0,name:'浮き小島の物資'}),
- seal:Object.freeze({rolls:[3,4],rare:.12,epic:0,gear:0,crystal:0,name:'封印の報酬'}),
- landmark:Object.freeze({rolls:[7,10],rare:.18,epic:.01,gear:.05,crystal:.08,name:'名所の物資'}),
- relic:Object.freeze({rolls:[12,16],rare:.26,epic:.04,gear:.08,crystal:.12,name:'大遺構の宝物庫'}),
- guardian:Object.freeze({rolls:[5,7],rare:.22,epic:.03,gear:.07,crystal:.12,name:'番人の宝物'})
+ cache:Object.freeze({rolls:[3,5],rare:.05,epic:0,gear:0,crystal:0,apple:[.3,1,2],gapple:.01,name:'浮き小島の物資'}),
+ seal:Object.freeze({rolls:[3,4],rare:.12,epic:0,gear:0,crystal:0,apple:[.35,1,2],gapple:.015,name:'封印の報酬'}),
+ landmark:Object.freeze({rolls:[7,10],rare:.18,epic:.01,gear:.05,crystal:.08,apple:[.5,1,3],gapple:.02,name:'名所の物資'}),
+ relic:Object.freeze({rolls:[12,16],rare:.26,epic:.04,gear:.08,crystal:.12,apple:[.75,2,4],gapple:.03,name:'大遺構の宝物庫'}),
+ guardian:Object.freeze({rolls:[5,7],rare:.22,epic:.03,gear:.07,crystal:.12,apple:[.6,1,3],gapple:.02,name:'番人の宝物'})
 });
 export const BARREL_SLOTS=27;
 const realmGear=Object.freeze(REALM_ATTRS.map(a=>Object.freeze({
@@ -74,6 +76,9 @@ export function rollLoot(r,grade,rand,bonus=0){
   if(u()<.15){add(`hakkai:drop_element_${attrs[Math.floor(u()*attrs.length)]}`,span(1,3),64);continue;}
   const e=pick(COMMON,u());add(e[1],span(e[2],e[3]),e[4]);
  }
+ // 金のリンゴと、低い確率でエンチャントされた金のリンゴ（前の抽選の並びは変えない）
+ if(u()<G.apple[0])add('minecraft:golden_apple',span(G.apple[1],G.apple[2]),64);
+ if(u()<G.gapple)add('minecraft:enchanted_golden_apple',1,64);
  const out=[];
  for(const id of order){let {n,max}=stacks.get(id);while(n>0&&out.length<BARREL_SLOTS){const c=Math.min(n,max);out.push([id,c]);n-=c;}}
  return out;

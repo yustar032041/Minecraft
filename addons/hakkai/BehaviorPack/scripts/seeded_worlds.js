@@ -9,7 +9,7 @@ import { nearestQueuedDistance } from './terrain_queue.js';
 import { isNaturalSite, inSite, siteIntersects, siteBounds, blendSiteHeight, FRONTIER_SITES, SKY_FRONTIER_SITES } from './natural_sites.js';
 import { createLandscapeField } from './landscape_regions.js';
 import { valleyProfile } from './terrain_valleys.js';
-import { extraBiomeAt, newerBiomeAt, grandBiomeAt, grandRelief, grandFeature } from './extra_biomes.js';
+import { extraBiomeAt, newerBiomeAt, grandBiomeAt, wildBiomeAt, grandRelief, grandFeature } from './extra_biomes.js';
 import { streamPlan } from './terrain_streams.js';
 import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
@@ -128,15 +128,17 @@ export function setupSeededWorlds(ctx){
    if(Math.abs(site.x-x)<=half&&Math.abs(site.z-z)<=half)return undefined;
   }
   const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);
-  const extra=num(world,propKey(r,cx,cz))&&num(world,`seed_extra_${r}_${cx}_${cz}_v1`)?newBiomeAt(r,x,z,num(world,`seed_extra_${r}_${cx}_${cz}_v3`)?3:num(world,`seed_extra_${r}_${cx}_${cz}_v2`)?2:1):undefined;
+  const extra=num(world,propKey(r,cx,cz))&&num(world,`seed_extra_${r}_${cx}_${cz}_v1`)?newBiomeAt(r,x,z,num(world,`seed_extra_${r}_${cx}_${cz}_v4`)?4:num(world,`seed_extra_${r}_${cx}_${cz}_v3`)?3:num(world,`seed_extra_${r}_${cx}_${cz}_v2`)?2:1):undefined;
   const id=extra?.profile.id??`hakkai:seed_${r}_${String(biomeIndexAt(r,x,z)).padStart(2,'0')}`,key=biomes[id],profile=families[key];
   return key&&profile?{id,key,profile}:undefined;
  }
- function newBiomeAt(r,x,z,level=3){
+ function newBiomeAt(r,x,z,level=4){
   // Preserve the established moon-bamboo grove and its recognition semantics.
   if(r===7&&moonGroveAt(x,z,noise))return undefined;
   // v9.0.0 大地の地形帯（3つめの模様）が、古い地形帯より優先する
   if(level>=3){const g=grandBiomeAt(r,x,z,noise);if(g)return g;}
+  // v9.1.0 秘境の地形帯（4つめの模様）：大地の地形帯がない所に
+  if(level>=4){const w=wildBiomeAt(r,x,z,noise);if(w)return w;}
   return (level>=2?newerBiomeAt:extraBiomeAt)(r,x,z,noise);
  }
  function heightAt(r,x,z,style){
@@ -743,7 +745,7 @@ export function setupSeededWorlds(ctx){
      for(const b of rc8.barrels)if(b.y<=MAX_Y){rd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(rd,{x,y:b.y,z},realm,b.grade,`${rc8.ruin.name}の宝`);}
     }
     // v9.0.0 大地形（realm_megaforms.js）と大建造物（realm_strongholds.js）：この列だけ書く。
-    for(const c9 of site?[]:[shapeWorld.megaforms.column(realm,x,z,top),shapeWorld.strongholds.column(realm,x,z)]){
+    for(const c9 of site?[]:[shapeWorld.megaforms.column(realm,x,z,top),shapeWorld.terrains.column(realm,x,z,top),shapeWorld.strongholds.column(realm,x,z),shapeWorld.outposts.column(realm,x,z)]){
      if(!c9)continue;
      const ys=[...c9.parts.flatMap(p=>[p[0],p[1]]),...c9.barrels.map(b=>b.y)];
      const lo=Math.min(...ys),hi=Math.max(...ys);
@@ -759,7 +761,7 @@ export function setupSeededWorlds(ctx){
   if(W!==null&&!hydroPass(d,realm,cx,cz,topAt))property(world,waterKey(realm,cx,cz),1);
   if(sites.length){property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);return;}
   placePond(d,pond);
-  if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);property(world,key,1);return;}
+  if(monumentChunk){property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);property(world,`seed_extra_${realm}_${cx}_${cz}_v4`,1);property(world,key,1);return;}
   const shrine=realm===7&&placeMoonShrine({dimension:d,cx,cz,hash,heightFor,isGrove:(x,z)=>moonGroveAt(x,z,noise),playersNear,spawnChief:Boolean(world.gameRules?.doMobSpawning),onChief:onShrineChief,report});
   // Preserve the time realm's bamboo groves and shrine, and keep cloud roads
   // unobstructed. Pools already exist and fail spectacle ground validation.
@@ -804,6 +806,7 @@ export function setupSeededWorlds(ctx){
   property(world,`seed_extra_${realm}_${cx}_${cz}_v1`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v2`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);
+  property(world,`seed_extra_${realm}_${cx}_${cz}_v4`,1);
   property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);
   if(moonGrove)property(world,`seed_moon_grove_${cx}_${cz}_v1`,1);
  }
@@ -1004,7 +1007,7 @@ export function setupSeededWorlds(ctx){
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
  const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
- return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},wonderNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.wonders.near(r,Math.floor(x),Math.floor(z));},megaformNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.megaforms.near(r,Math.floor(x),Math.floor(z));},strongholdNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.strongholds.near(r,Math.floor(x),Math.floor(z));},strongholdsWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.strongholds.within(r,x0,z0,x1,z1);},strongholdBoss:c=>shapeWorld.strongholds.bossPoint(c),megaformCache:c=>shapeWorld.megaforms.cachePoint(c),wondersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.wonders.within(r,x0,z0,x1,z1);},ruinNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.near(r,Math.floor(x),Math.floor(z));},ruinRoom:(c,x,z)=>shapeWorld.ruins.roomAt(c,Math.floor(x),Math.floor(z)),ruinNearest:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.nearest(r,Math.floor(x),Math.floor(z),budget);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
+ return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},wonderNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.wonders.near(r,Math.floor(x),Math.floor(z));},megaformNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.megaforms.near(r,Math.floor(x),Math.floor(z))??shapeWorld.terrains.near(r,Math.floor(x),Math.floor(z));},strongholdNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.strongholds.near(r,Math.floor(x),Math.floor(z));},strongholdsWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.strongholds.within(r,x0,z0,x1,z1);},strongholdBoss:c=>shapeWorld.strongholds.bossPoint(c),outpostNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.outposts.near(r,Math.floor(x),Math.floor(z));},sitesAround:(r,x,z,rad)=>{const X=Math.floor(x),Z=Math.floor(z);heightFor(r,X,Z);const x0=X-rad,z0=Z-rad,x1=X+rad,z1=Z+rad;return [...shapeWorld.megaforms.within(r,x0,z0,x1,z1).map(c=>({kind:'mega',name:c.name,x:c.x,z:c.z})),...shapeWorld.terrains.within(r,x0,z0,x1,z1).map(c=>({kind:'mega',name:c.name,x:c.x,z:c.z})),...shapeWorld.strongholds.within(r,x0,z0,x1,z1).map(c=>({kind:'strong',name:c.name,x:c.x,z:c.z})),...shapeWorld.outposts.within(r,x0,z0,x1,z1).map(c=>({kind:'outpost',name:c.name,x:c.x,z:c.z}))];},megaformCache:c=>shapeWorld.megaforms.cachePoint(c),wondersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.wonders.within(r,x0,z0,x1,z1);},ruinNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.near(r,Math.floor(x),Math.floor(z));},ruinRoom:(c,x,z)=>shapeWorld.ruins.roomAt(c,Math.floor(x),Math.floor(z)),ruinNearest:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.nearest(r,Math.floor(x),Math.floor(z),budget);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
   // Great gates and relic sites (realm_monuments.js), warmed like the others.
   monuments:Object.freeze({
    gate:r=>{heightFor(r,0,0);return shapeWorld.monuments.gate(r);},

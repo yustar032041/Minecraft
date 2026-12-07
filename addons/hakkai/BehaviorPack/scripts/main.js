@@ -3042,6 +3042,7 @@ const chapters=[
  ['銘品・強敵・宝の地図','八つの界を歩いていると、ときどき二つ名の付いた強敵（〈荒れ風〉など。頭の上に金色の名前、体のまわりに光の粒）が近くに現れます。到着地点から離れて歩いているときだけ、1人につき数分に1回です。倒すと、攻撃した仲間それぞれに「銘品」が1つ、ときどき宝の地図が手に入ります。\n\n銘品は風記の装備に効果を刻んだ一点もので、作業台では作れません。武器は追撃・吸命・会心・凍て・灼熱・疾風・雷鳴・狩人、防具（鎧・兜・靴）は俊足・堅守・跳躍・夜目・再生・反撃。良品（緑）・逸品（青）・秘宝（紫）・伝説（金）の4段階で、伝説は界ごとに1つだけの名のある武器です。大遺構の番人・守護獣・宝からも手に入ります。\n\n宝の地図は使うと宝の方角と距離が分かります。近づくと地図が震え、目印の光が立ちます。4ブロック以内で使うと掘り当て、まわり12ブロックの仲間それぞれに銘品、物資はその場に落ちます。'],
  ['奇景・地下遺跡・覇者','v8.0.0：八つの界に「奇景」が増えました。切り立った台地（坂道で登れて、頂上の真ん中に物資の樽）、深い峡谷（谷底の真ん中に灯りと樽）、岩の柱が林立する奇岩林（いちばん高い柱のてっぺんに樽）、クレーター（鉢の底に鉱石と樽）。近づくと知らせが出ます。さらに地下には「地下遺跡」が眠っています。石の門から階段で降りると、4×4の部屋が通路でつながった迷路で、宝物の間・柱の間・墓所があり、いちばん奥の「覇者の間」に入るとその遺跡の覇者が目覚めます。覇者は怒り・地揺れ・呼び声・再生の特技をすべて使う強敵で、倒すと伝説の銘品が出やすく、宝の地図も必ず手に入ります。祭壇の宝物庫の樽2つは大遺構と同じ格の物資です。空の浮島群では島の上に「天空の宝物殿」が建ちます。'],
  ['大地形・大建造物・主','v9.0.0：まだ歩いていない土地に、遠くから見える「大地形」（火山・山脈・天然橋・大穴・段丘・大地溝・浮岩群・巨樹）ができます。どれも頂上や底、橋の真ん中などに宝の樽があります。さらに「大建造物」が100種（塔・城塞・神殿・闘技場・迷宮・巨像・回廊・集落・遺物・宮殿の10の型）。中に宝の樽があり、主の場所に近づくと型ごとの専用ボス「主」が現れます。主は予兆（光線の構え・魔力が集まる・大きく振りかぶる など）のあとに特技を使い、体力が半分を切ると怒ります。倒すと近くの仲間全員に銘品、ときどき宝の地図。20分ほどで同じ建造物にまた主が戻ってきます。地形帯も界ごとに4つ増え、巨岩の高原・大茸の森・大砂丘・氷柱の原・玄武岩の柱原・光茸の大洞・水晶の浮礁・歯車の荒原など、地表も起伏も景物も違う32の地形帯を歩けます。'],
+ ['新しい大地形・小拠点・探検家の位','v9.1.0：まだ歩いていない土地に、もう一段の大地形が10種増えました。隕石孔（すり鉢の底の隕石の上に樽）、山上湖（湖のまんなかの小島に樽）、卓状台地（らせんの崖道で一番高い台地へ）、大滝（滝の裏の洞窟の奥に樽）、氷河（貫く氷の洞窟のまんなかに樽）、大茸の群れ（一番大きな茸の柄をらせんで登る）、石林（石の針の頂と橋の先に樽）、大洞門（くぐり抜けられる山）、溶岩原（溶岩の川の中心の黒曜石の祭壇に樽）、大晶洞（岩山の割れ目から入る紫水晶の洞）。闇夜の界（地下の界）にも大地形が現れます。\n\nさらに「小拠点」が30種。灯台・見張り櫓・狼煙台・砦の門・国境の長城・野営地・隊商宿・古井戸の広場・開拓の村・樹上の家・路傍の祠・石の環・古い墓所（地下の納骨堂）・大オベリスク・結晶の祭壇・風車小屋・鉱山跡（坑道の奥に鉱石）・山の鍛冶場・果樹園・市場跡・陸に打ち上げられた船・骨の巨獣・倒れた巨像の頭・崩れた水道橋・小さな墳墓・雪洞の宿・古い塚・忘れられた庭園・巨木の切り株・秘湯。どれにも宝の樽があり、大きな建物の間を歩けば次々と見つかります。\n\n大建造物・大地形・小拠点を初めて見つけるたびに「探検の数」が増え、3・10・25・50・100・200・350か所で「探検家の位」が上がって褒美（金のりんご・ダイヤ・エンチャントされた金のりんご・ネザライト・不死のトーテム・銘品・宝の地図）がもらえます。風の旅帳の「探検家の記録」では、位と、近くのまだ見ていない場所の名前・方角・距離がわかります。\n\n地形帯も界ごとに2つ増え（風紋の尾根・蔦の峡谷・砂岩の大峡谷・氷穴の原・黒曜の台地・燐光の尾根・雲の尾根・刻の峡谷など16）、尾根・すり鉢・峡谷・台地の起伏と、立石・石垣・灯り・結晶の景物が加わりました。樽からは金のりんごがよく、エンチャントされた金のりんごがまれに出ます。'],
  ['伝説の武器','v8.0.0：伝説の銘品（颯・朧月・陽炎・白鏡・鳴神・冥灯・天翔・刻断）は、それぞれ専用の立体モデル（まわりを気の飾りが回る）と、専用の連撃3段・空中・防御・弾き・技・溜め・必殺の動きを持つ独自の武器になりました。武器技を使うと、決まった瞬間に伝説技（千風・月隠れ・陽炎走り・鏡氷陣・神鳴り・鬼火送り・天翔け・刻止め）が重ねて出ます。持っているあいだは体のまわりに気の粒が舞います。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
@@ -4718,6 +4719,7 @@ async function guide(p){
    hasFeature('town')?['§a村と四季のガイド\n§7祭り・運搬・自動修理',itemTexture('guide')]:['§7村と四季のガイド\n§8この版には入っていません'],
    ['§e追加レシピ一覧\n§7素材・配置・作成場所','textures/blocks/hakkai_assembler_0'],
    ...GUIDE_SECTIONS.map(section=>[`§6${section.title}\n§7${section.hint}`,itemTexture(section.icon)]),
+   ['§2探検家の記録\n§7位・発見の数・近くの未踏の地',itemTexture('return_stone')],
    ['§6八界の大遺構\n§7封印・番人・記念報酬'],
    ['§3地上の三層探検\n§7空島・海底・地底',itemTexture('return_stone')],
    ['§5闇世界の地下迷宮\n§7入口・攻略・退出',itemTexture('relic_key')],
@@ -4730,6 +4732,7 @@ async function guide(p){
   if(choice===2)return hasFeature('town')?claimIndustryGuide(p,{space,getItem,give,notice,ns}):simple(p,'工業ガイド本','工業と村の暮らしは、完成版または「工業と村の暮らし」版で遊べます。');
   if(choice===3)return hasFeature('town')?villageGuide(p):simple(p,'村と四季のガイド','村と四季の暮らしは、完成版または「工業と村の暮らし」版で遊べます。');
   if(choice===4)return openRecipeCatalog(p);
+  if(choice===rows.length-5)return explorerJournal(p);
   if(choice===rows.length-2)return darkDungeon.open(p);
   if(choice===rows.length-4)return realmMonumentsMenu(p);
   if(choice===rows.length-3)return surfaceFrontierCache?surfaceFrontierCache.journal(p):simple(p,'地上の三層探検','準備中です。少し待ってから開いてください。');
@@ -4742,6 +4745,19 @@ async function guide(p){
   const route=sectionIds[picked.index];
   if(route!==undefined)return dispatchGuide(p,route);
  }
+}
+// v9.1.0 探検家の記録：探検家の位・発見の数・近くのまだ見ていない場所の方角と距離
+async function explorerJournal(p){
+ if(!structureKeepers)return simple(p,'探検家の記録','八つの界の準備ができるまで、少し待ってから開いてください。');
+ const j=structureKeepers.journal(p),c=j.counts;
+ const kind={mega:'§a大地形',strong:'§6大建造物',outpost:'§e小拠点'};
+ const lines=[`§d位：§r${j.rankName}　§7発見：§r${j.total} か所`,j.next?`§7次の位「${j.next.name}」まで あと §e${j.next.left}§7 か所`:'§d最高の位に届きました！',
+  `§7大建造物 ${c.strongholds}　大地形 ${c.megaforms}　小拠点 ${c.outposts}`,'',
+  '§6近くのまだ見ていない場所§r'];
+ if(!j.unfound.length)lines.push(currentPlace(p)?'§7近く（900ブロック以内）には見当たりません。遠くへ歩いてみよう。':'§7八つの界の中で開くと表示されます。');
+ for(const q of j.unfound)lines.push(`${kind[q.kind]??''}「${q.name}」§r §7${q.dir}へ 約${q.dist}ブロック`);
+ lines.push('','§7位の節目：3・10・25・50・100・200・350 か所。節目ごとに金のりんご・ダイヤ・エンチャントされた金のりんご・銘品・宝の地図などの褒美があります。');
+ return simple(p,'探検家の記録',lines.join('\n'));
 }
 // Routes that need the village and industry systems (hidden without 'town').
 const TOWN_GUIDE_ROUTES=new Set([12]);
@@ -7523,7 +7539,7 @@ safeSub('world','after','worldLoad',()=>{
   system.runInterval(()=>{const t=system.currentTick;if(t%40<4)realmCompass.tick(world.getAllPlayers());for(const p of world.getAllPlayers()){if(!p.isValid)continue;if(p.dimension.id.startsWith(ns+'realm_')){undergroundSpawns.tick(p,t);if(t%40<4){realmRelicsCache.playerTick(p,0);landmarkFinds.playerTick(p);ruinFinds.playerTick(p);}}}},4);
   // v9.0.0 大建造物の主と、大建造物・大地形の発見
   const keepers=createStructureBosses({world,system,strongholdNear:(r,x,z)=>seededWorlds.strongholdNear(r,x,z),strongholdBoss:c=>seededWorlds.strongholdBoss(c),
-   megaformNear:(r,x,z)=>seededWorlds.megaformNear(r,x,z),giveMei:(p,r,source,label)=>discovery?.giveMei?.(p,r,source,label),giveMap:(p,r,label)=>discovery?.giveMap?.(p,r,label),
+   megaformNear:(r,x,z)=>seededWorlds.megaformNear(r,x,z),outpostNear:(r,x,z)=>seededWorlds.outpostNear(r,x,z),sitesAround:(r,x,z,rad)=>seededWorlds.sitesAround(r,x,z,rad),giveMei:(p,r,source,label)=>discovery?.giveMei?.(p,r,source,label),giveMap:(p,r,label)=>discovery?.giveMap?.(p,r,label),
    hostiles:r=>wildlife.filter(w=>w.dim===r&&w.temper==='hostile'),peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,notice:(p,m)=>notice(p,m,120),report,
    materials:r=>[[ns+`crystal_${r}`,1,2],[ns+`shard_${r}`,3,6]],ItemStack});
   structureKeepers=keepers;

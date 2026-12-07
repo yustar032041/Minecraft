@@ -1,3 +1,36 @@
+# v9.1.0（探索の大型アップデート第2弾：大地形10種・小拠点30種・地形帯16種・探検家の位・金のりんご）
+
+**樽の金のりんご（`realm_loot.js`）**
+- `LOOT_GRADES` の各格に `apple:[確率,最小,最大]` と `gapple`（エンチャントされた金のりんごの確率）。`rollLoot` の抽選の後ろに2回だけ足すので、それより前の乱数の並びは変わらない。
+- 樽1つあたり（N=20000）：cache 32%/1.1%、seal 39%/1.4%、landmark 62%/3.4%、relic 87%/11.7%（EPIC の分を含む）、guardian 68%/4.9%。
+
+**第二の大地形層（`realm_megaforms.js` `layer:1`）**
+- `createMegaforms({…,layer:1})`。表 `REALM_TERRAINS`（界ごとに6種、空6は無し、地下5にも出る）、格子 `TERRAIN_CELL=400`、密度 .66、塩は layer 0 の +1000、`fresh` の鍵 `t<r>_<gx>_<gz>`、id は `t<r>:<x>,<z>`。layer 0（v9.0.0）の表・塩・配置は1つも変えていない。
+- 10種：crater（隕石孔）・lake（山上湖）・mesa（卓状台地）・waterfall（大滝）・glacier（氷河）・shrooms（大茸の群れ）・spires（石林）・cavern（大洞門）・lavafield（溶岩原）・geode（大晶洞）。高さを変える型は `shape2`、部品で建てる型は `mesaOps/shroomOps/spireOps/geodeOps` と足元をならす `anchored`。列は `column2`、部品は `paintOps`（`floor`・`carve`）。
+- 水と溶岩はどれも囲まれる：湖は縁（R..R+3）を G 以上、水面 G-1。滝は台地の上の水路（幅3）から1つの水源が崖の外へ落ちる。溶岩の川は平らな原（G+2）の中だけ。
+- 地下5は天井があるので高さの上限 112（`ceiling`）。geode は置きやすいので k≥2 の代わりにはしない。
+- 例（シード731・6000²）：草原61・森56・砂漠59・氷64・雷64・地下114・時30。
+- `realm_world_shape.js`：大建造物の後に作り、`busy・遺跡・奇景・大地形・大建造物` を避ける（`strongHit`）。`shape` の鎖は `megaforms → terrains → wonders → strongholds → outposts`。
+
+**小拠点30種（`realm_outposts.js`、新規）**
+- 6系統（watch・life・pray・work・relic・wild）×5種。界ごとの石材は `PALETTES`、名前の頭は `OUTPOST_PREFIX`。格子 `OUTPOST_CELL=176`（62%）、3回まで試す。四隅の高さの差 14 以内、水・道・ほかの全部（`terrainHit` まで）を避け、`fresh` の鍵 `o<r>_<gx>_<gz>`。足場は G で平らに、外 8 でなじませる。
+- 例（シード731・6000²）：草原336・森304・砂漠384・氷315・雷348・地下575・時203。
+- `seeded_worlds.js` の列の書き出しに `terrains.column`・`outposts.column` を追加。返り値に `outpostNear`・`sitesAround`。`megaformNear` は第二層も返す。
+
+**探検家の位（`structure_bosses.js`）**
+- 小拠点の発見（`OUTPOST_KEY`、XP 5）。大建造物・大地形・小拠点の初発見ごとに `EXPLORE_KEY` を +1（初回は既存の一覧の数から始める）。
+- `EXPLORER_RANKS`：3・10・25・50・100・200・350。届いた位は `EXPLORE_RANK_KEY` に記録し、取りこぼした位もまとめて渡す。褒美は品物・銘品（新しい出所 `explorer` `[0,.4,.42,.18]`）・宝の地図。
+- `journal(p)`：位・次の位・数・近く 900 以内の未発見（`sitesAround`）を近い順に6つ（方角は `compassName`）。風の旅帳に「探検家の記録」（`explorerJournal`）。
+
+**秘境の地形帯16種（`extra_biomes.js`）**
+- `GRAND_BIOMES` の各界に 4・5 番を追加（`data.js` には自動で登録、地形帯は 184 種）。`wildBiomeAt`（塩 1861/1863）は大地の地形帯がない所に。
+- 新しい起伏 `ridges・potholes・canyons・plateau`（塩 1871〜1883）、景物 `stones・ruin・lamp・crystals`。
+- `newBiomeAt` の段を 4 に。新しく作ったチャンクに `seed_extra_<r>_<cx>_<cz>_v4`。v3 までのチャンクの地形帯の名前は変わらない。
+
+**ガイド本・テスト**
+- 「風記の手引き」に「新しい大地形・小拠点・探検家の位」の章。
+- `tests/realm_v91_exploration.test.mjs`（9件）。地形帯の数のテストを 48／+88 に更新。
+
 # v9.0.0（大型アップデート：大地形・大建造物100種・地形帯32種・建造物の主）
 
 **大地形（`realm_megaforms.js`、新規）**

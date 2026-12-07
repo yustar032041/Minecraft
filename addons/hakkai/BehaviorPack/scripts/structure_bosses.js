@@ -5,8 +5,15 @@
 //  - 倒した人と近くの仲間に銘品（keeper）、時々宝の地図。界の素材も落とす。
 //  - 大建造物・大地形は初めて近づいたときに一度だけ知らせる（プレイヤーごとに記録）。
 // 見た目と行動の定義は tools/build_keeper_art.py が作る。
+//
+// v9.1.0 小拠点（realm_outposts.js）の発見と「探検家の位」。
+//  - 大建造物・大地形・小拠点を初めて見つけるたびに「探検の数」が1つ増える。
+//  - 数が節目（3・10・25・50・100・200・350）に届くと位が上がり、褒美（金のりんご・
+//    ダイヤ・エンチャントされた金のりんご・銘品・宝の地図など）がもらえる。
+//  - 風の旅帳の「探検家の記録」で、位と、近くのまだ見ていない場所の方角がわかる。
 import {STRONG_ARCHES} from './realm_strongholds.js';
 import {MEGA_KINDS} from './realm_megaforms.js';
+import {OUTPOST_ARCHES} from './realm_outposts.js';
 
 export const KEEPER_ARCHES=Object.freeze(['tower','fort','temple','arena','maze','colossus','gallery','town','relic','palace']);
 export const KEEPER_NAMES=Object.freeze(['尖塔の魔導主','城塞の鉄将','神殿の巫女神','剣闘王','迷宮の牛鬼','目覚めた巨像','回廊の影法師','廃村の頭目','遺物の番機','亡国の王']);
@@ -15,6 +22,22 @@ export const KEEPER_TYPE=/^hakkai:keeper_[0-9]$/;
 export const KEEPER_RESPAWN_MS=20*60*1000;
 export const KEEPER_WAKE=30, KEEPER_LEASH=48, FOUND_MAX=256;
 export const STRONG_KEY='hakkai:strongholds_v1', MEGA_KEY='hakkai:megaforms_v1';
+export const OUTPOST_KEY='hakkai:outposts_v1', EXPLORE_KEY='hakkai:explore_total_v1', EXPLORE_RANK_KEY='hakkai:explore_rank_v1';
+const MC=id=>`minecraft:${id}`;
+// 探検家の位：[必要な発見数, 位の名前, 褒美の品, 銘品, 宝の地図]
+export const EXPLORER_RANKS=Object.freeze([
+ Object.freeze([3,'駆け出しの旅人',[[MC('golden_apple'),2],[MC('iron_ingot'),6]],false,false]),
+ Object.freeze([10,'見習い探検家',[[MC('golden_apple'),3],[MC('diamond'),2]],false,true]),
+ Object.freeze([25,'一人前の探検家',[[MC('golden_apple'),4],[MC('diamond'),4],[MC('emerald'),8]],true,true]),
+ Object.freeze([50,'熟練の探検家',[[MC('enchanted_golden_apple'),1],[MC('diamond'),6]],true,true]),
+ Object.freeze([100,'名高き探検家',[[MC('enchanted_golden_apple'),2],[MC('netherite_scrap'),2],[MC('diamond'),8]],true,false]),
+ Object.freeze([200,'伝説の探検家',[[MC('enchanted_golden_apple'),3],[MC('netherite_ingot'),1]],true,true]),
+ Object.freeze([350,'八界踏破の大探検家',[[MC('enchanted_golden_apple'),5],[MC('netherite_ingot'),2],[MC('totem_of_undying'),1]],true,true])
+]);
+// 発見数 → 位の番号（-1 はまだ位なし）
+export function explorerRank(total){let i=-1;for(let k=0;k<EXPLORER_RANKS.length;k++)if(total>=EXPLORER_RANKS[k][0])i=k;return i;}
+// 方角（8方位。マイクラは -z が北）
+export function compassName(dx,dz){const a=(Math.atan2(dx,-dz)*180/Math.PI+360+22.5)%360;return ['北','北東','東','南東','南','南西','西','北西'][Math.floor(a/45)];}
 export const keeperIndex=typeId=>{const m=/^hakkai:keeper_([0-9])$/.exec(typeId??'');return m?Number(m[1]):-1;};
 export const siteKey=c=>`hakkai:keeper_${c.r}_${c.gx}_${c.gz}`;
 // 界ごとの強さ：体力の上乗せ（health_boost の段）と力
@@ -32,6 +55,7 @@ const LONG=20000000;
 // giveMei(p,r,source,label), giveMap(p,r,label), hostiles(r)→[{id}], notice, report,
 // peaceful(), now()（ミリ秒）, materials(r)→[[id,lo,hi]], ItemStack
 export function createStructureBosses({world,system,strongholdNear=()=>undefined,strongholdBoss=()=>undefined,megaformNear=()=>undefined,
+ outpostNear=()=>undefined,sitesAround=()=>[],
  giveMei=()=>undefined,giveMap=()=>false,hostiles=()=>[],notice=()=>{},report=()=>{},peaceful=()=>false,now=()=>Date.now(),materials=()=>[],ItemStack}){
  const live=new Map();// entity id → {e,r,key,home,prof,next,pending}
  const tell=(d,at,msg,dist=40)=>{try{for(const q of d.getPlayers({location:at,maxDistance:dist}))notice(q,msg);}catch{}};
@@ -41,6 +65,34 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
  function remember(p,key,value){
   const list=readList(p.getDynamicProperty(key));if(list.includes(value))return 0;
   list.push(value);p.setDynamicProperty(key,JSON.stringify(list.slice(-FOUND_MAX)));return list.length;
+ }
+ // 探検の数（記録の一覧は新しい 256 件だけ残すので、数は別に数える）
+ function exploreTotal(p){
+  const v=p.getDynamicProperty(EXPLORE_KEY);if(typeof v==='number')return v;
+  return readList(p.getDynamicProperty(STRONG_KEY)).length+readList(p.getDynamicProperty(MEGA_KEY)).length+readList(p.getDynamicProperty(OUTPOST_KEY)).length;
+ }
+ function give(p,id,count){
+  try{
+   const c=p.getComponent('minecraft:inventory')?.container;const left=c?.addItem(new ItemStack(id,count));
+   if(left)p.dimension.spawnItem(left,p.location);else if(!c)p.dimension.spawnItem(new ItemStack(id,count),p.location);
+  }catch(err){report('探検家の褒美',err);}
+ }
+ // 1つ見つけたら数を増やし、届いた位の褒美をまとめて渡す
+ function countFind(p,r){
+  // 初めて数えるときは、いま見つけた分も入った一覧の数から始める
+  const v=p.getDynamicProperty(EXPLORE_KEY),total=typeof v==='number'?v+1:exploreTotal(p);
+  p.setDynamicProperty(EXPLORE_KEY,total);
+  const had=typeof p.getDynamicProperty(EXPLORE_RANK_KEY)==='number'?p.getDynamicProperty(EXPLORE_RANK_KEY):-1,now=explorerRank(total);
+  for(let k=had+1;k<=now;k++){
+   const [need,name,items,mei,map]=EXPLORER_RANKS[k];
+   notice(p,`§d§l探検家の位が上がった！§r §d「${name}」§7（発見 ${need} か所）`);
+   for(const [id,n] of items)give(p,id,n);
+   if(mei)giveMei(p,r,'explorer',`探検家の位「${name}」`);
+   if(map)giveMap(p,r,`探検家の位「${name}」`);
+   try{p.playSound('random.levelup',{volume:1,pitch:1.1});}catch{}
+  }
+  if(now>had)p.setDynamicProperty(EXPLORE_RANK_KEY,now);
+  return total;
  }
  function nextTime(key){try{const v=world.getDynamicProperty(key);return typeof v==='number'?v:0;}catch{return 0;}}
  function setNext(key,t){try{world.setDynamicProperty(key,t);}catch{}}
@@ -181,7 +233,7 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
     const dist=Math.hypot(l.x-c.x,l.z-c.z);
     if(dist<=Math.max(c.hu??20,c.hv??20)+24){
      const n=remember(p,STRONG_KEY,`${r}:${c.x},${c.z}`);
-     if(n){notice(p,`§6大建造物「${c.name}」を見つけた（${n}件目）。${STRONG_ARCHES[c.arch]??''}の主「${keeperProfile(c.arch,r).name}」が棲み、宝の樽がある`);out={found:c};}
+     if(n){countFind(p,r);notice(p,`§6大建造物「${c.name}」を見つけた（${n}件目）。${STRONG_ARCHES[c.arch]??''}の主「${keeperProfile(c.arch,r).name}」が棲み、宝の樽がある`);out={found:c};}
     }
     const b=strongholdBoss(c);
     if(b&&!peaceful()&&Math.hypot(l.x-b.x,l.z-b.z)<=KEEPER_WAKE&&Math.abs(l.y-b.y)<=24){
@@ -192,7 +244,12 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
    const m=megaformNear(r,l.x,l.z);
    if(m&&Math.hypot(l.x-m.x,l.z-m.z)<=(m.reach??60)+16){
     const n=remember(p,MEGA_KEY,`${r}:${m.x},${m.z}`);
-    if(n){notice(p,`§a大地形「${m.name}」を見つけた（${n}件目）。${m.hint??MEGA_KINDS[m.kind]?.hint??''}`);out={...out,mega:m};}
+    if(n){countFind(p,r);notice(p,`§a大地形「${m.name}」を見つけた（${n}件目）。${m.hint??MEGA_KINDS[m.kind]?.hint??''}`);out={...out,mega:m};}
+   }
+   const o=outpostNear(r,l.x,l.z);
+   if(o&&Math.hypot(l.x-o.x,l.z-o.z)<=(o.reach??12)+12){
+    const n=remember(p,OUTPOST_KEY,`${r}:${o.x},${o.z}`);
+    if(n){countFind(p,r);try{p.addExperience(5);}catch{}notice(p,`§e小拠点「${o.name}」を見つけた（${OUTPOST_ARCHES[o.arch]??''}）。どこかに宝の樽がある`);out={...out,outpost:o};}
    }
    return out;
   }catch(err){report('大建造物の発見',err);return undefined;}
@@ -232,6 +289,16 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
   const keep=strongholdBoss;strongholdBoss=()=>at;
   try{return spawnKeeper(p.dimension,r,c);}finally{strongholdBoss=keep;}
  }
- function counts(p){return {strongholds:readList(p.getDynamicProperty(STRONG_KEY)).length,megaforms:readList(p.getDynamicProperty(MEGA_KEY)).length};}
- return {playerTick,tick,onDie,spawnKeeper,debugSpawn,counts,_test:{live,keeperTick,begin,release}};
+ function counts(p){return {strongholds:readList(p.getDynamicProperty(STRONG_KEY)).length,megaforms:readList(p.getDynamicProperty(MEGA_KEY)).length,outposts:readList(p.getDynamicProperty(OUTPOST_KEY)).length,total:exploreTotal(p)};}
+ // 探検家の記録：位・次の位・近くのまだ見ていない場所（近い順に最大 6 つ）
+ function journal(p){
+  const total=exploreTotal(p),rank=explorerRank(total),next=EXPLORER_RANKS[rank+1];
+  const r=realmOf(p.dimension?.id),l=p.location,out={total,rank,rankName:rank>=0?EXPLORER_RANKS[rank][1]:'まだ位なし',next:next?{need:next[0],name:next[1],left:next[0]-total}:undefined,counts:counts(p),unfound:[]};
+  if(r<0)return out;
+  const seen={strong:new Set(readList(p.getDynamicProperty(STRONG_KEY))),mega:new Set(readList(p.getDynamicProperty(MEGA_KEY))),outpost:new Set(readList(p.getDynamicProperty(OUTPOST_KEY)))};
+  let list=[];try{list=sitesAround(r,l.x,l.z,900)??[];}catch(err){report('探検家の記録',err);}
+  out.unfound=list.filter(q=>!seen[q.kind]?.has(`${r}:${q.x},${q.z}`)).map(q=>({...q,dist:Math.round(Math.hypot(q.x-l.x,q.z-l.z)),dir:compassName(q.x-l.x,q.z-l.z)})).sort((a,b)=>a.dist-b.dist).slice(0,6);
+  return out;
+ }
+ return {playerTick,tick,onDie,spawnKeeper,debugSpawn,counts,journal,countFind,_test:{live,keeperTick,begin,release}};
 }

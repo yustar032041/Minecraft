@@ -2,7 +2,7 @@
 // This simulates the minimal block API, not Bedrock import, rendering or physics.
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {extraBiomeAt,newerBiomeAt,grandBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {extraBiomeAt,newerBiomeAt,grandBiomeAt,wildBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
 import {streamPlan} from '../addons/hakkai/BehaviorPack/scripts/terrain_streams.js';
 import {biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import { setupSeededWorlds } from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
@@ -395,9 +395,9 @@ console.log('New seeded building placement and late player block protection (moc
 // profile would now be selected; only freshly generated v2 chunks change.
 {
  const {noise}=seedFunctions('731');let pos;
- for(let x=600;x<1500&&!pos;x+=16)for(let z=600;z<1500;z+=16){
+ for(let x=600;x<4000&&!pos;x+=16)for(let z=600;z<4000;z+=16){
   const nx=x+8,nz=z+8,profile=newerBiomeAt(0,nx,nz,noise);
-  if(profile?.index===4&&!grandBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
+  if(profile?.index===4&&!grandBiomeAt(0,nx,nz,noise)&&!wildBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
  }
  assert.ok(pos);const {x,z,cx,cz}=pos;
  const old=fixture(0,cx,cz,[],undefined,{biomes,families});
@@ -439,6 +439,28 @@ console.log('New seeded building placement and late player block protection (moc
  assert.equal(fresh.props.get(`seed_extra_0_${cx}_${cz}_v3`),1);
  assert.equal(fresh.generator.biomeAt(0,{x,z}).id,grandBiomeAt(0,x,z,noise).profile.id);
  console.log('Grand biome identity only on freshly finished v3 chunks (mocked)');
+}
+// v9.1.0 第二の大地形層・小拠点・秘境の地形帯：実際のチャンク生成で樽が書かれ、v4 の印が付く。
+{
+ const sf=seedFunctions('731',[]);sf.height(0,0,0);
+ const t=sf.shape.terrains.within(0,-2000,-2000,2000,2000).find(q=>q.kind==='lake'||q.kind==='crater'||q.kind==='cavern');assert.ok(t,'a new terrain');
+ const q=sf.shape.terrains.cachePoint(t),tx=Math.floor(q.x/16),tz=Math.floor(q.z/16);
+ const g=fixture(0,tx,tz,[],undefined,{biomes,families});g.generator.tick(g.player,20);g.run();
+ assert.ok(g.dimension.writes.some(w=>w.x===q.x&&w.z===q.z&&w.type==='minecraft:barrel'),`${t.name} barrel`);
+ assert.equal(g.props.get(`seed_extra_0_${tx}_${tz}_v4`),1);
+ const o=sf.shape.outposts.within(0,-1500,-1500,1500,1500)[0];assert.ok(o,'an outpost');
+ const b=sf.shape.outposts.barrelPoints(o)[0],ox=Math.floor(b.x/16),oz=Math.floor(b.z/16);
+ const h=fixture(0,ox,oz,[],undefined,{biomes,families});h.generator.tick(h.player,20);h.run();
+ assert.ok(h.dimension.writes.some(w=>w.x===b.x&&w.z===b.z&&w.y===b.y&&w.type==='minecraft:barrel'),`${o.name} barrel`);
+ assert.ok(h.dimension.inventories.size>0,`${o.name} barrel filled`);
+ const {noise}=seedFunctions('731');let pos;
+ for(let x=600;x<3000&&!pos;x+=16)for(let z=600;z<3000;z+=16){const nx=x+8,nz=z+8,w=wildBiomeAt(0,nx,nz,noise);if(w&&w.weight>.9&&!grandBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}}
+ assert.ok(pos,'a wild biome');
+ const old=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});for(const v of ['v1','v2','v3'])old.props.set(`seed_extra_0_${pos.cx}_${pos.cz}_${v}`,1);old.props.set(`seed_land_0_${pos.cx}_${pos.cz}_v1`,1);
+ assert.notEqual(old.generator.biomeAt(0,pos).id,wildBiomeAt(0,pos.x,pos.z,noise).profile.id,'v3 chunks keep their old identity');
+ const fresh=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});fresh.generator.tick(fresh.player,20);fresh.run();
+ assert.equal(fresh.generator.biomeAt(0,pos).id,wildBiomeAt(0,pos.x,pos.z,noise).profile.id);
+ console.log(`Terrain ${t.name}, outpost ${o.name} and wild biome written by the chunk job (mocked)`);
 }
 // Exercise the actual new large landmark placement on finished terrain in all
 // eight realms, not just the pure plans. Try representative seeded candidates.

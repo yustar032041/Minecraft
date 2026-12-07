@@ -85,11 +85,11 @@ test('strongholds are common in every structure realm and never overlap wonders 
  assert.equal(world.shape.strongholds.within(6,-span,-span,span,span).length,0);
 });
 
-test('grand biomes: 32 registered profiles with their own surface, relief and feature',()=>{
- assert.equal(GRAND_BIOMES.flat().length,32);
+test('grand biomes: 48 registered profiles (32 grand + 16 wild in v9.1.0) with their own surface, relief and feature',()=>{
+ assert.equal(GRAND_BIOMES.flat().length,48);
  for(const row of GRAND_BIOMES)for(const p of row){
   assert.equal(biomes[p.id],p.key);assert.equal(families[p.key],p);
-  assert.ok(p.terrainStyle>=17&&p.terrainStyle<=20);
+  assert.ok(p.terrainStyle>=17&&p.terrainStyle<=22);
   assert.ok(RELIEF_KINDS.includes(p.relief),p.name);
   assert.ok(wildlife.some(w=>w.id===p.species),p.species);assert.ok(wildlife.some(w=>w.id===p.rareSpecies),p.rareSpecies);assert.ok(attrs[p.ore],p.name);
   for(const t of [p.top,p.patch,...p.accents])assert.ok(validBlock(t),`${p.name}: ${t}`);
