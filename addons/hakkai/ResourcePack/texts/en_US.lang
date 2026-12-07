@@ -981,3 +981,4 @@ tile.hakkai:vessel_propeller.name=船の推進器
 tile.hakkai:vessel_balloon.name=飛行船の気嚢
 tile.hakkai:vessel_cannon.name=船の大砲
 entity.hakkai:war_duelist.name=武人
+item.hakkai:treasure_map.name=Treasure Map

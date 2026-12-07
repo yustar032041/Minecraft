@@ -138,10 +138,11 @@ test('createRealmRelics: four seals open the sanctum, the guardian rewards, the 
  const spawned=[];let nextId=0;
  const d={id:'hakkai:realm_1',isChunkLoaded:()=>true,getPlayers:()=>[player],spawnEntity(type,at){const e={id:`e${nextId++}`,typeId:type,isValid:true,tags:[],addTag(t){this.tags.push(t);},hasTag(t){return this.tags.includes(t);},addEffect(){},getComponent:()=>undefined,remove(){this.isValid=false;}};spawned.push(e);return e;}};
  const pprops=new Map(),player={id:'P',isValid:true,dimension:d,location:{x:c.x,y:c.G+1,z:c.z+20},getDynamicProperty:key=>pprops.get(key),setDynamicProperty:(key,v)=>pprops.set(key,v),getComponent:()=>({currentValue:20}),getGameMode:()=>'survival',addEffect(){},applyKnockback(){}};
- const gifts=[],kingdom=[],picks=[1];
+ const gifts=[],kingdom=[],picks=[1],finds=[];
  const relics=createRealmRelics({world,ns:'hakkai:',plan:{relicPoint:(r,l)=>shape.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>shape.monuments.relicsNear(r,x,z)},
   form:async()=>picks.length?picks.shift():undefined,report:(...a)=>{throw a[1];},rand:()=>.5,
   give:(p,products,updates)=>{gifts.push(products);for(const [key,v] of Object.entries(updates))p.setDynamicProperty('hakkai:'+key,v);return 'ok';},
+  bonus:(p,r,role)=>finds.push([p.id,r,role]),
   kingdomReward:(site,name)=>{kingdom.push(name);return true;},typeAt:(_d,p)=>blocks.get(k(p))??'minecraft:air',setType:(_d,p,t)=>{blocks.set(k(p),t);return true;}});
  assert.ok(relics.isPoint('hakkai:realm_1',c.seals[0]));assert.ok(!relics.isPoint('hakkai:realm_1',{x:c.x+3,y:c.G+1,z:c.z}));assert.ok(!relics.isPoint('minecraft:overworld',c.seals[0]));
  relics.playerTick(player,40);assert.deepEqual(readRelicPersonal(pprops.get('hakkai:'+RELIC_PERSONAL_KEY)).f,[c.key]);
@@ -157,6 +158,8 @@ test('createRealmRelics: four seals open the sanctum, the guardian rewards, the 
  assert.ok(c.door.every(p=>blocks.get(k(p))==='minecraft:air'),'door open');
  const site=JSON.parse(wprops.get(RELIC_WORLD_KEY)).s[c.key];assert.equal(site.m,15);assert.equal(site.o,1);
  assert.equal(gifts.length,4);
+ // v7.3.0: every seal win also gives the winners a chance at a treasure map (discovery.js).
+ assert.deepEqual(finds,[0,1,2,3].map(()=>['P',1,'seal']));
  // A sealed seal cannot be fought again.
  await relics.interact(player,c.seals[0]);assert.equal(relics.battles().size,0);
  // The guardian.
@@ -164,6 +167,7 @@ test('createRealmRelics: four seals open the sanctum, the guardian rewards, the 
  fight();assert.ok(spawned.slice(before).some(e=>e.typeId==='hakkai:foe_1_11'),'guardian spawned');
  const rec=readRelicPersonal(pprops.get('hakkai:'+RELIC_PERSONAL_KEY));assert.equal(rec.c[c.key],3);assert.equal(realmsCleared(rec),1);assert.equal(rec.m,1);
  assert.deepEqual(kingdom,[RELIC_KINDS[1].name]);
+ assert.deepEqual(finds.at(-1),['P',1,'final'],'番人の勝利で銘品と宝の地図');
  const last=gifts[gifts.length-1];assert.ok(last.some(([id])=>id==='hakkai:chronicle_fragment'),'first milestone');assert.ok(last.some(([id])=>id===`hakkai:crystal_${REALM_ATTRS[1][0]}`),'first clear');
  // A second clear: no kingdom bonus or first-clear goods, the world counts it.
  picks.push(0);await relics.interact(player,c.altar);fight();

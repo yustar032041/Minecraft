@@ -63,7 +63,9 @@ const flat=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // drop(p,products), kingdomReward(relic,name)->bool, typeAt(d,pos),
 // setType(d,pos,type), rand() (tests).
 export function createRealmRelics(ctx){
- const {world,ns='hakkai:',plan,form=async()=>undefined,notice=()=>{},tell=()=>{},report=()=>{},give=()=> 'error',drop=()=>{},kingdomReward=()=>false,rand=Math.random}=ctx;
+ const {world,ns='hakkai:',plan,form=async()=>undefined,notice=()=>{},tell=()=>{},report=()=>{},give=()=> 'error',drop=()=>{},kingdomReward=()=>false,rand=Math.random,bonus:bonusHook}=ctx;
+ // v7.3.0: extra finds for the winners (銘品・宝の地図, discovery.js). Never blocks the reward.
+ const extraFinds=(p,r,role)=>{try{bonusHook?.(p,r,role);}catch(err){report('大遺構の分け前',err);}};
  const typeAt=ctx.typeAt??((d,p)=>{try{if(!d.isChunkLoaded(p))return undefined;return d.getBlock(p)?.typeId;}catch{return undefined;}});
  const setType=ctx.setType??((d,p,type)=>{try{if(!d.isChunkLoaded(p))return false;d.setBlockType(p,type);return true;}catch{return false;}});
  let store=readRelicWorld(world.getDynamicProperty(RELIC_WORLD_KEY));
@@ -182,7 +184,7 @@ export function createRealmRelics(ctx){
    if(st.m===15&&!st.o){st.o=1;openDoor(b.d,c);tell(b.d,b.centre,`§d四つの封印が解かれ、${c.name}の聖域の扉が開いた！ 奥の宝物庫と祭壇へ進めます`);}
    else tell(b.d,b.centre,`§a第${b.index+1}の封印が解けた（${sealCount(st.m)}/4）`);
    store.s[c.key]=st;save();
-   for(const p of winners){const rec=personal(p);rec.s++;deliver(p,rollLoot(r,'seal',rand),rec,'封印の報酬');}
+   for(const p of winners){const rec=personal(p);rec.s++;deliver(p,rollLoot(r,'seal',rand),rec,'封印の報酬');extraFinds(p,r,'seal');}
    return;
   }
   const firstWorld=!st.c;st.c=(st.c??0)+1;store.s[c.key]=st;save();
@@ -196,6 +198,7 @@ export function createRealmRelics(ctx){
    const realms=realmsCleared(rec),earned=[];
    RELIC_MILESTONES.forEach((m,i)=>{if(realms>=m.n&&!(rec.m&(1<<i))){rec.m|=1<<i;products.push(...m.products);earned.push(m.name);}});
    deliver(p,products,rec,'大遺構の報酬');
+   extraFinds(p,r,'final');
    if(earned.length)notice(p,`§d★ 称号「${earned[earned.length-1]}」：${realms}つの界の大遺構を踏破しました`);
   }
  }

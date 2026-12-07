@@ -1282,6 +1282,9 @@
     },
     "hakkai_war_efficiency_module": {
       "textures": "textures/items/hakkai_war_efficiency_module"
+    },
+    "hakkai_treasure_map": {
+      "textures": "textures/items/hakkai_treasure_map"
     }
   }
 }

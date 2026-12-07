@@ -113,6 +113,7 @@ import { setupMoonBamboo, isMoonlitNight } from './moon_bamboo.js';
 import { setupFushiQuest } from './fushi_quest.js';
 import { setupShrineChiefs } from './shrine_chiefs.js';
 import { spawnRareEncounter, fushiThresholds } from './rare_encounters.js';
+import { createDiscovery } from './discovery.js';
 import { setupWardenArena } from './warden_arena.js';
 import {catalogSignatureSkill,catalogSignatureDescription,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from './combat_catalog_signatures.js';
 import {handcraftedCombat} from './combat_handcrafted.js';
@@ -3030,6 +3031,7 @@ const chapters=[
  ['八界の大景観','新しい空き区画では、草原の風車の飾り・森の巨木・砂の石門や化石・氷晶塔・雷石の尖塔・地下の光る茸や天井の鍾乳状の石・空の雲の塔・時の時計飾りなどが現れます。各界の丘や地表の色も違います。飾りの風車や時計は動きません。シードと地形により出現しない場所もあり、旧地形や建物は改造しません。'],
  ['工場村と観測遺跡','風車工場村は草原の界、雷雲の観測遺跡は雷の界の新しい探索地です。手引きで選ぶと予定座標を表示します。工場村では鐘が動く間に住人が少しずつ現れます。破砕機と製材機の西側の樽に素材を入れ、東側の樽に空きを作ると、風力で加工し、成功した生産量が集落の備蓄に加わります。備蓄は住人の維持や成長に使います。生成条件が合わない場合は現れません。'],
  ['最初のサバイバル','(1)ガイド本から旅の地図を開き、始まりの草原へ。(2)木・石・食料を集め、作業台とかまどを用意。(3)畑・釣り・牧場・採集を使って食料を確保。(4)通常ダッシュはスタミナを消費しません。風記の近接5種のアクション攻撃は消費します。泳ぎや技で減ったら、泳ぎや防御をやめて回復。(5)魔法を使うと魔力を消費するので、使いどころを考えよう。(6)ベッドでリスポーン地点を設定し、風見の帰還石も手元に置いておくと安心です。最初から守護獣に挑まず、食料と装備を整えてから遠征しよう。冒険の目安は第1界から第8界へ順に進み、各界の素材で装備を更新しながら守護獣に挑戦することです。どの界も最初から旅の地図と帰還石で渡れますが、後の界ほど敵は強くなります。守護獣は後から戻って挑戦できます。装備II・IIIの製作には前段階と追加素材が必要です。8体の討伐後は八界王や八界統合装の試練へ。統合装にはさらに冒険者ランクと素材が必要です。時空の管理者は別の挑戦で、8種のパールとFUSHIのトーテムから作る挑戦印が必要です。'],
+ ['銘品・強敵・宝の地図','八つの界を歩いていると、ときどき二つ名の付いた強敵（〈荒れ風〉など。頭の上に金色の名前、体のまわりに光の粒）が近くに現れます。到着地点から離れて歩いているときだけ、1人につき数分に1回です。倒すと、攻撃した仲間それぞれに「銘品」が1つ、ときどき宝の地図が手に入ります。\n\n銘品は風記の装備に効果を刻んだ一点もので、作業台では作れません。武器は追撃・吸命・会心・凍て・灼熱・疾風・雷鳴・狩人、防具（鎧・兜・靴）は俊足・堅守・跳躍・夜目・再生・反撃。良品（緑）・逸品（青）・秘宝（紫）・伝説（金）の4段階で、伝説は界ごとに1つだけの名のある武器です。大遺構の番人・守護獣・宝からも手に入ります。\n\n宝の地図は使うと宝の方角と距離が分かります。近づくと地図が震え、目印の光が立ちます。4ブロック以内で使うと掘り当て、まわり12ブロックの仲間それぞれに銘品、物資はその場に落ちます。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
  ['戦闘とスタミナ','通常ダッシュはスタミナを使いません。風記の近接5種のアクション攻撃は消費します。泳ぎ・ロール・空中ダッシュ・空中攻撃・防御・パリィ・武器技などは消費し、泳ぎや防御をやめると回復します。バニラの空腹消費は別です。装備スキルや属性魔法を使えます。ガイド本の「八界の幻影闘技場」では、体力・魔力・相手の予告を見ながら行動を選ぶターン制ミニゲームに挑戦できます。記念館の達成度と記念品の収集が進むと、特別な第4戦が解放されます。闘技場はゲーム内の幻影戦で、実際のプレイヤーや建築物にはダメージを与えません。'],
@@ -5946,6 +5948,7 @@ function use(e){
  if(typeof MECH_CONTROLLER!=='undefined'&&id===MECH_CONTROLLER)return warMech.use(p);
  if(typeof SKIFF_CONTROLLER!=='undefined'&&id===SKIFF_CONTROLLER)return waterSkiff.use(p);
  if(typeof SENTRY_CONTROLLER!=='undefined'&&id===SENTRY_CONTROLLER)return warSentry.use(p);
+ if(id===ns+'treasure_map')return void discovery.useMap(p);
  if(id===ns+'guide')menu(p,guide);
  if(id===ns+'industrial_guide')return menu(p,industrialGuide);
  if(id===ns+'war_report')return menu(p,p=>warReportMenu(p,{load:()=>nineWorldWar.load(),localSector:p=>nineWorldWar.localSector(p),localMap:(p,id,offset)=>nineWorldWar.localMap(p,id,offset),form,simple,notice,report,selected}));
@@ -7473,6 +7476,12 @@ const pilgrimSites=gate('realms',()=>setupPilgrimSites({world,system,BlockVolume
  generated:(r,x,z,h)=>{for(let cx=Math.floor((x-h)/16);cx<=Math.floor((x+h)/16);cx++)for(let cz=Math.floor((z-h)/16);cz<=Math.floor((z+h)/16);cz++)if(!num(world,`seed_land_${r}_${cx}_${cz}_v1`)&&!frontierWorlds?.isGenerated?.(r,{x:cx*16+8,z:cz*16+8}))return false;return true;}}));
 expeditionRecords=gate('realms',()=>setupExpeditionRecords({ns,places,num,notice,paged,simple,form,report,frontierWorlds,pilgrim:pilgrimSites,claimDiscovery:(p,id,key,value)=>progressReward(p,[],[[id,1]],{[key]:value},{space,ItemStack,ns,report})}));
 
+// 見つける楽しさ（v7.3.0）：徘徊する強敵・銘品・宝の地図（discovery.js）。
+// 銘品の効果はどの版でも働き、強敵と宝の地図は八界の冒険がある版だけ。
+const discovery=gate('gear',()=>createDiscovery({world,system,ItemStack,EntityDamageCause,EquipmentSlot,Difficulty,GameMode,ns,
+ notice:(p,m)=>notice(p,m,120),report,safe,places,wildlife,selected,space,refreshArmorEffect,realms:hasFeature('realms')}));
+discovery.setup(safeSub);
+
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
 safeSub('world','after','worldLoad',()=>{
@@ -7487,7 +7496,8 @@ safeSub('world','after','worldLoad',()=>{
   realmRelicsCache=createRealmRelics({world,ns,plan:{relicPoint:(r,l)=>seededWorlds.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z)},form,notice:(p,m)=>notice(p,m,120),report,
    tell:(d,l,msg)=>{try{for(const p of d.getPlayers({location:l,maxDistance:96}))if(p.isValid)p.sendMessage(msg);}catch{}},
    give:(p,products,updates)=>progressReward(p,[],products,updates,{space,ItemStack,ns,report}),
-   drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward});
+   drop:(p,products)=>{for(const [id,n] of products)p.dimension.spawnItem(new ItemStack(id,n),p.location);},kingdomReward:relicReward,
+   bonus:(p,r,role)=>discovery.relicBonus(p,r,role)});
   system.runInterval(()=>realmRelicsCache.tick(),1);
   // The compass points to the nearest relic site (大遺構) of the realm.
   realmCompass=createRealmCompass({world,ns,targetFor:(r,x,z)=>{let best,bd=Infinity;for(const c of seededWorlds.monuments.relicsNear(r,x,z)){const d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;best=c;}}return best;},report});
