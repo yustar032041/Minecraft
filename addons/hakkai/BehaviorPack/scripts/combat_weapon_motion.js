@@ -9,7 +9,7 @@ export function weaponMotionId(g,phase,variant=0,direction='neutral'){
  const kind=KINDS[g?.kind];if(!kind)return undefined;
  const bow=bowMotionId(g,phase,variant);if(bow)return bow;
  const staffShield=staffShieldMotionId(g,phase,variant);if(staffShield)return staffShield;
- const individual=/^(?:gear_\d{3}|ult_sword|ult_axe|warden_blade_[0-7])$/.test(g?.id??'');
+ const individual=/^(?:gear_\d{3}|ult_sword|ult_axe|warden_blade_[0-7]|legend_[0-7])$/.test(g?.id??'');
  if(phase==='attack')phase=individual&&['forward','back','left','right'].includes(direction)?direction:variant%2?'attack_b':'attack_a';
  if(!PHASES.has(phase)&&!['forward','back','left','right'].includes(phase))return undefined;
  return individual?`animation.hakkai.unique_weapon_${g.id}_${phase}`:`animation.hakkai.weapon_${kind}_${phase}`;

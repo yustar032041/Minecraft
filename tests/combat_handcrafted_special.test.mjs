@@ -2,6 +2,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {WARDEN_BLADES,wardenBladeOnCast,wardenBladeOnHit} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
 import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {LEGEND_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/legend_weapons.js';
 import {handcraftedCombat} from '../addons/hakkai/BehaviorPack/scripts/combat_handcrafted.js';
 import {authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
 import {authoredUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate_authored.js';
@@ -16,7 +17,7 @@ import {tuneStage,tuneTraits,actionStageCost} from '../addons/hakkai/BehaviorPac
 import {setupCombatUltimate} from '../addons/hakkai/BehaviorPack/scripts/combat_ultimate.js';
 import {setupCombatGuard} from '../addons/hakkai/BehaviorPack/scripts/combat_guard.js';
 import {setupCombatParry} from '../addons/hakkai/BehaviorPack/scripts/combat_parry.js';
-const weapons=[...WARDEN_BLADES,...ULTIMATE_WEAPONS],animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
+const weapons=[...WARDEN_BLADES,...ULTIMATE_WEAPONS,...LEGEND_WEAPONS],animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_special.animation.json','utf8')).animations;
 function fixture(g){
  const jobs=[],hits=[],played=[],impulses=[],effects=[],s={s:100,m:100,cd:new Map()},system={currentTick:0,runTimeout:(f,n)=>jobs.push({f,at:system.currentTick+n})};let held='hakkai:'+g.id;
  const d={id:'world',isChunkLoaded:()=>true,getBlock:()=>({isAir:true}),getBlockFromRay:({x,z})=>({block:{location:{x:Math.floor(x),y:79,z:Math.floor(z)}},face:'Up',faceLocation:{y:1}}),getEntitiesFromRay:()=>[],spawnParticle(){}};
@@ -27,8 +28,8 @@ function fixture(g){
  const advance=t=>{while(true){jobs.sort((a,b)=>a.at-b.at);if(!jobs.length||jobs[0].at>t)break;const j=jobs.shift();system.currentTick=j.at;j.f();}system.currentTick=t;};
  return {g,jobs,hits,played,impulses,effects,s,system,p,d,enemy,selected,timing,action,advance,swap:()=>held='minecraft:stick',swing:()=>action.swing({player:p,heldItemStack:{typeId:'hakkai:'+g.id},swingSource:'Attack'})};
 }
-test('all ten weapons have nine different hit-synchronized animation tracks and distinct mechanics',()=>{
- assert.equal(Object.keys(animations).length,90);const all=new Set(),steps=new Set(),skills=new Set(),ults=new Set();
+test('all eighteen special weapons (ten + eight legends) have nine different hit-synchronized animation tracks and distinct mechanics',()=>{
+ assert.equal(Object.keys(animations).length,162);const all=new Set(),steps=new Set(),skills=new Set(),ults=new Set();
  for(const g of weapons){const h=handcraftedCombat(g);assert.ok(h,g.id);assert.equal(handcraftedCombat({...g,modifier:-1}),undefined);assert.equal(handcraftedCombat({...g,rank:2}),undefined);assert.ok(h.skill);const {name:skillName,particle,...skillMechanics}=h.skill;const {name:ultimateName,...ultimateMechanics}=authoredUltimate(g);skills.add(JSON.stringify(skillMechanics));ults.add(JSON.stringify(ultimateMechanics));
   const stageProfile=[];for(let n=1;n<=3;n++){const m=authoredMove(g,n),clip=animations['animation.hakkai.'+m.handAnimation];assert.ok(clip,g.id+'/'+n);assert.equal(clip.animation_length,m.recovery/20);stageProfile.push([m.shape,m.reach,m.windup,m.pulses,m.stepDirection,m.hop,m.backBonus]);
    for(const bone of Object.values(clip.bones)){for(const pulse of m.pulses)assert.ok(Object.keys(bone.rotation).map(Number).includes((m.windup+pulse)/20),g.id+'/'+n);assert.deepEqual(Object.entries(bone.rotation).find(([t])=>Number(t)===clip.animation_length)?.[1],[0,0,0]);}all.add(JSON.stringify(clip.bones));}
@@ -37,7 +38,7 @@ test('all ten weapons have nine different hit-synchronized animation tracks and 
    const clip=animations['animation.hakkai.'+id];assert.ok(clip,g.id+'/'+id);for(const bone of Object.values(clip.bones)){assert.ok(Object.keys(bone.rotation).map(Number).includes(impact/20),g.id+'/'+id);assert.deepEqual(Object.entries(bone.rotation).find(([t])=>Number(t)===clip.animation_length)?.[1],[0,0,0]);}all.add(JSON.stringify(clip.bones));
   }
  }
- assert.equal(all.size,90);assert.equal(steps.size,10);assert.equal(skills.size,10);assert.equal(ults.size,10);
+ assert.equal(all.size,162);assert.equal(steps.size,18);assert.equal(skills.size,18);assert.equal(ults.size,18);
 });
 test('all ten execute paid combo impacts and cancel on interrupted later hit',()=>{
  for(const g of weapons){const f=fixture(g);for(let stage=1;stage<=3;stage++){
@@ -53,7 +54,7 @@ test('all ten normal and crouched skills commit costs, play unique clips and rec
  for(const g of weapons)for(const charged of [false,true])for(const mode of ['hit','swap','friend']){
   const f=fixture(g),h=handcraftedCombat(g),hits=[];
   const ctx={handcraftedCombat,handTiming:f.timing,actionCombat:f.action,catalogSignatureSkill,signatureSkillContains,signatureSkillLineClear,showSignatureSkill,wardenBladeOnCast,wardenBladeOnHit,system:f.system,state:()=>f.s,notice(){},isCreative:()=>false,combatResonance:undefined,num:()=>0,property(){},currentPlace:()=>undefined,world:{getTimeOfDay:()=>0},home:[],aspect:()=>0,enemies:()=>[f.enemy],visibleFrom:()=>true,hit:()=>{hits.push(f.system.currentTick);return true;},combatEffectAllowed:()=>true,effects:Array(20).fill('speed'),ns:'hakkai:',dist:()=>0,along(){}};
-  vm.createContext(ctx);vm.runInContext(code,ctx);ctx.cast(f.p,g,charged);assert.equal(f.s.m,100-g.cost-(charged?3:0),g.id);assert.equal(f.s.s,100-(charged?8:5));assert.equal(f.played[0],`animation.hakkai.${charged?h.chargedAnimation:h.skillAnimation}`);
+  vm.createContext(ctx);vm.runInContext(code,ctx);ctx.cast(f.p,g,charged);assert.equal(f.s.m,100-g.cost-(charged?3:0),g.id);assert.equal(f.s.s,100-(charged?(['剣','斧','槍'].includes(g.kind)?8:7):5));assert.equal(f.played[0],`animation.hakkai.${charged?h.chargedAnimation:h.skillAnimation}`);
   if(mode==='swap')f.swap();if(mode==='friend')f.d.getEntitiesFromRay=()=>[{entity:{id:'cow',typeId:'minecraft:cow',isValid:true,getComponent:()=>({hasTypeFamily:()=>false})},distance:.5}];const delay=charged?h.chargedImpact:h.skillImpact;f.advance(delay-1);assert.deepEqual(hits,[]);f.advance(delay);assert.deepEqual(hits,mode==='hit'?[delay]:[],g.id+'/'+mode);
  }
 });

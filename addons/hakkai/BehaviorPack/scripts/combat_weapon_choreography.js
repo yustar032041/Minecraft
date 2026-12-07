@@ -7,6 +7,8 @@ const special={
  warden_blade_4:['forward','right','forward'],warden_blade_5:['left','back','right'],
  warden_blade_6:['forward','right','left'],warden_blade_7:['back','left','right'],
  ult_sword:['forward','right','left'],ult_axe:['forward','left','forward'],
+ legend_0:['forward','right','left'],legend_1:['left','back','right'],legend_2:['forward','right','forward'],legend_3:['forward','back','forward'],
+ legend_4:['forward','left','forward'],legend_5:['left','back','right'],legend_6:['forward','right','forward'],legend_7:['back','left','right'],
  gear_161:['forward','back','forward'],gear_164:['forward','left','right'],
  gear_165:['forward','right','forward'],gear_167:['back','left','right'],gear_176:['left','right','back'],
  gear_177:['left','forward','right'],gear_180:['forward','right','forward'],

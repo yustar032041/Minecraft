@@ -50,7 +50,9 @@ def unique():
  rows=json.loads(re.search(r'^export const catalog=(\[.*\]);$',source,re.M)[1])
  rows=[(x['id'],KIND_IDS[x['kind']]) for x in rows if x['kind'] in KIND_IDS]
  rows += [('ult_sword','sword'),('ult_axe','axe')]+[(f'warden_blade_{i}','sword') for i in range(8)]
- assert len(rows)==105 and len({ident for ident,_ in rows})==105
+ # v8.0.0 伝説の銘品 8本
+ rows += [(f'legend_{i}',k) for i,k in enumerate(['sword','fan','spear','sword','hammer','axe','spear','sword'])]
+ assert len(rows)==113 and len({ident for ident,_ in rows})==113
  result={}
  for ident,kind in rows:
   digest=hashlib.sha256(ident.encode()).digest();wind,hit=POSES[kind]
@@ -90,4 +92,4 @@ if __name__=='__main__':
  for path,data in ((OUT,generate()),(UNIQUE_OUT,unique())):
   if a.write:path.write_bytes(data)
   elif not path.exists() or path.read_bytes()!=data:raise SystemExit(f'Weapon player animations out of date: {path}')
- print('32 class, 8 blade skills, 840 per-weapon/direction animations '+('written' if a.write else 'verified')+'; real Bedrock rendering unverified')
+ print('32 class, 8 blade skills, 904 per-weapon/direction animations '+('written' if a.write else 'verified')+'; real Bedrock rendering unverified')

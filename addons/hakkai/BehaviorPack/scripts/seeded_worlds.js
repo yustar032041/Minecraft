@@ -677,6 +677,28 @@ export function setupSeededWorlds(ctx){
       d.fillBlocks(new BlockVolume({x,y:stairs.y+1,z},{x,y:stairs.y+3,z}),'minecraft:air');
      }
     }
+    // v8.0.0 奇景（realm_wonders.js）：崖の地層・鉱石・頂の樽。この列だけ。
+    const wc=site?undefined:shapeWorld.wonders.column(realm,x,z,top);
+    if(wc){
+     for(const [y0,y1,type] of wc.parts){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,top-1);if(a<=b)d.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type,{blockFilter:{includeTypes:[mat.rock,mat.sub]}});}
+     if(wc.barrel!==undefined){
+      const y=Math.max(wc.barrel,top+1);
+      if(y+1<=MAX_Y&&!playerIntersectsColumn(D,x,z,y,y+1)){
+       d.setBlockType({x,y,z},'minecraft:barrel');d.setBlockType({x,y:y+1,z},ROAD_LIGHT[realm]??'minecraft:lantern');
+       fillBarrel(d,{x,y,z},realm,'landmark',`${wc.wonder.name}の物資`);
+      }
+     }
+    }
+    // v8.0.0 地下遺跡（realm_ruins.js）：鉱石と洞窟のあとに書くので、部屋はきれいに空く。
+    const rc8=site?undefined:shapeWorld.ruins.column(realm,x,z,top);
+    if(rc8){
+     const ys=[...rc8.parts.map(p=>p[1]),...rc8.carve.map(c=>c[1]),...rc8.barrels.map(b=>b.y)];
+     const lo=Math.min(...rc8.parts.map(p=>p[0]),...rc8.carve.map(c=>c[0]),...rc8.barrels.map(b=>b.y)),hi=Math.max(...ys);
+     const rd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
+     for(const [y0,y1,type] of rc8.parts){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)rd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);}
+     for(const [y0,y1] of rc8.carve){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)rd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),'minecraft:air');}
+     for(const b of rc8.barrels)if(b.y<=MAX_Y){rd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(rd,{x,y:b.y,z},realm,b.grade,`${rc8.ruin.name}の宝`);}
+    }
     yield;
    }
   }
@@ -928,7 +950,7 @@ export function setupSeededWorlds(ctx){
   const r=Number(m[1]),gx=Number(m[2]),gz=Number(m[3]);if(!Number.isSafeInteger(gx)||!Number.isSafeInteger(gz)||Math.abs(gx)>120000||Math.abs(gz)>120000)return undefined;
   const site=repeatAt(r,gx*256+128,gz*256+128);return site?.repeatKey===key&&num(world,key)===1?site:undefined;};
  const canGenerate=(r,x,z)=>{const cx=Math.floor(x/CHUNK),cz=Math.floor(z/CHUNK);return !num(world,skipKey(r,cx,cz))&&!isReserved(r,cx*CHUNK,cz*CHUNK,cx*CHUNK+15,cz*CHUNK+15);};
- return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
+ return {surfaceHeight:(r,x,z)=>heightFor(r,Math.floor(x),Math.floor(z)),canGenerate,waterLevel:r=>WATER_LEVEL[r]??null,waterFeature:(r,x,z)=>shapeWorld.hydro.feature(r,Math.floor(x),Math.floor(z),heightFor(r,Math.floor(x),Math.floor(z))),roadNetwork:r=>shapeWorld.roads.net(r),roadDeck:(r,x,z)=>shapeWorld.deck(r,Math.floor(x),Math.floor(z),rawHeight),landmarkNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.landmarks.near(r,Math.floor(x),Math.floor(z));},landmarksWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.landmarks.within(r,x0,z0,x1,z1);},wonderNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.wonders.near(r,Math.floor(x),Math.floor(z));},wondersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.wonders.within(r,x0,z0,x1,z1);},ruinNear:(r,x,z)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.near(r,Math.floor(x),Math.floor(z));},ruinRoom:(c,x,z)=>shapeWorld.ruins.roomAt(c,Math.floor(x),Math.floor(z)),ruinNearest:(r,x,z,budget)=>{heightFor(r,Math.floor(x),Math.floor(z));return shapeWorld.ruins.nearest(r,Math.floor(x),Math.floor(z),budget);},layersWithin:(r,x0,z0,x1,z1)=>{heightFor(r,x0,z0);return shapeWorld.layers.within(r,x0,z0,x1,z1);},
   // Great gates and relic sites (realm_monuments.js), warmed like the others.
   monuments:Object.freeze({
    gate:r=>{heightFor(r,0,0);return shapeWorld.monuments.gate(r);},

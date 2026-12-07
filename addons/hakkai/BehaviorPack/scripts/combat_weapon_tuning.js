@@ -111,6 +111,15 @@ export const WEAPON_TUNING=F({
  warden_blade_5:W({impact:1,s:[{},{},{p:1}],fav:'low',art:{p:3,w:-1,c:.8},weak:'rise',trait:'execute',note:'深影：背後と弱った敵を仕留める'}),
  warden_blade_6:W({impact:1,s:[{},{},{t:1}],fav:'rise',art:{p:2,c:.75},weak:'low',trait:'launch',note:'雲翼：空へ舞い上げる'}),
  warden_blade_7:W({impact:1.1,s:[{},{},{t:1}],fav:'low',art:{p:2,c:.8},weak:'dash',trait:'refund',note:'時環：刻を巻き戻してスタミナを戻す'}),
+ // ---- 伝説の銘品（v8.0.0） ----
+ legend_0:W({impact:.9,stamina:-1,s:[{r:-1},{},{t:1}],fav:'dash',art:{p:3,w:-1,c:.7},weak:'low',trait:'swift',traitStage:1,note:'颯：最速の太刀。旋風三連で囲みを裂く'}),
+ legend_1:W({impact:1,s:[{},{r:-1},{t:2}],fav:'low',art:{p:2,c:.75},weak:'dash',trait:'evade',traitStage:2,note:'朧月：月影に紛れて攻撃をすり抜ける扇'}),
+ legend_2:W({impact:1.05,s:[{R:.3},{},{p:1}],fav:'dash',art:{p:3,w:-1,c:.75},weak:'low',trait:'bleed',note:'陽炎：焼けた穂先で傷を灼き続ける'}),
+ legend_3:W({impact:1.35,stamina:1,s:[{p:1},{},{p:2}],fav:'low',art:{p:4,w:-2,c:.8},weak:'dash',trait:'stun',note:'白鏡：重い大剣。映し斬りで凍りつかせる'}),
+ legend_4:W({impact:1.6,stamina:2,s:[{p:2},{},{p:2}],fav:'rise',art:{p:4,w:-1,c:.8},weak:'dash',trait:'guardcrush',traitStage:1,note:'鳴神：雷の大槌。守りの上から叩き砕く'}),
+ legend_5:W({impact:1.2,s:[{},{},{p:1}],fav:'low',art:{p:3,c:.8},weak:'rise',trait:'drain',note:'冥灯：魂を刈り取り、体力を吸う'}),
+ legend_6:W({impact:1,s:[{R:.3},{},{t:1}],fav:'rise',art:{p:3,c:.75},weak:'low',trait:'launch',note:'天翔：舞い上げて空から突き落とす'}),
+ legend_7:W({impact:1.15,s:[{},{},{t:2}],fav:'low',art:{p:3,c:.7},weak:'dash',trait:'refund',note:'刻断：刻を巻き戻し、十二刻で断ち切る'}),
  // ---- 終刻 ----
  ult_sword:W({impact:1.2,s:[{p:1},{},{p:1}],fav:'dash',art:{p:3,w:-1,c:.75},weak:'low',trait:'crit',note:'終刻の剣：全てが鋭い最後の剣'}),
  ult_axe:W({impact:1.6,stamina:2,s:[{p:1},{},{p:2}],fav:'low',art:{p:4,w:-2,c:.8},weak:'dash',trait:'sunder',note:'終刻の斧：大地ごと断ち割る'})

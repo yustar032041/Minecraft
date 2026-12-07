@@ -17,7 +17,7 @@ const staffShield=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animati
 const animations={...common,...individual,...bowSeries,...staffShield};
 const skills=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/cast_skills.animation.json','utf8')).animations;
 test('all 105 addon weapons resolve normal, charged, ultimate and per-weapon skill animations',()=>{
- assert.equal(weapons.length,105);assert.equal(Object.keys(common).length,40);assert.equal(Object.keys(individual).length,840);
+ assert.equal(weapons.length,105);assert.equal(Object.keys(common).length,40);assert.equal(Object.keys(individual).length,904);
  const authored=new Set();
  for(const g of weapons){
   for(const [phase,variant,direction] of [['attack',0,'neutral'],['attack',1,'neutral'],['attack',0,'forward'],['attack',0,'back'],['attack',0,'left'],['attack',0,'right'],['charged',0,'neutral'],['ultimate',0,'neutral']])assert.ok(animations[weaponMotionId(g,phase,variant,direction)],`${g.id} ${phase}/${direction}`);

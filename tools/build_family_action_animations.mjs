@@ -3,6 +3,7 @@
 // The resulting data is not 225 separately hand-animated moves and has not
 // been validated in the Bedrock client. Use --write or --check.
 import fs from 'node:fs';
+import {LEGEND_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/legend_weapons.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {catalogFamilyMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_families.js';
@@ -38,7 +39,9 @@ const specialPoses={
  warden_blade_2:['smash','sweep_l'],warden_blade_3:['lunge','sweep_r'],
  warden_blade_4:['vault','lunge'],warden_blade_5:['lunge','sweep_l'],
  warden_blade_6:['vault','sweep_r'],warden_blade_7:['sweep_l','lunge'],
- ult_sword:['vault','cross'],ult_axe:['smash','sweep_r']
+ ult_sword:['vault','cross'],ult_axe:['smash','sweep_r'],
+ legend_0:['vault','sweep_r'],legend_1:['sweep_l','cross'],legend_2:['lunge','double_thrust'],legend_3:['smash','sweep_l'],
+ legend_4:['smash','sweep_l'],legend_5:['sweep_r','cross'],legend_6:['vault','sweep_r'],legend_7:['lunge','sweep_l']
 };
 const base={'剣':[4,11],'斧':[6,15],'槍':[5,13],'ハンマー':[7,17],'扇':[4,12]};
 const t=n=>String(Number((n/20).toFixed(3)));
@@ -62,10 +65,10 @@ function build(){
    animations[`animation.hakkai.${move.familyAnimation}`]={animation_length:recovery/20,bones};
   }
  }
- // First and second stages of the ten special weapons: reuse the pose
+ // First and second stages of the special weapons (v8.0.0: with the 8 legends): reuse the pose
  // vocabulary but derive exact windup, second pulse and recovery from movesets.
  for(const id of Object.keys(specialPoses))for(let stage=1;stage<=2;stage++){
-  const g={id,kind:id==='ult_axe'?'斧':'剣'};
+  const g={id,kind:id==='ult_axe'?'斧':LEGEND_WEAPONS.find(x=>x.id===id)?.kind??'剣'};
   const move=authoredMove(g,stage),name=specialPoses[g.id]?.[stage-1],pose=poses[name];
   if(!pose||!move?.specialAnimation)throw Error(`Missing special stage ${g.id}:${stage}`);
   const windup=move.windup??base[g.kind][0],pulses=move.pulses??[0];
@@ -88,5 +91,5 @@ if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.
  if(process.argv[2]==='--write')fs.writeFileSync(out,result);
  else if(process.argv[2]==='--check'){if(!fs.existsSync(out)||fs.readFileSync(out,'utf8')!==result)throw Error('Family animation output stale');}
  else throw Error('Pass --write or --check');
- console.log(`${Object.keys(assignments).length} families and 10 special weapons, 245 timing variants; client rendering unverified`);
+ console.log(`${Object.keys(assignments).length} families and ${Object.keys(specialPoses).length} special weapons, ${245+(Object.keys(specialPoses).length-10)*2} timing variants; client rendering unverified`);
 }

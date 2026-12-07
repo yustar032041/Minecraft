@@ -9,7 +9,7 @@
 // ブロックは一切変えない（呼び出す場所を確かめるだけ）。
 import {
  MEI_KEY,TREASURE_KEY,NAMED_TAG,NAMED_KEY,TREASURE_MAP,REALM_LABELS,RARITIES,LEGENDS,
- rollMei,meiName,meiLore,meiData,readMei,namedProfile,namedRoll,NAMED_COOLDOWN,
+ rollMei,meiName,meiLore,meiData,readMei,namedProfile,namedRoll,NAMED_COOLDOWN,lordProfile,LORD_TAG,
  treasureTarget,readTreasure,treasureHint,NEAR_RADIUS
 } from './discovery_core.js';
 import {rollLoot} from './realm_loot.js';
@@ -154,7 +154,8 @@ export function createDiscovery(ctx){
  }
  function decorate(e,prof){
   e.nameTag=prof.name;e.addTag(NAMED_TAG);
-  e.setDynamicProperty(NAMED_KEY,JSON.stringify({r:prof.realm,e:prof.epithet}));
+  e.setDynamicProperty(NAMED_KEY,JSON.stringify({r:prof.realm,e:prof.epithet,k:prof.abilities??[],...(prof.lord?{l:1}:{})}));
+  if(prof.lord)try{e.addTag(LORD_TAG);}catch{}
   try{e.addEffect('health_boost',LONG,{amplifier:prof.boost,showParticles:false});}catch{}
   try{e.addEffect('resistance',LONG,{amplifier:prof.resistance,showParticles:false});}catch{}
   if(prof.strength>0)try{e.addEffect('strength',LONG,{amplifier:prof.strength-1,showParticles:false});}catch{}
@@ -187,6 +188,60 @@ export function createDiscovery(ctx){
   }
   return undefined;
  }
+ // v8.0.0 地下遺跡の覇者：覇者の間の真ん中（at）に呼ぶ。
+ function spawnLord(d,r,at,ruinName){
+  const list=hostiles[r];if(!list?.length)return undefined;
+  // 大柄な魔物（brute・golem などのモデル）を優先する
+  const big=list.filter(w=>/brute|golem|giant|beast|bear|knight/.test(w.model??'')),pool=big.length?big:list;
+  const species=pool[Math.floor(Math.random()*pool.length)];
+  let e;
+  try{e=d.spawnEntity(ns+species.id,at,{spawnEvent:'hakkai:wild',initialPersistence:true});}catch(err){report('遺跡の覇者',err);return undefined;}
+  const prof=lordProfile(r,species,ruinName);
+  try{decorate(e,prof);}catch(err){report('遺跡の覇者',err);}
+  for(const q of d.getPlayers({location:at,maxDistance:48})){
+   notice(q,`§c${prof.name}§c が目を覚ました！`);
+   try{q.sendMessage(`§c${prof.name}§c が目を覚ました！ 倒せば伝説の銘品が出やすい`);}catch{}
+   sound(q,'mob.wither.spawn',{volume:.45,pitch:1.3});
+  }
+  for(let k=0;k<20;k++)particle(d,'minecraft:large_explosion',{x:at.x+(Math.random()-.5)*3,y:at.y+Math.random()*2,z:at.z+(Math.random()-.5)*3});
+  return e;
+ }
+ // v8.0.0 強敵の特技（auraTick から 1 秒ごと）
+ const healthRatio=e=>{try{const h=e.getComponent('minecraft:health');return h.currentValue/Math.max(1,h.effectiveMax??h.defaultValue??1);}catch{return 1;}};
+ function abilityTick(d,e,count){
+  let data;try{data=JSON.parse(e.getDynamicProperty(NAMED_KEY)??'{}');}catch{return;}
+  const k=Array.isArray(data?.k)?data.k:[];if(!k.length)return;
+  const r=Number.isInteger(data.r)?data.r:0,lord=data.l===1,ratio=healthRatio(e),l=e.location;
+  const once=(tag,fn)=>{try{if(e.hasTag(tag))return;e.addTag(tag);fn();}catch{}};
+  if(k.includes('enrage')&&ratio<.5)once('hakkai_enraged',()=>{
+   e.addEffect('strength',LONG,{amplifier:1+Math.floor(r/3),showParticles:true});e.addEffect('speed',LONG,{amplifier:lord?1:0,showParticles:true});
+   for(const q of d.getPlayers({location:l,maxDistance:32}))notice(q,`§c${e.nameTag??'強敵'}§c が怒り狂った！`);
+   for(let i=0;i<10;i++)particle(d,'minecraft:lava_particle',{x:l.x+(Math.random()-.5)*1.6,y:l.y+1+Math.random(),z:l.z+(Math.random()-.5)*1.6});
+  });
+  if(k.includes('summon')&&ratio<.6)once('hakkai_summoned',()=>{
+   const list=hostiles[r];if(!list?.length)return;
+   for(let i=0;i<(lord?3:2);i++){
+    const a=Math.random()*Math.PI*2,at={x:l.x+Math.cos(a)*2.5,y:l.y+.2,z:l.z+Math.sin(a)*2.5};
+    try{if(safe(d,at))d.spawnEntity(ns+list[Math.floor(Math.random()*list.length)].id,at,{spawnEvent:'hakkai:wild',initialPersistence:false});}catch{}
+    particle(d,'minecraft:large_explosion',at);
+   }
+   for(const q of d.getPlayers({location:l,maxDistance:32}))notice(q,`§c${e.nameTag??'強敵'}§c が手下を呼んだ！`);
+  });
+  if(k.includes('mend')&&ratio<.3)once('hakkai_mended',()=>{e.addEffect('regeneration',lord?200:140,{amplifier:lord?2:1,showParticles:true});});
+  // 地揺れ：近くにいるときだけ、約5秒（覇者は3秒）ごと
+  const period=lord?3:5,phase=Math.abs([...String(e.id)].reduce((a,c)=>a*31+c.charCodeAt(0)|0,0))%period;
+  if(k.includes('quake')&&count%period===phase){
+   const near=d.getPlayers({location:l,maxDistance:lord?7:5.5}).filter(q=>playing(q));
+   if(!near.length)return;
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;particle(d,'minecraft:large_explosion',{x:l.x+Math.cos(a)*3,y:l.y+.2,z:l.z+Math.sin(a)*3});}
+   sound(near[0],'random.explode',{volume:.5,pitch:.7});
+   for(const q of near){
+    try{q.applyDamage((lord?5:3)+Math.floor(r*.6),{cause:EntityDamageCause?.entityAttack??'entityAttack',damagingEntity:e});}catch{}
+    const dx=q.location.x-l.x,dz=q.location.z-l.z,n=Math.hypot(dx,dz)||1;
+    try{q.applyKnockback({x:dx/n*1.1,z:dz/n*1.1},.45);}catch{try{q.applyKnockback(dx/n,dz/n,1.1,.45);}catch{}}
+   }
+  }
+ }
  function namedTick(){
   if(!realmsEnabled)return;
   let spawning=true,peaceful=false;
@@ -216,8 +271,9 @@ export function createDiscovery(ctx){
    for(const e of list){
     try{
      const l=e.location,near=d.getPlayers({location:l,maxDistance:96,closest:1}).length>0;
-     if(!near){if(auraCount%10===0)e.remove();continue;}
+     if(!near){if(auraCount%10===0&&!e.hasTag(LORD_TAG))e.remove();continue;}
      for(let k=0;k<3;k++)particle(d,'minecraft:endrod',{x:l.x+(Math.random()-.5),y:l.y+2.2+k*.6,z:l.z+(Math.random()-.5)});
+     abilityTick(d,e,auraCount);
     }catch{}
    }
   }
@@ -229,7 +285,8 @@ export function createDiscovery(ctx){
   try{id=e.id;isNamed=e.hasTag(NAMED_TAG);dimId=e.dimension.id;loc={...e.location};label=e.nameTag??'';}catch{return;}
   const g=guardianRealm(e.typeId),m=hits.get(id);hits.delete(id);
   if(!isNamed&&g<0)return;
-  if(isNamed){try{const d=JSON.parse(e.getDynamicProperty(NAMED_KEY));if(Number.isInteger(d?.r))realm=d.r;}catch{}}
+  let lord=false;
+  if(isNamed){try{const d=JSON.parse(e.getDynamicProperty(NAMED_KEY));if(Number.isInteger(d?.r))realm=d.r;lord=d?.l===1;}catch{}}
   else realm=g;
   if(realm<0)realm=Math.max(0,realmOf(e.dimension));
   const now=system.currentTick,killer=damageSource?.damagingEntity;
@@ -237,7 +294,10 @@ export function createDiscovery(ctx){
    try{return p.isValid&&p.dimension.id===dimId&&dist(p.location,loc)<=64&&((m?.get(p.id)??-Infinity)>=now-HIT_MEMORY||(isPlayer(killer)&&killer.id===p.id));}catch{return false;}
   });
   for(const p of winners){
-   if(isNamed){
+   if(lord){
+    giveMei(p,realm,'lord',`§6${label}§6を討ち取った！ 銘品`);
+    giveMap(p,realm,'§e覇者の宝の地図');
+   }else if(isNamed){
     giveMei(p,realm,'elite',`§6${label}§6を倒した！ 銘品`);
     if(Math.random()<.35)giveMap(p,realm,'§e強敵が宝の地図を持っていた');
    }else giveMei(p,realm,'guardian','§6守護獣の銘品');
@@ -296,6 +356,7 @@ export function createDiscovery(ctx){
   const r=Math.max(0,realmOf(p.dimension));
   if(arg==='named'){if(realmOf(p.dimension)<0)return notice(p,'§e八つの界の中で使ってね');return void(spawnNamed(p,r,{radius:8})||notice(p,'§e呼び出せる場所が見つからなかった'));}
   if(arg==='map')return void giveMap(p,r,'§e試し：宝の地図');
+  if(arg==='lord'){if(realmOf(p.dimension)<0)return notice(p,'§e八つの界の中で使ってね');const l=p.location;return void spawnLord(p.dimension,r,{x:l.x+3,y:l.y,z:l.z},'試しの遺跡');}
   if(arg==='legend'){const m=makeMei(r,'relic',()=>.999);if(m)give(p,m.item);return;}
   giveMei(p,r,'treasure','§e試し：銘品');
  }
@@ -317,6 +378,6 @@ export function createDiscovery(ctx){
   // 古い当たりの記録を捨てる
   system.runInterval(()=>{const now=system.currentTick;for(const [id,m] of hits){for(const [pid,t] of m)if(t<now-HIT_MEMORY)m.delete(pid);if(!m.size)hits.delete(id);}},1200);
  }
- return {setup,useMap,relicBonus,giveMei,giveMap,makeMei,spawnNamed,
-  _test:{onHurt,onDie,namedTick,armorTick,mapTick,weaponEffects,states,hits}};
+ return {setup,useMap,relicBonus,giveMei,giveMap,makeMei,spawnNamed,spawnLord,
+  _test:{onHurt,onDie,namedTick,armorTick,mapTick,weaponEffects,states,hits,abilityTick}};
 }

@@ -160,6 +160,17 @@ def blade_spec(geo):
     return {'bone': 'blade', 'grip': (0, lo + 2.2, 0), 'dir': (0, 1, 0), 'side': (-1, 0, 0), 'length': hi - lo}
 
 
+def legend_spec(geo):
+    """Legend weapons (tools/build_legend_weapons.py): built along +Y with the
+    grip at (0, 24, 0). Long weapons (spears, hammers) shrink to 30 px."""
+    pts = cube_points(geo, {'blade'})
+    lo = min(p[1] - s[1] / 2 for p, s, _ in pts)
+    hi = max(p[1] + s[1] / 2 for p, s, _ in pts)
+    length = hi - lo
+    return {'bone': 'blade', 'grip': (0, 24.0, 0), 'dir': (0, 1, 0), 'side': (-1, 0, 0), 'length': length,
+            'scale': round(min(1.0, 30.0 / length), 3)}
+
+
 def gun_spec(name, geo):
     pts = cube_points(geo, {'frame'})
     lo = min(p[0] - s[0] / 2 for p, s, _ in pts)
@@ -287,6 +298,8 @@ def classify():
             spec = blade_spec(geo)
             spec['scale'] = round(min(1.0, 21.0 / spec['length']), 3)
             out[ident] = ('blade', spec)
+        elif geo_id.startswith('geometry.hakkai.legend_'):
+            out[ident] = ('blade', legend_spec(geo))
         elif geo_id.startswith('geometry.hakkai.weapon_3d_'):
             weapon = next(b for b in geo['bones'] if b['name'] == 'weapon')
             if not weapon.get('rotation') or not weapon['rotation'][2]:

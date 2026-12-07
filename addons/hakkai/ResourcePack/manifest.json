@@ -2,9 +2,9 @@
   "format_version": 2,
   "header": {
     "name": "8界風記｜リソース",
-    "description": "8界風記 v7.3.0。バニラMOBの標準テクスチャを保持し、追加MOB、装備、20属性の生体核片などの画像とモデルを収録。",
+    "description": "8界風記 v8.0.0。バニラMOBの標準テクスチャを保持し、追加MOB、装備、20属性の生体核片などの画像とモデルを収録。",
     "uuid": "264d2bb6-d9e8-4ed4-9e39-96c2307a7a04",
-    "version": [7, 3, 0],
+    "version": [8, 0, 0],
     "min_engine_version": [
       1,
       26,
@@ -15,7 +15,7 @@
     {
       "type": "resources",
       "uuid": "1708d183-fc56-4516-809c-ffef2b037cb0",
-      "version": [7, 3, 0]
+      "version": [8, 0, 0]
     }
   ],
   "capabilities": [

@@ -21,8 +21,10 @@
 //    damage curve itself is unchanged).
 // Bosses, guardians and the trial arena keep their own damage curve.
 import {isTengaiMajor} from './tengai_link.js';
-export const REALM_DAMAGE=Object.freeze([1,1.15,1.3,1.45,1.55,1.8,1.95,2.1]);
-export const REALM_TOUGHNESS=Object.freeze([1,1.1,1.2,1.32,1.45,1.6,1.75,1.9]);
+// v8.0.0「強敵が強敵にならない」：装備が強くなった分、どの界の魔物も固く・痛くした。
+// 始まりの草原（0）にも効く。
+export const REALM_DAMAGE=Object.freeze([1.1,1.25,1.4,1.55,1.7,2,2.15,2.3]);
+export const REALM_TOUGHNESS=Object.freeze([1.25,1.45,1.6,1.8,2,2.2,2.4,2.6]);
 export const PIERCE_SHARE=Object.freeze({world:.25,realms:Object.freeze([.25,.27,.3,.32,.35,.38,.4,.42])});
 export const MAX_RAISE=5, LEARN=.35;
 export const FIXED_DAMAGE=Object.freeze({world:1,realms:Object.freeze([1,1.5,1.5,2,2,2.5,3,3.5])});
@@ -130,7 +132,7 @@ export function createHostilePressure({isHostile=()=>false,exempt=()=>false,now=
  function beforeMobHurt(e){
   const target=e.hurtEntity,src=e.damageSource?.damagingEntity;
   if(src?.typeId!=='minecraft:player'||!ordinary(target)||!(e.damage>0))return;
-  const realm=realmIndex(target.dimension?.id);if(realm<=0)return;
+  const realm=realmIndex(target.dimension?.id);if(realm<0)return;
   e.damage/=REALM_TOUGHNESS[realm];
  }
  function clear(id){through.delete(id);pending.delete(id);scripted.delete(id);}

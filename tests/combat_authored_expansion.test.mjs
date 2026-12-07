@@ -30,7 +30,7 @@ test('every catalog weapon of the five action classes resolves to a deliberate f
 test('family choreography exists at every real weapon stage and matches hit timing',()=>{
  const animations=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_families.animation.json','utf8')).animations;
  const hand={...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted.animation.json','utf8')).animations,...JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_handcrafted_series.animation.json','utf8')).animations};
- assert.equal(Object.keys(animations).length,245);const winding={'剣':4,'斧':6,'槍':5,'ハンマー':7,'扇':4};
+ assert.equal(Object.keys(animations).length,261);const winding={'剣':4,'斧':6,'槍':5,'ハンマー':7,'扇':4};
  const examples=new Set();for(const g of melee)for(let stage=1;stage<=3;stage++){
   const m=authoredMove(g,stage),a=m.handAnimation?hand[`animation.hakkai.${m.handAnimation}`]:animations[`animation.hakkai.${m.familyAnimation}`];assert.ok(a,g.id);
   assert.ok(a.bones.rightarm&&a.bones.rightitem&&a.bones.body,g.id);
@@ -84,8 +84,8 @@ test('ten finisher animations track the action windup, extra hit and recovery',(
   assert.ok(Object.keys(a.bones.rightarm.rotation).some(t=>Number(t)===last/20),g.id);assert.ok(a.animation_length>last/20,g.id);
  }
 });
-test('ten authored ultimates have bounded and meaningfully different sectors',()=>{
- assert.equal(AUTHORED_ULTIMATE_IDS.length,10);
+test('ten authored ultimates and the eight legends have bounded and meaningfully different sectors',()=>{
+ assert.equal(AUTHORED_ULTIMATE_IDS.length,18);
  for(const g of [...WARDEN_BLADES,...ULTIMATE_WEAPONS])assert.ok(authoredUltimate(g),g.id);
  const o={x:0,y:0,z:0},v={x:1,z:0},p=(x,z,y=0)=>({x,y,z});
  const wind=authoredUltimate(WARDEN_BLADES[0]),ice=authoredUltimate(WARDEN_BLADES[3]),cloud=authoredUltimate(WARDEN_BLADES[6]);

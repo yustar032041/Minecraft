@@ -13,6 +13,14 @@ const ULTIMATES=Object.freeze({
  warden_blade_5:{name:'極式・深影暗殺',shape:'fan',range:6.5,cone:.45,bonus:'behind',effect:'weakness',push:.4},
  warden_blade_6:{name:'極式・雲翼天輪',shape:'ring',range:7,inner:1.25,effect:'weakness',push:1.0},
  warden_blade_7:{name:'極式・時環封域',shape:'ring',range:6.5,inner:1,effect:'slowness',push:.5},
+ legend_0:{name:'伝説・颯 万里の風',shape:'fan',range:10,cone:.6,bonus:'far',effect:'weakness',push:1.1},
+ legend_1:{name:'伝説・朧月 月下幻界',shape:'ring',range:7.5,inner:.5,effect:'slowness',push:.6},
+ legend_2:{name:'伝説・陽炎 天焦がし',shape:'fan',range:10,cone:.88,bonus:'far',effect:'weakness',push:.7},
+ legend_3:{name:'伝説・白鏡 千面氷獄',shape:'ring',range:7,inner:.4,effect:'slowness',push:.5},
+ legend_4:{name:'伝説・鳴神 雷神降臨',shape:'ring',range:8,inner:.6,effect:'slowness',push:1.6},
+ legend_5:{name:'伝説・冥灯 百鬼夜行',shape:'cross',range:8,cone:.6,angle:.55,effect:'weakness',push:.6},
+ legend_6:{name:'伝説・天翔 流星墜とし',shape:'ring',range:7.5,inner:1,effect:'weakness',push:1.4},
+ legend_7:{name:'伝説・刻断 終の刻',shape:'ring',range:8,inner:.8,effect:'slowness',push:.4},
  ult_sword:{name:'極式・終刻斬界',shape:'fan',range:8,cone:0,bonus:'far',effect:'weakness',push:1.0},
  ult_axe:{name:'極式・終刻断環',shape:'ring',range:6.5,inner:.8,effect:'slowness',push:1.8}
 });

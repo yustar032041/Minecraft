@@ -2,7 +2,7 @@
 // the preceding one; guardian defeats are not required to visit later realms.
 // Keep special shadow guardians and the king outside this ordinary-mob curve.
 // v7.2.3: the later the realm, the clearly stronger (same curve as hostile_pressure.js).
-export const REALM_MOB_MULTIPLIERS=Object.freeze([1,1.15,1.3,1.45,1.55,1.8,1.95,2.1]);
+export const REALM_MOB_MULTIPLIERS=Object.freeze([1.1,1.25,1.4,1.55,1.7,2,2.15,2.3]);
 // The last three waves still grow, but with a gentler slope: their native
 // contact hits and longer fights already add pressure on top of wave damage.
 export const REALM_GUARDIAN_MULTIPLIERS=Object.freeze([1.2,1.32,1.44,1.56,1.68,1.74,1.84,1.94]);

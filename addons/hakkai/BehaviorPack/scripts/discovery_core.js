@@ -26,8 +26,12 @@ export const SOURCES=Object.freeze({
  elite:Object.freeze([.5,.35,.12,.03]),
  guardian:Object.freeze([.3,.45,.2,.05]),
  treasure:Object.freeze([.15,.45,.3,.1]),
- relic:Object.freeze([0,.55,.35,.1])
+ relic:Object.freeze([0,.55,.35,.1]),
+ // v8.0.0 地下遺跡の覇者：伝説が出やすい
+ lord:Object.freeze([0,.3,.45,.25])
 });
+// v8.0.0 伝説の銘品は専用の武器（hakkai:legend_N、legend_weapons.js）になる
+export const LEGEND_KINDS=Object.freeze(['剣','扇','槍','剣','ハンマー','斧','槍','剣']);
 
 // 効果。value(t) は界の段階 t（0〜7、伝説は +2）での強さ。
 export const WEAPON_AFFIXES=Object.freeze([
@@ -103,8 +107,8 @@ export function rollMei(realm,source,rand){
  const r=Number.isInteger(realm)&&realm>=0&&realm<8?realm:0;
  const rarity=rollRarity(source,rand);
  if(rarity===3){
-  const legend=LEGENDS[r],g=baseGear(r,3,rand,{weapon:true}),t=Math.min(9,r+2);
-  return {realm:r,rarity,legend:r,gear:g.id,baseName:g.name,armor:false,affixes:legend.affixes.map(id=>[id,AFFIX.get(id).value(t)])};
+  const legend=LEGENDS[r],t=Math.min(9,r+2);
+  return {realm:r,rarity,legend:r,gear:`legend_${r}`,baseName:`伝説の${LEGEND_KINDS[r]}`,armor:false,affixes:legend.affixes.map(id=>[id,AFFIX.get(id).value(t)])};
  }
  const g=baseGear(r,rarity,rand),armor=isArmorKind(g.kind),pool=[...(armor?ARMOR_AFFIXES:WEAPON_AFFIXES)];
  const affixes=[];
@@ -145,8 +149,30 @@ export function namedProfile(realm,species,rand){
  const r=Number.isInteger(realm)&&realm>=0&&realm<8?realm:0,list=EPITHETS[r];
  const epithet=list[Math.floor(clamp01(rand())*list.length)];
  return {realm:r,epithet,species:species.id,name:`§6〈${epithet}〉${species.name}`,
-  // 体力の上乗せ（health_boost の強さ：1段で +4）、攻撃・守りの効果
-  boost:3+r,strength:Math.floor(r/3),resistance:0};
+  // 体力の上乗せ（health_boost の強さ：1段で +4）、攻撃・守りの効果。
+  // v8.0.0：体力も攻撃も大きく上げ、後半の界では守りも固い。さらに特技を持つ。
+  boost:6+2*r,strength:1+Math.floor(r/2),resistance:r>=4?1:0,
+  abilities:pickAbilities(r>=4?2:1,rand)};
+}
+// v8.0.0 強敵の特技：
+//  enrage 怒り … 体力が半分を切ると、力と速さが上がる
+//  quake  地揺れ … 近くのプレイヤーを地面ごと揺らして吹き飛ばす（約5秒ごと）
+//  summon 呼び声 … 体力が6割を切ると、手下を2体呼ぶ（1回だけ）
+//  mend   再生 … 体力が3割を切ると、しばらく再生する（1回だけ）
+export const NAMED_ABILITIES=Object.freeze({
+ enrage:Object.freeze({name:'怒り'}),quake:Object.freeze({name:'地揺れ'}),summon:Object.freeze({name:'呼び声'}),mend:Object.freeze({name:'再生'})
+});
+function pickAbilities(n,rand){
+ const pool=Object.keys(NAMED_ABILITIES),out=[];
+ for(let i=0;i<n&&pool.length;i++)out.push(pool.splice(Math.floor(clamp01(rand())*pool.length),1)[0]);
+ return out;
+}
+// v8.0.0 地下遺跡の覇者：遺跡の奥で目覚める、強敵よりはるかに強いぬし。特技はすべて持つ。
+export const LORD_TAG='hakkai_lord';
+export function lordProfile(realm,species,ruinName){
+ const r=Number.isInteger(realm)&&realm>=0&&realm<8?realm:0;
+ return {realm:r,epithet:'覇者',species:species.id,lord:true,ruin:ruinName,name:`§c【${ruinName??'遺跡'}の覇者】${species.name}`,
+  boost:14+3*r,strength:2+Math.floor(r/2),resistance:1,abilities:Object.keys(NAMED_ABILITIES)};
 }
 // 探索中、次に強敵を呼ぶか。dt は前回の判定からの tick。
 export const NAMED_COOLDOWN=[3600,6000];

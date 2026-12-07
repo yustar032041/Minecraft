@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encode bespoke motion poses for ten endgame weapons.
+"""Encode bespoke motion poses for the endgame weapons (ten, plus the eight v8.0.0 legends).
 
 Each row has hit tick, end tick, anticipation and strike poses, and optionally a
 second strike pose. Pose fields are body pitch/yaw/roll, right arm pitch/yaw/
@@ -110,11 +110,50 @@ A={
 (11,25,'-40 -60 20 -180 -60 62 -72 46 44 -40','54 55 -16 8 54 -44 115 -40 -46 38'),
 (14,31,'-46 -80 24 -180 -75 76 -85 58 50 -46','64 100 -22 18 82 -70 130 -58 -54 44')]
 }
+# v8.0.0 伝説の銘品 8本：近い型の動きを土台に、振りの大きさ・左右・踏み込みの
+# 角度を武器ごとに変えた独自の動き（連撃3段・空中・防御・弾き・技・溜め・必殺）。
+# (key, 土台, 振りの倍率, 左右反転, 体の沈み込み, 刃の返し)
 labels=('1','2','3','air','guard','parry','skill','charged','ultimate')
+LEGEND_MOTIONS=[
+ ('legend0','gale',1.12,False,-4,10),('legend1','mist',1.06,True,2,-14),
+ ('legend2','mirror',1.15,False,-6,6),('legend3','burial',.96,True,-8,-8),
+ ('legend4','endaxe',1.1,False,-10,12),('legend5','shadow',1.1,True,-3,16),
+ ('legend6','cloud',1.08,False,-5,-10),('legend7','time',1.1,True,0,8)]
+def _derive(row,k,flip,sink,twist):
+ n=[int(x) for x in row.split()]
+ bp,by,br,rx,ry,rz,ix,iz,rl,ll=n
+ if flip:by,br,ry,rz,iz=-by,-br,-ry,-rz,-iz
+ c=lambda v:max(-180,min(180,int(round(v))))
+ out=[c(bp*k+sink),c(by*k),c(br*k),c(rx*k),c(ry*k),c(rz*k),c(ix*k+twist),c(iz*k),c(rl*k),c(ll*k)]
+ return ' '.join(str(v) for v in out)
 second={'gale':7,'mist':7,'mirror':8,'lightning':7,'shadow':7,'time':9,'endsword':8}
 # End sword also has two impacts on stage two.
 second_stage2={'endsword':7}
 bones=('body','rightarm','rightitem','leftarm','rightleg','leftleg')
+# 伝説の当たりの時間は combat_weapon_movesets.js / combat_handcrafted_special.js の値と
+# 同じにする（連撃：(構え, 戻り, 当たりの間隔)、空中・防御・弾き・技・溜め・必殺：当たり）。
+# tests/combat_handcrafted_special.test.mjs がずれを見つける。
+LEGEND_TIMING={
+ 'legend0':[(3,9,[0]),(3,11,[0]),(4,20,[0,5,10]),4,3,4,4,6,8],
+ 'legend1':[(4,11,[0]),(5,17,[0,6]),(6,22,[0,8]),4,3,4,5,8,10],
+ 'legend2':[(4,11,[0]),(4,17,[0,6]),(6,22,[0,8]),4,3,4,5,8,10],
+ 'legend3':[(5,14,[0]),(5,14,[0]),(7,23,[0,8]),4,3,4,6,9,11],
+ 'legend4':[(7,16,[0]),(6,15,[0]),(9,26,[0,9]),4,3,4,8,11,13],
+ 'legend5':[(5,13,[0]),(5,18,[0,7]),(7,23,[0,8]),4,3,4,6,9,11],
+ 'legend6':[(4,11,[0]),(5,13,[0]),(6,22,[0,8]),4,3,4,6,9,11],
+ 'legend7':[(4,11,[0]),(5,13,[0]),(6,24,[0,6,12]),4,3,4,6,9,12]}
+PULSES={}
+for key,src,k,flip,sink,twist in LEGEND_MOTIONS:
+ rows=[]
+ for n,((i,e,*rest),t) in enumerate(zip(A[src],LEGEND_TIMING[key])):
+  poses=[_derive(r,k,flip,sink,twist) for r in rest]
+  if isinstance(t,tuple):
+   i,e,pulses=t;PULSES[(key,labels[n])]=pulses
+  else:
+   e=max(e,t+6);i=t
+   poses=poses[:2]
+  rows.append((i,e,*poses))
+ A[key]=rows
 def pose(s):
  n=[int(x) for x in s.split()];assert len(n)==10
  bp,by,br,rx,ry,rz,ix,iz,rl,ll=n
@@ -126,7 +165,10 @@ def build():
   assert len(rows)==9
   for label,(impact,end,wind,hit,*again) in zip(labels,rows):
    frames=[(0,[[0,0,0]]*6),(max(1,impact//2),pose(wind)),(impact,pose(hit))]
-   if again:frames.append((impact+(second_stage2[key] if label=='2' else second[key]),pose(again[0])))
+   if (key,label) in PULSES:
+    # 当たりの数だけ打ち込む（2打目は返しの型、3打目はもう一度最初の型）
+    for n,pulse in enumerate(PULSES[(key,label)][1:]):frames.append((impact+pulse,pose(again[0] if again and n%2==0 else hit)))
+   elif again:frames.append((impact+(second_stage2[key] if label=='2' else second[key]),pose(again[0])))
    frames.append((end,[[0,0,0]]*6));assert all(frames[i][0]<frames[i+1][0] for i in range(len(frames)-1))
    clips[f'animation.hakkai.hand_special_{key}_{label}']={'loop':False,'animation_length':end/20,'bones':{bone:{'rotation':{time(t):v[i] for t,v in frames}} for i,bone in enumerate(bones)}}
  return json.dumps({'format_version':'1.8.0','animations':clips},ensure_ascii=False,indent=2)+'\n'

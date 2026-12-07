@@ -13,12 +13,12 @@ const melee=catalog.filter(g=>MELEE.includes(g.kind)&&authoredMove(g,1));
 const byId=new Map(catalog.map(g=>[g.id,g]));
 const moves=g=>[1,2,3].map(s=>tuneStage(g,s,authoredMove(g,s)));
 
-test('近接武器69本すべてに個別の調整がある',()=>{
+test('近接武器77本（v8.0.0 で伝説8本を追加）すべてに個別の調整がある',()=>{
  assert.equal(melee.length,59);
  for(const g of melee)assert.ok(WEAPON_TUNING[g.id],g.id);
  for(let i=0;i<8;i++)assert.ok(WEAPON_TUNING[`warden_blade_${i}`]);
  assert.ok(WEAPON_TUNING.ult_sword&&WEAPON_TUNING.ult_axe);
- assert.equal(Object.keys(WEAPON_TUNING).length,69);
+ assert.equal(Object.keys(WEAPON_TUNING).length,77);
  assert.ok(Array.isArray(WARDEN_BLADES)||typeof WARDEN_BLADES==='object');
  assert.ok(ULTIMATE_WEAPONS);
 });
@@ -60,7 +60,7 @@ test('隙は構えと当たりの後に必ず残る',()=>{
  for(const g of melee)for(const m of moves(g))assert.ok(m.recovery>=m.windup+Math.max(...(m.pulses??[0]))+1,g.id);
 });
 
-test('同じ種類でも武器ごとに数値が違う（69本で同じ組み合わせがない）',()=>{
+test('同じ種類でも武器ごとに数値が違う（77本で同じ組み合わせがない）',()=>{
  const seen=new Map();
  for(const g of melee){
   const t=WEAPON_TUNING[g.id];
@@ -125,5 +125,5 @@ test('戦闘処理に調整がつながっている',async()=>{
 test('武器ごとの個別調整表が最新',async()=>{
  const {execFileSync}=await import('node:child_process');
  const out=execFileSync(process.execPath,['--no-warnings','--experimental-loader','./tests/minecraft_stub_loader.mjs','--experimental-default-type=module','tools/build_weapon_tuning_table.mjs','--check'],{encoding:'utf8'});
- assert.match(out,/69 weapons up to date/);
+ assert.match(out,/77 weapons up to date/);
 });

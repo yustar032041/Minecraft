@@ -7,6 +7,8 @@ import {createMonuments} from './realm_monuments.js';
 import {createRoads,linkNetwork,ROAD_REACH} from './realm_roads.js';
 import {createLayers} from './realm_layers.js';
 import {createLandmarks} from './realm_landmarks.js';
+import {createWonders} from './realm_wonders.js';
+import {createRuins,RUIN_SIZE} from './realm_ruins.js';
 import {FRONTIER_SITES,SKY_FRONTIER_SITES,siteBounds} from './natural_sites.js';
 import {repeatSitePlan} from './seeded_repeat_sites.js';
 export const DEEP_SITES=Object.freeze([[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]]);
@@ -60,21 +62,38 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
    if(dx*dx+dz*dz>rad*rad)continue;
    const xx=x+dx,zz=z+dz;
    if((r===5?hydro.protectMask(r,xx,zz):hydro.mask(r,xx,zz))<1||roads.near(r,xx,zz).length)return false;
-   const h=blended(r,xx,zz,lastRaw);if(h<0||(W!=null&&h<W+2))return false;
+   const h=blended(r,xx,zz,lastRaw??raw);if(h<0||(W!=null&&h<W+2))return false;
   }
   for(const [dx,dz] of [[0,ROAD_REACH*3],[0,-ROAD_REACH*3],[ROAD_REACH*3,0],[-ROAD_REACH*3,0]])if(roads.near(r,x+dx*(rad/10+1),z+dz*(rad/10+1)).length)return false;
   return true;
  };
- const base=(r,x,z)=>blended(r,x,z,lastRaw),level=r=>WATER_LEVEL[r]??null;
+ const base=(r,x,z)=>blended(r,x,z,lastRaw??raw),level=r=>WATER_LEVEL[r]??null;
  const landmarks=createLandmarks({hash,base,clear,level});
  // Islets and sinkholes also keep away from the large landmarks.
  const clearOfLandmarks=(r,x,z,rad)=>[[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad]].every(([dx,dz])=>!landmarks.near(r,x+dx,z+dz))&&clear(r,x,z,rad);
  const layers=createLayers({hash,base,clear:clearOfLandmarks,level});
+ // v8.0.0 奇景と地下遺跡：名所・浮き小島・縦穴・遺構・各地の遺跡とは重ならない。
+ const busy=(r,x,z,rad)=>{
+  if(avoid(r,x,z,rad))return true;
+  for(let dx=-rad;dx<=rad;dx+=8)for(let dz=-rad;dz<=rad;dz+=8){const xx=x+dx,zz=z+dz;if(landmarks.near(r,xx,zz)||layers.islet(r,xx,zz)||layers.pit(r,xx,zz)||monuments.maskAt(r,xx,zz)<1)return true;}
+  return false;
+ };
+ // 奇景と遺跡は自分で高さと水を確かめるので、ここでは道と保護区だけを見る（川辺にも置ける）。
+ const clearLight=(r,x,z,rad)=>{
+  for(let dx=-rad;dx<=rad;dx+=8)for(let dz=-rad;dz<=rad;dz+=8){if(dx*dx+dz*dz>rad*rad)continue;const xx=x+dx,zz=z+dz;if((r===5?hydro.protectMask(r,xx,zz):hydro.mask(r,xx,zz))<1||roads.near(r,xx,zz).length)return false;}
+  return true;
+ };
+ // 奇景と遺跡の高さは生成器のもとの高さ raw から（どの列から先に聞かれても同じ答え）
+ const fixedBase=(r,x,z)=>blended(r,x,z,raw??lastRaw);
+ const ruins=createRuins({hash,base:fixedBase,clear:clearLight,level,avoid:busy});
+ const wonders=createWonders({hash,base:fixedBase,clear:clearLight,level,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruins.within(r,x-rad-RUIN_SIZE,z-rad-RUIN_SIZE,x+rad+RUIN_SIZE,z+rad+RUIN_SIZE).some(c=>Math.abs(c.x-x)<rad+RUIN_SIZE/2+c.len+8&&Math.abs(c.z-z)<rad+RUIN_SIZE/2+8)});
+ // 空の宝物殿は、ならした島の上に建つ
+ const skyRuin=(r,x,z,h)=>{if(r!==6)return h;const c=ruins.near(r,x,z);if(!c||!c.sky)return h;const lx=x-c.x0,lz=z-c.z0;return lx>=-4&&lz>=-2&&lx<=RUIN_SIZE+2&&lz<=RUIN_SIZE+2?c.F-1:h;};
  function finish(r,x,z,raw){
   lastRaw=raw;
   // The monuments' paved ground is final: no layer, landmark or road on it.
   if(monuments.onPad(r,x,z))return blended(r,x,z,raw);
-  const h=landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)));
+  const h=skyRuin(r,x,z,wonders.shape(r,x,z,landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)))));
   return roads.smooth(r,x,z,h,(xx,zz)=>blended(r,xx,zz,raw));
  }
  // Sky realm: islands always form around its record points (discovery needs
@@ -112,5 +131,5 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid}){
   const list=roads.near(r,x,z),W=WATER_LEVEL[r];if(!list.length||W==null)return undefined;
   return Math.max(W+1,Math.round(roads.surfaceAt(r,list,(xx,zz)=>blended(r,xx,zz,raw))));
  }
- return {finish,blended,deck,hydro,roads,layers,landmarks,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
+ return {finish,blended,deck,hydro,roads,layers,landmarks,wonders,ruins,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
 }

@@ -8,9 +8,10 @@ import {artMove,artCooldown,ART_SLOT_NAMES} from '../addons/hakkai/BehaviorPack/
 import {TRAITS} from '../addons/hakkai/BehaviorPack/scripts/combat_traits.js';
 import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
 import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {LEGEND_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/legend_weapons.js';
 const OUT=new URL('../docs/hakkai/武器ごとの個別調整表.md',import.meta.url);
 const list=v=>Array.isArray(v)?v:Object.values(v??{});
-const special=[...list(WARDEN_BLADES),...list(ULTIMATE_WEAPONS)].filter(g=>g&&WEAPON_TUNING[g.id]);
+const special=[...list(WARDEN_BLADES),...list(ULTIMATE_WEAPONS),...list(LEGEND_WEAPONS)].filter(g=>g&&WEAPON_TUNING[g.id]);
 const weapons=[...catalog.filter(g=>WEAPON_TUNING[g.id]),...special];
 const sec=t=>(t/20).toFixed(2);
 const rows=weapons.map(g=>{

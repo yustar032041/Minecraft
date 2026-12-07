@@ -25,7 +25,9 @@ test('rarity shares add up and every source can give every tier it lists', () =>
 test('every rolled 銘品 is a real gear item with matching affix kind and readable data', () => {
  const ids=new Set(catalog.map(g=>g.id)),rand=lcg(11);
  for(let i=0;i<800;i++){
-  const m=rollMei(i%8,['elite','guardian','treasure','relic'][i%4],rand);
+  const m=rollMei(i%8,['elite','guardian','treasure','relic','lord'][i%5],rand);
+  // v8.0.0 伝説は専用の武器 hakkai:legend_N
+  if(m.legend!==undefined){assert.equal(m.gear,`legend_${m.legend}`);assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);continue;}
   assert.ok(ids.has(m.gear),m.gear);
   assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);
   const kind=catalog.find(g=>g.id===m.gear).kind,pool=(m.armor?ARMOR_AFFIXES:WEAPON_AFFIXES).map(a=>a.id);

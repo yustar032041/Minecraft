@@ -4841,6 +4841,290 @@
         }
       }
     },
+    "animation.hakkai.held.legend_0.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.946
+        }
+      }
+    },
+    "animation.hakkai.held.legend_0.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.946
+        }
+      }
+    },
+    "animation.hakkai.held.legend_1.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_1.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_2.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.759
+        }
+      }
+    },
+    "animation.hakkai.held.legend_2.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.759
+        }
+      }
+    },
+    "animation.hakkai.held.legend_3.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_3.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_4.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.862
+        }
+      }
+    },
+    "animation.hakkai.held.legend_4.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.862
+        }
+      }
+    },
+    "animation.hakkai.held.legend_5.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.867
+        }
+      }
+    },
+    "animation.hakkai.held.legend_5.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.867
+        }
+      }
+    },
+    "animation.hakkai.held.legend_6.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.714
+        }
+      }
+    },
+    "animation.hakkai.held.legend_6.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.714
+        }
+      }
+    },
+    "animation.hakkai.held.legend_7.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.962
+        }
+      }
+    },
+    "animation.hakkai.held.legend_7.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.962
+        }
+      }
+    },
     "animation.hakkai.held.ult_axe.third": {
       "loop": true,
       "bones": {

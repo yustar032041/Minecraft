@@ -6,6 +6,7 @@ import {EntityDamageCause,GameMode} from '@minecraft/server';
 import {AUTHORED_WEAPONS,authoredMove} from '../addons/hakkai/BehaviorPack/scripts/combat_weapon_movesets.js';
 import {WARDEN_BLADES} from '../addons/hakkai/BehaviorPack/scripts/warden_blades.js';
 import {ULTIMATE_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/ultimate_weapons.js';
+import {LEGEND_WEAPONS} from '../addons/hakkai/BehaviorPack/scripts/legend_weapons.js';
 
 function fixture(kind='剣',counter={hasCounter:()=>false,consumeCounter:()=>false}){
  const hits=[],animations=[],impulses=[],jobs=[],onHits=[];let enabled=true,item='hakkai:gear_008',input={x:0,y:0},visible=true,ray=[];
@@ -86,10 +87,10 @@ test('seven action animation names and body-spin keyframes exist',()=>{
  assert.deepEqual(a['animation.hakkai.action_spin'].bones.root.rotation['0.50'],[0,360,0]);
 });
 
-test('ten real weapons have three authored moves and referenced finishers',()=>{
+test('ten real weapons and the eight legends have three authored moves and referenced finishers',()=>{
  const finish=JSON.parse(fs.readFileSync('addons/hakkai/ResourcePack/animations/action_finishers.animation.json','utf8')).animations;
- const all=[...WARDEN_BLADES,...ULTIMATE_WEAPONS];
- assert.equal(AUTHORED_WEAPONS.length,10);
+ const all=[...WARDEN_BLADES,...ULTIMATE_WEAPONS,...LEGEND_WEAPONS];
+ assert.equal(AUTHORED_WEAPONS.length,18);
  for(const id of AUTHORED_WEAPONS){
   const g=all.find(x=>x.id===id);assert.ok(g,id);
   for(let stage=1;stage<=3;stage++){const m=authoredMove(g,stage);assert.ok(m?.name);if(m.animation)assert.ok(finish[`animation.hakkai.action_finisher_${m.animation}`]);}

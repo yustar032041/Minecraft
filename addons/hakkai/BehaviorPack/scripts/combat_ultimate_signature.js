@@ -5,13 +5,15 @@ const particles=['shot_wind','shot_wind','shot_spark','shot_sand','shot_spark','
 const role={剣:{damage:25,push:1.1,effect:'weakness'},斧:{damage:30,push:1.4,effect:'weakness'},弓:{damage:27,push:.5,effect:'slowness'},杖:{damage:23,push:.4,effect:'weakness'},ハンマー:{damage:28,push:1.5,effect:'slowness'},槍:{damage:27,push:.7,effect:'slowness'},盾:{damage:20,push:1.3,self:'resistance'},扇:{damage:22,push:1.1,effect:'slowness'}};
 export function ultimateSignature(g){
  let hash=2166136261;for(const c of String(g.id??'')){hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;}
- const n=Number.isInteger(g.wardenBlade)&&g.wardenBlade>=0&&g.wardenBlade<8?200+g.wardenBlade:g.id==='ult_sword'?198:g.id==='ult_axe'?199:Number(/^gear_(\d{3})$/.exec(g.id??'')?.[1]??hash%197);
+ const n=Number.isInteger(g.legend)&&g.legend>=0&&g.legend<8?210+g.legend:Number.isInteger(g.wardenBlade)&&g.wardenBlade>=0&&g.wardenBlade<8?200+g.wardenBlade:g.id==='ult_sword'?198:g.id==='ult_axe'?199:Number(/^gear_(\d{3})$/.exec(g.id??'')?.[1]??hash%197);
  const a=Number.isInteger(g.a)&&g.a>=0&&g.a<particles.length?g.a:0;
  const rank=Number.isFinite(g.rank)?Math.max(1,Math.min(3,Math.floor(g.rank))):1;
  const r=role[g.kind]??role['剣'];
  const blade=Number.isInteger(g.wardenBlade)&&g.wardenBlade>=0&&g.wardenBlade<8?g.wardenBlade:undefined;
  const bladeSelf=['speed','invisibility','resistance','absorption','strength','night_vision','slow_falling','haste'];
- return {...r,kind:g.kind,self:blade===undefined?r.self:bladeSelf[blade],damage:r.damage+rank*2+(n%3)-1,push:r.push+(n%4)*.08,particle:`hakkai:${particles[a]}`,form:n%4,phase:n*Math.PI/107,arms:2+n%3,radius:2+(n%13)*.06,serial:n};
+ const legend=Number.isInteger(g.legend)&&g.legend>=0&&g.legend<8?g.legend:undefined;
+ const legendSelf=['speed','invisibility','fire_resistance','absorption','strength','regeneration','slow_falling','haste'];
+ return {...r,kind:g.kind,self:legend!==undefined?legendSelf[legend]:blade===undefined?r.self:bladeSelf[blade],damage:r.damage+rank*2+(n%3)-1,push:r.push+(n%4)*.08,particle:legend!==undefined?`hakkai:legend_${legend}`:`hakkai:${particles[a]}`,form:n%4,phase:n*Math.PI/107,arms:2+n%3,radius:2+(n%13)*.06,serial:n};
 }
 // Positioning changes the effect of a successful ultimate: committed melee
 // rewards close spacing, thrusts and projectiles reward maintaining distance.

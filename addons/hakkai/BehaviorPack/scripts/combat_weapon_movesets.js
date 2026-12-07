@@ -44,6 +44,15 @@ const moves={
   {name:'終刻の踏み',shape:'thrust',reach:4.3,move:.42},
   {name:'終刻の交差',shape:'cross',reach:4,pulses:[0,6],move:.34},
   {name:'終刻の大旋風',shape:'spin',reach:4.2,pulses:[0,8],recovery:21,power:3,move:.38,animation:'ult_sword'}]},
+ // v8.0.0 伝説の銘品（細かい動きは combat_handcrafted_special.js の legend0〜7）
+ legend_0:{name:'颯',stages:[{name:'颯・抜き風',shape:'thrust',reach:4.6,move:.5},{name:'颯・返し颪',shape:'cleave',reach:4.1,move:.42},{name:'颯・旋風三連',shape:'spin',reach:4.3,pulses:[0,5,10],power:-3,move:.46}]},
+ legend_1:{name:'朧月',stages:[{name:'朧月・霞扇',shape:'cleave',reach:4.6,move:.32},{name:'朧月・月影返し',shape:'cross',reach:4.8,pulses:[0,6],move:.3},{name:'朧月・満ち欠け',shape:'ring',inner:1.2,reach:5.3,pulses:[0,8],effect:'slowness',move:.26}]},
+ legend_2:{name:'陽炎',stages:[{name:'陽炎・焔突き',shape:'thrust',reach:6,move:.42},{name:'陽炎・揺らぎ二突',shape:'thrust',reach:6.1,pulses:[0,6],move:.34},{name:'陽炎・灼穿ち',shape:'thrust',reach:6.6,pulses:[0,8],move:.4}]},
+ legend_3:{name:'白鏡',stages:[{name:'白鏡・氷割り',shape:'cleave',reach:4,power:3,move:.26},{name:'白鏡・鏡払い',shape:'cleave',reach:4.2,effect:'slowness',move:.24},{name:'白鏡・映し斬り',shape:'cross',reach:4.5,pulses:[0,8],power:4,move:.28}]},
+ legend_4:{name:'鳴神',stages:[{name:'鳴神・雷鎚',shape:'cleave',reach:3.8,power:4,move:.24},{name:'鳴神・太鼓返し',shape:'cleave',reach:4,push:.8,move:.22},{name:'鳴神・天鼓轟震',shape:'ring',inner:.6,reach:4.8,pulses:[0,9],power:4,effect:'slowness',move:.24}]},
+ legend_5:{name:'冥灯',stages:[{name:'冥灯・刈り取り',shape:'cleave',reach:4.2,backBonus:4,move:.3},{name:'冥灯・灯揺らし',shape:'cross',reach:4.3,pulses:[0,7],effect:'weakness',move:.3},{name:'冥灯・魂狩り',shape:'spin',reach:4.6,pulses:[0,8],power:3,move:.34}]},
+ legend_6:{name:'天翔',stages:[{name:'天翔・翔け突き',shape:'thrust',reach:6.2,hop:.2,move:.44},{name:'天翔・翼払い',shape:'cleave',reach:5,hop:.16,move:.36},{name:'天翔・急降下',shape:'thrust',reach:6.4,pulses:[0,8],hop:.24,move:.4}]},
+ legend_7:{name:'刻断',stages:[{name:'刻断・秒針',shape:'thrust',reach:4.5,move:.3},{name:'刻断・分針',shape:'cleave',reach:4.2,move:.3},{name:'刻断・十二刻',shape:'ring',inner:1,reach:4.8,pulses:[0,6,12],effect:'slowness',move:.28}]},
  ult_axe:{name:'終刻の斧',stages:[
   {name:'終刻の叩き',shape:'cleave',reach:3.5,power:3,move:.28},
   {name:'終刻の払い',shape:'cleave',reach:3.8,power:2,move:.30},
