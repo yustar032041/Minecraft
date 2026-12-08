@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:titan_lord_10",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/titan_lord_10"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.titan_lord_10"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "idle": "animation.hakkai.titan_lord_10.idle",
+        "walk": "animation.hakkai.titan_lord_10.walk",
+        "detail": "animation.hakkai.titan_lord_10.detail",
+        "creature_windup": "animation.hakkai.titan_lord_10_windup",
+        "creature_strike": "animation.hakkai.titan_lord_10_strike",
+        "keeper_cast_windup": "animation.hakkai.titan_lord_10_cast_windup",
+        "keeper_cast_strike": "animation.hakkai.titan_lord_10_cast_strike",
+        "native_contact": "animation.hakkai.titan_lord_10_contact"
+      },
+      "scripts": {
+        "scale": "2.0",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#dce2e6",
+        "overlay_color": "#78dcff"
+      }
+    }
+  }
+}

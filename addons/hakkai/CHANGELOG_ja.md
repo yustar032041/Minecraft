@@ -1,3 +1,33 @@
+# v10.0.0（探索の大型アップデート第3弾：絶景の地形帯100種・地形帯ごとの生き物・超大建造物24種と主・配下）
+
+**絶景の地形帯100種（`extra_biomes.js` `VISTA_BIOMES`）**
+- 各界12〜13種、`data.js` には自動で登録（地形帯は全部で371、シード地形帯は284）。`vistaBiomeAt`（約300ブロックの不規則なセル `VISTA_CELL=300` ごとに抽選、7割のセルに出る）が古い地形帯すべてより優先する。
+- 起伏15種 `VISTA_RELIEF`（karst・cliffs・gorge・peaks・volcano・domes・rift・waves・steps・craters・needles・bowl・highland・shelves・mounds）。地下5は ×0.55、空6は ×0.8。景物は `vistaFeature`（大樹・岩柱・結晶・遺跡の塔など、±4ブロック・高さ16以内）。
+- **まだどのチャンクも作られていない256ブロックの区域だけ**（`vistaRegionFresh`、答えは `seed_v10region_<r>_<gx>_<gz>` に記録）。古い区域の隣は48ブロックかけて起伏をなじませる（`vistaFade`）。新しく作ったチャンクに `seed_extra_<r>_<cx>_<cz>_v5`。
+- 始まりの地（原点から1024以内）と名所の近く（192以内）には出さない（`vistaGuard`）。遺物の祭壇・名所・空の道の位置と地形を新しいワールドでも動かさないため。
+
+**地形帯ごとの生き物（`biome_spawns.js`、新規）**
+- `biomeSpawnPool(profile,r)`：古い地形帯も含め、どの地形帯にも、その界にいる既存の生き物から3〜9種の決まった一覧（`species`・`rareSpecies`・絶景の地形帯は `life` の型）。
+- `pickTimedRealmWildlife` の6番目の引数 `favourites`：3種以上なら8割5分はその一覧からだけ選ぶ（残りは界のどの生き物も）。平和・保護の扱いは今までどおり。
+- 絶景の地形帯では、その界の超大建造物の配下がまれに野を歩く（`biomeDenizens`、`titanBosses.wildTick`、200ティックごと8%、48ブロック以内に2体まで）。
+
+**超大建造物24種（`realm_titans.js`、新規）**
+- 各界3種。`TITAN_CELL=640`（144格子）、新しい土地だけ（`fresh`）、周り300ブロックを空ける。差し渡し70ブロック以上、高さ17〜60（地下5は30まで）。足場は ±14 まで上下して平らにする。
+- 宝の樽（最上段は relic 級）、主の立つ場所1つ、配下の持ち場6つ以上。`realm_world_shape.js` の鎖で大地形より先に作り、ほかの全部が避ける（`titanHit`）。木・大樹・景物は建物の上に生やさない。
+- `seeded_worlds.js`：`titanNear`・`titansWithin`・`titanBoss`・`titanGuards`、`sitesAround` が `kind:'titan'` も返す。
+
+**超大建造物の主24体と配下24種（`titan_bosses.js`、新規）**
+- `hakkai:titan_lord_0..23`（体力2300〜3600、大きさ1.6〜2.2、XP60、`hakkai_boss`・`hakkai_titan`）と `hakkai:titan_guard_0..23`（体力55〜110、XP8、`hakkai_titan_guard`）。見た目は `tools/build_titan_art.py`（専用の型・目・色、テクスチャは基本色のみ）。
+- 主は主の場所から36ブロックで目覚め、64ブロックで持ち場へ戻る。特技は11種（slam・charge・summon・vortex・beam・barrage・quake・meteor・nova・blink・guard）から各3つ、予兆（20ティック、guard/blink は4、meteor/quake は30）のあとに当たる。界ごとに体力・力・耐性が上がり、ダメージは ×(1+界×0.2)。
+- 体力50%で怒り（力・速さ、特技の間隔 115→75）、25%で最後の力（間隔55、予兆×0.7、配下3体）。
+- 配下は持ち場に最大8体、主の待ち時間と同じ間隔で一度だけ。倒すと近く48ブロックの全員に銘品（新しい出所 `titan`）、倒した人に6割（ほかは3割）で地図、金のりんご2つ（12%でエンチャント金のりんご1つ）と界の素材。主と配下は25分後に戻る。
+- 初めて28ブロック以内に近づくと発見（`TITAN_KEY`、XP20）、探検家の数に入る。探検家の記録に「超大建造物」の数と、未発見の方角・距離。
+- 戦闘：体幹240・大物扱い、各武器のボス判定・攻撃演出に追加。試し：`/scriptevent hakkai:titan [番号]`。平和では現れない。
+
+**ガイド本・テスト**
+- 「風記の手引き」に「絶景の地形帯・超大建造物・巨主」の章。
+- `tests/realm_v10_titans.test.mjs`（新規）。地形帯・家族の数（371/311）、MOBの数（191体・棚卸し217）、XP・スポーンエッグ・模擬ワールドの各テストを更新。
+
 # v9.1.0（探索の大型アップデート第2弾：大地形10種・小拠点30種・地形帯16種・探検家の位・金のりんご）
 
 **樽の金のりんご（`realm_loot.js`）**

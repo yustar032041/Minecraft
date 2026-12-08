@@ -176,3 +176,235 @@ export function grandFeature(f,rand){
  }
  return out;
 }
+
+// ---------------------------------------------------------------------------
+// v10.0.0 絶景の地形帯（全8界で100種）：大きな高低差の起伏（15型）と、大きめの景物（16型）。
+// 世界を約 300 ブロックの「区画」に分け、区画ごとに1つの地形帯を選ぶ（境目 28 ブロックで
+// 起伏がなめらかに 0 へ戻る）。古い地形帯の番号は変えずに末尾へ足す。
+// life はその地形帯に湧く既存の生き物の型（biome_spawns.js が界の生き物から選ぶ）。
+const V=(name,top,patch,accents,feature,relief,life)=>[name,top,patch,accents,feature,relief,life];
+const VISTA=[
+ [V('風穿ちの塔林','grass_block','stone',['short_grass','dandelion'],F('hoodoo',{block:M('stone'),alt:M('andesite'),cap:M('moss_block')}),'karst','bird hare'),
+  V('千段の棚田原','grass_block','coarse_dirt',['short_grass','poppy'],F('giant_tree',{log:M('oak_log'),leaf:M('oak_leaves'),h:10}),'cliffs','deer fox'),
+  V('大地の裂け谷','grass_block','gravel',['short_grass'],F('boulder_pile',{block:M('stone'),alt:M('cobblestone')}),'gorge','spider bug'),
+  V('白嶺の連峰','grass_block','calcite',['azure_bluet'],F('obelisk',{block:M('calcite'),top:M('sea_lantern')}),'peaks','bird deer'),
+  V('風神の丸丘','grass_block','moss_block',['azure_bluet','oxeye_daisy'],F('arch_big',{block:M('mossy_stone_bricks'),alt:M('stone_bricks')}),'domes','hare fox'),
+  V('草海の大波','grass_block','moss_block',['short_grass','cornflower','dandelion'],F('flowers'),'waves','deer hare'),
+  V('巨人の大階段','grass_block','mossy_stone_bricks',['short_grass'],F('ruin_tower',{block:M('stone_bricks'),alt:M('mossy_stone_bricks')}),'steps','brute'),
+  V('星落ちの穴原','grass_block','coarse_dirt',['short_grass'],F('crystal_cluster',{block:M('calcite'),alt:M('amethyst_block')}),'craters','bug spider'),
+  V('針の草原','grass_block','andesite',['short_grass','allium'],F('stalagmites',{block:M('andesite'),alt:M('stone')}),'needles','bird'),
+  V('碧の大窪','moss_block','grass_block',['fern','lily_of_the_valley'],F('giant_tree',{log:M('birch_log'),leaf:M('birch_leaves'),h:11}),'bowl','fox deer'),
+  V('風の天空台地','grass_block','podzol',['short_grass','red_tulip'],F('totem',{block:M('stripped_birch_log'),alt:M('hay_block'),top:M('lantern')}),'highland','bird hare'),
+  V('斜め岩の段丘','grass_block','stone',['short_grass'],F('boulder_pile',{block:M('granite'),alt:M('polished_granite')}),'shelves','brute deer'),
+  V('花吹雪の小山群','grass_block','moss_block',['pink_petals','poppy','allium','azure_bluet','white_tulip'],F('giant_tree',{log:M('cherry_log'),leaf:M('cherry_leaves'),h:9}),'mounds','hare deer fox')],
+ [V('霧の塔林','moss_block','mossy_cobblestone',['fern','moss_carpet'],F('giant_tree',{log:M('jungle_log'),leaf:M('jungle_leaves'),h:12}),'karst','spider bird'),
+  V('苔滝の段崖','hakkai:mist_loam','moss_block',['fern'],F('shroom_tree',{stem:M('mushroom_stem'),cap:M('red_mushroom_block'),dots:M('shroomlight')}),'cliffs','bug fox'),
+  V('深霧の大峡谷','podzol','moss_block',['fern'],F('lantern_tree',{log:M('dark_oak_log'),leaf:M('dark_oak_leaves'),fruit:M('shroomlight')}),'gorge','spider fox'),
+  V('樹冠の峰々','podzol','coarse_dirt',['fern'],F('giant_tree',{log:M('spruce_log'),leaf:M('spruce_leaves'),h:13}),'peaks','bird'),
+  V('胞子の丸山','mycelium','podzol',['brown_mushroom','red_mushroom'],F('shroom_tree',{stem:M('mushroom_stem'),cap:M('red_mushroom_block'),dots:M('brown_mushroom_block')}),'domes','bug'),
+  V('根の大波','dirt_with_roots','podzol',['fern'],F('giant_tree',{log:M('dark_oak_log'),leaf:M('dark_oak_leaves'),h:10}),'waves','brute fox'),
+  V('古森の大階段','moss_block','mossy_stone_bricks',['moss_carpet'],F('ruin_tower',{block:M('mossy_stone_bricks'),alt:M('mossy_cobblestone')}),'steps','brute spider'),
+  V('沼穴の森','mud','moss_block',['fern'],F('lantern_tree',{log:M('mangrove_log'),leaf:M('mangrove_leaves'),fruit:M('ochre_froglight')}),'craters','bug bird'),
+  V('苔針の林','moss_block','mossy_cobblestone',['moss_carpet'],F('stalagmites',{block:M('mossy_cobblestone'),alt:M('moss_block')}),'needles','spider'),
+  V('霧溜まりの大窪','mud','moss_block',['brown_mushroom'],F('shroom_tree',{stem:M('mushroom_stem'),cap:M('brown_mushroom_block'),dots:M('shroomlight')}),'bowl','fox hare'),
+  V('白苔の高地','pale_moss_block','moss_block',['pale_moss_carpet'],F('giant_tree',{log:M('pale_oak_log'),leaf:M('pale_oak_leaves'),h:10}),'highland','bird bug'),
+  V('倒木の段丘','podzol','coarse_dirt',['fern','deadbush'],F('deadtree',{log:M('dark_oak_log')}),'shelves','brute hare'),
+  V('茸塚の丘群','mycelium','moss_block',['brown_mushroom'],F('mushroom',{stem:M('mushroom_stem'),cap:M('red_mushroom_block'),cap2:M('brown_mushroom_block')}),'mounds','bug spider')],
+ [V('砂岩の塔林','sand','sandstone',['deadbush'],F('hoodoo',{block:M('sandstone'),alt:M('red_sandstone'),cap:M('smooth_sandstone')}),'karst','bird spider'),
+  V('赤い大断崖','red_sand','red_sandstone',['deadbush'],F('hoodoo',{block:M('red_sandstone'),alt:M('orange_terracotta'),cap:M('cut_red_sandstone')}),'cliffs','hare brute'),
+  V('死の大峡谷','red_sandstone','orange_terracotta',['deadbush'],F('bone_spire',{block:M('bone_block')}),'gorge','spider bug'),
+  V('砂の尖峰','sandstone','smooth_sandstone',['short_dry_grass'],F('obelisk',{block:M('chiseled_sandstone'),top:M('glowstone')}),'peaks','bird'),
+  V('岩の丸屋根','smooth_sandstone','sand',['short_dry_grass'],F('arch_big',{block:M('sandstone'),alt:M('cut_sandstone')}),'domes','hare'),
+  V('大砂海','sand','smooth_sandstone',['short_dry_grass'],F('cactus'),'waves','bug'),
+  V('王墓の大階段','sandstone','cut_sandstone',['deadbush'],F('obelisk',{block:M('cut_sandstone'),top:M('chiseled_sandstone')}),'steps','brute'),
+  V('灰の火山野','coarse_dirt','red_sand',['deadbush'],F('vent',{block:M('blackstone'),top:M('magma')}),'volcano','spider bug'),
+  V('石針の砂漠','red_sand','red_sandstone',['deadbush'],F('stalagmites',{block:M('red_sandstone'),alt:M('smooth_red_sandstone')}),'needles','bird hare'),
+  V('オアシスの大窪','grass_block','sand',['short_grass'],F('palm',{log:M('jungle_log'),leaf:M('jungle_leaves')}),'bowl','hare fox'),
+  V('卓状の大台地','red_sand','hardened_clay',['deadbush'],F('hoodoo',{block:M('orange_terracotta'),alt:M('red_terracotta'),cap:M('white_terracotta')}),'highland','brute bird'),
+  V('斜塔の砂丘','sand','sandstone',['short_dry_grass'],F('ruin_tower',{block:M('sandstone'),alt:M('cut_sandstone')}),'shelves','fox'),
+  V('塩の小丘群','white_terracotta','calcite',[],F('crystal_cluster',{block:M('calcite'),alt:M('quartz_block')}),'mounds','bug hare')],
+ [V('氷の塔林','snow','packed_ice',[],F('ice_spire',{block:M('packed_ice'),alt:M('blue_ice')}),'karst','bird fox'),
+  V('氷瀑の段崖','packed_ice','snow',[],F('ice_spire',{block:M('blue_ice'),alt:M('packed_ice')}),'cliffs','fox'),
+  V('凍てつく地溝','snow','ice',[],F('crystal_cluster',{block:M('blue_ice'),alt:'hakkai:frost_crystal'}),'rift','spider bug'),
+  V('白銀の連峰','snow','packed_ice',['fern'],F('giant_tree',{log:M('spruce_log'),leaf:M('spruce_leaves'),h:12,snow:true}),'peaks','bird deer'),
+  V('雪のドーム原','snow','packed_ice',[],F('boulder_pile',{block:M('packed_ice'),alt:M('snow')}),'domes','hare'),
+  V('凍った大波','packed_ice','blue_ice',[],F('stalagmites',{block:M('ice'),alt:M('packed_ice')}),'waves','fox'),
+  V('氷宮の大階段','packed_ice','snow',[],F('ruin_tower',{block:M('packed_ice'),alt:M('blue_ice')}),'steps','brute'),
+  V('霜穴の原','snow','ice',[],F('crystal_cluster',{block:'hakkai:frost_crystal',alt:M('blue_ice')}),'craters','bug spider'),
+  V('氷針の原','snow','packed_ice',[],F('ice_spire',{block:M('packed_ice'),alt:M('snow')}),'needles','bird'),
+  V('凍湖の大窪','ice','snow',[],F('boulder_pile',{block:M('packed_ice'),alt:M('ice')}),'bowl','fox deer'),
+  V('雪原の高地','snow','podzol',['fern'],F('giant_tree',{log:M('spruce_log'),leaf:M('spruce_leaves'),h:10,snow:true}),'highland','deer hare'),
+  V('氷河の段丘','packed_ice','blue_ice',[],F('stones',{block:M('blue_ice'),alt:M('snow')}),'shelves','brute'),
+  V('雪だまりの小丘','snow','packed_ice',['fern'],F('totem',{block:M('spruce_log'),alt:M('blue_ice'),top:M('soul_lantern')}),'mounds','hare fox')],
+ [V('雷岩の塔林','tuff','andesite',[],F('obelisk',{block:M('deepslate_tiles'),top:M('lightning_rod')}),'karst','bird brute'),
+  V('断雷の大崖','andesite','tuff',['short_grass'],F('pylon',{block:M('cut_copper'),top:M('lightning_rod')}),'cliffs','brute'),
+  V('雷鳴の裂け谷','deepslate','tuff',[],F('crystal_cluster',{block:'hakkai:storm_crystal',alt:M('deepslate')}),'gorge','spider'),
+  V('稲妻の尖峰','andesite','calcite',[],F('stalagmites',{block:M('andesite'),alt:M('tuff')}),'peaks','bird'),
+  V('磁石の丸丘','tuff','tuff_bricks',[],F('boulder_pile',{block:M('tuff_bricks'),alt:M('polished_tuff')}),'domes','bug'),
+  V('嵐の大波','hakkai:storm_grit','gravel',[],F('columns',{block:M('basalt'),alt:M('polished_basalt')}),'waves','fox'),
+  V('雷帝の大階段','polished_tuff','tuff_bricks',[],F('obelisk',{block:M('polished_tuff'),top:M('lightning_rod')}),'steps','brute'),
+  V('火雷の火山原','blackstone','basalt',[],F('vent',{block:M('basalt'),top:M('magma')}),'volcano','spider bug'),
+  V('避雷針の林','tuff','exposed_copper',[],F('pylon',{block:M('copper_block'),top:M('lightning_rod')}),'needles','bird'),
+  V('雷雲の大窪','deepslate','tuff',[],F('crystal_cluster',{block:'hakkai:storm_crystal',alt:M('amethyst_block')}),'bowl','fox'),
+  V('銅の天空台地','tuff','exposed_copper',['short_grass'],F('gear_stack',{block:M('cut_copper'),alt:M('weathered_cut_copper')}),'highland','bird hare'),
+  V('黒雷の段丘','blackstone','basalt',[],F('columns',{block:M('basalt'),alt:M('blackstone')}),'shelves','brute bug')],
+ [V('鍾乳の塔林','dripstone_block','calcite',[],F('stalagmites',{block:M('dripstone_block'),alt:M('calcite')}),'karst','spider'),
+  V('地底の大段崖','deepslate','cobbled_deepslate',[],F('lamp',{post:M('deepslate_tiles'),top:M('verdant_froglight')}),'cliffs','brute'),
+  V('奈落の地溝','hakkai:abyssal_stone','deepslate',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('calcite')}),'rift','spider bug'),
+  V('晶の尖峰','deepslate','calcite',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('budding_amethyst')}),'peaks','bird'),
+  V('茸の大丸屋根','mycelium','moss_block',['brown_mushroom'],F('shroom_tree',{stem:M('mushroom_stem'),cap:M('shroomlight'),dots:M('red_mushroom_block')}),'domes','frog bug'),
+  V('苔の大波','moss_block','hakkai:deep_loam',['moss_carpet'],F('lantern_tree',{log:M('oak_log'),leaf:M('azalea_leaves'),fruit:M('verdant_froglight')}),'waves','frog bug'),
+  V('失われた都の階段','deepslate_bricks','deepslate_tiles',[],F('ruin_tower',{block:M('deepslate_bricks'),alt:M('cracked_stone_bricks')}),'steps','brute'),
+  V('燐光の穴原','sculk','deepslate',[],F('lamp',{post:M('polished_deepslate'),top:M('ochre_froglight')}),'craters','spider'),
+  V('黒曜の火山','blackstone','obsidian',[],F('stalagmites',{block:M('obsidian'),alt:M('crying_obsidian')}),'volcano','bug'),
+  V('地底湖の大窪','clay','moss_block',[],F('stalagmites',{block:M('dripstone_block'),alt:M('calcite')}),'bowl','frog'),
+  V('光苔の高地','moss_block','hakkai:glow_moss',['moss_carpet'],F('shroom_tree',{stem:M('mushroom_stem'),cap:M('brown_mushroom_block'),dots:M('shroomlight')}),'highland','bird bug'),
+  V('結晶の段丘','calcite','amethyst_block',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('calcite')}),'shelves','spider bug')],
+ [V('浮雲の塔林','hakkai:cloud_loam','hakkai:cloudstone',['oxeye_daisy'],F('cloud_puff',{block:M('white_wool')}),'karst','bird'),
+  V('天の段崖','calcite','quartz_block',[],F('obelisk',{block:M('quartz_pillar'),top:M('sea_lantern')}),'cliffs','bird deer'),
+  V('天空の裂け島','grass_block','calcite',['pink_petals'],F('giant_tree',{log:M('cherry_log'),leaf:M('cherry_leaves'),h:9}),'rift','fox'),
+  V('雲上の尖峰','quartz_block','calcite',[],F('crystal_cluster',{block:'hakkai:sky_crystal',alt:M('calcite')}),'peaks','bird'),
+  V('綿雲の丸丘','hakkai:cloud_loam','white_concrete',['oxeye_daisy'],F('cloud_puff',{block:M('white_wool')}),'domes','hare'),
+  V('風の大波島','grass_block','moss_block',['allium','azure_bluet'],F('flowers'),'waves','deer'),
+  V('天宮の大階段','quartz_block','quartz_bricks',[],F('ruin_tower',{block:M('quartz_bricks'),alt:M('smooth_quartz')}),'steps','brute'),
+  V('星の穴島','calcite','hakkai:aether_stone',[],F('crystal_cluster',{block:'hakkai:sky_crystal',alt:M('amethyst_block')}),'craters','spider'),
+  V('天柱の林','calcite','quartz_block',[],F('obelisk',{block:M('quartz_pillar'),top:M('end_rod')}),'needles','bird'),
+  V('雲溜まりの島','grass_block','hakkai:cloud_loam',['oxeye_daisy'],F('cloud_puff',{block:M('white_wool')}),'bowl','deer fox'),
+  V('天花の高原島','grass_block','moss_block',['pink_petals','allium'],F('giant_tree',{log:M('oak_log'),leaf:M('azalea_leaves_flowered'),h:9}),'highland','hare bird'),
+  V('傾いた浮島','hakkai:cloudstone','calcite',[],F('arch_big',{block:M('quartz_block'),alt:M('smooth_quartz')}),'shelves','bug')],
+ [V('時計塔の林','hakkai:clockstone','tuff',[],F('gear_stack',{block:M('copper_block'),alt:M('oxidized_cut_copper')}),'karst','brute'),
+  V('歯車の大段崖','gravel','cut_copper',[],F('gear_stack',{block:M('cut_copper'),alt:M('exposed_cut_copper')}),'cliffs','bug'),
+  V('時の裂け谷','hakkai:epoch_soil','hakkai:clockstone',[],F('obelisk',{block:'hakkai:clockstone',top:'hakkai:timeglass'}),'gorge','spider'),
+  V('錆の尖峰','oxidized_copper','tuff',[],F('pylon',{block:M('oxidized_cut_copper'),top:M('lightning_rod')}),'peaks','bird'),
+  V('砂時計の丸丘','sand','hakkai:brasswork',[],F('totem',{block:'hakkai:brasswork',alt:'hakkai:timeglass',top:M('lantern')}),'domes','hare'),
+  V('時の大波','grass_block','moss_block',['pink_petals'],F('giant_tree',{log:M('cherry_log'),leaf:M('cherry_leaves'),h:10}),'waves','fox hare'),
+  V('刻の大階段','polished_tuff','chiseled_tuff',[],F('ruin_tower',{block:M('tuff_bricks'),alt:M('chiseled_tuff')}),'steps','brute'),
+  V('時の穴原','hakkai:clockstone','hakkai:timeglass',[],F('crystal_cluster',{block:M('amethyst_block'),alt:'hakkai:timeglass'}),'craters','spider bug'),
+  V('秒針の林','gravel','copper_block',[],F('obelisk',{block:M('copper_block'),top:M('lightning_rod')}),'needles','bird'),
+  V('止まった湖の大窪','grass_block','moss_block',['pink_petals'],F('lantern_tree',{log:M('cherry_log'),leaf:M('cherry_leaves'),fruit:M('pearlescent_froglight')}),'bowl','fox'),
+  V('真鍮の天空台地','hakkai:brasswork','gravel',[],F('gear_stack',{block:'hakkai:brasswork',alt:M('copper_block')}),'highland','hare'),
+  V('逆さ時の段丘','tuff','hakkai:clockstone',[],F('arch_big',{block:M('cut_copper'),alt:M('oxidized_cut_copper')}),'shelves','brute bug')]
+];
+export const VISTA_RELIEF=Object.freeze(['karst','cliffs','gorge','peaks','volcano','domes','rift','waves','steps','craters','needles','bowl','highland','shelves','mounds']);
+export const VISTA_BIOMES=VISTA.map((row,r)=>row.map(([name,top,patch,accents,feature,relief,life],i)=>Object.freeze({
+ id:`hakkai:seed_vista_${r}_${i}`,key:`seed_vista_realm_${r}_${i}`,name,top:id(top),patch:id(patch),
+ accent:accents.length?id(accents[0]):id(patch),accents:Object.freeze(accents.map(id)),feature,relief,life:Object.freeze(life.split(' ')),
+ ore:([5,11,2,15,7,9,13,19][r]+i*3)%20,species:`wild_${r}_${i%3}`,rareSpecies:`foe_${r}_${(i*5+3)%12}`,rareChance:.3+(i%4)*.02,
+ mode:'land',realm:r,terrainStyle:23,vista:true,lore:'絶景の地形帯。大きな高低差と、ここだけの景物と生き物がいる。'
+})));
+export const VISTA_CELL=300, VISTA_EDGE=28;
+// 格子点の値（noise は格子点でハッシュそのものを返す）
+const lat=(noise,gx,gz,r,salt)=>noise(gx*64,gz*64,64,r,salt)*.5+.5;
+// 区画（ずらした格子点のボロノイ）：最寄りの点と、2番目との差（境目からの距離）
+function vistaCell(noise,r,x,z){
+ const gx=Math.floor(x/VISTA_CELL),gz=Math.floor(z/VISTA_CELL);let d1=Infinity,d2=Infinity,best;
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+  const cx=gx+a,cz=gz+b,px=(cx+.15+lat(noise,cx,cz,r,1901)*.7)*VISTA_CELL,pz=(cz+.15+lat(noise,cx,cz,r,1903)*.7)*VISTA_CELL;
+  const d=Math.hypot(x-px,z-pz);if(d<d1){d2=d1;d1=d;best=[cx,cz];}else if(d<d2)d2=d;
+ }
+ return {gx:best[0],gz:best[1],edge:(d2-d1)/2};
+}
+// 5つめの模様。区画の 7 割が絶景の地形帯（残りは前からの地形帯のまま）
+// 絶景の地形帯は、始まりの地（原点から VISTA_START_CLEAR 以内）と名所の近く（VISTA_PLACE_CLEAR 以内）には出さない。
+// これまでの遺物の祭壇・名所・空の道の位置と地形を動かさないため（新しいワールドでも同じ）。
+export const VISTA_START_CLEAR=1024,VISTA_PLACE_CLEAR=192;
+export function vistaGuard(places=[]){
+ const by=Array.from({length:8},(_,r)=>places.filter(p=>p.dim===r&&Number.isFinite(p.x)&&Number.isFinite(p.z)));
+ return (r,x,z)=>Math.hypot(x,z)>=VISTA_START_CLEAR&&!(by[r]??[]).some(p=>Math.abs(p.x-x)<VISTA_PLACE_CLEAR&&Math.abs(p.z-z)<VISTA_PLACE_CLEAR&&Math.hypot(p.x-x,p.z-z)<VISTA_PLACE_CLEAR);
+}
+export function vistaBiomeAt(r,x,z,noise,open){
+ const row=VISTA_BIOMES[r];if(!row)return undefined;
+ if(open&&!open(r,x,z))return undefined;
+ const c=vistaCell(noise,r,x,z);
+ if(lat(noise,c.gx,c.gz,r,1905)>=.7)return undefined;
+ const i=Math.floor(lat(noise,c.gx,c.gz,r,1907)*row.length)%row.length;
+ const t=Math.max(0,Math.min(1,c.edge/VISTA_EDGE)),weight=t*t*(3-2*t);
+ if(weight<=0)return undefined;
+ return {profile:row[i],weight,index:20+i,grand:true,vista:true};
+}
+const sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+// 近くの「点」（火山・丸丘・穴などの中心）。S の格子に1つずつ
+function nearPoint(noise,r,x,z,S,salt){
+ const gx=Math.floor(x/S),gz=Math.floor(z/S);let best=Infinity,k=0;
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+  const cx=gx+a,cz=gz+b,px=(cx+.2+lat(noise,cx,cz,r,salt)*.6)*S,pz=(cz+.2+lat(noise,cx,cz,r,salt+1)*.6)*S,d=Math.hypot(x-px,z-pz);
+  if(d<best){best=d;k=lat(noise,cx,cz,r,salt+2);}
+ }
+ return {d:best,k};
+}
+// 絶景の起伏。値は relief に足す量（weight は呼び出し側）。地下の界と空の界は控えめ
+export function vistaRelief(kind,r,x,z,noise){
+ const amp=r===5?.55:r===6?.8:1;
+ return amp*vistaShape(kind,r,x,z,noise);
+}
+function vistaShape(kind,r,x,z,noise){
+ const a=noise(x,z,500,r,1911)*Math.PI,u=x*Math.cos(a)+z*Math.sin(a);
+ switch(kind){
+  // 平らな頭の岩の塔が林のように立つ（塔の間は低い谷）
+  case 'karst':{const v=noise(x,z,30,r,1913)+noise(x,z,12,r,1915)*.35;return v>.28?32+noise(x,z,9,r,1917)*3:v>.16?(v-.16)/.12*32-4*(1-(v-.16)/.12):-4;}
+  // 高さ 10 ずつの大きな段（段の縁は崖）
+  case 'cliffs':{const q=(noise(x,z,170,r,1919)*.5+.5)*42/10,f=q-Math.floor(q);return Math.floor(q)*10+sm(.82,1,f)*10-12;}
+  // 曲がりくねった深い大峡谷と、その両側の高い縁
+  case 'gorge':{const g=Math.abs(noise(x,z,120,r,1921)+noise(x,z,37,r,1923)*.15);if(g<.11){const t=(.11-g)/.11;return 10-38*sm(0,1,t);}return 10+noise(x,z,41,r,1925)*4;}
+  // 尖った山並み（稜線が重なる）
+  case 'peaks':{const p=1-Math.abs(noise(x,z,95,r,1927)),q=1-Math.abs(noise(x,z,38,r,1929));return Math.pow(p,3)*36+Math.pow(q,4)*12-6;}
+  // 火口のある円錐の山
+  case 'volcano':{const {d,k}=nearPoint(noise,r,x,z,200,1931),R=55+k*20;if(d>=R)return 0;const h=38*(1-d/R);return d<9?h-(9-d)*2.4:h;}
+  // まるい大岩山（インゼルベルク）
+  case 'domes':{const {d,k}=nearPoint(noise,r,x,z,90,1935),R=26+k*18;return d<R?(18+k*16)*Math.sqrt(1-(d/R)*(d/R)):-2;}
+  // まっすぐに伸びる地溝
+  case 'rift':{const s=Math.abs(((u/140)%1+1)%1-.5)*140;return s<9?-26*sm(0,1,(9-s)/9):s<22?6*sm(0,1,(22-s)/13):noise(x,z,50,r,1937)*4;}
+  // 片側が急な、凍った波のような大きなうねり
+  case 'waves':{const s=((u/52+noise(x,z,70,r,1939)*.6)%1+1)%1;return (s<.8?s/.8:(1-s)/.2)*22-6;}
+  // 巨人の階段：6 段ずつ上がって、崖で下りる
+  case 'steps':{const s=((u/160)%1+1)%1;return Math.floor(s*6)*6+noise(x,z,40,r,1941)*1.5-10;}
+  // 縁の盛り上がった穴がいくつも
+  case 'craters':{const {d,k}=nearPoint(noise,r,x,z,75,1943),R=14+k*14;if(d<R)return -14*(1-(d/R)*(d/R));if(d<R+8)return 6*(1-Math.abs(d-R-2)/6);return noise(x,z,30,r,1947)*2;}
+  // 細く高い岩の針の林
+  case 'needles':{const n=1-Math.abs(noise(x,z,10,r,1949));return Math.pow(n,12)*40+noise(x,z,60,r,1951)*3;}
+  // 崖に囲まれた、大きく沈んだ窪地
+  case 'bowl':{const {d,k}=nearPoint(noise,r,x,z,230,1953),R=60+k*25;if(d<R-12)return -20+noise(x,z,25,r,1957)*2;if(d<R)return -20+26*sm(0,1,(d-R+12)/12);return 6*Math.max(0,1-(d-R)/20);}
+  // 崖で縁どられた高い台地と、そこを刻む沢
+  case 'highland':{const n=noise(x,z,130,r,1959);if(n<-.14)return 0;const top=n>-.06?28:(n+.14)/.08*28,g=Math.abs(noise(x,z,34,r,1961));return g<.05?top-14*sm(0,1,(.05-g)/.05):top;}
+  // 傾いた大きな岩盤（片側はゆるい坂、反対側は崖）
+  case 'shelves':{const s=((u/90)%1+1)%1;return s*26-8+noise(x,z,33,r,1963)*2;}
+  // 小さな丘がたくさん
+  case 'mounds':{const n=noise(x,z,17,r,1965);return Math.max(0,n)*15+noise(x,z,64,r,1967)*6;}
+ }
+ return 0;
+}
+// 大きめの景物：中心から半径4以内（チャンクの内側 4..11 に中心を置くので収まる）。高さは 16 まで。
+export function vistaFeature(f,rand){
+ const out=[],put=(dx,dy,dz,b)=>{if(Math.abs(dx)<=4&&Math.abs(dz)<=4&&dy>=1&&dy<=16)out.push([dx,dy,dz,b]);};
+ const leaf=b=>`${b}!p`;
+ switch(f.kind){
+  case 'giant_tree':{
+   const h=(f.h??10)+Math.floor(rand(1)*3);
+   for(let dy=1;dy<=h;dy++)for(const [dx,dz] of [[0,0],[1,0],[0,1],[1,1]])put(dx,dy,dz,f.log);
+   for(const [dx,dz] of [[-1,0],[2,1],[0,2],[1,-1]])put(dx,1,dz,f.log);
+   for(let dy=h-3;dy<=h+2;dy++){const rr=dy>h?2.2:dy<h-1?3.6:4.2;for(let dx=-4;dx<=5;dx++)for(let dz=-4;dz<=5;dz++){const q=Math.hypot(dx-.5,dz-.5);if(q<=rr&&!(dy<=h&&dx>=0&&dx<=1&&dz>=0&&dz<=1)&&rand(dx*7+dz*13+dy)<.9)put(dx,dy,dz,leaf(f.leaf));}}
+   if(f.snow)for(const [dx,dz] of [[0,0],[1,1],[-1,1]])put(dx,h+3,dz,M('snow_layer'));
+   break;
+  }
+  case 'hoodoo':for(let k=0;k<3;k++){const dx=[-2,2,0][k],dz=[-1,1,3][k],h=5+Math.floor(rand(k)*7);for(let dy=1;dy<=h;dy++)put(dx,dy,dz,dy%4===0?f.alt:f.block);for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])put(dx+a,h+1,dz+b,f.cap);}break;
+  case 'obelisk':{const h=9+Math.floor(rand(1)*5);for(let dy=1;dy<=h;dy++){const w=dy<=3?1:0;for(let dx=-w;dx<=w;dx++)for(let dz=-w;dz<=w;dz++)put(dx,dy,dz,f.block);}put(0,h+1,0,f.top);break;}
+  case 'crystal_cluster':for(let k=0;k<6;k++){const dx=Math.floor(rand(k)*9)-4,dz=Math.floor(rand(k+11)*9)-4,h=3+Math.floor(rand(k+23)*9),sx=rand(k+31)<.5?1:-1;for(let dy=1;dy<=h;dy++){const ox=dy>h*.6?sx:0;put(dx+ox,dy,dz,dy===h?f.alt:f.block);}}break;
+  case 'stalagmites':for(let k=0;k<7;k++){const dx=Math.floor(rand(k)*9)-4,dz=Math.floor(rand(k+11)*9)-4,h=3+Math.floor(rand(k+23)*10);for(let dy=1;dy<=h;dy++)put(dx,dy,dz,dy>h-2?f.alt:f.block);if(h>6)for(const [a,b] of [[1,0],[0,1]])for(let dy=1;dy<=Math.floor(h/3);dy++)put(dx+a,dy,dz+b,f.block);}break;
+  case 'arch_big':{for(const s of [-4,4])for(let dy=1;dy<=7;dy++){put(s,dy,0,f.block);put(s,dy,1,f.block);}for(let dx=-4;dx<=4;dx++){const top=8-Math.round(Math.abs(dx)/4);for(let dy=Math.max(1,top-1);dy<=8;dy++){put(dx,dy,0,rand(dx+dy)<.7?f.block:f.alt);put(dx,dy,1,f.alt);}}break;}
+  case 'bone_spire':{const h=8+Math.floor(rand(1)*5);for(let dy=1;dy<=h;dy++)put(0,dy,0,f.block);for(let dy=3;dy<h;dy+=2)for(const s of [-1,1]){put(s,dy,0,f.block);put(2*s,dy+1,0,f.block);put(3*s,dy+1,0,f.block);put(3*s,dy,0,f.block);}break;}
+  case 'shroom_tree':{const h=7+Math.floor(rand(1)*4);for(let dy=1;dy<=h;dy++){put(0,dy,0,f.stem);if(dy<3)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])put(a,dy,b,f.stem);}
+   for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){const q=Math.hypot(dx,dz);if(q>4.4)continue;const y=h+1+(q<2?2:q<3.4?1:0);put(dx,y,dz,rand(dx*5+dz*3)<.15?f.dots:f.cap);if(q>3.6)put(dx,y-1,dz,f.cap);}break;}
+  case 'vent':{for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const q=Math.hypot(dx,dz);if(q<=2.4&&q>1.2)put(dx,1,dz,f.block);}const h=3+Math.floor(rand(1)*4);for(let dy=1;dy<=h;dy++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])put(a,dy,b,f.block);put(0,1,0,f.top);break;}
+  case 'totem':{const h=5+Math.floor(rand(1)*3);for(let dy=1;dy<=h;dy++)put(0,dy,0,dy%3===0?f.alt:f.block);put(-1,h-1,0,f.alt);put(1,h-1,0,f.alt);put(0,h+1,0,f.top);break;}
+  case 'ice_spire':{const h=11+Math.floor(rand(1)*5);for(let dy=1;dy<=h;dy++){const rr=2.4*(1-dy/(h+1));for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.hypot(dx,dz)<=rr+.3)put(dx,dy,dz,dy>h*.6||rand(dx+dz*3+dy)<.3?f.alt:f.block);}break;}
+  case 'gear_stack':{for(const [y,R] of [[4,3],[9,2]])for(let dx=-R;dx<=R;dx++)for(let dyy=-R;dyy<=R;dyy++){const q=Math.hypot(dx,dyy);if(q<=R+.5&&(q>=R-.5||q<1))put(dx,y+dyy,0,(Math.round(Math.atan2(dyy,dx)*4)&1)?f.alt:f.block);}for(let dy=1;dy<=12;dy++)put(0,dy,1,f.block);break;}
+  case 'cloud_puff':{const cy=7+Math.floor(rand(1)*4);for(let dx=-4;dx<=4;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=-2;dy<=2;dy++){const q=(dx*dx)/16+(dz*dz)/9+(dy*dy)/4;if(q<=1&&rand(dx*3+dz*5+dy*7)<.85)put(dx,cy+dy,dz,f.block);}break;}
+  case 'ruin_tower':{const h=6+Math.floor(rand(1)*6);for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++){const q=Math.hypot(dx,dz);if(q>3.4||q<2.4)continue;const hh=Math.floor(h*(.4+rand(dx*7+dz)*.6));for(let dy=1;dy<=hh;dy++)put(dx,dy,dz,rand(dx+dz*9+dy)<.65?f.block:f.alt);}break;}
+  case 'boulder_pile':for(let k=0;k<3;k++){const ox=[-2,2,0][k],oz=[1,-1,-3][k],rr=1.4+rand(k)*1.4;for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=1;dy<=4;dy++){const q=((dx)*(dx)+(dz)*(dz))/(rr*rr)+((dy-.5)*(dy-.5))/(rr*rr*.9);if(q<=1)put(ox+dx,dy,oz+dz,rand(dx*7+dz*3+dy+k)<.7?f.block:f.alt);}}break;
+  case 'lantern_tree':{const h=6+Math.floor(rand(1)*3);for(let dy=1;dy<=h;dy++)put(0,dy,0,f.log);for(const s of [-1,1]){put(s,h-2,0,f.log);put(2*s,h-1,0,f.log);put(0,h-3,s,f.log);put(0,h-2,2*s,f.log);}
+   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=h-1;dy<=h+1;dy++){const q=Math.hypot(dx,dz)+(dy===h+1?1.2:0);if(q<=3.2&&!(dx===0&&dz===0&&dy<=h))put(dx,dy,dz,leaf(f.leaf));}
+   for(const [dx,dz] of [[-3,0],[3,1],[0,3],[1,-3]])put(dx,h-2,dz,f.fruit);break;}
+  default:return grandFeature(f,rand);
+ }
+ return out;
+}

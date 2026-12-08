@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {spawnWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_spawn.js';
 import {validWildlifeGround,possibleWildlifeSite} from '../addons/hakkai/BehaviorPack/scripts/wildlife_ground.js';
 import {pickRealmWildlife,pickTimedRealmWildlife} from '../addons/hakkai/BehaviorPack/scripts/wildlife_selection.js';
+import {biomeSpawnPool} from '../addons/hakkai/BehaviorPack/scripts/biome_spawns.js';
 import {wildlife,places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {Difficulty} from '@minecraft/server';
 import {inFactoryVillage} from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
@@ -47,7 +48,7 @@ const random=Object.create(Math);random.random=()=>.99;
 function makeCtx(f,opts={}){
  const world={gameRules:{doMobSpawning:true},getTimeOfDay:()=>6000,getDifficulty:()=>opts.peaceful?Difficulty.Peaceful:Difficulty.Normal};
  const state={};const marks=[];if(opts.peaceful)f.d.getLightLevel=()=>15;
- const ctx={ns:'hakkai:',state:()=>state,system:{currentTick:40},num:()=>opts.quiet?1:0,world,
+ const ctx={ns:'hakkai:',biomeSpawnPool,state:()=>state,system:{currentTick:40},num:()=>opts.quiet?1:0,world,
   seededWorlds:opts.seededWorlds,wildlife,wildlifeById:new Map(wildlife.map(x=>['hakkai:'+x.id,x])),wildlifeIndex:new Map(wildlife.map((x,i)=>[x.id,i])),
   Math:random,pickTimedRealmWildlife:(a,b,c,d,e,f)=>pickTimedRealmWildlife(a,b,c,d,e,f,()=>.99),marked:()=>false,mark:(_p,k,i)=>marks.push([k,i]),pickRealmWildlife:(a,b,c,d)=>pickRealmWildlife(a,b,c,d,()=>.99),spawnWildlife,validWildlifeGround:opts.confirm??(()=>true),safe:opts.safe??(()=>true),possibleWildlifeSite:opts.safe??(()=>true),
   spawnRealmEnder:()=>false,spawnFushi:()=>false,isMoonlitNight:()=>false,fushiThresholds:()=>({chief:0,normal:0}),

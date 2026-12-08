@@ -2,7 +2,7 @@
 
 生成：`node --experimental-default-type=module tools/audit_mob_combat.mjs`（`--check`で再照合）。JSON、プロフィール、既知のスクリプト分類とクライアントの**別名の存在**を列挙したものです。攻撃可能・発生条件・警告と実ダメージの一致、アニメーションが動くこと、ビジュアル品質や端末・マルチ負荷を証明しません。別名なしも演出なしとは限らず、属性の動的参照・別アニメ・パーティクルや内部挙動は個別確認が必要です。バニラMOB・乗り物3種・支援ロボット1種・描画専用1種・管理者の非生物8剣は除外。8剣は専用検査を参照。
 
-対象 169 種。定義内に近接AI 147 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
+対象 217 種。定義内に近接AI 195 種、遠隔AI 1 種（条件付きコンポーネントを含み、両方あり得る）。120種プロフィールの内訳：敵対 104、中立 8、受動 8。
 
 - 敵対104種の固有技に構えと系統別の粒子を追加。敵96種の補助関節または胴・頭の仮動作と八界王3系統の専用動作も追加し、見回り2種の近接命中に粒子を追加。近接、波動、移動弾はそれぞれ別の命中検査を使う。実機の見え方は未確認。
 - 八界王の大きな予告輪は半径ごと16〜48点にし、途中で生成に失敗した攻撃は中止。点線の見え方や粒子負荷は実機未確認。
@@ -156,6 +156,54 @@
 | hakkai:kingdom_merchant | 珍本の旅商人 | 定義なし | 非戦闘の期間限定商人（kingdom_merchant_visit） | 該当別名なし |
 | hakkai:plague_revenant | 疫禍の苔鎧兵 | 近接 | 疫禍・亡者軍の近接AI、毒は疫禍のみ（village_war） | 該当別名なし |
 | hakkai:time_warden | 時空の管理者 | 定義なし | 管理者の固有技（warden_boss 他） | warning、slash、sky_cast、slam、thunder_cast、moon_cast |
+| hakkai:titan_guard_0 | 城塞の重装兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_1 | 風切りの槍兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_10 | 霜骨の徒 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_11 | 霜の見習い術士 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_12 | 雷槍の砦兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_13 | 雷の小機兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_14 | 工廠の鉄人形 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_15 | 深淵の信徒 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_16 | 晶をまとう坑夫 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_17 | 茸の兵隊 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_18 | 天空の衛兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_19 | 雲の神官兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_2 | 巨石の番人 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_20 | 空賊の切り込み兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_21 | 秒針の衛兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_22 | 歯車の自動兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_23 | 回廊の影兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_3 | 樹上の守り人 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_4 | 苔むす聖騎士 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_5 | 迷い霧の狩人 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_6 | 包帯の墓守 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_7 | 神殿の砂槍兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_8 | 陽炎の幻兵 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_guard_9 | 氷晶の近衛 | 近接 | 超大建造物の配下・近接（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_0 | 天風城の覇王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_1 | 風車塔の機巧主 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_10 | 甦りし氷骨竜 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_11 | 霜塔の大魔導 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_12 | 雷鳴砦の将軍 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_13 | 避雷塔の雷神機 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_14 | 黒鉄の鍛冶王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_15 | 深淵の司祭長 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_16 | 晶脈の坑夫王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_17 | 茸の大王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_18 | 浮遊城の天騎士王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_19 | 雲海の大天使 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_2 | 巨人王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_20 | 天空艦の提督 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_21 | 大時計の刻守 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_22 | 歯車殿の大機神 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_23 | 回廊の無限者 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_3 | 千年樹の森王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_4 | 苔衣の大司教 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_5 | 迷宮の霧鹿王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_6 | 甦りし太陽王 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_7 | 砂海の獅子神 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_8 | 蜃気楼の双子神 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
+| hakkai:titan_lord_9 | 氷晶の女帝 | 近接 | 超大建造物の主・予兆付きの特技3つと怒り・最後の力（titan_bosses） | creature_windup、creature_strike、keeper_cast_windup、keeper_cast_strike、native_contact |
 | hakkai:village_archer | 風記の弓兵 | 遠隔 | バニラ矢・衝突後演出（mob_attack_visuals） | patrol_shot |
 | hakkai:village_mage | 風記の魔法使い | 近接 | 見回り魔法（main） | patrol_strike、patrol_cast |
 | hakkai:village_watch | 風記の見張り | 近接 | 接触後演出（mob_attack_visuals） | patrol_strike |

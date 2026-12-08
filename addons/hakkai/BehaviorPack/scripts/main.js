@@ -1,3 +1,4 @@
+import { biomeSpawnPool } from './biome_spawns.js';
 import { hasFeature, gate, EDITION } from './edition.js';
 import { refreshArmorEffect } from './armor_effect_refresh.js';
 import { updateRealmAmbience, realmTheme, timePhase } from './realm_ambience.js';
@@ -158,6 +159,7 @@ import { REALM_NAMES as MONUMENT_REALMS } from './realm_monuments.js';
 import { createLandmarkDiscovery, readFound as readLandmarksFound, LANDMARK_KEY } from './realm_landmark_discovery.js';
 import { createRuinDiscovery } from './realm_ruin_discovery.js';
 import { createStructureBosses } from './structure_bosses.js';
+import { createTitanBosses } from './titan_bosses.js';
 import { pickRealmWildlife, pickTimedRealmWildlife } from './wildlife_selection.js';
 import { spawnWildlife } from './wildlife_spawn.js';
 import { validWildlifeGround, possibleWildlifeSite } from './wildlife_ground.js';
@@ -3043,6 +3045,7 @@ const chapters=[
  ['奇景・地下遺跡・覇者','v8.0.0：八つの界に「奇景」が増えました。切り立った台地（坂道で登れて、頂上の真ん中に物資の樽）、深い峡谷（谷底の真ん中に灯りと樽）、岩の柱が林立する奇岩林（いちばん高い柱のてっぺんに樽）、クレーター（鉢の底に鉱石と樽）。近づくと知らせが出ます。さらに地下には「地下遺跡」が眠っています。石の門から階段で降りると、4×4の部屋が通路でつながった迷路で、宝物の間・柱の間・墓所があり、いちばん奥の「覇者の間」に入るとその遺跡の覇者が目覚めます。覇者は怒り・地揺れ・呼び声・再生の特技をすべて使う強敵で、倒すと伝説の銘品が出やすく、宝の地図も必ず手に入ります。祭壇の宝物庫の樽2つは大遺構と同じ格の物資です。空の浮島群では島の上に「天空の宝物殿」が建ちます。'],
  ['大地形・大建造物・主','v9.0.0：まだ歩いていない土地に、遠くから見える「大地形」（火山・山脈・天然橋・大穴・段丘・大地溝・浮岩群・巨樹）ができます。どれも頂上や底、橋の真ん中などに宝の樽があります。さらに「大建造物」が100種（塔・城塞・神殿・闘技場・迷宮・巨像・回廊・集落・遺物・宮殿の10の型）。中に宝の樽があり、主の場所に近づくと型ごとの専用ボス「主」が現れます。主は予兆（光線の構え・魔力が集まる・大きく振りかぶる など）のあとに特技を使い、体力が半分を切ると怒ります。倒すと近くの仲間全員に銘品、ときどき宝の地図。20分ほどで同じ建造物にまた主が戻ってきます。地形帯も界ごとに4つ増え、巨岩の高原・大茸の森・大砂丘・氷柱の原・玄武岩の柱原・光茸の大洞・水晶の浮礁・歯車の荒原など、地表も起伏も景物も違う32の地形帯を歩けます。'],
  ['新しい大地形・小拠点・探検家の位','v9.1.0：まだ歩いていない土地に、もう一段の大地形が10種増えました。隕石孔（すり鉢の底の隕石の上に樽）、山上湖（湖のまんなかの小島に樽）、卓状台地（らせんの崖道で一番高い台地へ）、大滝（滝の裏の洞窟の奥に樽）、氷河（貫く氷の洞窟のまんなかに樽）、大茸の群れ（一番大きな茸の柄をらせんで登る）、石林（石の針の頂と橋の先に樽）、大洞門（くぐり抜けられる山）、溶岩原（溶岩の川の中心の黒曜石の祭壇に樽）、大晶洞（岩山の割れ目から入る紫水晶の洞）。闇夜の界（地下の界）にも大地形が現れます。\n\nさらに「小拠点」が30種。灯台・見張り櫓・狼煙台・砦の門・国境の長城・野営地・隊商宿・古井戸の広場・開拓の村・樹上の家・路傍の祠・石の環・古い墓所（地下の納骨堂）・大オベリスク・結晶の祭壇・風車小屋・鉱山跡（坑道の奥に鉱石）・山の鍛冶場・果樹園・市場跡・陸に打ち上げられた船・骨の巨獣・倒れた巨像の頭・崩れた水道橋・小さな墳墓・雪洞の宿・古い塚・忘れられた庭園・巨木の切り株・秘湯。どれにも宝の樽があり、大きな建物の間を歩けば次々と見つかります。\n\n大建造物・大地形・小拠点を初めて見つけるたびに「探検の数」が増え、3・10・25・50・100・200・350か所で「探検家の位」が上がって褒美（金のりんご・ダイヤ・エンチャントされた金のりんご・ネザライト・不死のトーテム・銘品・宝の地図）がもらえます。風の旅帳の「探検家の記録」では、位と、近くのまだ見ていない場所の名前・方角・距離がわかります。\n\n地形帯も界ごとに2つ増え（風紋の尾根・蔦の峡谷・砂岩の大峡谷・氷穴の原・黒曜の台地・燐光の尾根・雲の尾根・刻の峡谷など16）、尾根・すり鉢・峡谷・台地の起伏と、立石・石垣・灯り・結晶の景物が加わりました。樽からは金のりんごがよく、エンチャントされた金のりんごがまれに出ます。'],
+ ['絶景の地形帯・超大建造物・巨主','v10.0.0：まだ歩いていない土地に、高低差の大きい「絶景の地形帯」が100種増えました（各界12〜13種）。塔林・断崖・大峡谷・尖峰・火山・丸屋根・裂け谷・大波・大階段・穴原・針の林・大窪・天空台地・段丘・丸丘の15の起伏があり、それぞれに大樹・岩柱・結晶・遺跡の塔などの景物と、ここだけの生き物がいます。どの地形帯（古い地形帯も含む）にも決まった生き物の一覧があり、自然に湧く生き物の8割5分はその一覧から選ばれます。絶景の地形帯では、その界の超大建造物の配下がまれに野を歩いています。\nさらに、まだ歩いていない土地に、遠くから見える「超大建造物」が24種（各界3種）建ちます。天風の大城塞・風車の巨塔群・巨人王の円卓・千年樹の空中都市・苔むす大伽藍・霧の古代樹迷宮・太陽王の大ピラミッド・砂海の巨大神殿・蜃気楼の双巨像殿・氷晶の大宮殿・凍てつく巨竜の骸・霜の螺旋大塔・雷鳴の天空砦・避雷の巨大塔・黒鉄の大工廠・深淵の地下大聖堂・晶の大坑道都市・茸の大王城・天空の浮遊城・雲海の大神殿・天翔ける巨艦・大時計塔・時の大歯車殿・終わりなき回廊。どれも差し渡し70ブロックを超え、宝の樽（最上段は財宝級）と、専用の見た目の「配下」が守っています。中心には専用の巨大な「主」がいて、近づくと目覚めます。主は予兆のあと3つの特技（叩きつけ・突進・召喚・渦・光線・連弾・地震・隕石・衝撃波・瞬間移動・守り）を使い、体力が半分で怒り、4分の1で最後の力を振りしぼって配下を呼びます。倒すと近くの全員に銘のある武具、倒した人に高い確率で地図、金のリンゴ（まれにエンチャント金のリンゴ）と界の素材。主と配下は25分後に戻ります。超大建造物の発見も探検家の記録に数えられ、近くのまだ見ていない場所として方角と距離が出ます。平和の難易度では主も配下も現れません。'],
  ['伝説の武器','v8.0.0：伝説の銘品（颯・朧月・陽炎・白鏡・鳴神・冥灯・天翔・刻断）は、それぞれ専用の立体モデル（まわりを気の飾りが回る）と、専用の連撃3段・空中・防御・弾き・技・溜め・必殺の動きを持つ独自の武器になりました。武器技を使うと、決まった瞬間に伝説技（千風・月隠れ・陽炎走り・鏡氷陣・神鳴り・鬼火送り・天翔け・刻止め）が重ねて出ます。持っているあいだは体のまわりに気の粒が舞います。'],
  ['地形と集め方','各界の新しく生成される地形では、地表の下を掘って結晶鉱を探せます。浮島の地層は薄いので掘り抜きに注意。生成済みの場所には後から追加されません。到着地点近くにも小さな鉱床があります。守護獣を倒すと欠片が手に入り、同じ欠片2個とアメジストの欠片1個から結晶を作れます。バニラの敵も、ときどき欠片を落とします。'],
  ['野営とサバイバル','焚き火か魂の焚き火の近くで、しゃがんで静止すると野営休息になり、スタミナと魔力が速く回復します。野営のきのこ包み・根菜の焚き火焼き・森歩きの滋養食は採集や料理で作れます。回復付きの料理は食べ終えた時にスタミナや魔力を回復します。満腹の時は食べられず回復しません。乾燥肉・乾燥ベリー・燻製魚の切り身・乾燥昆布を作業台で合わせると野営の補給袋を2個作れます。畑・季節の菜園・釣り・牧場・かまどを組み合わせ、遠征前に食料を準備しましょう。'],
@@ -4750,9 +4753,9 @@ async function guide(p){
 async function explorerJournal(p){
  if(!structureKeepers)return simple(p,'探検家の記録','八つの界の準備ができるまで、少し待ってから開いてください。');
  const j=structureKeepers.journal(p),c=j.counts;
- const kind={mega:'§a大地形',strong:'§6大建造物',outpost:'§e小拠点'};
+ const kind={mega:'§a大地形',strong:'§6大建造物',outpost:'§e小拠点',titan:'§4超大建造物'};
  const lines=[`§d位：§r${j.rankName}　§7発見：§r${j.total} か所`,j.next?`§7次の位「${j.next.name}」まで あと §e${j.next.left}§7 か所`:'§d最高の位に届きました！',
-  `§7大建造物 ${c.strongholds}　大地形 ${c.megaforms}　小拠点 ${c.outposts}`,'',
+  `§7超大建造物 ${c.titans??0}　大建造物 ${c.strongholds}　大地形 ${c.megaforms}　小拠点 ${c.outposts}`,'',
   '§6近くのまだ見ていない場所§r'];
  if(!j.unfound.length)lines.push(currentPlace(p)?'§7近く（900ブロック以内）には見当たりません。遠くへ歩いてみよう。':'§7八つの界の中で開くと表示されます。');
  for(const q of j.unfound)lines.push(`${kind[q.kind]??''}「${q.name}」§r §7${q.dir}へ 約${q.dist}ブロック`);
@@ -6782,7 +6785,8 @@ function wildlifeTick(p,b,site){
  const available=wildlife.filter(entry=>!around.some(e=>e.typeId===ns+entry.id&&dist(e.location,p.location)<10));
  if(addonWorld){
    const protectedArrival=inRealm&&places.slice(0,9).some(s=>s.dim===realmId&&Math.hypot(p.location.x-s.x,p.location.z-s.z)<20);
-   const favourites=procedural?[b.profile.species,b.profile.rareSpecies].filter(Boolean):[];
+   // v10.0.0 地形帯ごとの生き物（古い地形帯も含め、どの地形帯にも3〜9種の一覧がある）
+   const favourites=procedural?biomeSpawnPool(b.profile,realmId):[];
    m=pickTimedRealmWildlife(available,localTheme,observed,arena||peaceful||protectedArrival,night,favourites);
  }else if(site?.kind==='atlas')m=wildlifeById.get(ns+families[site.family].species);
  else if(place){
@@ -6815,7 +6819,7 @@ function wildlifeTick(p,b,site){
    if(!eligible(m)){
     // Prefer an eligible species for this exact candidate's light instead of
     // failing an entire scan because the first random draw was nocturnal.
-    const pool=procedural?[b.profile.species,b.profile.rareSpecies].filter(Boolean).map(id=>wildlifeById.get(ns+id)):site?.kind==='atlas'?[m]:
+    const pool=procedural?(addonWorld?biomeSpawnPool(b.profile,realmId):[b.profile.species,b.profile.rareSpecies].filter(Boolean)).map(id=>wildlifeById.get(ns+id)):site?.kind==='atlas'?[m]:
      inRealm||extraRealm||place?wildlife.filter(entry=>entry.dim===localTheme):[m];
     const choices=pool.filter(eligible);if(!choices.length)return true;
     m=choices[Math.min(choices.length-1,Math.floor(Math.random()*choices.length))];
@@ -7057,7 +7061,7 @@ safeSub('world','before','entityHurt',e=>{
    if(poiseBroken)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.brokenDamage:1.25;
    let armored=false;try{armored=typeof actionCombat!=='undefined'&&actionCombat?.armored?.(victim,system.currentTick)===true;}catch{}
    if(armored)e.damage*=typeof PLAYER_POISE!=='undefined'?PLAYER_POISE.armoredDamage:.8;
-   try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
+   try{if(typeof playerPoise!=='undefined')playerPoise?.absorb(victim,rawDamage,{guarded,heavy:hintHas('heavy'),guardbreak:hintHas('guardbreak'),armored,boss:/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|titan_lord_(?:[0-9]|1[0-9]|2[0-3])|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.damageSource?.damagingEntity?.typeId??''),cause:e.damageSource.cause===EntityDamageCause.projectile?'projectile':undefined});}catch{}
    try{hostilePressure.beforePlayerHurt(e);}catch{}
  }else if(playerVictim&&!isCreative(victim)&&e.damageSource?.damagingEntity&&FLOOR_CAUSES.has(e.damageSource.cause)){
    // 魔法・爆発・衝撃波なども、防具がどれだけ強くても最低固定ダメージは通る（倍率はかけない）
@@ -7511,8 +7515,8 @@ discovery.setup(safeSub);
 
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
-let structureKeepers;
-safeSub('world','after','entityDie',e=>{try{structureKeepers?.onDie(e);}catch(err){report('大建造物の主',err);}});
+let structureKeepers,titanBosses;
+safeSub('world','after','entityDie',e=>{try{structureKeepers?.onDie(e);}catch(err){report('大建造物の主',err);}try{titanBosses?.onDie(e);}catch(err){report('超大建造物の主',err);}});
 safeSub('world','after','worldLoad',()=>{
  if(!hasFeature('realms'))return;
  try{
@@ -7546,6 +7550,15 @@ safeSub('world','after','worldLoad',()=>{
   safeSub('system','after','scriptEventReceive',e=>{try{if(e.id==='hakkai:keeper'&&e.sourceEntity?.typeId==='minecraft:player')keepers.debugSpawn(e.sourceEntity,e.message);}catch(err){report('主の試し',err);}});
   system.runInterval(()=>{for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_'))keepers.playerTick(p);},20);
   system.runInterval(()=>keepers.tick(),4);
+  // v10.0.0 超大建造物の主と配下（realm_titans.js / titan_bosses.js）
+  titanBosses=createTitanBosses({world,system,titanNear:(r,x,z,m)=>seededWorlds.titanNear(r,x,z,m),titanBoss:c=>seededWorlds.titanBoss(c),titanGuards:c=>seededWorlds.titanGuards(c),
+   giveMei:(p,r,source,label)=>discovery?.giveMei?.(p,r,source,label),giveMap:(p,r,label)=>discovery?.giveMap?.(p,r,label),notice:(p,m)=>notice(p,m,120),report,
+   peaceful:()=>world.getDifficulty()===Difficulty.Peaceful,materials:r=>[[ns+`crystal_${r}`,2,3],[ns+`shard_${r}`,5,9]],ItemStack,
+   remember:(p,k,v)=>keepers.remember(p,k,v),countFind:(p,r)=>keepers.countFind(p,r)});
+  safeSub('system','after','scriptEventReceive',e=>{try{if(e.id==='hakkai:titan'&&e.sourceEntity?.typeId==='minecraft:player')titanBosses.debugSpawn(e.sourceEntity,e.message);}catch(err){report('超大建造物の主の試し',err);}});
+  system.runInterval(()=>{for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_'))titanBosses.playerTick(p);},20);
+  system.runInterval(()=>titanBosses.tick(),4);
+  system.runInterval(()=>{for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_'))titanBosses.wildTick(p,{biomeAt:(r,at)=>seededWorlds.biomeAt(r,at),surfaceHeight:(r,x,z)=>seededWorlds.surfaceHeight(r,x,z)});},200);
  }catch(err){report('シード地形の初期化',err);}
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));

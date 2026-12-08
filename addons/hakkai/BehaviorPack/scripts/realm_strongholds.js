@@ -29,7 +29,7 @@ const TAU=Math.PI*2;
 
 // ---- 部品の組み合わせ ------------------------------------------------------
 // 円塔（らせん階段・各階の床・窓・屋根）
-function roundTower(K,P,cu,cv,r,H,{roof='crenel',door=true,y0=0,wall=P.wall}={}){
+export function roundTower(K,P,cu,cv,r,H,{roof='crenel',door=true,y0=0,wall=P.wall}={}){
  K.cyl(cu,cv,r,y0,y0,P.floor);K.cyl(cu,cv,r,y0+1,y0+H,wall,1);
  for(let y=7;y<H;y+=7){K.cyl(cu,cv,Math.max(1,r-3),y0+y,y0+y,P.floor);for(const [du,dv] of [[r,0],[-r,0],[0,r]])K.box(cu+du,cu+du,cv+dv,cv+dv,y0+y-4,y0+y-3,P.glass);}
  K.cyl(cu,cv,r-1,y0+H,y0+H,P.floor);
@@ -43,7 +43,7 @@ function roundTower(K,P,cu,cv,r,H,{roof='crenel',door=true,y0=0,wall=P.wall}={})
  else if(roof==='light'){K.cyl(cu,cv,2,top,top+2,P.glass);K.cyl(cu,cv,1,top,top+2,P.light);K.cone(cu,cv,3,top+3,top+5,P.roof);K.crenelc(cu,cv,r,top,wall);}
  return top;
 }
-function squareTower(K,P,cu,cv,a,H,{roof='crenel',y0=0}={}){
+export function squareTower(K,P,cu,cv,a,H,{roof='crenel',y0=0}={}){
  K.box(cu-a,cu+a,cv-a,cv+a,y0,y0,P.floor);K.frame(cu-a,cu+a,cv-a,cv+a,y0+1,y0+H,P.wall);
  K.frame(cu-a,cu+a,cv-a,cv+a,y0+1,y0+H,P.trim,1);K.frame(cu-a+1,cu+a-1,cv-a+1,cv+a-1,y0+1,y0+H,P.wall,1);
  for(let y=7;y<H;y+=7){K.box(cu-a+3,cu+a-3,cv-a+3,cv+a-3,y0+y,y0+y,P.floor);K.win(cu-a,cu+a,cv-a,cv+a,y0+y-4,y0+y-3,P.glass,a);}
@@ -56,7 +56,7 @@ function squareTower(K,P,cu,cv,a,H,{roof='crenel',y0=0}={}){
  else if(roof==='gable')K.gable('u',cu-a-1,cu+a+1,cv-a-1,cv+a+1,top,P.roof,{end:P.wall});
  return top;
 }
-function house(K,P,cu,cv,w,d,h,{axis='u',door='v-',barrel=false}={}){
+export function house(K,P,cu,cv,w,d,h,{axis='u',door='v-',barrel=false}={}){
  K.box(cu-w,cu+w,cv-d,cv+d,0,0,P.floor);K.frame(cu-w,cu+w,cv-d,cv+d,1,h,P.wall);
  K.frame(cu-w,cu+w,cv-d,cv+d,1,1,P.dark);
  K.win(cu-w,cu+w,cv-d,cv+d,2,2,P.glass,3);
@@ -65,7 +65,7 @@ function house(K,P,cu,cv,w,d,h,{axis='u',door='v-',barrel=false}={}){
  if(barrel)K.barrel(cu,cv,1,'landmark');
 }
 // 立った人型の巨像（s=大きさ）。顔は -v を向く
-function statue(K,P,cu,cv,y0,s,{b=P.alt,trim=P.trim,arm='down',kneel=false}={}){
+export function statue(K,P,cu,cv,y0,s,{b=P.alt,trim=P.trim,arm='down',kneel=false}={}){
  const R=n=>Math.max(1,Math.round(n*s)),leg=kneel?R(4):R(9),hip=y0+leg;
  if(kneel){K.box(cu-R(4),cu+R(4),cv-R(1),cv+R(6),y0+1,y0+R(4),b);}
  else{K.box(cu-R(4),cu-R(1),cv-R(2),cv+R(1),y0+1,hip,b);K.box(cu+R(1),cu+R(4),cv-R(2),cv+R(1),y0+1,hip,b);}

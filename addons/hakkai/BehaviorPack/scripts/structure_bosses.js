@@ -14,6 +14,7 @@
 import {STRONG_ARCHES} from './realm_strongholds.js';
 import {MEGA_KINDS} from './realm_megaforms.js';
 import {OUTPOST_ARCHES} from './realm_outposts.js';
+import {TITAN_KEY} from './titan_bosses.js';
 
 export const KEEPER_ARCHES=Object.freeze(['tower','fort','temple','arena','maze','colossus','gallery','town','relic','palace']);
 export const KEEPER_NAMES=Object.freeze(['尖塔の魔導主','城塞の鉄将','神殿の巫女神','剣闘王','迷宮の牛鬼','目覚めた巨像','回廊の影法師','廃村の頭目','遺物の番機','亡国の王']);
@@ -69,7 +70,7 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
  // 探検の数（記録の一覧は新しい 256 件だけ残すので、数は別に数える）
  function exploreTotal(p){
   const v=p.getDynamicProperty(EXPLORE_KEY);if(typeof v==='number')return v;
-  return readList(p.getDynamicProperty(STRONG_KEY)).length+readList(p.getDynamicProperty(MEGA_KEY)).length+readList(p.getDynamicProperty(OUTPOST_KEY)).length;
+  return readList(p.getDynamicProperty(STRONG_KEY)).length+readList(p.getDynamicProperty(MEGA_KEY)).length+readList(p.getDynamicProperty(OUTPOST_KEY)).length+readList(p.getDynamicProperty(TITAN_KEY)).length;
  }
  function give(p,id,count){
   try{
@@ -289,16 +290,16 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
   const keep=strongholdBoss;strongholdBoss=()=>at;
   try{return spawnKeeper(p.dimension,r,c);}finally{strongholdBoss=keep;}
  }
- function counts(p){return {strongholds:readList(p.getDynamicProperty(STRONG_KEY)).length,megaforms:readList(p.getDynamicProperty(MEGA_KEY)).length,outposts:readList(p.getDynamicProperty(OUTPOST_KEY)).length,total:exploreTotal(p)};}
+ function counts(p){return {strongholds:readList(p.getDynamicProperty(STRONG_KEY)).length,megaforms:readList(p.getDynamicProperty(MEGA_KEY)).length,outposts:readList(p.getDynamicProperty(OUTPOST_KEY)).length,titans:readList(p.getDynamicProperty(TITAN_KEY)).length,total:exploreTotal(p)};}
  // 探検家の記録：位・次の位・近くのまだ見ていない場所（近い順に最大 6 つ）
  function journal(p){
   const total=exploreTotal(p),rank=explorerRank(total),next=EXPLORER_RANKS[rank+1];
   const r=realmOf(p.dimension?.id),l=p.location,out={total,rank,rankName:rank>=0?EXPLORER_RANKS[rank][1]:'まだ位なし',next:next?{need:next[0],name:next[1],left:next[0]-total}:undefined,counts:counts(p),unfound:[]};
   if(r<0)return out;
-  const seen={strong:new Set(readList(p.getDynamicProperty(STRONG_KEY))),mega:new Set(readList(p.getDynamicProperty(MEGA_KEY))),outpost:new Set(readList(p.getDynamicProperty(OUTPOST_KEY)))};
+  const seen={strong:new Set(readList(p.getDynamicProperty(STRONG_KEY))),mega:new Set(readList(p.getDynamicProperty(MEGA_KEY))),outpost:new Set(readList(p.getDynamicProperty(OUTPOST_KEY))),titan:new Set(readList(p.getDynamicProperty(TITAN_KEY)))};
   let list=[];try{list=sitesAround(r,l.x,l.z,900)??[];}catch(err){report('探検家の記録',err);}
   out.unfound=list.filter(q=>!seen[q.kind]?.has(`${r}:${q.x},${q.z}`)).map(q=>({...q,dist:Math.round(Math.hypot(q.x-l.x,q.z-l.z)),dir:compassName(q.x-l.x,q.z-l.z)})).sort((a,b)=>a.dist-b.dist).slice(0,6);
   return out;
  }
- return {playerTick,tick,onDie,spawnKeeper,debugSpawn,counts,journal,countFind,_test:{live,keeperTick,begin,release}};
+ return {playerTick,tick,onDie,spawnKeeper,debugSpawn,counts,journal,countFind,remember,_test:{live,keeperTick,begin,release}};
 }

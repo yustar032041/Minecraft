@@ -90,7 +90,7 @@ export function applyCombatHit(p,e,str,a,mod,push){
   if(!e?.isValid||e.typeId==='minecraft:player'&&!isPlayerOpponent(p,e))return false;
   let vector;
   try{const dx=e.location.x-p.location.x,dz=e.location.z-p.location.z,d=Math.hypot(dx,dz)||1;vector={x:push*dx/d,z:push*dz/d};}catch{}
-  const anchored=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.typeId??'');
+  const anchored=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|titan_lord_(?:[0-9]|1[0-9]|2[0-3])|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(e.typeId??'');
   if(!e.applyDamage(str,{cause:EntityDamageCause.magic,damagingEntity:p}))return false;
   try{
    if(!combatEffectAllowed(p,e))return true;

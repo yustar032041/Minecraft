@@ -2,7 +2,9 @@
 // This simulates the minimal block API, not Bedrock import, rendering or physics.
 import assert from 'node:assert/strict';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
-import {extraBiomeAt,newerBiomeAt,grandBiomeAt,wildBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+import {extraBiomeAt,newerBiomeAt,grandBiomeAt,wildBiomeAt,vistaBiomeAt,vistaGuard} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
+// 模擬の生成器は名所なし（places=[]）で作るので、絶景の地形帯の禁止区域も名所なしで計算する。
+const VG=vistaGuard([]);
 import {streamPlan} from '../addons/hakkai/BehaviorPack/scripts/terrain_streams.js';
 import {biomes,families} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import { setupSeededWorlds } from '../addons/hakkai/BehaviorPack/scripts/seeded_worlds.js';
@@ -361,8 +363,8 @@ console.log('New seeded building placement and late player block protection (moc
 }
 {
  const {noise}=seedFunctions('731');let candidate;
- for(let cx=100;cx<140&&!candidate;cx++)for(let cz=100;cz<140;cz++){
-  const x=cx*16+8,z=cz*16+8,extra=extraBiomeAt(0,x,z,noise);if(extra){candidate={cx,cz,x,z,extra};break;}
+ for(let cx=100;cx<400&&!candidate;cx++)for(let cz=100;cz<400;cz++){
+  const x=cx*16+8,z=cz*16+8,extra=extraBiomeAt(0,x,z,noise);if(extra&&!vistaBiomeAt(0,x,z,noise,VG)&&!grandBiomeAt(0,x,z,noise)&&!wildBiomeAt(0,x,z,noise)&&newerBiomeAt(0,x,z,noise)?.profile.id===extra.profile.id){candidate={cx,cz,x,z,extra};break;}
  }
  assert.ok(candidate);const {cx,cz,x,z,extra}=candidate,old=fixture(0,cx,cz,[],undefined,{biomes,families});old.props.set(`seed_land_0_${cx}_${cz}_v1`,1);
  assert.notEqual(old.generator.biomeAt(0,{x,z}).id,extra.profile.id,'existing chunks retain old survey identity');
@@ -397,7 +399,7 @@ console.log('New seeded building placement and late player block protection (moc
  const {noise}=seedFunctions('731');let pos;
  for(let x=600;x<4000&&!pos;x+=16)for(let z=600;z<4000;z+=16){
   const nx=x+8,nz=z+8,profile=newerBiomeAt(0,nx,nz,noise);
-  if(profile?.index===4&&!grandBiomeAt(0,nx,nz,noise)&&!wildBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
+  if(profile?.index===4&&!grandBiomeAt(0,nx,nz,noise)&&!wildBiomeAt(0,nx,nz,noise)&&!vistaBiomeAt(0,nx,nz,noise,VG)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
  }
  assert.ok(pos);const {x,z,cx,cz}=pos;
  const old=fixture(0,cx,cz,[],undefined,{biomes,families});
@@ -429,7 +431,7 @@ console.log('New seeded building placement and late player block protection (moc
  const {noise}=seedFunctions('731');let pos;
  for(let x=600;x<2500&&!pos;x+=16)for(let z=600;z<2500;z+=16){
   const nx=x+8,nz=z+8,g=grandBiomeAt(0,nx,nz,noise);
-  if(g&&newerBiomeAt(0,nx,nz,noise)&&g.weight>.9){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
+  if(g&&newerBiomeAt(0,nx,nz,noise)&&g.weight>.9&&!vistaBiomeAt(0,nx,nz,noise,VG)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}
  }
  assert.ok(pos);const {x,z,cx,cz}=pos;
  const old=fixture(0,cx,cz,[],undefined,{biomes,families});
@@ -454,13 +456,36 @@ console.log('New seeded building placement and late player block protection (moc
  assert.ok(h.dimension.writes.some(w=>w.x===b.x&&w.z===b.z&&w.y===b.y&&w.type==='minecraft:barrel'),`${o.name} barrel`);
  assert.ok(h.dimension.inventories.size>0,`${o.name} barrel filled`);
  const {noise}=seedFunctions('731');let pos;
- for(let x=600;x<3000&&!pos;x+=16)for(let z=600;z<3000;z+=16){const nx=x+8,nz=z+8,w=wildBiomeAt(0,nx,nz,noise);if(w&&w.weight>.9&&!grandBiomeAt(0,nx,nz,noise)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}}
+ for(let x=600;x<3000&&!pos;x+=16)for(let z=600;z<3000;z+=16){const nx=x+8,nz=z+8,w=wildBiomeAt(0,nx,nz,noise);if(w&&w.weight>.9&&!grandBiomeAt(0,nx,nz,noise)&&!vistaBiomeAt(0,nx,nz,noise,VG)){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16)};break;}}
  assert.ok(pos,'a wild biome');
  const old=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});for(const v of ['v1','v2','v3'])old.props.set(`seed_extra_0_${pos.cx}_${pos.cz}_${v}`,1);old.props.set(`seed_land_0_${pos.cx}_${pos.cz}_v1`,1);
  assert.notEqual(old.generator.biomeAt(0,pos).id,wildBiomeAt(0,pos.x,pos.z,noise).profile.id,'v3 chunks keep their old identity');
  const fresh=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});fresh.generator.tick(fresh.player,20);fresh.run();
  assert.equal(fresh.generator.biomeAt(0,pos).id,wildBiomeAt(0,pos.x,pos.z,noise).profile.id);
  console.log(`Terrain ${t.name}, outpost ${o.name} and wild biome written by the chunk job (mocked)`);
+}
+// v10.0.0 絶景の地形帯と超大建造物：新しいチャンクだけ絶景になり（v5 の印）、超大建造物の樽と主の足場が書かれる。
+{
+ const {noise}=seedFunctions('731');let pos;
+ for(let x=1100;x<4000&&!pos;x+=16)for(let z=1100;z<4000;z+=16){const nx=x+8,nz=z+8,v=vistaBiomeAt(0,nx,nz,noise,VG);if(v&&v.weight>.95){pos={x:nx,z:nz,cx:Math.floor(nx/16),cz:Math.floor(nz/16),v};break;}}
+ assert.ok(pos,'a vista biome');
+ const old=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});old.props.set(`seed_land_0_${pos.cx}_${pos.cz}_v1`,1);
+ assert.notEqual(old.generator.biomeAt(0,pos).id,pos.v.profile.id,'a region with finished chunks keeps its old identity');
+ const fresh=fixture(0,pos.cx,pos.cz,[],undefined,{biomes,families});
+ fresh.generator.tick(fresh.player,20);fresh.run();assert.equal(fresh.reports.length,0);
+ assert.equal(fresh.props.get(`seed_extra_0_${pos.cx}_${pos.cz}_v5`),1);
+ assert.equal(fresh.generator.biomeAt(0,pos).id,pos.v.profile.id,'the region stays a vista region once recorded');
+ const sf=seedFunctions('731',[]);sf.height(0,0,0);
+ const c=sf.shape.titans.within(0,-3000,-3000,3000,3000)[0];assert.ok(c,'a titan');
+ const bp=sf.shape.titans.bossPoint(c),cx=Math.floor(bp.x/16),cz=Math.floor(bp.z/16);
+ const f=fixture(0,cx,cz,[],undefined,{biomes,families});f.generator.tick(f.player,20);f.run();assert.equal(f.reports.length,0);
+ assert.notEqual(f.dimension.getBlock({x:bp.x,y:bp.y-1,z:bp.z}).typeId,'minecraft:air',`${c.name} floor`);
+ assert.equal(f.dimension.getBlock({x:bp.x,y:bp.y,z:bp.z}).typeId,'minecraft:air',`${c.name} boss feet`);
+ const b=sf.shape.titans.barrelPoints(c)[0],bx=Math.floor(b.x/16),bz=Math.floor(b.z/16);
+ const h=fixture(0,bx,bz,[],undefined,{biomes,families});h.generator.tick(h.player,20);h.run();
+ assert.ok(h.dimension.writes.some(w=>w.x===b.x&&w.z===b.z&&w.y===b.y&&w.type==='minecraft:barrel'),`${c.name} barrel`);
+ assert.ok(h.dimension.inventories.size>0,`${c.name} barrel filled`);
+ console.log(`Vista biome ${pos.v.profile.name} and titan ${c.name} written by the chunk job (mocked)`);
 }
 // Exercise the actual new large landmark placement on finished terrain in all
 // eight realms, not just the pure plans. Try representative seeded candidates.

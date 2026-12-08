@@ -32,7 +32,9 @@ export const SOURCES=Object.freeze({
  // v9.0.0 大建造物の主：何度も戻ってくるので覇者より控えめ
  keeper:Object.freeze([.1,.45,.35,.1]),
  // v9.1.0 探検家の位の褒美：節目ごとに一度きりなので良いものが出やすい
- explorer:Object.freeze([0,.4,.42,.18])
+ explorer:Object.freeze([0,.4,.42,.18]),
+ // v10.0.0 超大建造物の主：大建造物の主より手ごわいので、伝説が出やすい
+ titan:Object.freeze([0,.35,.43,.22])
 });
 // v8.0.0 伝説の銘品は専用の武器（hakkai:legend_N、legend_weapons.js）になる
 export const LEGEND_KINDS=Object.freeze(['剣','扇','槍','剣','ハンマー','斧','槍','剣']);

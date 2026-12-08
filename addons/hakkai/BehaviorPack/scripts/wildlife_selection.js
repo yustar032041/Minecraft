@@ -12,8 +12,11 @@ export function pickRealmWildlife(entries, realm, isObserved, peaceful, random =
 // that group. Both groups remain possible at any hour; biome favourites are
 // weighted, never exclusive. Selection state is committed only on spawn.
 export function pickTimedRealmWildlife(entries, realm, isObserved, peaceful, night, favourites = [], random = Math.random) {
- const pool = entries.filter(m => m.dim === realm && (!peaceful || m.temper !== 'hostile'));
+ let pool = entries.filter(m => m.dim === realm && (!peaceful || m.temper !== 'hostile'));
  if (!pool.length) return undefined;
+ // v10.0.0 地形帯ごとの生き物：3種以上の一覧（biome_spawns.js）なら、8割5分はその中からだけ選ぶ。
+ // 残りの1割5分は界のどの生き物も出る（地形帯の生き物は重みであって、締め出しではない）。
+ if (favourites.length >= 3 && random() < .85) { const local = pool.filter(m => favourites.includes(m.id)); if (local.length) pool = local; }
  const hostile = pool.filter(m => m.temper === 'hostile');
  const other = pool.filter(m => m.temper !== 'hostile');
  const preferHostile = random() < (night ? .72 : .28);

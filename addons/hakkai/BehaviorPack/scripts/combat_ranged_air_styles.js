@@ -25,7 +25,7 @@ export function rangedAirStyle(g){
  const p=g?.kind==='弓'?bowMotionProfile(g):staffShieldMotionProfile(g);
  return p?STYLES[`${g.kind}:${p.key}`]:undefined;
 }
-const BOSS=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
+const BOSS=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|titan_lord_(?:[0-9]|1[0-9]|2[0-3])|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
 // Called only after accepted trace damage and a fresh caller-side identity,
 // distance and path check. Never replace a stronger/longer existing effect.
 export function applyRangedAirEffect(p,target,style,landed){

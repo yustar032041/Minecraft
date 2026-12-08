@@ -32,7 +32,7 @@ export const LEGEND_WEAPONS=Object.freeze(LEGEND_NAMES.map((name,i)=>Object.free
 export const legendIndex=g=>Number.isInteger(g?.legend)&&g.legend>=0&&g.legend<8?g.legend:-1;
 export const LEGEND_ITEM=i=>`hakkai:legend_${i}`;
 
-const BOSS=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
+const BOSS=/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|titan_lord_(?:[0-9]|1[0-9]|2[0-3])|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/;
 const fx=(d,id,at)=>{try{d.spawnParticle(id,at);}catch{}};
 const sound=(p,id,opts)=>{try{p.dimension.playSound(id,p.location,opts);}catch{try{p.playSound(id,opts);}catch{}}};
 const flat=v=>{const n=Math.hypot(v.x,v.z);return n>.001?{x:v.x/n,z:v.z/n}:{x:0,z:1};};

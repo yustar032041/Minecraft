@@ -17,6 +17,6 @@ export function wardenBladeOnHit(p,target,g,landed){
  const i=g?.wardenBlade;
  if(!landed||!Number.isInteger(i)||i<0||i>7||!targetEffects[i]||!combatEffectAllowed(p,target))return;
  // Avoid locking major bosses down with the extra blade-specific status.
- if(/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(target.typeId??''))return;
+ if(/^(?:hakkai:(?:time_warden|eclipse_colossus|fushi_chief|keeper_[0-9]|titan_lord_(?:[0-9]|1[0-9]|2[0-3])|(?:king_)?guardian_[0-7])|minecraft:(?:wither|ender_dragon|warden))$/.test(target.typeId??''))return;
  try{target.addEffect(targetEffects[i],50,{amplifier:0,showParticles:false});}catch{}
 }

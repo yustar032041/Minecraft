@@ -12,6 +12,7 @@ import {createRuins,RUIN_SIZE} from './realm_ruins.js';
 import {createMegaforms} from './realm_megaforms.js';
 import {createOutposts} from './realm_outposts.js';
 import {createStrongholds} from './realm_strongholds.js';
+import {createTitans} from './realm_titans.js';
 import {FRONTIER_SITES,SKY_FRONTIER_SITES,siteBounds} from './natural_sites.js';
 import {repeatSitePlan} from './seeded_repeat_sites.js';
 export const DEEP_SITES=Object.freeze([[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]]);
@@ -94,22 +95,27 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid,fresh=()=>
  // いない土地）にだけ置くので、既存ワールドの作りかけの地形と継ぎ目ができない。
  const ruinsHit=(r,x,z,rad)=>ruins.within(r,x-rad-RUIN_SIZE,z-rad-RUIN_SIZE,x+rad+RUIN_SIZE,z+rad+RUIN_SIZE).some(c=>Math.abs(c.x-x)<rad+RUIN_SIZE/2+c.len+8&&Math.abs(c.z-z)<rad+RUIN_SIZE/2+8);
  const wondersHit=(r,x,z,rad)=>wonders.within(r,x-rad-70,z-rad-70,x+rad+70,z+rad+70).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+8);
- const megaforms=createMegaforms({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)});
+ // v10.0.0 超大建造物：古い名所・遺跡・奇景を避け、まわり 300 ブロックまで一度も作られていない土地にだけ。
+ // そのぶん v9 以降の大地形・大建造物・小拠点のほうがこれを避ける（それらも新しい土地でだけ動くので、
+ // 作りかけのものが消えることはない）。
+ const titans=createTitans({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)});
+ const titanHit=(r,x,z,rad)=>titans.within(r,x-rad-100,z-rad-100,x+rad+100,z+rad+100).some(c=>Math.abs(c.x-x)<rad+c.reach+20&&Math.abs(c.z-z)<rad+c.reach+20);
+ const megaforms=createMegaforms({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||titanHit(r,x,z,rad)});
  const megaHit=(r,x,z,rad)=>megaforms.within(r,x-rad-130,z-rad-130,x+rad+130,z+rad+130).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+10);
- const strongholds=createStrongholds({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)});
+ const strongholds=createStrongholds({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>titanHit(r,x,z,rad)||busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)});
  // v9.1.0 第二の大地形層：ほかの何とも重ならない空き地にだけ置く（既存の配置は動かない）
  const strongHit=(r,x,z,rad)=>strongholds.within(r,x-rad-160,z-rad-160,x+rad+160,z+rad+160).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+10);
- const terrains=createMegaforms({hash,base:fixedBase,clear:clearLight,level,fresh,layer:1,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)||strongHit(r,x,z,rad)});
+ const terrains=createMegaforms({hash,base:fixedBase,clear:clearLight,level,fresh,layer:1,avoid:(r,x,z,rad)=>titanHit(r,x,z,rad)||busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)||strongHit(r,x,z,rad)});
  // v9.1.0 小拠点30種：いちばん最後に、残った空き地へ
  const terrainHit=(r,x,z,rad)=>terrains.within(r,x-rad-130,z-rad-130,x+rad+130,z+rad+130).some(c=>Math.hypot(c.x-x,c.z-z)<rad+c.reach+10);
- const outposts=createOutposts({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)||strongHit(r,x,z,rad)||terrainHit(r,x,z,rad)});
+ const outposts=createOutposts({hash,base:fixedBase,clear:clearLight,level,fresh,avoid:(r,x,z,rad)=>titanHit(r,x,z,rad)||busy(r,x,z,rad)||ruinsHit(r,x,z,rad)||wondersHit(r,x,z,rad)||megaHit(r,x,z,rad)||strongHit(r,x,z,rad)||terrainHit(r,x,z,rad)});
  // 空の宝物殿は、ならした島の上に建つ
  const skyRuin=(r,x,z,h)=>{if(r!==6)return h;const c=ruins.near(r,x,z);if(!c||!c.sky)return h;const lx=x-c.x0,lz=z-c.z0;return lx>=-4&&lz>=-2&&lx<=RUIN_SIZE+2&&lz<=RUIN_SIZE+2?c.F-1:h;};
  function finish(r,x,z,raw){
   lastRaw=raw;
   // The monuments' paved ground is final: no layer, landmark or road on it.
   if(monuments.onPad(r,x,z))return blended(r,x,z,raw);
-  const h=skyRuin(r,x,z,outposts.shape(r,x,z,strongholds.shape(r,x,z,wonders.shape(r,x,z,terrains.shape(r,x,z,megaforms.shape(r,x,z,landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw)))))))));
+  const h=skyRuin(r,x,z,titans.shape(r,x,z,outposts.shape(r,x,z,strongholds.shape(r,x,z,wonders.shape(r,x,z,terrains.shape(r,x,z,megaforms.shape(r,x,z,landmarks.shape(r,x,z,layers.shape(r,x,z,blended(r,x,z,raw))))))))));
   return roads.smooth(r,x,z,h,(xx,zz)=>blended(r,xx,zz,raw));
  }
  // Sky realm: islands always form around its record points (discovery needs
@@ -147,5 +153,5 @@ export function createWorldShape({noise,hash,places=[],site,raw,avoid,fresh=()=>
   const list=roads.near(r,x,z),W=WATER_LEVEL[r];if(!list.length||W==null)return undefined;
   return Math.max(W+1,Math.round(roads.surfaceAt(r,list,(xx,zz)=>blended(r,xx,zz,raw))));
  }
- return {finish,blended,deck,hydro,roads,layers,landmarks,wonders,ruins,megaforms,terrains,strongholds,outposts,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
+ return {finish,blended,deck,hydro,roads,layers,landmarks,wonders,ruins,megaforms,terrains,strongholds,outposts,titans,monuments,records,skyBias,skyLinks,causeway,level:r=>WATER_LEVEL[r],shore:shoreSurface};
 }
