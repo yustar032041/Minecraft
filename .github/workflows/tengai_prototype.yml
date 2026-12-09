@@ -64,5 +64,11 @@ jobs:
           # 八界風記の最新リリース（vX.Y.Z）にも同じファイルを添付する（1 つのリリースで両方そろうように）
           main=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
           case "$main" in
-            v*) gh release upload "$main" "build/Tengai-v$VER.mcaddon" --clobber && echo "添付しました: $main" ;;
+            v*)
+              # 八界風記のリリースには最新の天蓋戦争だけを残す（古い Tengai-*.mcaddon は消す）
+              gh release view "$main" --json assets -q '.assets[].name' | grep '^Tengai-' | grep -Fxv "Tengai-v$VER.mcaddon" | while read -r old; do
+                gh release delete-asset "$main" "$old" -y && echo "古い添付を消しました: $old"
+              done
+              gh release upload "$main" "build/Tengai-v$VER.mcaddon" --clobber && echo "添付しました: $main"
+              ;;
           esac
