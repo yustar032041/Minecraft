@@ -61,3 +61,8 @@ jobs:
             if [ "$old" != "$tag" ]; then gh release delete "$old" -y --cleanup-tag; echo "消しました: $old"; fi
           done
           echo "公開しました: $tag / Tengai-v$VER.mcaddon"
+          # 八界風記の最新リリース（vX.Y.Z）にも同じファイルを添付する（1 つのリリースで両方そろうように）
+          main=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          case "$main" in
+            v*) gh release upload "$main" "build/Tengai-v$VER.mcaddon" --clobber && echo "添付しました: $main" ;;
+          esac
