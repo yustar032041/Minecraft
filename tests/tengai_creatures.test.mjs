@@ -144,9 +144,9 @@ test('広い守り：結界石・楔・聖域はいつでも効く', () => {
   assert.equal(wardRadius([w], w), WARD_BASE);
   const stack = [w, { d: 'o', x: 2, z: 0 }, { d: 'o', x: 0, z: 2 }, { d: 'o', x: 1, z: 1 }, { d: 'o', x: 2, z: 2 }, { d: 'o', x: 3, z: 3 }];
   assert.equal(wardRadius(stack, w), WARD_MAX, '重ねると広がる（上限あり）');
-  assert.equal(wardRadius(stack.slice(0, 2), w), WARD_BASE + 4);
+  assert.equal(wardRadius(stack.slice(0, 2), w), WARD_BASE + 8);
   assert.equal(guardAt('o', 10, 10, { wards: [w] }), 'ward');
-  assert.equal(guardAt('o', 30, 0, { wards: [w] }), undefined);
+  assert.equal(guardAt('o', 33, 0, { wards: [w] }), undefined, '結界石 1 つは半径 32');
   assert.equal(guardAt('n', 0, 0, { wards: [w] }), undefined, '別の次元');
   const k = { state: 'intact', dimId: 'o', x: 100, z: 0 };
   assert.equal(guardAt('o', 100 + KUSABI_RADIUS - 1, 0, { kusabi: [k] }), 'kusabi');

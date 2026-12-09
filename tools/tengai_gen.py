@@ -537,6 +537,9 @@ BLOCKS = {
     # v1.5.0 落ちてくる裏界への対処法（scripts/shizume.js）。力（tengai:charge 0〜4）が尽きると光が消える
     'shizume': {'name': '天鎮めの灯', 'light': 15, 'mine': 2.5, 'resist': 3600000, 'color': '#a0e8ff', 'sound': 'amethyst_block',
                 'states': {'tengai:charge': [0, 1, 2, 3, 4]}, 'off_texture': 'tengai_shizume_off'},
+    # v1.1.0 広い守り。守りはみな高さ無制限（真上・真下のどこで壊されようとも効く）
+    'great_ward': {'name': '大結界の柱', 'light': 14, 'mine': 3.5, 'resist': 3600, 'color': '#cfe4ff', 'sound': 'stone'},
+    'keystone': {'name': '天守の要石', 'light': 15, 'mine': 4.0, 'resist': 3600, 'color': '#1e2a50', 'sound': 'stone'},
 }
 
 
@@ -676,6 +679,8 @@ def pixel_art():
         'forge': ((40, 34, 36, 255), (255, 140, 40, 255), 'fire'),
         'shizume': ((40, 60, 80, 255), (160, 232, 255, 255), 'crystal'),
         'shizume_off': ((40, 44, 52, 255), (70, 90, 110, 255), 'crystal'),
+        'great_ward': ((208, 224, 240, 255), (70, 160, 225, 255), 'rune'),
+        'keystone': ((30, 34, 56, 255), (244, 204, 96, 255), 'rune'),
     }
     for i, (k, (base, acc, kind)) in enumerate(blocks.items()):
         out[f'textures/blocks/tengai_{k}.png'] = img(100 + i, base, acc, kind)
@@ -727,6 +732,15 @@ def pixel_art():
         'part_uro': ((120, 40, 200, 255), 'shard'), 'tenkou': ((90, 230, 255, 255), 'shard'),
         'ura_shard': ((180, 30, 60, 255), 'shard'), 'ura_record': ((180, 30, 60, 255), 'record'),
         'tenkou_blade': ((150, 240, 255, 255), 'blade'), 'kusabi_hammer': ((240, 220, 150, 255), 'hammer'),
+        # 天蓋の武具 v1.1.0 の 9 挺と、まもりの道具・大鎧。tools/tengai_art/items/ の絵で置き換わる
+        'hanki_naginata': ((220, 226, 238, 255), 'blade'), 'kuiga_kusarigama': ((130, 138, 148, 255), 'blade'),
+        'kokaku_tessen': ((96, 84, 128, 255), 'blade'), 'gokuen_kote': ((252, 122, 48, 255), 'hammer'),
+        'seitsui_yumi': ((232, 230, 210, 255), 'blade'), 'shoheki_tate': ((186, 198, 220, 255), 'hammer'),
+        'jabara_ken': ((146, 42, 44, 255), 'blade'), 'hashira_oobachi': ((240, 218, 140, 255), 'hammer'),
+        'saiyaku_maken': ((124, 22, 32, 255), 'blade'),
+        'white_flag': ((244, 244, 240, 255), 'record'), 'territory_map': ((198, 178, 128, 255), 'record'),
+        'shogun_helmet': ((40, 46, 72, 255), 'orb'), 'shogun_chest': ((40, 46, 72, 255), 'orb'),
+        'shogun_leggings': ((40, 46, 72, 255), 'orb'), 'shogun_boots': ((40, 46, 72, 255), 'orb'),
         # 天蓋の武具（v1.4.0）。tools/tengai_art/items/ の絵で置き換わる
         'kame_halberd': ((140, 200, 90, 255), 'hammer'), 'hai_spear': ((255, 140, 60, 255), 'blade'),
         'uzu_scythe': ((70, 190, 240, 255), 'blade'), 'uro_twinblade': ((170, 80, 255, 255), 'blade'),
@@ -799,6 +813,8 @@ def main():
     lang.append('entity.tengai:falling_block.name=落ちてくる裏界')
     import tengai_arm_motion  # v1.5.0 武具の技の体の動き
     tengai_arm_motion.build(RP)
+    import tengai_armor_gen  # v1.1.0 天蓋将の大鎧：絵・形・装着の設定
+    tengai_armor_gen.build(RP)
     write(RP / 'render_controllers' / 'tengai.render_controllers.json', {'format_version': '1.8.0', 'render_controllers': rcs})
 
     terrain = {'resource_pack_name': 'tengai', 'texture_name': 'atlas.terrain', 'padding': 8, 'num_mip_levels': 4, 'texture_data': {}}
@@ -821,7 +837,8 @@ def main():
     write(BP / 'items' / 'ura_record.json', item_json('ura_record', 'item.tengai:ura_record.name', stack=16, use=True))
     lang.append('item.tengai:ura_record.name=裏の記録')
     # 天蓋の武具（core/arms.js の表から作る。v1.4.0）
-    arms = tbg.arms()['arms']
+    armdata = tbg.arms()
+    arms = armdata['arms']
     for key, a in arms.items():
         extra = {
             'minecraft:damage': a['dmg'], 'minecraft:hand_equipped': True, 'minecraft:durability': {'max_durability': a['dur']},
@@ -836,7 +853,22 @@ def main():
             extra['minecraft:glint'] = True
         write(BP / 'items' / f'{key}.json', item_json(key, f'item.tengai:{key}.name', stack=1, extra=extra))
         lang.append(f"item.tengai:{key}.name={a['name']}")
-    for key in [*PARTS, *SIGIL_ITEMS, 'ura_record', *arms]:
+    # 天蓋将の大鎧（v1.1.0。防具は 1 そろいだけ。身につける部位と守りは core/arms.js の表）
+    for key, a in armdata['armor'].items():
+        extra = {
+            'minecraft:wearable': {'slot': a['slot'], 'protection': a['protection']},
+            'minecraft:durability': {'max_durability': a['dur']},
+            'minecraft:repairable': {'repair_items': [{'items': ['tengai:tenkou'], 'repair_amount': a['dur'] // 4}]},
+            'minecraft:enchantable': {'slot': a['enchant'], 'value': 14},
+        }
+        write(BP / 'items' / f'{key}.json', item_json(key, f'item.tengai:{key}.name', stack=1, extra=extra))
+        lang.append(f"item.tengai:{key}.name={a['name']}")
+    # まもりの道具：白旗（手のひらを返させる）と結界の縄張り図（好きな場所を長方形で守る）
+    write(BP / 'items' / 'white_flag.json', item_json('white_flag', 'item.tengai:white_flag.name'))
+    lang.append('item.tengai:white_flag.name=白旗')
+    write(BP / 'items' / 'territory_map.json', item_json('territory_map', 'item.tengai:territory_map.name', stack=16, use=True))
+    lang.append('item.tengai:territory_map.name=結界の縄張り図')
+    for key in [*PARTS, *SIGIL_ITEMS, 'ura_record', *arms, *armdata['armor'], 'white_flag', 'territory_map']:
         item_tex['texture_data'][f'tengai_{key}'] = {'textures': f'textures/items/tengai_{key}'}
     # v1.5.0 スポーンエッグ：1 体ずつ専用の絵（顔入りの卵）。spawn_egg を texture 指定に書き換える
     import tengai_eggs
@@ -859,9 +891,16 @@ def main():
     for key, a in arms.items():
         pattern, keys = a['recipe']
         write(rec / f'{key}.json', shaped(key, pattern, keys, f'tengai:{key}'))
+    for key, a in armdata['armor'].items():
+        pattern, keys = a['recipe']
+        write(rec / f'{key}.json', shaped(key, pattern, keys, f'tengai:{key}'))
+    write(rec / 'white_flag.json', shaped('white_flag', ['W', 'W', 'S'], {'W': 'minecraft:white_wool', 'S': 'minecraft:stick'}, 'tengai:white_flag'))
+    write(rec / 'territory_map.json', shaped('territory_map', ['PPP', 'PTP', 'PPP'], {'P': 'minecraft:paper', 'T': 'tengai:tenkou'}, 'tengai:territory_map'))
     write(rec / 'shizume.json', shaped('shizume', ['TAT', 'SLS', 'TAT'], {'T': 'tengai:tenkou', 'A': 'minecraft:amethyst_shard',
                                                                        'S': 'tengai:ura_shard', 'L': 'minecraft:lantern'}, 'tengai:shizume'))
     write(rec / 'ward.json', shaped('ward', ['BBB', 'BTB', 'BBB'], {'B': 'minecraft:stone_bricks', 'T': 'tengai:tenkou'}, 'tengai:ward', 4))
+    write(rec / 'great_ward.json', shaped('great_ward', ['WWW', 'WTW', 'WWW'], {'W': 'tengai:ward', 'T': 'tengai:tenkou'}, 'tengai:great_ward'))
+    write(rec / 'keystone.json', shaped('keystone', ['GWG', 'WTW', 'GWG'], {'G': 'minecraft:gold_ingot', 'W': 'tengai:great_ward', 'T': 'tengai:tenkou'}, 'tengai:keystone'))
 
     # 落とし物
     lt = BP / 'loot_tables' / 'tengai'
@@ -900,7 +939,7 @@ def main():
     text = '\n'.join(lang) + '\n'
     write(RP / 'texts' / 'ja_JP.lang', text)
     write(RP / 'texts' / 'en_US.lang', text)
-    print(f'MOB {len(MOBS) + 1} / ブロック {len(BLOCKS)} / アイテム {len(PARTS) + len(SIGIL_ITEMS) + 4}')
+    print(f"MOB {len(MOBS) + 1} / ブロック {len(BLOCKS)} / アイテム {len(PARTS) + len(SIGIL_ITEMS) + 4 + len(arms) + len(armdata['armor']) + 2}")
     print(f"異形：{cre['creatures']} 体 / 技 {cre['skills']} / 素材 {len(materials)}")
     print(f"図鑑：体 {best['bodies']} / 種族 {best['species']} / 皮のテクスチャ {best['textures']} / 組み合わせ {best['combinations']:,}")
 

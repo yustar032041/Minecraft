@@ -9,7 +9,8 @@ const lamp = (x, z, c = 2, d = 'o') => ({ d, x, y: 64, z, c });
 test('灯：力が残っていれば半径の中を守る。尽きた灯や別の次元は守らない', () => {
   const ls = [lamp(0, 0), lamp(200, 0, 0), lamp(0, 200, 3, 'n')];
   assert.ok(shielded(ls, 'o', 10, 10));
-  assert.ok(!shielded(ls, 'o', 40, 0));
+  assert.ok(shielded(ls, 'o', 35, 0), '半径は 40 に広がった');
+  assert.ok(!shielded(ls, 'o', 41, 0));
   assert.ok(!shielded(ls, 'o', 200, 0), '力 0');
   assert.ok(!shielded(ls, 'o', 0, 200), '別の次元');
   assert.equal(lampAt(ls, 'o', { x: 0, y: 64, z: 0 }), ls[0]);

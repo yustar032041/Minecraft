@@ -24,7 +24,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 
 | ファイル | 中身 |
 |---|---|
-| `main.js` | 入口。天蓋の書・印・裏の記録のアイテム、確認用の scriptevent |
+| `main.js` | 入口。天蓋の書・印・裏の記録・結界の縄張り図のアイテム、確認用の scriptevent |
 | `common.js` | 共通の小さな道具（地表の高さ・出現・勢力の判定・重さの自動調整） |
 | `nether.js` | ネザーゲート侵攻・ピグリンの傭兵・凍獄・地上のネザー化とエンド化 |
 | `story.js` | 物語の始まり・章の進み方・結末と次の周期・裏の記録 |
@@ -40,15 +40,17 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `pillar_gods.js` | ウィザーの首と刃、番竜 |
 | `castle.js` | エンドの逆さ城と裏天王 |
 | `sigils.js` | 印（スキル）の効果 |
-| `arms.js` | 天蓋の武具9種：特性（近接で当てたとき）と技（使ったとき） |
+| `arms.js` | 天蓋の武具 18 挺と防具：特性（近接で当てたとき）と技（使ったとき・体の動きつき）、天蓋将の大鎧のそろいの効果 |
 | `menu.js` | 天蓋の書の画面 |
 | `mirror.js` | 前の版で作った空の裏界の残りを消す（`tengai:clear`）。常設の空はなくなった（v1.5.1） |
-| `store.js` / `chronicle.js` | ワールドへの保存 / 年代記 |
+| `store.js` / `chronicle.js` | ワールドへの保存 / 年代記（出来事を聞く `onChronicle`） |
+| `wards.js` / `territory.js` | 結界の輪と知らせ / 結界の縄張り図（角 2 つで長方形の縄張りを作る・名前をつける・一覧） |
+| `ranks.js` / `core/merit.js` | 戦功と位（倒した戦功・位のご褒美・白旗・周期の癖の告知）/ 位・癖・銘品と八界との相互利用の計算 |
 | `hakkai_link.js` | 八界風記が入っているかの判定、重い仕事の合図 |
 | `core/*.js` | ゲームの API を使わない計算（試験しやすいように分けてある） |
 | `core/bestiary*.js` | 図鑑：体44種・皮8種（色の系統）・位4つ・変異25種・技56種と、種族の表（反転軍 `bestiary_han.js`、眷属 `bestiary_kui.js`、ネザー・エンド・底界 `bestiary_deep.js`、将と災厄 `bestiary_boss.js`） |
 | `core/creatures.js` / `core/creature_skills.js` | 異形の表（体の型 16・群れ 9・素材 9・既存 8 体の技 `LEGACY`）と、技 76 種・性質 18 種・当たり判定・予兆の印・盾・体幹の決まりごと。形・絵・動きは `tools/tengai_creature_art.py` が作る |
-| `core/guards.js` / `core/invasion_core.js` | 広い守り（結界石・楔・天柱の跡。いつでも効く）/ 大侵攻の間隔と大きさ |
+| `core/guards.js` / `core/invasion_core.js` | 広い守り（結界石・大結界の柱・天守の要石・楔・聖域・縄張り。どれも高さ無制限でいつでも効く）/ 大侵攻の間隔と大きさ |
 | `core/arms.js` | 武具の表（攻撃・待ち時間・特性・技・作り方）と傷の計算 |
 | `core/balance.js` / `core/gear_table.js` | 装備から強さの段を決める計算 / 八界風記の装備の攻撃・防具の表（生成） |
 
@@ -61,8 +63,9 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `tests/tengai_mirror_runtime.test.mjs` | 模擬ワールドで空の裏界を作る流れ |
 | `tests/tengai_war_runtime.test.mjs` | 模擬ワールドで、物語の始まりから結末・次の周期までの通し |
 | `tests/tengai_monsters_runtime.test.mjs` | 模擬ワールドで図鑑の敵300種を出し、技・形態変化・倒れたとき・盗み・八界風記への知らせを確かめる |
-| `tests/tengai_arms_runtime.test.mjs` | 模擬ワールドで武具9種の特性と技、将・災厄の一撃の上限 |
+| `tests/tengai_arms_runtime.test.mjs` | 模擬ワールドで武具 18 挺の特性と技、将・災厄の一撃の上限 |
 | `tests/tengai_creatures.test.mjs` | 異形の表・技の当たり判定・盾と体幹・生成物・広い守り・大侵攻の数 |
 | `tests/tengai_creatures_runtime.test.mjs` | 模擬ワールドで異形 118 体を出して戦わせ、崩し・激昂・倒れたとき・大侵攻を確かめる |
 | `tests/tengai_looks.test.mjs` | 種族・形態ごとの専用テクスチャ（378枚）と、体の定義・描き方の表がそろっているか |
 | `tests/hakkai_tengai_link.test.mjs` | 八界風記側の受け口（`tengai_link.js`）：将・災厄を体幹と被ダメージの床でボスとして扱う |
+| `tests/tengai_guard.test.mjs` | 守りの計算：結界石の重ね・柱と要石のそらし・縄張り・位・癖・寝返り |

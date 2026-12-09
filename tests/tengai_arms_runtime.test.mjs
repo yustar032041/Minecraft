@@ -69,8 +69,8 @@ async function run() {
   };
   const clearFoes = () => { for (const e of [...T.entities]) if (e.typeId.startsWith('tengai:b_')) e.remove(); };
 
-  test('武具の表：9 つ、八界風記の最強装備（攻撃力 33）と並び、天王の太刀はそれを超える', () => {
-    assert.equal(A.ARM_IDS.length, 9);
+  test('武具の表：18 挺、八界風記の最強装備（攻撃力 33）と並び、天王の太刀と災厄の魔剣はそれを超える', () => {
+    assert.equal(A.ARM_IDS.length, 18);
     assert.equal(A.ARMS.tenno_tachi.dmg, 36);
     assert.ok(Math.max(...Object.values(A.ARMS).map(a => a.dmg)) > 33);
     assert.ok(A.ARMS.tenkou_blade.dmg >= 15 && A.ARMS.kusabi_hammer.dmg >= 13, '最初の 2 つも強くした');
@@ -80,8 +80,8 @@ async function run() {
       passives.add(a.passive.id); actives.add(a.active.id);
       assert.ok(A.SKILL_MULT[a.active.id] !== undefined, a.active.id);
     }
-    assert.equal(passives.size, 9, '性質はすべて違う');
-    assert.equal(actives.size, 9, '技はすべて違う');
+    assert.equal(passives.size, 18, '性質はすべて違う');
+    assert.equal(actives.size, 18, '技はすべて違う');
     // 装備の段：天王の太刀だけで段 1、ほかの装備と合わせて上がる
     assert.equal(BAL.gearOf('tengai:tenno_tachi')[0], 36);
     assert.equal(BAL.gearOf('tengai:ura_staff')[0], A.ARMS.ura_staff.skill);
@@ -121,7 +121,7 @@ async function run() {
     assert.ok(components['tengai:arm']?.onUse, 'tengai:arm を登録する');
   });
 
-  test('9 つの技が、どれも敵に傷を与える（例外なし）', () => {
+  test('18 挺の技が、どれも敵に傷を与える（例外なし）', () => {
     const before = realErrors().length;
     for (const key of A.ARM_IDS) {
       clearFoes();
@@ -133,7 +133,7 @@ async function run() {
       const used = A.skillReady({}, key, 0) && components['tengai:arm'];
       assert.ok(used);
       components['tengai:arm'].onUse({ source: player, itemStack: player.items[0] });
-      T.advance(60);
+      T.advance(180); // 災厄の魔剣は 8 秒ためて爆発するので、遅い技も待つ
       const lost = foes.reduce((s, f) => s + f.lost, 0);
       if (key === 'kame_halberd') continue; // 守りの技（敵が殴ってくれば跳ね返しで傷が入る）
       else assert.ok(lost > 0, `${key} の技が当たらない`);

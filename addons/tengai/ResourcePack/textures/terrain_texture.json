@@ -27,6 +27,12 @@
     },
     "tengai_shizume_off": {
       "textures": "textures/blocks/tengai_shizume_off"
+    },
+    "tengai_great_ward": {
+      "textures": "textures/blocks/tengai_great_ward"
+    },
+    "tengai_keystone": {
+      "textures": "textures/blocks/tengai_keystone"
     }
   }
 }

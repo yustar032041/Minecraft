@@ -5,7 +5,7 @@ import { BlockVolume, system, world } from '@minecraft/server';
 import { opCost, splitBox, splitColumn, tfBlock } from './core/destruction_core.js';
 import { hash01 } from './core/mirror_core.js';
 import { getSettings, getWorld, readJson, readString, writeJson, writeString } from './store.js';
-import { guardAt } from './core/guards.js';
+import { TERRITORY_KEY, WARD_BLOCKS, addWardTo, guardAt } from './core/guards.js';
 import { DIM_ID } from './core/regions.js';
 import { announceHeavy, hakkaiPresent } from './hakkai_link.js';
 import { dim, isStoryDim, loadFactor, perm } from './common.js';
@@ -15,7 +15,7 @@ import { lampGuards } from './shizume.js';
 // 壊さないブロック（物語に必要なもの・エンドの出口など）
 export const NEVER = Object.freeze([
   'minecraft:bedrock', 'minecraft:end_portal', 'minecraft:end_portal_frame', 'minecraft:end_gateway',
-  'tengai:kusabi', 'tengai:forge', 'tengai:ward', 'tengai:shizume',
+  'tengai:kusabi', 'tengai:forge', 'tengai:ward', 'tengai:shizume', 'tengai:great_ward', 'tengai:keystone',
 ]);
 const NEVER_SET = new Set(NEVER);
 const WARD_KEY = 'tengai:wards';
@@ -62,17 +62,24 @@ function* worker() {
 
 // ---- 守り ------------------------------------------------------------
 
-function wards() {
-  const list = readJson(WARD_KEY, []);
-  return Array.isArray(list) ? list : [];
+// 結界石・大結界の柱・天守の要石の記録（t：'great' / 'key'。無いものは結界石）
+let wardCache;
+export function wards() {
+  if (!wardCache) {
+    const list = readJson(WARD_KEY, []);
+    wardCache = Array.isArray(list) ? list.filter(w => w && typeof w.d === 'string' && Number.isFinite(w.x)) : [];
+  }
+  return wardCache;
 }
-export function addWard(dimId, loc) {
-  const list = wards().filter(w => !(w.d === dimId && w.x === loc.x && w.y === loc.y && w.z === loc.z));
-  list.push({ d: dimId, x: loc.x, y: loc.y, z: loc.z });
-  writeJson(WARD_KEY, list.slice(-64));
+function saveWards(list) {
+  wardCache = list;
+  writeJson(WARD_KEY, list);
+}
+export function addWard(dimId, loc, kind = 'ward') {
+  saveWards(addWardTo(wards(), { d: dimId, x: loc.x, y: loc.y, z: loc.z, t: kind }));
 }
 export function removeWard(dimId, loc) {
-  writeJson(WARD_KEY, wards().filter(w => !(w.d === dimId && w.x === loc.x && w.y === loc.y && w.z === loc.z)));
+  saveWards(wards().filter(w => !(w.d === dimId && w.x === loc.x && w.y === loc.y && w.z === loc.z)));
 }
 // v1.0.0 広い守り：結界石・楔・崩した天柱の跡は、守りの設定に関係なくいつでも効く（core/guards.js）
 function guardLists() {
@@ -82,7 +89,41 @@ function guardLists() {
     kusabi = (w.kusabi ?? []).map(k => ({ state: k.state, dimId: DIM_ID[k.dim] ?? 'minecraft:overworld', x: k.x, z: k.z }));
     sanctuaries = (w.pillars ?? []).filter(p => p.broken).map(p => ({ d: p.dimId ?? DIM_ID[p.dim] ?? 'minecraft:overworld', x: p.x, z: p.z }));
   } catch { /* 世界の記録が読めない */ }
-  return { wards: wards(), kusabi, sanctuaries };
+  return { wards: wards(), kusabi, sanctuaries, territories: territories() };
+}
+
+// 結界の縄張り図で決めた四角（core/guards.js の makeTerritory）
+let terrCache;
+export function territories() {
+  if (!terrCache) {
+    const list = readJson(TERRITORY_KEY, []);
+    terrCache = Array.isArray(list) ? list.filter(t => t && typeof t.d === 'string' && [t.x1, t.z1, t.x2, t.z2].every(Number.isFinite)) : [];
+  }
+  return terrCache;
+}
+export function saveTerritories(list) {
+  terrCache = list;
+  writeJson(TERRITORY_KEY, list);
+}
+
+// モンスターが起こす爆発（クリーパー・ウィザー・異形など）は、守りの中のブロックを壊さない。
+// プレイヤーの TNT などは今までどおり（source が monster の家族のときだけ）。
+function onExplosion(ev) {
+  let monster = false;
+  try { monster = !!ev.source?.getComponent('minecraft:type_family')?.hasTypeFamily('monster'); } catch { monster = false; }
+  if (!monster) return;
+  const dimId = ev.dimension.id;
+  const blocks = ev.getImpactedBlocks();
+  if (!blocks.length) return;
+  const lists = guardLists();
+  const memo = new Map();
+  const guarded = (x, z) => {
+    const k = `${x},${z}`;
+    if (!memo.has(k)) memo.set(k, lampGuards(dimId, x, z) || nearWard(dimId, x, z, lists));
+    return memo.get(k);
+  };
+  const keep = blocks.filter(b => !guarded(b.location.x, b.location.z));
+  if (keep.length !== blocks.length) ev.setImpactedBlocks(keep);
 }
 function nearWard(dimId, x, z, lists) {
   return guardAt(dimId, x, z, lists) !== undefined;
@@ -153,6 +194,10 @@ export function recentPlacedNear(dimId, loc, r) {
   return out;
 }
 // 守られている場所か（天鎮めの灯・結界石・楔・崩した天柱の跡は、どれもいつでも効く）
+export function guardNameAt(dimId, loc) {
+  if (lampGuards(dimId, loc.x, loc.z)) return 'lamp';
+  return guardAt(dimId, loc.x, loc.z, guardLists());
+}
 export function nearWardAt(dimId, loc) {
   if (lampGuards(dimId, loc.x, loc.z)) return true; // 天鎮めの灯の守りは、いつでも効く
   return nearWard(dimId, loc.x, loc.z, guardLists()); // 結界石・楔・聖域も、いつでも効く
@@ -175,7 +220,8 @@ function hakkaiZones(dimension, ops) {
     for (let z = z0; z <= z1; z += 6) {
       try {
         let b = dimension.getTopmostBlock({ x, z });
-        for (let i = 0; b && i < 8; i++) {
+        // 高い構造物でも見つけられるよう、てっぺんから 32 ブロック下まで見る（v1.1.0 は 8 までしか見ていなかった）
+        for (let i = 0; b && i < 32; i++) {
           if (b.typeId.startsWith('hakkai:')) { zones.push({ x, z }); break; }
           b = b.below();
         }
@@ -291,6 +337,7 @@ function doOp(dimension, op, protect, salt, protectCheck) {
 }
 
 export function initDestruction() {
+  try { world.beforeEvents.explosion.subscribe(ev => { try { onExplosion(ev); } catch { /* そのまま */ } }); } catch { /* 古い版 */ }
   system.runInterval(() => {
     if (!recentDirty) return;
     recentDirty = false;
@@ -298,14 +345,15 @@ export function initDestruction() {
   }, 20 * 30);
   world.afterEvents.playerPlaceBlock.subscribe(({ block, dimension }) => {
     try {
-      if (block.typeId === 'tengai:ward') addWard(dimension.id, block.location);
+      const kind = WARD_BLOCKS[block.typeId];
+      if (kind) addWard(dimension.id, block.location, kind);
       recordPlaced(dimension.id, block.location, true);
       recordRecent(dimension.id, block.location, true);
     } catch { /* 記録できなくても遊べる */ }
   });
   world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation, dimension }) => {
     try {
-      if (brokenBlockPermutation.type.id === 'tengai:ward') removeWard(dimension.id, block.location);
+      if (WARD_BLOCKS[brokenBlockPermutation.type.id]) removeWard(dimension.id, block.location);
       recordPlaced(dimension.id, block.location, false);
       recordRecent(dimension.id, block.location, false);
     } catch { /* 記録できなくても遊べる */ }

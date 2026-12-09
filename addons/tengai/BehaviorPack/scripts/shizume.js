@@ -3,6 +3,13 @@
 import { system, world } from '@minecraft/server';
 import { SHIZUME, addCharge, deflect, guardingLamp, lampAt } from './core/shizume_core.js';
 import { readJson, writeJson } from './store.js';
+import { WARD_KINDS, deflectByWards, kindOf } from './core/guards.js';
+
+// 大結界の柱・天守の要石の一覧（destruction.js と同じ記録を読む。循環を避けるためここで直接読む）
+function bigWards() {
+  const list = readJson('tengai:wards', []);
+  return Array.isArray(list) ? list.filter(w => w && (w.t === 'great' || w.t === 'key')) : [];
+}
 import { dim, soundAll } from './common.js';
 
 export const LAMP = 'tengai:shizume';
@@ -70,6 +77,21 @@ function beam(dimId, from, to) {
  * cost：使う力の数（島は 1、隕石は 0）。戻り値：そらした場所（そらさなかったら undefined）
  */
 export function deflectFall(dimId, at, islandR, { cost = 1, what = '裏界' } = {}) {
+  // v1.1.0 大結界の柱・天守の要石は、力を使わずに何度でもそらす
+  const big = deflectByWards(bigWards(), dimId, at, islandR, SHIZUME.margin);
+  if (big) {
+    beam(dimId, big.ward, big);
+    if (cost > 0) {
+      soundAll('beacon.activate', dimId, big.ward, 128, { volume: 1, pitch: 1.1 });
+      const name = WARD_KINDS[kindOf(big.ward)].name;
+      for (const p of world.getPlayers()) {
+        if (p.dimension.id !== dimId) continue;
+        const dx = p.location.x - big.ward.x, dz = p.location.z - big.ward.z;
+        if (dx * dx + dz * dz <= 192 * 192) p.sendMessage(`§b${name}が${what}をそらした§7（守りの外へ落ちる）`);
+      }
+    }
+    return { x: big.x, z: big.z };
+  }
   for (let tries = 0; tries < 3; tries++) {
     const r = deflect(lamps(), dimId, at, islandR);
     if (!r) return undefined;

@@ -26,6 +26,9 @@ import { initDamageFloor } from './damage_floor.js';
 import { creatureStats, initCreatures, spawnCreature } from './creature_ai.js';
 import { CREATURES, CREATURE_BY_ID } from './core/creatures.js';
 import { initInvasion } from './invasion.js';
+import { initWards } from './wards.js';
+import { initRanks } from './ranks.js';
+import { MAP_ITEM, initTerritory, useTerritoryMap } from './territory.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
@@ -33,6 +36,7 @@ const BOOK_FLAG = 'tengai:book_given';
 function onUseItem(player, itemStack) {
   const id = itemStack?.typeId;
   if (id === BOOK) return openMenu(player).catch(() => {});
+  if (id === MAP_ITEM) return useTerritoryMap(player);
   if (id === 'tengai:ura_record') {
     return readNextRecord(player).then(read => {
       if (!read) return;
@@ -156,5 +160,8 @@ initArms();
 initDamageFloor();
 initCreatures();
 initInvasion();
+initWards();
+initTerritory();
+initRanks();
 initStory();
 announceHello();

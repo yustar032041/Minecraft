@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:territory_map"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "PPP",
+      "PTP",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:paper"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      }
+    },
+    "result": {
+      "item": "tengai:territory_map",
+      "count": 1
+    }
+  }
+}

@@ -8,8 +8,8 @@ export function invasionInterval(chapter) {
 }
 
 /** この夜に大侵攻が来るか。day は物語の日数、lastDay は前に来た日 */
-export function invasionDue({ day, lastDay = -99, chapter = 0 }) {
-  return day - lastDay >= invasionInterval(chapter);
+export function invasionDue({ day, lastDay = -99, chapter = 0, stretch = 1 }) {
+  return day - lastDay >= Math.ceil(invasionInterval(chapter) * stretch);
 }
 
 /** 軍勢の大きさ（spawnInvaders の size。1 で 4〜5 体）と波の数・将の数 */

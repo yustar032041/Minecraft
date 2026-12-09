@@ -189,6 +189,55 @@
             "max_distance": 128
           }
         }
+      },
+      "tengai:yielded": {
+        "minecraft:type_family": {
+          "family": [
+            "tengai_creature",
+            "tengai_omote",
+            "tengai_turned",
+            "mob"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 32,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_han"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_kui"
+                  }
+                ]
+              },
+              "max_dist": 32
+            }
+          ]
+        },
+        "minecraft:is_tamed": {},
+        "minecraft:tameable": {
+          "probability": 0.0,
+          "tame_items": "minecraft:structure_void"
+        },
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.2,
+          "start_distance": 10,
+          "stop_distance": 3
+        },
+        "minecraft:experience_reward": {
+          "on_death": "0"
+        }
       }
     },
     "events": {
@@ -268,6 +317,18 @@
         }
       },
       "tengai:persist": {
+        "remove": {
+          "component_groups": [
+            "tengai:mortal"
+          ]
+        }
+      },
+      "tengai:yield": {
+        "add": {
+          "component_groups": [
+            "tengai:yielded"
+          ]
+        },
         "remove": {
           "component_groups": [
             "tengai:mortal"

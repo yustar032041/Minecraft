@@ -12,6 +12,12 @@ import { HOW_TO_PLAY, RECORDS } from './core/texts.js';
 import { getSettings, getStory, getWorld, saveSettings, saveStory, saveWorld } from './store.js';
 import { hakkaiPresent } from './hakkai_link.js';
 import { destructionStats } from './destruction.js';
+import {
+  GREAT_WARD_RADIUS, KEYSTONE_RADIUS, KUSABI_RADIUS, SANCTUARY_RADIUS, TERRITORY_MAX_SIDE, WARD_BASE, WARD_MAX, WARD_STEP,
+} from './core/guards.js';
+import { territoryMenu } from './territory.js';
+import { meritText, releaseCreature } from './ranks.js';
+import { turnedAllies } from './creature_ai.js';
 import { regionAt, regionName, totals } from './world_change.js';
 import { kusabiSummary } from './kusabi.js';
 import { giantSummary, wakeGiant } from './giants.js';
@@ -19,7 +25,7 @@ import { godsSummary } from './pillar_gods.js';
 import { castleInfo } from './castle.js';
 import { activeIslands, nightThreat } from './island.js';
 import { getLoadout, loadoutText, toggle } from './sigils.js';
-import { armsText } from './arms.js';
+import { armorText, armsText } from './arms.js';
 import { chronicleList } from './chronicle.js';
 import { advanceChapter, finishCycle, recordsRead, startStory } from './story.js';
 import { isStoryDim, seedNum } from './common.js';
@@ -116,6 +122,18 @@ async function recordMenu(player) {
   return pages(player, `裏の記録（${n}／${RECORDS.length}）`, RECORDS.slice(0, n).map(r => [r.title, r.text]));
 }
 
+const GUARD_TEXT = [
+  'どの守りも、設定に関係なくいつでも効く。上下は無制限（空の上でも地の底でも、範囲の中なら守られる）。',
+  '天蓋の災い（落ちる島・巨人・侵攻）にも、モンスターの爆発（クリーパーなど）にも地形を壊されない。敵はふつうに来る。',
+  '',
+  `§b結界石§r：半径 ${WARD_BASE}。近く（8 ブロック以内）に重ねると 1 つごとに +${WARD_STEP}（最大 ${WARD_MAX}）`,
+  `§b大結界の柱§r：半径 ${GREAT_WARD_RADIUS}。落ちてくる裏界もそらす`,
+  `§b天守の要石§r：半径 ${KEYSTONE_RADIUS}。落ちてくる裏界もそらす。町ごと守れる`,
+  `§b天鎮めの灯§r：半径 40。力が残っている間`,
+  `§b楔§r：半径 ${KUSABI_RADIUS}（壊れていない間）／§b崩した天柱の跡§r：半径 ${SANCTUARY_RADIUS}`,
+  `§b結界の縄張り図§r：2 つの角を選んだ四角（一辺 ${TERRITORY_MAX_SIDE} まで）。持てる数は戦功の位で増える（無位 1 つ〜最大 8 つ）。しゃがんで使うと一覧`,
+].join('\n');
+
 export async function openMenu(player) {
   const op = isOperator(player);
   const started = getStory().started;
@@ -125,6 +143,8 @@ export async function openMenu(player) {
   if (started) add('楔と災厄', 'kusabi');
   add('印（スキル）', 'sigil');
   add('天蓋の武具', 'arms');
+  add('守りと縄張り', 'guard');
+  add('戦功と位', 'merit');
   add('遊び方', 'help');
   if (started) add('年代記', 'chronicle');
   add('裏の記録', 'records');
@@ -139,8 +159,14 @@ export async function openMenu(player) {
       return openMenu(player);
     case 'sigil': return sigilMenu(player);
     case 'arms':
-      await new ActionFormData().title('天蓋の武具').body(`天蓋の敵への傷が 35% 大きい。使う（右クリック）と技が出る。\n\n${armsText()}`).button('戻る').show(player);
+      await new ActionFormData().title('天蓋の武具').body(`天蓋の敵への傷が 35% 大きい。使う（右クリック）と技が出る。\n\n${armsText()}\n\n§l― 防具 ―§r\n${armorText()}`).button('戻る').show(player);
       return openMenu(player);
+    case 'merit': return meritMenu(player);
+    case 'guard': {
+      const r = await new ActionFormData().title('守りと縄張り').body(GUARD_TEXT).button('自分の縄張り').button('戻る').show(player);
+      if (!r.canceled && r.selection === 0) return territoryMenu(player);
+      return openMenu(player);
+    }
     case 'help': return pages(player, '遊び方', HOW_TO_PLAY);
     case 'chronicle': {
       const list = chronicleList();
@@ -152,6 +178,17 @@ export async function openMenu(player) {
     case 'admin': return adminMenu(player);
     default: return undefined;
   }
+}
+
+async function meritMenu(player) {
+  const allies = turnedAllies(player);
+  const form = new ActionFormData().title('戦功と位').body(meritText(player));
+  for (const a of allies) { let n = ''; try { n = a.nameTag; } catch { n = ''; } form.button(`§c手放す§r：${n || a.typeId}`); }
+  form.button('戻る');
+  const res = await form.show(player);
+  if (res.canceled || res.selection === undefined) return undefined;
+  if (res.selection < allies.length) { releaseCreature(allies[res.selection]); return meritMenu(player); }
+  return openMenu(player);
 }
 
 async function adminMenu(player) {

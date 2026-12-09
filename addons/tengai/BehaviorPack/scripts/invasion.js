@@ -9,6 +9,7 @@ import { regionAt } from './world_change.js';
 import { spawnInvaders } from './spawner.js';
 import { invasionCaptain, spawnCreature } from './creature_ai.js';
 import { chronicle } from './chronicle.js';
+import { quirkCaptains, quirkInvasionStretch, quirkOf } from './core/merit.js';
 
 const LAST_KEY = 'tengai:invasion_day';
 let running = false;
@@ -48,7 +49,8 @@ function check() {
   try { t = world.getTimeOfDay(); } catch { return; }
   if (t < 13000 || t > 14500) return;
   const day = storyDay();
-  if (!invasionDue({ day, lastDay: lastDay(), chapter: story.chapter ?? 0 })) return;
+  const quirk = quirkOf(story.cycle ?? 1);
+  if (!invasionDue({ day, lastDay: lastDay(), chapter: story.chapter ?? 0, stretch: quirkInvasionStretch(quirk) })) return;
   const players = storyPlayers(OVERWORLD);
   if (!players.length) return;
   const p = players[Math.floor(Math.random() * players.length)];
@@ -57,7 +59,7 @@ function check() {
   running = true;
   titleAll('§4大侵攻', `§7${plan.waves} 波の軍勢が、${p.name} のもとへ押し寄せる`, OVERWORLD);
   chronicle(`大侵攻が ${p.name} のもとへ来た`, OVERWORLD, p.location);
-  system.runTimeout(() => wave(p.id, plan, 0, plan.captains), 20 * 15);
+  system.runTimeout(() => wave(p.id, plan, 0, plan.captains * quirkCaptains(quirk)), 20 * 15);
 }
 
 export function initInvasion() {

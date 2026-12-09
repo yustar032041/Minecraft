@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:shogun_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "C C",
+      "D D"
+    ],
+    "key": {
+      "C": {
+        "item": "tengai:han_crest"
+      },
+      "D": {
+        "item": "tengai:deep_crystal"
+      }
+    },
+    "result": {
+      "item": "tengai:shogun_boots",
+      "count": 1
+    }
+  }
+}

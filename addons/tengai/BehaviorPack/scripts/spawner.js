@@ -11,6 +11,7 @@ import { regionAt, regionEvent } from './world_change.js';
 import { spawnForKind, spawnSpecies } from './monsters.js';
 import { SPECIES_BY_ID } from './core/bestiary.js';
 import { spawnCreatureForKind } from './creature_ai.js';
+import { quirkOf, quirkSpawn } from './core/merit.js';
 
 export const UNIT_ENTITY = Object.freeze({
   inf: 'tengai:han_soldier',
@@ -87,15 +88,16 @@ function spawnRound() {
   if (!story.started) return;
   const scale = getSettings().scale;
   const night = isNight();
+  const swarm = night ? quirkSpawn(quirkOf(story.cycle ?? 1)) : 1; // 群れの周期：夜の部隊が 1.5 倍
   for (const p of storyPlayers()) {
     try {
       const dimension = p.dimension;
       if (dimension.id === THE_END) continue;
-      const cap = Math.round((LOCAL_CAP[scale] ?? 20) * loadFactor());
+      const cap = Math.round((LOCAL_CAP[scale] ?? 20) * loadFactor() * swarm);
       const have = nearbyUnits(dimension, p.location);
       if (have >= cap) continue;
       const { region } = regionAt(dimension.id, p.location.x, p.location.z);
-      const budget = Math.min(cap - have, Math.round((BUDGET[scale] ?? 9) * loadFactor()));
+      const budget = Math.min(cap - have, Math.round((BUDGET[scale] ?? 9) * loadFactor() * swarm));
       const plan = spawnPlan(region, { budget, night: night || dimension.id === NETHER, chapter: story.chapter });
       if (!plan.length) continue;
       const spot = findSpot(dimension, p.location, 24, 44, 6);

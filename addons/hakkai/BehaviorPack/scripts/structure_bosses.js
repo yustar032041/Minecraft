@@ -92,7 +92,9 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
    if(map)giveMap(p,r,`探検家の位「${name}」`);
    try{p.playSound('random.levelup',{volume:1,pitch:1.1});}catch{}
   }
-  if(now>had)p.setDynamicProperty(EXPLORE_RANK_KEY,now);
+  if(now>had){p.setDynamicProperty(EXPLORE_RANK_KEY,now);
+   // 天蓋戦争が読む「八界の位」のタグ（hakkai_explorer_<位の数>）をそろえる
+   for(let k=Math.max(had+1,0);k<=now;k++)try{p.addTag(`hakkai_explorer_${k+1}`);}catch{}}
   return total;
  }
  function nextTime(key){try{const v=world.getDynamicProperty(key);return typeof v==='number'?v:0;}catch{return 0;}}
@@ -294,6 +296,7 @@ export function createStructureBosses({world,system,strongholdNear=()=>undefined
  // 探検家の記録：位・次の位・近くのまだ見ていない場所（近い順に最大 6 つ）
  function journal(p){
   const total=exploreTotal(p),rank=explorerRank(total),next=EXPLORER_RANKS[rank+1];
+  if(rank>=0)try{p.addTag(`hakkai_explorer_${rank+1}`);}catch{}
   const r=realmOf(p.dimension?.id),l=p.location,out={total,rank,rankName:rank>=0?EXPLORER_RANKS[rank][1]:'まだ位なし',next:next?{need:next[0],name:next[1],left:next[0]-total}:undefined,counts:counts(p),unfound:[]};
   if(r<0)return out;
   const seen={strong:new Set(readList(p.getDynamicProperty(STRONG_KEY))),mega:new Set(readList(p.getDynamicProperty(MEGA_KEY))),outpost:new Set(readList(p.getDynamicProperty(OUTPOST_KEY))),titan:new Set(readList(p.getDynamicProperty(TITAN_KEY)))};

@@ -77,6 +77,51 @@
     "tengai_tenno_tachi": {
       "textures": "textures/items/tengai_tenno_tachi"
     },
+    "tengai_hanki_naginata": {
+      "textures": "textures/items/tengai_hanki_naginata"
+    },
+    "tengai_kuiga_kusarigama": {
+      "textures": "textures/items/tengai_kuiga_kusarigama"
+    },
+    "tengai_kokaku_tessen": {
+      "textures": "textures/items/tengai_kokaku_tessen"
+    },
+    "tengai_gokuen_kote": {
+      "textures": "textures/items/tengai_gokuen_kote"
+    },
+    "tengai_seitsui_yumi": {
+      "textures": "textures/items/tengai_seitsui_yumi"
+    },
+    "tengai_shoheki_tate": {
+      "textures": "textures/items/tengai_shoheki_tate"
+    },
+    "tengai_jabara_ken": {
+      "textures": "textures/items/tengai_jabara_ken"
+    },
+    "tengai_hashira_oobachi": {
+      "textures": "textures/items/tengai_hashira_oobachi"
+    },
+    "tengai_saiyaku_maken": {
+      "textures": "textures/items/tengai_saiyaku_maken"
+    },
+    "tengai_shogun_helmet": {
+      "textures": "textures/items/tengai_shogun_helmet"
+    },
+    "tengai_shogun_chest": {
+      "textures": "textures/items/tengai_shogun_chest"
+    },
+    "tengai_shogun_leggings": {
+      "textures": "textures/items/tengai_shogun_leggings"
+    },
+    "tengai_shogun_boots": {
+      "textures": "textures/items/tengai_shogun_boots"
+    },
+    "tengai_white_flag": {
+      "textures": "textures/items/tengai_white_flag"
+    },
+    "tengai_territory_map": {
+      "textures": "textures/items/tengai_territory_map"
+    },
     "tengai_han_crest": {
       "textures": "textures/items/tengai_han_crest"
     },

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:shoheki_tate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "DTD",
+      "TDT",
+      " T "
+    ],
+    "key": {
+      "D": {
+        "item": "tengai:deep_crystal"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      }
+    },
+    "result": {
+      "item": "tengai:shoheki_tate",
+      "count": 1
+    }
+  }
+}

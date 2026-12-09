@@ -1,0 +1,30 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tengai:keystone",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.tengai:keystone.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tengai_keystone",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#1e2a50",
+      "minecraft:light_emission": 15,
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4.0
+      }
+    }
+  }
+}

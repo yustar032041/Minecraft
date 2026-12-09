@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:shogun_helmet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "TCT",
+      "D D"
+    ],
+    "key": {
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "C": {
+        "item": "tengai:han_crest"
+      },
+      "D": {
+        "item": "tengai:deep_crystal"
+      }
+    },
+    "result": {
+      "item": "tengai:shogun_helmet",
+      "count": 1
+    }
+  }
+}

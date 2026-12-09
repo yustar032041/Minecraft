@@ -610,6 +610,18 @@ def behavior(g, cr, plan, data):
         events[nm] = {'add': {'component_groups': [nm]}, 'remove': {'component_groups': [x for x in names if x != nm]}}
     groups['tengai:mortal'] = g['despawning']()
     events['tengai:persist'] = {'remove': {'component_groups': ['tengai:mortal']}}
+    if han and cr['rank'] in ('e', 'c') and not cr.get('quiet'):
+        # v1.1.0 寝返り（寝返りの白旗）：表の味方になり、反天・喰いを狙い、持ち主に付いて歩く。monster を外して村のゴーレムに襲われないように
+        yf = ['tengai_creature', 'tengai_omote', 'tengai_turned', 'mob']
+        groups['tengai:yielded'] = {
+            'minecraft:type_family': {'family': yf},
+            **g['targets']([g['HAN'], g['KUI']], 32),
+            'minecraft:is_tamed': {},
+            'minecraft:tameable': {'probability': 0.0, 'tame_items': 'minecraft:structure_void'},
+            'minecraft:behavior.follow_owner': {'priority': 4, 'speed_multiplier': 1.2, 'start_distance': 10, 'stop_distance': 3},
+            'minecraft:experience_reward': {'on_death': '0'},
+        }
+        events['tengai:yield'] = {'add': {'component_groups': ['tengai:yielded']}, 'remove': {'component_groups': ['tengai:mortal']}}
     events['minecraft:entity_spawned'] = {'add': {'component_groups': [] if boss else ['tengai:mortal']}}
     return g['entity'](f"tengai:c_{cr['id']}", comps, groups, events)
 

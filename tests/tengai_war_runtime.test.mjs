@@ -217,7 +217,7 @@ async function run() {
     components['tengai:use'].onUse({ source: player, itemStack: item });
     T.advance(2);
     assert.ok(msgs(/灰の巨人の核の印」を覚えた/));
-    assert.equal(player.items.length, 0, '使った印は減る');
+    assert.ok(!player.items.some(i => i?.typeId === 'tengai:sigil_hai'), '使った印は減る（戦功のご褒美が入っていることがあるので、印そのものを見る）');
     const e = T.dims['minecraft:overworld'].spawnEntity('tengai:han_soldier', { x: 3, y: 65, z: 0 });
     e.applyDamage(2, { cause: 'entityAttack', damagingEntity: player });
     assert.ok(e.fire > 0);
@@ -269,7 +269,7 @@ async function run() {
     const text = statusText(player);
     assert.match(text, /世界の勢力/);
     assert.match(text, /いる地域/);
-    for (const sel of [0, 1, 2, 3, 4]) {
+    for (const sel of [0, 1, 2, 3, 4, 5, 6, 7]) {
       ui.answers.push(sel);
       await openMenu(player);
     }

@@ -24,5 +24,5 @@ test('どの武具の技にも体の動きがある', () => {
 
 test('どの武具にも色（斬撃の粒子・気配）がある', () => {
   for (const k of ARM_IDS) assert.match(src, new RegExp(`\\n  ${k}: \\{ trail: 'minecraft:[a-z_]+', aura: 'minecraft:[a-z_]+'`), k);
-  assert.match(src, /flourish\(player, key, a\.active\.id\)/);
+  assert.match(src, /flourish\(player, key, ok === 'rain' \? 'starrain' : a\.active\.id\)/);
 });

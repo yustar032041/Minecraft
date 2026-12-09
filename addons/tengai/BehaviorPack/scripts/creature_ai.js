@@ -16,6 +16,12 @@ import { getStory } from './store.js';
 import { NETHER, TAG, THE_END, dist2, familyOf, loadFactor, spawn, storyPlayers, tellAll } from './common.js';
 import { hakkaiPresent } from './hakkai_link.js';
 import { bossAllowed } from './monsters.js';
+import { quirkAttack, quirkOf, quirkPoise, quirkRankShift } from './core/merit.js';
+
+// 周期の癖（core/merit.js の QUIRKS）
+const quirkNow = () => quirkOf(getStory().cycle ?? 1);
+// 寝返った異形：持ち主のプレイヤーの id を覚える（エンティティの動的プロパティ）
+export const OWNER_PROP = 'tengai:owner';
 
 const live = new Map();
 const lingers = [];
@@ -82,10 +88,11 @@ export function creatureHab(dimension, loc) {
 }
 function rollRank(chapter, rand = Math.random) {
   const r = rand();
-  if (chapter >= 2 && r < 0.012 + 0.006 * chapter) return 'd';
-  if (chapter >= 1 && r < 0.06 + 0.02 * chapter) return 'c';
-  if (r < 0.32 + 0.04 * chapter) return 'e';
-  return 'z';
+  let rank = 'z';
+  if (chapter >= 2 && r < 0.012 + 0.006 * chapter) rank = 'd';
+  else if (chapter >= 1 && r < 0.06 + 0.02 * chapter) rank = 'c';
+  else if (r < 0.32 + 0.04 * chapter) rank = 'e';
+  return quirkRankShift(quirkNow(), rank);
 }
 const KIND_ROLE = Object.freeze({ inf: 'inf', archer: 'archer', sky: 'sky', siege: 'siege', caster: 'caster' });
 /** 部隊の種類（spawner.js の kind）から異形を 1 体出す */
@@ -110,14 +117,17 @@ function adopt(e) {
   if (live.has(e.id)) return live.get(e.id);
   const c = creatureOfEntity(e.typeId);
   if (!c) return undefined;
-  const pm = poiseOf(c);
+  const pm = Math.round(poiseOf(c) * quirkPoise(quirkNow()));
+  let owner;
+  try { owner = e.getDynamicProperty(OWNER_PROP); } catch { owner = undefined; }
   const st = {
+    turned: typeof owner === 'string' ? owner : undefined,
     entity: e, c, cd: {}, act: null, poise: pm, poiseMax: pm, staggerUntil: 0, recUntil: 0, stance: null, stanceUntil: 0,
     barrierUntil: 0, enraged: false, broken: false, next: tick + 10 + Math.floor(Math.random() * 20), counterUntil: 0,
     skills: skillIds(c.skills), summons: c.skills.map(s => String(s).split(':')).filter(([id]) => id === 'summon' || id === 'howl'),
   };
   live.set(e.id, st);
-  if ((c.rank === 'c' || c.rank === 'd') && !c.quiet) announce(st);
+  if ((c.rank === 'c' || c.rank === 'd') && !c.quiet && !st.turned) announce(st);
   return st;
 }
 function announce(st) {
@@ -135,12 +145,15 @@ function announce(st) {
 function allyOf(st, e) {
   if (!valid(e) || e.id === st.entity.id) return false;
   const f = familyOf(e);
+  if (st.turned) return isPlayer(e) || f === 'omote';
   return st.c.faction === 'han' ? (f === 'han' || f === 'ura') : f === 'kui';
 }
 function foeOf(st, e) {
   if (!valid(e) || e.id === st.entity.id) return false;
-  if (isPlayer(e)) return playable(e);
   const f = familyOf(e);
+  if (st.turned) return f === 'han' || f === 'kui' || f === 'ura'; // 寝返った異形はプレイヤーを狙わない
+  if (isPlayer(e)) return playable(e);
+  if (f === 'omote') return true; // 雇った傭兵・寝返った異形
   if (st.c.faction === 'han') return f === 'kui';
   return f === 'han' || f === 'ura';
 }
@@ -148,6 +161,14 @@ function targetOf(st) {
   let t;
   try { t = st.entity.target; } catch { t = undefined; }
   if (valid(t) && foeOf(st, t)) return t;
+  if (st.turned) {
+    let best, bd = Infinity;
+    for (const v of nearby(st, 24, e => foeOf(st, e))) {
+      const d = dist2(v.location, st.entity.location);
+      if (d < bd) { bd = d; best = v; }
+    }
+    return best;
+  }
   let best, bd = 24 * 24;
   try {
     for (const p of st.entity.dimension.getPlayers({ location: st.entity.location, maxDistance: 24 })) {
@@ -220,7 +241,7 @@ function strike(st) {
   const e = st.entity;
   const dimension = e.dimension;
   const story = getStory();
-  const atk = attackOf(st.c, story.cycle ?? 1, story.chapter ?? 0) * (st.enraged ? 1.15 : 1) * (st.warUntil > tick ? 1.2 : 1);
+  const atk = attackOf(st.c, story.cycle ?? 1, story.chapter ?? 0) * (st.enraged ? 1.15 : 1) * (st.warUntil > tick ? 1.2 : 1) * (st.turned ? 1 : quirkAttack(quirkOf(story.cycle ?? 1)));
   if (a.pulse === 0) {
     anim(st, { melee: 'strike', combo: 'combo', heavy: 'heavy_strike', spin: 'spin', charge: 'charge', leap: 'leap', guard: 'guard', shoot: 'shoot', cast: 'cast_strike', roar: 'roar' }[sk.anim] ?? 'strike');
     move(st, a);
@@ -376,6 +397,8 @@ function onHurtBefore(ev) {
   if (!st) return;
   const src = ev.damageSource;
   const att = src?.damagingEntity;
+  // 寝返った異形は、プレイヤーと味方からの傷を受けない（巻き込み防止）
+  if (st.turned && att && (isPlayer(att) || familyOf(att) === 'omote')) { ev.cancel = true; return; }
   const projectile = src?.cause === 'projectile' || !!src?.damagingProjectile;
   const pas = st.c.passives;
   if (pas.includes('evasive') && !projectile && tick >= st.staggerUntil && Math.random() < 0.3) {
@@ -431,6 +454,10 @@ function onDie({ deadEntity }) {
   const st = live.get(deadEntity?.id);
   if (!st) return;
   live.delete(deadEntity.id);
+  if (st.turned) {
+    try { world.getEntity(st.turned)?.sendMessage(`§7配下の「${st.c.name}」が討たれた。`); } catch { /* いない */ }
+    return;
+  }
   if (hakkaiPresent() && (st.c.rank === 'c' || st.c.rank === 'd') && !st.c.quiet) try { system.sendScriptEvent('tengai:boss_end', JSON.stringify({ id: deadEntity.id })); } catch { /* 送れない */ }
   let loc, dimension;
   try { loc = deadEntity.location; dimension = deadEntity.dimension; } catch { return; }
@@ -541,6 +568,59 @@ function loop() {
   tickOrbs();
 }
 
+// ---- 寝返り（v1.1.0）---------------------------------------------------------------
+/** 異形の格（creatures.js の rank）。異形でなければ undefined */
+export function creatureRankOf(typeId) { return creatureOfEntity(typeId)?.rank; }
+/** 異形の状態（寝返りの判定に使う） */
+export function creatureState(e) {
+  const st = valid(e) ? (live.get(e.id) ?? adopt(e)) : undefined;
+  if (!st) return undefined;
+  return { c: st.c, turned: !!st.turned, staggered: st.staggerUntil > tick, hpRatio: hpRatio(e) };
+}
+/** そのプレイヤーの配下（読み込まれているもの） */
+export function turnedAllies(player) {
+  const out = [];
+  for (const st of live.values()) if (st.turned === player?.id && valid(st.entity)) out.push(st.entity);
+  return out;
+}
+/** 寝返らせる（判定は ranks.js が core/merit.js の canYield で済ませてから呼ぶ） */
+export function turnCreature(e, player) {
+  const st = live.get(e.id) ?? adopt(e);
+  if (!st) return false;
+  try { e.setDynamicProperty(OWNER_PROP, player.id); } catch { return false; }
+  st.turned = player.id;
+  st.act = null;
+  st.staggerUntil = 0;
+  try { e.triggerEvent('tengai:yield'); } catch { /* 古い形 */ }
+  try { e.triggerEvent('tengai:persist'); } catch { /* なし */ }
+  try { e.addTag('tengai_turned'); } catch { /* なし */ }
+  try { e.nameTag = `§a${st.c.name}§7（${player.name}の配下）`; } catch { /* 名前を付けられない */ }
+  try { e.getComponent('minecraft:tameable')?.tame(player); } catch { /* 付いて歩く動きは下の follow で補う */ }
+  const h = hp(e);
+  if (h) try { h.setCurrentValue(Math.max(h.currentValue, h.effectiveMax * 0.6)); } catch { /* なし */ }
+  return true;
+}
+/** 配下をはなす（異形は去っていく） */
+export function releaseCreature(e) {
+  const st = live.get(e.id);
+  try { e.setDynamicProperty(OWNER_PROP, undefined); } catch { /* なし */ }
+  if (st) st.turned = undefined;
+  try { e.remove(); } catch { /* なし */ }
+}
+// 配下は持ち主に付いて歩く。離れすぎたら（同じ世界で 28 ブロック以上）そばへ呼ぶ
+function follow() {
+  for (const st of live.values()) {
+    if (!st.turned || !valid(st.entity)) continue;
+    const owner = world.getEntity(st.turned);
+    if (!valid(owner) || owner.dimension.id !== st.entity.dimension.id) continue;
+    const d = dist2(owner.location, st.entity.location);
+    if (d > 28 * 28) {
+      const a = Math.random() * Math.PI * 2;
+      try { st.entity.teleport({ x: owner.location.x + Math.cos(a) * 2.5, y: owner.location.y + 0.5, z: owner.location.z + Math.sin(a) * 2.5 }, { checkForBlocks: true }); } catch { /* 呼べない */ }
+    }
+  }
+}
+
 export function creatureStats() {
   const by = { z: 0, e: 0, c: 0, d: 0 };
   for (const st of live.values()) by[st.c.rank]++;
@@ -550,6 +630,7 @@ export function creatureStats() {
 export function initCreatures() {
   system.runInterval(loop, 1);
   system.runInterval(() => { try { passives(); } catch { /* 次の回 */ } }, 20);
+  system.runInterval(() => { try { follow(); } catch { /* 次の回 */ } }, 40);
   try { world.beforeEvents.entityHurt?.subscribe(onHurtBefore); } catch { /* 古い版では体幹が削れない */ }
   world.afterEvents.entityHurt.subscribe(onHurtAfter);
   world.afterEvents.entityDie.subscribe(onDie);

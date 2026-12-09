@@ -3,7 +3,7 @@
 // ・力が 1 つ以上あれば、まわり RADIUS ブロックの地形は落ちてきた裏界・隕石・天喰い・虚ろ人に壊されない。
 // ・落ちてくる裏界が灯の守りにかかると、灯は力を 1 つ使って空へ光を放ち、島をそらす（守りの外へ落ちる）。
 //   そらした島からも反転軍は降りてくるので、戦いは避けられない。
-export const SHIZUME = Object.freeze({ radius: 28, max: 4, start: 2, refill: 2, margin: 6 });
+export const SHIZUME = Object.freeze({ radius: 40, max: 4, start: 2, refill: 2, margin: 6 }); // v1.1.0 守りを 28 → 40 に広げた
 
 const sq = v => v * v;
 
