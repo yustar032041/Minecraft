@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_sokai_kouzan",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_sokai_kouzan"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_sokai_kouzan"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.dwarf.idle",
+        "walk": "animation.tengai.cp.dwarf.walk",
+        "detail": "animation.tengai.cd.c_sokai_kouzan"
+      },
+      "scripts": {
+        "scale": "0.683",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_sokai_kouzan",
+        "texture_index": 0
+      }
+    }
+  }
+}

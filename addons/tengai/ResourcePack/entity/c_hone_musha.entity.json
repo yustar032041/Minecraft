@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_hone_musha",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_hone_musha"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_hone_musha"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.knight.idle",
+        "walk": "animation.tengai.cp.knight.walk",
+        "detail": "animation.tengai.cd.c_hone_musha"
+      },
+      "scripts": {
+        "scale": "0.913",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_hone_musha",
+        "texture_index": 0
+      }
+    }
+  }
+}

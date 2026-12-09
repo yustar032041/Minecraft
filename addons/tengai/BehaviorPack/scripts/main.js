@@ -23,6 +23,9 @@ import { initMonsters, liveStats, spawnSpecies } from './monsters.js';
 import { SPECIES, SPECIES_BY_ID } from './core/bestiary.js';
 import { announceHello } from './hakkai_link.js';
 import { initDamageFloor } from './damage_floor.js';
+import { creatureStats, initCreatures, spawnCreature } from './creature_ai.js';
+import { CREATURES, CREATURE_BY_ID } from './core/creatures.js';
+import { initInvasion } from './invasion.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
@@ -111,12 +114,23 @@ system.afterEvents.scriptEventReceive.subscribe(({ id, sourceEntity, message }) 
       say(spawnSpecies(player.dimension, at, sp) ? `§7${sp.name}（${sp.id}）を出しました。` : '§7出せませんでした。');
       break;
     }
+    case 'tengai:creature': {
+      // /scriptevent tengai:creature <異形の id>（省略で無作為）。v1.0.0 の専用 MOB を目の前に出す
+      if (!player) break;
+      const c = CREATURE_BY_ID[String(message ?? '').trim()] ?? CREATURES[Math.floor(Math.random() * CREATURES.length)];
+      const v = player.getViewDirection();
+      const at = { x: player.location.x + v.x * 6, y: player.location.y + 0.5, z: player.location.z + v.z * 6 };
+      say(spawnCreature(player.dimension, at, c) ? `§7${c.name}（${c.id}）を出しました。` : '§7出せませんでした。');
+      break;
+    }
     case 'tengai:menu': if (player) openMenu(player).catch(() => {}); break;
     case 'tengai:stats': {
       const m = mirrorStats();
       const d = destructionStats();
       const L = liveStats();
       say(`図鑑の敵 ${L.total}体（雑兵${L.z}・精鋭${L.e}・将${L.c}・災厄${L.d}）`);
+      const C = creatureStats();
+      say(`異形 ${C.total}体（雑兵${C.z}・手練れ${C.e}・将${C.c}・災厄${C.d}）`);
       say(`破壊 ${d.jobs}件・${d.blocks}ブロック（待ち ${d.queue}・守りでよけた ${d.skipped}・後回し ${d.deferred}）${m.saved ? `／前の版の空の裏界の残り ${m.saved}チャンク（tengai:clear で消せます）` : ''}`);
       break;
     }
@@ -140,5 +154,7 @@ initCastle();
 initSigils();
 initArms();
 initDamageFloor();
+initCreatures();
+initInvasion();
 initStory();
 announceHello();

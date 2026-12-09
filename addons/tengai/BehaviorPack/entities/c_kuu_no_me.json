@@ -1,0 +1,288 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:c_kuu_no_me",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "tengai_creature",
+          "tengai_kui",
+          "monster",
+          "mob",
+          "tengai_kui_minor"
+        ]
+      },
+      "minecraft:health": {
+        "value": 48,
+        "max": 48
+      },
+      "minecraft:collision_box": {
+        "width": 1,
+        "height": 1.6
+      },
+      "minecraft:nameable": {
+        "always_show": false,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? 8 : 0"
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:loot": {
+        "table": "loot_tables/tengai/entities/c_kuu_no_me.json"
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.1
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": false,
+        "reselect_targets": true,
+        "within_radius": 28,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "wandering_trader"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "tengai_omote"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "hakkai_patrol"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "tengai_han"
+                }
+              ]
+            },
+            "max_dist": 28
+          }
+        ]
+      },
+      "minecraft:physics": {
+        "has_gravity": false
+      },
+      "minecraft:can_fly": {},
+      "minecraft:movement": {
+        "value": 0.48
+      },
+      "minecraft:flying_speed": {
+        "value": 0.155
+      },
+      "minecraft:movement.hover": {},
+      "minecraft:navigation.hover": {
+        "can_path_over_water": true,
+        "can_sink": false,
+        "can_pass_doors": false,
+        "can_path_from_air": true,
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "avoid_sun": false
+      },
+      "minecraft:behavior.random_hover": {
+        "priority": 8,
+        "xz_dist": 8,
+        "y_dist": 4,
+        "y_offset": -1,
+        "interval": 1,
+        "hover_height": [
+          2,
+          5
+        ]
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 9,
+        "look_distance": 12
+      },
+      "minecraft:jump.static": {},
+      "minecraft:attack": {
+        "damage": 4
+      },
+      "minecraft:behavior.melee_box_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.1,
+        "track_target": true
+      }
+    },
+    "component_groups": {
+      "tengai:hp_0": {
+        "minecraft:health": {
+          "value": 48,
+          "max": 48
+        }
+      },
+      "tengai:hp_1": {
+        "minecraft:health": {
+          "value": 60,
+          "max": 60
+        }
+      },
+      "tengai:hp_2": {
+        "minecraft:health": {
+          "value": 74,
+          "max": 74
+        }
+      },
+      "tengai:hp_3": {
+        "minecraft:health": {
+          "value": 91,
+          "max": 91
+        }
+      },
+      "tengai:hp_4": {
+        "minecraft:health": {
+          "value": 110,
+          "max": 110
+        }
+      },
+      "tengai:mortal": {
+        "minecraft:despawn": {
+          "despawn_from_distance": {
+            "min_distance": 96,
+            "max_distance": 128
+          }
+        }
+      }
+    },
+    "events": {
+      "tengai:hp_0": {
+        "add": {
+          "component_groups": [
+            "tengai:hp_0"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:hp_1",
+            "tengai:hp_2",
+            "tengai:hp_3",
+            "tengai:hp_4"
+          ]
+        }
+      },
+      "tengai:hp_1": {
+        "add": {
+          "component_groups": [
+            "tengai:hp_1"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:hp_0",
+            "tengai:hp_2",
+            "tengai:hp_3",
+            "tengai:hp_4"
+          ]
+        }
+      },
+      "tengai:hp_2": {
+        "add": {
+          "component_groups": [
+            "tengai:hp_2"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:hp_0",
+            "tengai:hp_1",
+            "tengai:hp_3",
+            "tengai:hp_4"
+          ]
+        }
+      },
+      "tengai:hp_3": {
+        "add": {
+          "component_groups": [
+            "tengai:hp_3"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:hp_0",
+            "tengai:hp_1",
+            "tengai:hp_2",
+            "tengai:hp_4"
+          ]
+        }
+      },
+      "tengai:hp_4": {
+        "add": {
+          "component_groups": [
+            "tengai:hp_4"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:hp_0",
+            "tengai:hp_1",
+            "tengai:hp_2",
+            "tengai:hp_3"
+          ]
+        }
+      },
+      "tengai:persist": {
+        "remove": {
+          "component_groups": [
+            "tengai:mortal"
+          ]
+        }
+      },
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "tengai:mortal"
+          ]
+        }
+      }
+    }
+  }
+}

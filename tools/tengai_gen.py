@@ -776,6 +776,8 @@ def main():
     for k, (r, g_, b_, a) in list(TINT.items()):
         TINT[k] = (r, g_, b_, round(a * 0.55, 3))
     best = tbg.build(globals(), lang, rcs)
+    import tengai_creature_art as tca  # v1.0.0 異形（専用 MOB）と、既存の 9 体の描き直し
+    cre = tca.build(globals(), lang, rcs)
     for m in MOBS:
         short = m['id'].split(':')[1]
         write(BP / 'entities' / f'{short}.json', m['bp'])
@@ -784,6 +786,7 @@ def main():
         if m['look'].get('giant'):  # v1.5.0 天喰いの災害級の姿（部位を足した形と、その絵）
             import tengai_giant_art
             tengai_giant_art.apply(globals(), ce, m['look']['giant'])
+        tca.restyle(ce, short)
         write(RP / 'entity' / f'{short}.entity.json', ce)
         rcs.update(rc)
         lang.append(f"entity.{m['id']}.name={m['name']}")
@@ -839,6 +842,8 @@ def main():
     import tengai_eggs
     boss_rank = {'kui_kame': 'd', 'kui_houten': 'd', 'kui_hai': 'd', 'kui_uzu': 'd', 'kui_uro': 'd', 'ura_tenno': 'd',
                  'wither_form': 'd', 'dragon_form': 'd', 'pillar_guardian': 'c', 'ura_self': 'c', 'han_siege': 'c'}
+    boss_rank.update(tca.boss_ranks())
+    materials = tca.build_items(globals(), lang, item_tex)
     item_tex['texture_data'].update(tengai_eggs.build(RP, boss_rank))
     write(RP / 'textures' / 'item_texture.json', item_tex)
 
@@ -896,6 +901,7 @@ def main():
     write(RP / 'texts' / 'ja_JP.lang', text)
     write(RP / 'texts' / 'en_US.lang', text)
     print(f'MOB {len(MOBS) + 1} / ブロック {len(BLOCKS)} / アイテム {len(PARTS) + len(SIGIL_ITEMS) + 4}')
+    print(f"異形：{cre['creatures']} 体 / 技 {cre['skills']} / 素材 {len(materials)}")
     print(f"図鑑：体 {best['bodies']} / 種族 {best['species']} / 皮のテクスチャ {best['textures']} / 組み合わせ {best['combinations']:,}")
 
 

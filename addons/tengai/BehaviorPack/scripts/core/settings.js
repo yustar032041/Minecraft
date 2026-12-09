@@ -9,7 +9,7 @@ export const SCALE_LABELS = Object.freeze(['標準', '大', '最大']);
 export const SCALE_RADIUS = Object.freeze({ standard: 4, large: 6, max: 8 });
 
 export const PROTECTS = Object.freeze(['none', 'ward', 'placed']);
-export const PROTECT_LABELS = Object.freeze(['守りなし（全部壊れる）', '結界の周りは壊れない', '置いたブロックは壊れない']);
+export const PROTECT_LABELS = Object.freeze(['足さない（結界石・楔・灯・天柱の跡の守りはいつでも効く）', '結界の周り（v1.0.0 からいつでも効くので、上と同じ）', '置いたブロックも壊れない']);
 
 export const LINKS = Object.freeze(['deep', 'light']);
 export const LINK_LABELS = Object.freeze(['深い（大門の防衛戦まで）', '浅い（味方として加わるだけ）']);

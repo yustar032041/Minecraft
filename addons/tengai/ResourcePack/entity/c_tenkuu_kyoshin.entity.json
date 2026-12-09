@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_tenkuu_kyoshin",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_tenkuu_kyoshin"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_tenkuu_kyoshin"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.giant.idle",
+        "walk": "animation.tengai.cp.giant.walk",
+        "detail": "animation.tengai.cd.c_tenkuu_kyoshin"
+      },
+      "scripts": {
+        "scale": "1.144",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_tenkuu_kyoshin",
+        "texture_index": 0
+      }
+    }
+  }
+}

@@ -15,6 +15,8 @@ import {
 import { regionAt, regionEvent, setRegionFlag } from './world_change.js';
 import { elderEvent, spawnInvaders } from './spawner.js';
 import { chronicle } from './chronicle.js';
+import { spawnCreature } from './creature_ai.js';
+import { CREATURE_BY_ID, pickCreature } from './core/creatures.js';
 
 const BUILD_RANGE = 144;
 const DEFEND_RANGE = 56;
@@ -216,7 +218,11 @@ export function raisePillar(at) {
       if (guard) guard.addTag('tengai_pillar_guard');
       for (const f of plan.floors) {
         if (Math.random() < 0.3) spawn(dimension, 'tengai:han_soldier', { x: at.x + 0.5, y: f.y0 + 1, z: at.z + 0.5 });
+        // v1.0.0 天柱の中だけの異形
+        if (Math.random() < 0.55) spawnCreature(dimension, { x: at.x + 1.5, y: f.y0 + 1, z: at.z - 1.5 }, pickCreature({ hab: 'p', rank: Math.random() < 0.7 ? 'z' : 'e' }));
       }
+      const chapter = getStory().chapter ?? 0;
+      spawnCreature(dimension, { x: plan.core.x - 2.5, y: plan.core.y, z: plan.core.z + 0.5 }, CREATURE_BY_ID[chapter >= 2 && Math.random() < 0.35 ? 'tenchuu_ou' : 'hashira_mon']);
     },
   });
   return true;
@@ -232,6 +238,7 @@ function onPillarCoreBroken(dimension, loc) {
   soundAll('random.explode', dimension.id, loc, 300, { volume: 1, pitch: 0.4 });
   chronicle('天柱が崩された', dimension.id, loc);
   if (!p) return;
+  tellAll('§b崩れた天柱の跡は聖域になった。§7まわり 40 ブロックは、もう天蓋の破壊を受けない。', dimension.id);
   // 上から順に崩していく（一度に消すと重いので、仕事の列に入れる）
   const ops = [];
   for (let y = p.top + 2; y >= -59; y -= 16) {

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:kui_fang",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:kui_fang.name"
+      },
+      "minecraft:icon": "tengai_kui_fang",
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

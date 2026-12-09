@@ -7,7 +7,11 @@ rows=json.loads((root/'tools/equipment_durability_policy.json').read_text())
 assert len(rows)==250 and len({r['id'] for r in rows})==250
 bp=root/'addons/hakkai/BehaviorPack/items'
 actual={p.stem for p in bp.glob('*.json') if 'minecraft:durability' in json.loads(p.read_bytes())['minecraft:item']['components']}
-assert actual=={r['id'] for r in rows}|{f'warden_blade_{i}' for i in range(8)}
+# v7.3.0 伝説の銘品（legend_0..7）は耐久 6000・ネザライトのかけらで 1500 直る（build_legend_weapons.py）
+assert actual=={r['id'] for r in rows}|{f'warden_blade_{i}' for i in range(8)}|{f'legend_{i}' for i in range(8)}
+for i in range(8):
+ c=json.loads((bp/f'legend_{i}.json').read_bytes())['minecraft:item']['components']
+ assert c['minecraft:durability']['max_durability']==6000 and c['minecraft:repairable']['repair_items']==[{'items':['minecraft:netherite_scrap'],'repair_amount':1500}]
 for i in range(8):
  c=json.loads((bp/f'warden_blade_{i}.json').read_bytes())['minecraft:item']['components']
  assert c['minecraft:durability']['max_durability']==5000 and c['minecraft:repairable']['repair_items']==[{'items':['minecraft:netherite_scrap'],'repair_amount':1250}]

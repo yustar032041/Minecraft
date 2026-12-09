@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "tengai:deep_crystal_to_tenkou"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "tengai:deep_crystal",
+        "count": 1
+      }
+    ],
+    "result": {
+      "item": "tengai:tenkou",
+      "count": 4
+    }
+  }
+}

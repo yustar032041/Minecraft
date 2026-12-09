@@ -442,5 +442,16 @@
     "war_sentry_frame",
     "war_sentry_controller"
   ],
-  "reused_existing": {}
+  "reused_existing": {},
+  "discovery_generated_existing": [
+    "legend_0",
+    "legend_1",
+    "legend_2",
+    "legend_3",
+    "legend_4",
+    "legend_5",
+    "legend_6",
+    "legend_7",
+    "treasure_map"
+  ]
 }

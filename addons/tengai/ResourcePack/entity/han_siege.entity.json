@@ -3,46 +3,38 @@
   "minecraft:client_entity": {
     "description": {
       "identifier": "tengai:han_siege",
-      "textures": {
-        "default": "textures/entity/tengai/m_han_siege_default"
-      },
       "materials": {
-        "default": "ravager"
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/x_han_siege"
       },
       "geometry": {
-        "default": "geometry.ravager"
+        "default": "geometry.tengai.x_han_siege"
       },
       "render_controllers": [
-        "controller.render.tengai.han_siege"
+        "controller.render.tengai.creature"
       ],
+      "animations": {
+        "idle": "animation.tengai.cp.quad.idle",
+        "walk": "animation.tengai.cp.quad.walk",
+        "detail": "animation.tengai.cd.x_han_siege"
+      },
+      "scripts": {
+        "scale": "1.159",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
       "spawn_egg": {
         "texture": "tengai_egg_han_siege",
         "texture_index": 0
-      },
-      "animations": {
-        "walk": "animation.ravager.walk",
-        "look_at_target": "animation.common.look_at_target",
-        "idle_mouth": "animation.ravager.idle_mouth",
-        "stunned": "animation.ravager.stunned",
-        "roaring": "animation.ravager.roaring",
-        "move": "controller.animation.ravager.move",
-        "head": "controller.animation.ravager.head_movement",
-        "biting": "animation.ravager.biting"
-      },
-      "scripts": {
-        "pre_animation": [
-          "variable.roar_length = 1.0;",
-          "variable.bite_anim_duration = 0.75f;",
-          "variable.bite_neck_length = 10;"
-        ],
-        "animate": [
-          "move",
-          "head"
-        ],
-        "scale": "1.15"
-      },
-      "particle_effects": {
-        "stun_particles": "minecraft:stunned_emitter"
       }
     }
   }

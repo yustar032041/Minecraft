@@ -20,7 +20,7 @@ for name,(kind,attr) in mapping().items():
  expected=icon(name,kind,attr)
  actual=Image.open(root/'addons/hakkai/ResourcePack/textures/items'/f'hakkai_{name}.png').convert('RGBA')
  assert expected.tobytes()==actual.tobytes(),name
-all_changed=progress['redrawn_existing']+progress['derived_existing']+progress['derived_extra_existing']+progress['refined_misc_existing']+progress['provisional_misc_existing']+progress['industry_generated_existing']+progress['war_generated_existing']+list(progress.get('reused_existing',{}))
+all_changed=progress['redrawn_existing']+progress['derived_existing']+progress['derived_extra_existing']+progress['refined_misc_existing']+progress['provisional_misc_existing']+progress['industry_generated_existing']+progress['war_generated_existing']+progress.get('discovery_generated_existing',[])+list(progress.get('reused_existing',{}))
 items={f.stem for f in (root/'addons/hakkai/BehaviorPack/items').glob('*.json')}
 assert len(all_changed)==len(set(all_changed)) and set(all_changed)==items
 for name,atlas_key in progress.get('reused_existing',{}).items():

@@ -51,9 +51,9 @@ jobs:
           gh release delete "$tag" -y --cleanup-tag 2>/dev/null || true
           gh release create "$tag" "build/Tengai-v$VER.mcaddon" \
             --target "$GITHUB_SHA" \
-            --title "天蓋戦争 v$VER（試作）" \
+            --title "天蓋戦争 v$VER" \
             --notes-file docs/tengai/RELEASE_NOTES.md \
-            --prerelease --latest=false
+            --latest=false
           # 天蓋戦争の古いリリースだけを消す（八界風記の vX.Y.Z には触らない）
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select(.tag_name | startswith("tengai-")) | .tag_name' |

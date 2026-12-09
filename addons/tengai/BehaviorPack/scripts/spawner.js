@@ -10,6 +10,7 @@ import {
 import { regionAt, regionEvent } from './world_change.js';
 import { spawnForKind, spawnSpecies } from './monsters.js';
 import { SPECIES_BY_ID } from './core/bestiary.js';
+import { spawnCreatureForKind } from './creature_ai.js';
 
 export const UNIT_ENTITY = Object.freeze({
   inf: 'tengai:han_soldier',
@@ -28,7 +29,13 @@ const ENTITY_UNIT = Object.freeze({
 const HAN_KINDS = new Set(['inf', 'archer', 'sky', 'siege', 'caster']);
 // 図鑑の種族で出す割合（残りは初期からの 18 種。顔なじみの兵も残す）
 export const BESTIARY_SHARE = 0.8;
+// v1.0.0 異形（専用の形と予兆つきの技を持つ 118 体）で出す割合。図鑑の敵より先に引く
+export const CREATURE_SHARE = 0.4;
 function spawnUnit(dimension, kind, at, elder, { allowBoss = true } = {}) {
+  if (kind !== 'wither_skeleton' && Math.random() < CREATURE_SHARE) {
+    const e = spawnCreatureForKind(dimension, at, kind, { allowBoss });
+    if (e) return e;
+  }
   if (kind !== 'wither_skeleton' && Math.random() < BESTIARY_SHARE) {
     const e = spawnForKind(dimension, at, kind, { allowBoss });
     if (e) return e;

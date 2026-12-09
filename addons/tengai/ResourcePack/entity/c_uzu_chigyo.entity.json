@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_uzu_chigyo",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_uzu_chigyo"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_uzu_chigyo"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.serpent.idle",
+        "walk": "animation.tengai.cp.serpent.walk",
+        "detail": "animation.tengai.cd.c_uzu_chigyo"
+      },
+      "scripts": {
+        "scale": "1.182",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_uzu_chigyo",
+        "texture_index": 0
+      }
+    }
+  }
+}

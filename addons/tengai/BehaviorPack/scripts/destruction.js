@@ -4,7 +4,9 @@
 import { BlockVolume, system, world } from '@minecraft/server';
 import { opCost, splitBox, splitColumn, tfBlock } from './core/destruction_core.js';
 import { hash01 } from './core/mirror_core.js';
-import { getSettings, readJson, readString, writeJson, writeString } from './store.js';
+import { getSettings, getWorld, readJson, readString, writeJson, writeString } from './store.js';
+import { guardAt } from './core/guards.js';
+import { DIM_ID } from './core/regions.js';
 import { announceHeavy, hakkaiPresent } from './hakkai_link.js';
 import { dim, isStoryDim, loadFactor, perm } from './common.js';
 import { regionEvent } from './world_change.js';
@@ -17,7 +19,6 @@ export const NEVER = Object.freeze([
 ]);
 const NEVER_SET = new Set(NEVER);
 const WARD_KEY = 'tengai:wards';
-const WARD_RADIUS = 16;
 const MAX_RETRY = 30;
 
 const queue = [];
@@ -73,8 +74,18 @@ export function addWard(dimId, loc) {
 export function removeWard(dimId, loc) {
   writeJson(WARD_KEY, wards().filter(w => !(w.d === dimId && w.x === loc.x && w.y === loc.y && w.z === loc.z)));
 }
-function nearWard(dimId, x, z, list) {
-  return list.some(w => w.d === dimId && (w.x - x) ** 2 + (w.z - z) ** 2 <= WARD_RADIUS * WARD_RADIUS);
+// v1.0.0 広い守り：結界石・楔・崩した天柱の跡は、守りの設定に関係なくいつでも効く（core/guards.js）
+function guardLists() {
+  let kusabi = [], sanctuaries = [];
+  try {
+    const w = getWorld();
+    kusabi = (w.kusabi ?? []).map(k => ({ state: k.state, dimId: DIM_ID[k.dim] ?? 'minecraft:overworld', x: k.x, z: k.z }));
+    sanctuaries = (w.pillars ?? []).filter(p => p.broken).map(p => ({ d: p.dimId ?? DIM_ID[p.dim] ?? 'minecraft:overworld', x: p.x, z: p.z }));
+  } catch { /* 世界の記録が読めない */ }
+  return { wards: wards(), kusabi, sanctuaries };
+}
+function nearWard(dimId, x, z, lists) {
+  return guardAt(dimId, x, z, lists) !== undefined;
 }
 
 // プレイヤーが置いたブロック（守りの設定が「置いたブロックは壊れない」のときだけ記録する）
@@ -141,11 +152,10 @@ export function recentPlacedNear(dimId, loc, r) {
   }
   return out;
 }
-// 守られている場所か（天鎮めの灯はいつでも、結界石は守りの設定が「結界」のときだけ）
+// 守られている場所か（天鎮めの灯・結界石・楔・崩した天柱の跡は、どれもいつでも効く）
 export function nearWardAt(dimId, loc) {
   if (lampGuards(dimId, loc.x, loc.z)) return true; // 天鎮めの灯の守りは、いつでも効く
-  if (getSettings().protect !== 'ward') return false;
-  return nearWard(dimId, loc.x, loc.z, wards());
+  return nearWard(dimId, loc.x, loc.z, guardLists()); // 結界石・楔・聖域も、いつでも効く
 }
 
 // 八界風記の構造物（大門・博物館・巡礼地点など）は hakkai: のブロックでできている。
@@ -188,7 +198,7 @@ function fillColumn(dimension, x, z, y0, y1, p) {
 function* runJob(job) {
   const dimension = dim(job.dimId);
   const protect = getSettings().protect;
-  const wardList = protect === 'ward' ? wards() : [];
+  const guards = job.protectCheck ? guardLists() : undefined;
   const zones = job.protectCheck ? hakkaiZones(dimension, job.ops) : [];
   if (zones.length) yield;
   const deferred = [];
@@ -199,7 +209,7 @@ function* runJob(job) {
     const op = job.ops[i];
     const x = op.x ?? op.from?.x, z = op.z ?? op.from?.z;
     if (job.protectCheck && x !== undefined) {
-      if (wardList.length && nearWard(job.dimId, x, z, wardList)) { stats.skipped++; continue; }
+      if (nearWard(job.dimId, x, z, guards)) { stats.skipped++; continue; }
       if (lampGuards(job.dimId, x, z)) { stats.skipped++; continue; } // 天鎮めの灯（設定に関係なく効く）
       if (zones.length && inZone(zones, x, z)) { stats.skipped++; continue; }
     }

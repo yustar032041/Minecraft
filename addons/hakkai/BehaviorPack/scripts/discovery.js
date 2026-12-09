@@ -13,6 +13,8 @@ import {
  treasureTarget,readTreasure,treasureHint,NEAR_RADIUS
 } from './discovery_core.js';
 import {rollLoot} from './realm_loot.js';
+import {BOSS_TYPES} from './hostile_pressure.js';
+import {isTengaiMajor} from './tengai_link.js';
 
 const LONG=20*60*60*6;
 const HIT_MEMORY=6000;
@@ -77,7 +79,9 @@ export function createDiscovery(ctx){
  function heal(p,v){
   try{const h=p.getComponent('minecraft:health');if(!h)return;const max=h.effectiveMax??h.defaultValue??20;h.setCurrentValue(Math.min(max,h.currentValue+v));}catch{}
  }
- function bossLike(t){return named(t)||guardianRealm(t.typeId)>=0||/^hakkai:(king_guardian_|guardian_)/.test(t.typeId??'');}
+ // v1.0.0：守護者だけでなく、建造物の主（keeper_*）・超大建造物の主（titan_lord_*）・時の番人などの
+ // ボス（hostile_pressure.js の BOSS_TYPES）と、天蓋戦争の将・災厄にも「狩人」の上乗せが効く
+ function bossLike(t){try{return named(t)||guardianRealm(t.typeId)>=0||/^hakkai:(king_guardian_|guardian_)/.test(t.typeId??'')||BOSS_TYPES.test(t.typeId??'')||isTengaiMajor(t);}catch{return false;}}
  function weaponEffects(p,t,damage){
   let mei;try{mei=readMei(selected(p)?.getDynamicProperty(MEI_KEY));}catch{return;}
   if(!mei?.affixes.length)return;

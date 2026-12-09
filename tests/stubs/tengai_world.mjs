@@ -153,6 +153,7 @@ class Entity {
   }
   applyKnockback() { this.isValidCheck(); }
   applyImpulse() { this.isValidCheck(); }
+  playAnimation(id) { this.isValidCheck(); (T.animations ??= []).push([this.typeId, id]); }
   setOnFire(s) { this.fire = s; return true; }
   addEffect() {}
   remove() { this.valid = false; T.entities = T.entities.filter(e => e !== this); }
@@ -240,6 +241,13 @@ const dims = {
 T.dims = dims;
 
 export class BlockVolume { constructor(from, to) { this.from = from; this.to = to; } }
+export class MolangVariableMap {
+  constructor() { this.vars = new Map(); }
+  setColorRGB(k, c) { this.vars.set(k, c); }
+  setColorRGBA(k, c) { this.vars.set(k, c); }
+  setFloat(k, v) { this.vars.set(k, v); }
+  setVector3(k, v) { this.vars.set(k, v); }
+}
 export class ItemStack { constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; } }
 export const PlayerPermissionLevel = { Visitor: 0, Member: 1, Operator: 2, Custom: 3 };
 export const BlockPermutation = {

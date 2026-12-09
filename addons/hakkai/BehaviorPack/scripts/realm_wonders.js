@@ -30,7 +30,7 @@ export const REALM_WONDERS=Object.freeze([
 ]);
 // 崖の地層（2色を3段ごとに）とクレーターの鉱石
 const BANDS=Object.freeze([
- ['minecraft:terracotta','minecraft:white_terracotta'],
+ ['minecraft:hardened_clay','minecraft:white_terracotta'],
  ['minecraft:mossy_cobblestone','minecraft:tuff'],
  ['minecraft:orange_terracotta','minecraft:red_terracotta'],
  ['minecraft:packed_ice','minecraft:calcite'],

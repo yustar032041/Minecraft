@@ -1,3 +1,10 @@
+# v1.0.0（正式版：版の番号を 10.0.0 から 1.0.0 に振り直し）
+
+- **前の版が入っている場合は先に削除してから入れる**（番号が下がるため上書きでは入れ替わらない）。README・リリースノートに明記。
+- `discovery.js` の `bossLike`：`hostile_pressure.js` の `BOSS_TYPES`（`keeper_*`・`titan_lord_0..23`・時の番人など）と `tengai_link.js` の `isTengaiMajor` も含める。「狩人」の銘の上乗せがボス全般と天蓋戦争の将・災厄に効く。
+- 試験：アイテムの数（435）・アイテム画像の数（436）・伝説の武器の耐久（6000、修理はネザライトの欠片）・`texture_progress.json` の `discovery_generated_existing`（`legend_0..7`・`treasure_map`）。`docs/hakkai/アイテム参照棚卸し.md` を作り直し（606 件）。
+- 天蓋戦争 v1.0.0 を同じリリースに添付（`tools/tengai_gen.py` の `core/gear_table.js` に `hakkai:legend_0..7`）。
+
 # v10.0.0（探索の大型アップデート第3弾：絶景の地形帯100種・地形帯ごとの生き物・超大建造物24種と主・配下）
 
 **絶景の地形帯100種（`extra_biomes.js` `VISTA_BIOMES`）**

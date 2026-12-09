@@ -17,7 +17,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 ```
 
 `addons/tengai/` を変えて push すると、GitHub Actions（`.github/workflows/tengai_prototype.yml`）が試験と組み立てを行い、
-天蓋戦争だけのリリース（タグ `tengai-vX.Y.Z`、プレリリース）を作り直します。八界風記のリリース（`vX.Y.Z`）には触りません。
+天蓋戦争だけのリリース（タグ `tengai-vX.Y.Z`。v1.0.0 から正式版で、「最新」の印は八界風記に残す）を作り直します。八界風記のリリース（`vX.Y.Z`）には触りません。
 版の番号は `addons/tengai/BehaviorPack/manifest.json` の `header.version` です。
 
 ## スクリプトの構成（`addons/tengai/BehaviorPack/scripts/`）
@@ -32,6 +32,8 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `destruction.js` | 地形破壊の仕事の列（少しずつ実行・守りの設定・八界風記の構造物よけ） |
 | `island.js` | 落ちてくる裏界の島と隕石 |
 | `spawner.js` | 反転軍と天喰いの眷属の出現、倒した数の反映、村人の裏返り |
+| `creature_ai.js` | v1.0.0 異形（専用 MOB 118 体）と既存 8 体の戦い方：予兆の印・狙いの固定・盾と弾き・体幹と崩れ・激昂・性質・呼び寄せ。出し方（`spawnCreature`・`spawnCreatureForKind`） |
+| `invasion.js` | v1.0.0 大侵攻（第一章から決まった間隔の夜に何波も押し寄せ、最後に将） |
 | `monsters.js` | 図鑑の敵（300種）を体に入れて動かす：強さの段・皮・色・技・形態変化・盗み・落とし物・八界風記への将と災厄の知らせ |
 | `kusabi.js` | 楔の遺跡・夜の攻防・楔打ち・天柱 |
 | `giants.js` | 天喰い（5体の巨獣）の目覚め・動き・災害 |
@@ -45,6 +47,8 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `hakkai_link.js` | 八界風記が入っているかの判定、重い仕事の合図 |
 | `core/*.js` | ゲームの API を使わない計算（試験しやすいように分けてある） |
 | `core/bestiary*.js` | 図鑑：体44種・皮8種（色の系統）・位4つ・変異25種・技56種と、種族の表（反転軍 `bestiary_han.js`、眷属 `bestiary_kui.js`、ネザー・エンド・底界 `bestiary_deep.js`、将と災厄 `bestiary_boss.js`） |
+| `core/creatures.js` / `core/creature_skills.js` | 異形の表（体の型 16・群れ 9・素材 9・既存 8 体の技 `LEGACY`）と、技 76 種・性質 18 種・当たり判定・予兆の印・盾・体幹の決まりごと。形・絵・動きは `tools/tengai_creature_art.py` が作る |
+| `core/guards.js` / `core/invasion_core.js` | 広い守り（結界石・楔・天柱の跡。いつでも効く）/ 大侵攻の間隔と大きさ |
 | `core/arms.js` | 武具の表（攻撃・待ち時間・特性・技・作り方）と傷の計算 |
 | `core/balance.js` / `core/gear_table.js` | 装備から強さの段を決める計算 / 八界風記の装備の攻撃・防具の表（生成） |
 
@@ -58,5 +62,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `tests/tengai_war_runtime.test.mjs` | 模擬ワールドで、物語の始まりから結末・次の周期までの通し |
 | `tests/tengai_monsters_runtime.test.mjs` | 模擬ワールドで図鑑の敵300種を出し、技・形態変化・倒れたとき・盗み・八界風記への知らせを確かめる |
 | `tests/tengai_arms_runtime.test.mjs` | 模擬ワールドで武具9種の特性と技、将・災厄の一撃の上限 |
+| `tests/tengai_creatures.test.mjs` | 異形の表・技の当たり判定・盾と体幹・生成物・広い守り・大侵攻の数 |
+| `tests/tengai_creatures_runtime.test.mjs` | 模擬ワールドで異形 118 体を出して戦わせ、崩し・激昂・倒れたとき・大侵攻を確かめる |
 | `tests/tengai_looks.test.mjs` | 種族・形態ごとの専用テクスチャ（378枚）と、体の定義・描き方の表がそろっているか |
 | `tests/hakkai_tengai_link.test.mjs` | 八界風記側の受け口（`tengai_link.js`）：将・災厄を体幹と被ダメージの床でボスとして扱う |

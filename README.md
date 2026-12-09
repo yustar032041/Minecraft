@@ -1,20 +1,22 @@
 # 8界風記（Minecraft 統合版アドオン）
 
-最新版：**v10.0.0** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
+最新版：**v1.0.0（正式版）** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
 
 リリースには、次の4つの .mcaddon が添付されています。**どれか1つだけ**を入れてください。
 
 | 版 | ファイル | 入っている機能 |
 |---|---|---|
-| 完成版 | `Hakkai-Complete-v10.0.0.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
-| 戦闘と装備 | `Hakkai-Combat-Gear-v10.0.0.mcaddon` | アクション戦闘、175種の装備と防具 |
-| 八界の冒険 | `Hakkai-Realms-Adventure-v10.0.0.mcaddon` | 8つの異世界、追加MOB、ボス（戦闘と装備つき） |
-| 工業と村 | `Hakkai-Industry-Village-v10.0.0.mcaddon` | 村の暮らし、四季の祭りと作物、工業、船 |
+| 完成版 | `Hakkai-Complete-v1.0.0.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
+| 戦闘と装備 | `Hakkai-Combat-Gear-v1.0.0.mcaddon` | アクション戦闘、175種の装備と防具 |
+| 八界の冒険 | `Hakkai-Realms-Adventure-v1.0.0.mcaddon` | 8つの異世界、追加MOB、ボス（戦闘と装備つき） |
+| 工業と村 | `Hakkai-Industry-Village-v1.0.0.mcaddon` | 村の暮らし、四季の祭りと作物、工業、船 |
 
+- **v1.0.0 は正式版です。版の番号を v10.0.0 から 1.0.0 に振り直したため、前の版（v10.0.0 以前）が入っている場合は、先に前のパックをワールドとゲームから削除してから入れてください**（番号が下がるため、上書きでは入れ替わりません）。
+- 同じリリースに、一緒に遊べる別のアドオン「天蓋戦争」v1.0.0（`Tengai-v1.0.0.mcaddon`）も付いています。天蓋戦争 v1.5.3 以前が入っている場合も、先に削除してください。
 - 単体版は、それ1つだけで遊べます。いくつかの機能を一緒に遊びたいときは、完成版を入れてください。単体版どうしは組み合わせられません。
 - 画像の解像度は、機種のメモリに合わせて自動で選ばれます（高画質 原寸／標準 512px／軽量 256px）。ワールドを開くと落ちる場合は、リソースパックの歯車アイコンにあるスライダーを1段下げてください。
 - 最低エンジンは 1.26.60 です。ワールドの設定で、ビヘイビアパックとリソースパックの両方を有効にしてください。
-- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v10.0.0.md](docs/hakkai/release_notes/RELEASE_NOTES_v10.0.0.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
+- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v1.0.0.md](docs/hakkai/release_notes/RELEASE_NOTES_v1.0.0.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
 
 ## リポジトリの構成
 

@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_nenjuu",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_nenjuu"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_nenjuu"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.blob.idle",
+        "walk": "animation.tengai.cp.blob.walk",
+        "detail": "animation.tengai.cd.c_nenjuu"
+      },
+      "scripts": {
+        "scale": "1.26",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_nenjuu",
+        "texture_index": 0
+      }
+    }
+  }
+}

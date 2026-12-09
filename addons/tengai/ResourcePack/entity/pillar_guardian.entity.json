@@ -4,54 +4,38 @@
     "description": {
       "identifier": "tengai:pillar_guardian",
       "materials": {
-        "default": "vindicator"
+        "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/tengai/m_pillar_guardian_default"
+        "default": "textures/entity/tengai/c/x_pillar_guardian"
       },
       "geometry": {
-        "default": "geometry.vindicator.v1.8"
+        "default": "geometry.tengai.x_pillar_guardian"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.giant.idle",
+        "walk": "animation.tengai.cp.giant.walk",
+        "detail": "animation.tengai.cd.x_pillar_guardian"
+      },
+      "scripts": {
+        "scale": "0.914",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
       },
       "spawn_egg": {
         "texture": "tengai_egg_pillar_guardian",
         "texture_index": 0
-      },
-      "scripts": {
-        "scale": "(0.9375) * 1.9",
-        "animate": [
-          "vindicator_base",
-          "vindicator_walk",
-          "controller_look_at_target",
-          "controller_vindicator_base",
-          "controller_riding"
-        ],
-        "pre_animation": [
-          "variable.riding_y_offset_with_respect_to_player = 1.25;",
-          "variable.riding_y_offset_on_vehicle_where_other_entites_can_stand = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat') ? -3.0 : 0.0;",
-          "variable.riding_y_offset = variable.riding_y_offset_with_respect_to_player + variable.riding_y_offset_on_vehicle_where_other_entites_can_stand;"
-        ]
-      },
-      "animations": {
-        "look_at_target_default": "animation.humanoid.look_at_target.default",
-        "look_at_target_gliding": "animation.humanoid.look_at_target.gliding",
-        "look_at_target_swimming": "animation.humanoid.look_at_target.swimming",
-        "riding.arms": "animation.vindicator.riding.arms",
-        "riding.legs": "animation.vindicator.riding.legs",
-        "vindicator_base": "animation.vindicator.base",
-        "vindicator_attack": "animation.vindicator.attack",
-        "vindicator_walk": "animation.vindicator.walk",
-        "celebrating": "animation.humanoid.celebrating",
-        "controller_look_at_target": "controller.animation.humanoid.look_at_target",
-        "controller_vindicator_base": "controller.animation.vindicator.base",
-        "controller_riding": "controller.animation.humanoid.riding",
-        "vindicator_hand_attack": "animation.vindicator.hand_attack",
-        "riding.body": "animation.humanoid.riding.body"
-      },
-      "render_controllers": [
-        "controller.render.tengai.pillar_guardian"
-      ],
-      "enable_attachables": true,
-      "hide_armor": true
+      }
     }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:han_crest",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:han_crest.name"
+      },
+      "minecraft:icon": "tengai_han_crest",
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

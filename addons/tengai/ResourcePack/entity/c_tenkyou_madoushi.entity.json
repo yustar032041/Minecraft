@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_tenkyou_madoushi",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_tenkyou_madoushi"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_tenkyou_madoushi"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.robe.idle",
+        "walk": "animation.tengai.cp.robe.walk",
+        "detail": "animation.tengai.cd.c_tenkyou_madoushi"
+      },
+      "scripts": {
+        "scale": "0.941",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_tenkyou_madoushi",
+        "texture_index": 0
+      }
+    }
+  }
+}

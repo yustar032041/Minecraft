@@ -1545,6 +1545,17 @@
         }
       }
     },
+    "controller.render.tengai.creature": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
     "controller.render.tengai.han_soldier": {
       "geometry": "Geometry.default",
       "part_visibility": [

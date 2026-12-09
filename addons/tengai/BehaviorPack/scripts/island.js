@@ -18,6 +18,8 @@ import { shares } from './core/regions.js';
 import { islandsTonight, nightPlan } from './core/world_state.js';
 import { deflectFall } from './shizume.js';
 import { mirrorPlayer } from './ura_self.js';
+import { spawnCreature } from './creature_ai.js';
+import { pickCreature } from './core/creatures.js';
 
 const FALL_TICKS = 90;
 const OMEN_TICKS = 160;
@@ -232,6 +234,12 @@ function land(dimension, isl) {
     onDone: () => {
       const { region } = regionAt(OVERWORLD, c.x, c.z);
       spawnInvaders(dimension, { x: c.x, y: top + 2, z: c.z }, region, { size: 1 + shares(region).han * 2 });
+      // v1.0.0 島ごとに乗ってくる空の異形（2〜4 体。章が進むと手練れが混じる）
+      const ch = getStory().chapter ?? 0;
+      for (let i = 0, n = 2 + Math.floor(Math.random() * (2 + Math.min(2, ch))); i < n; i++) {
+        const sky = pickCreature({ hab: 's', rank: Math.random() < 0.25 + ch * 0.15 ? 'e' : 'z', chapter: ch });
+        spawnCreature(dimension, { x: c.x + (Math.random() - 0.5) * 8, y: top + 3, z: c.z + (Math.random() - 0.5) * 8 }, sky);
+      }
       // 第一章からは、ときどき「裏の自分」が島に乗ってくる
       const story = getStory();
       const near = storyPlayers(OVERWORLD).filter(p => dist2(p.location, c) < 96 * 96);

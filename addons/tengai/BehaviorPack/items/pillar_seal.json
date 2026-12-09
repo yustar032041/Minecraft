@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:pillar_seal",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:pillar_seal.name"
+      },
+      "minecraft:icon": "tengai_pillar_seal",
+      "minecraft:max_stack_size": 64
+    }
+  }
+}
