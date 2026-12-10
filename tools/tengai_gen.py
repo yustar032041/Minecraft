@@ -494,7 +494,7 @@ def render_controller(look, short):
 
 # ---------------------------------------------------------------- 天変の帯電クリーパー（v1.2.0）
 # 災害級や上位の異形が呼ぶ「天変」。姿の見えない帯電クリーパーが周囲にいっせいに現れ、そのまま即時に爆発する。
-# 威力はふつうのクリーパー（3）・帯電（6）を大きく超える 8。守り（結界・縄張り）の中は destruction.js が壊れなくする。
+# 威力はふつうのクリーパー（3）・帯電（6）の 2 倍以上の 14。守り（結界・縄張り）の中は destruction.js が壊れなくする。
 def cataclysm_entity():
     write(BP / 'entities' / 'cataclysm.json', {'format_version': '1.26.0', 'minecraft:entity': {
         'description': {'identifier': 'tengai:cataclysm', 'is_spawnable': False, 'is_summonable': True, 'is_experimental': False},
@@ -509,7 +509,7 @@ def cataclysm_entity():
             'minecraft:jump.static': {},
             'minecraft:breathable': {'total_supply': 15, 'suffocate_time': 0},
             'minecraft:is_charged': {},
-            'minecraft:explode': {'causes_fire': False, 'fuse_lit': True, 'power': 8, 'destroy_affected_by_griefing': True,
+            'minecraft:explode': {'causes_fire': False, 'fuse_lit': True, 'power': 14, 'destroy_affected_by_griefing': True,
                                   'fuse_length': 0.5},
             'minecraft:loot': {'table': 'loot_tables/entities/empty.json'},
             'minecraft:behavior.float': {'priority': 0},
