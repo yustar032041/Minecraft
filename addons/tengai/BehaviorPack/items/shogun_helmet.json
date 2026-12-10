@@ -15,7 +15,7 @@
       "minecraft:max_stack_size": 1,
       "minecraft:wearable": {
         "slot": "slot.armor.head",
-        "protection": 9
+        "protection": 10
       },
       "minecraft:durability": {
         "max_durability": 2200

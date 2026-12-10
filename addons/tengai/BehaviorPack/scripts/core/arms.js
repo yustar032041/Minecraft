@@ -216,11 +216,11 @@ export function onLine(from, dir, len, width, p) {
 // protection：守り / dur：耐久 / enchant：エンチャントの部位 / recipe：作り方（shaped）
 export const ARMOR = Object.freeze({
   shogun_helmet: {
-    name: '天蓋将の兜', part: 'helmet', slot: 'slot.armor.head', protection: 9, dur: 2200, enchant: 'armor_head',
+    name: '天蓋将の兜', part: 'helmet', slot: 'slot.armor.head', protection: 10, dur: 2200, enchant: 'armor_head',
     recipe: [['TCT', 'D D'], { T: 'tengai:tenkou', C: 'tengai:han_crest', D: 'tengai:deep_crystal' }],
   },
   shogun_chest: {
-    name: '天蓋将の胴', part: 'chest', slot: 'slot.armor.chest', protection: 16, dur: 4800, enchant: 'armor_torso',
+    name: '天蓋将の胴', part: 'chest', slot: 'slot.armor.chest', protection: 17, dur: 4800, enchant: 'armor_torso',
     recipe: [['D D', 'TCT', 'TDT'], { T: 'tengai:tenkou', C: 'tengai:han_crest', D: 'tengai:deep_crystal' }],
   },
   shogun_leggings: {
@@ -235,8 +235,8 @@ export const ARMOR = Object.freeze({
 export const ARMOR_IDS = Object.freeze(Object.keys(ARMOR));
 export const ARMOR_SET = Object.freeze({
   name: '天蓋将の大鎧',
-  two: '2 つ：天蓋の敵から受ける傷を 10% 減らす',
-  four: '4 つ：天蓋の敵から受ける傷を 25% 減らし、吹き飛ばされにくい。体力が 3 割を切ると「天蓋の加護」（衝撃吸収・再生、2 分に 1 度）。寝返った味方を 2 人多く連れて歩ける',
+  two: '2 つ：天蓋の敵から受ける傷を 12% 減らす',
+  four: '4 つ：天蓋の敵から受ける傷を 32% 減らし、吹き飛ばされにくい。体力が 3 割を切ると「天蓋の加護」（衝撃吸収・再生、90 秒に 1 度）。寝返った味方を 2 人多く連れて歩ける',
 });
 /** 身につけている大鎧の数（typeId の一覧から） */
 export function armorPieces(typeIds) {
@@ -247,9 +247,9 @@ export function armorPieces(typeIds) {
 /** 天蓋の敵から受ける傷の倍率 */
 export function armorTakenMult(pieces, foe) {
   if (!foe) return 1;
-  return pieces >= 4 ? 0.75 : pieces >= 2 ? 0.9 : 1;
+  return pieces >= 4 ? 0.68 : pieces >= 2 ? 0.88 : 1;
 }
-export const GUARDIAN_COOLDOWN = 20 * 120;
+export const GUARDIAN_COOLDOWN = 20 * 90;
 
 // tools/tengai_gen.py と図鑑のための書き出し
 export function exportArms() {

@@ -65,7 +65,7 @@ test('天変（v1.3.0）：見えない帯電クリーパーが即時に爆発�
   assert.equal(cat.description.identifier, 'tengai:cataclysm');
   assert.ok(cat.components['minecraft:is_charged'], '帯電');
   const ex = cat.components['minecraft:explode'];
-  assert.equal(ex.power, 14, '威力 14（帯電 6 の 2 倍以上）');
+  assert.equal(ex.power, 16, "威力 16（帯電 6 の 2 倍以上）");
   assert.equal(ex.fuse_lit, true);
   assert.ok(ex.fuse_length <= 1, '即時に爆発する');
   assert.equal(cat.components['minecraft:loot'].table, 'loot_tables/entities/empty.json', '落とすものはない');
@@ -74,10 +74,10 @@ test('天変（v1.3.0）：見えない帯電クリーパーが即時に爆発�
   assert.ok(readFileSync(new URL('ResourcePack/textures/entity/tengai/cataclysm.png', ROOT)).length < 200, '姿は見えない（ほぼ透明の絵）');
   const ai = readFileSync(new URL('BehaviorPack/scripts/creature_ai.js', ROOT), 'utf8');
   assert.match(ai, /function cataclysm\(/, '異形の技から呼ぶ');
-  assert.match(ai, /createExplosion\(at, 8/, '見えない追撃爆発');
+  assert.match(ai, /createExplosion\(at, 10/, "見えない追撃爆発");
   assert.match(ai, /'calamity'/, '上級は自動で覚える');
   assert.match(src, /function cataclysmAt\(/, '災害級も呼ぶ');
-  assert.match(src, /createExplosion\(at, 8/, '見えない追撃爆発');
+  assert.match(src, /createExplosion\(at, 10/, "見えない追撃爆発");
   // 怒ると二波が来る
   assert.match(src, /enraged\) spots\.forEach/, '激昂時は二波');
   // とっておきの災害（帯電クリーパー以外の型）
