@@ -90,6 +90,18 @@ export const SKILLS = Object.freeze(Object.fromEntries([
   // 天変（v1.2.0）：姿の見えない帯電クリーパーを狙った場所のまわりに呼び、即時に爆発させる。
   // 印は出さない。呼び声（咆哮）と、現れる瞬間の音と光だけが手がかり。上級（c・d・z）だけが使う。
   S('calamity', '天変呼び', { shape: 'calamity', wind: 30, lock: 0, mult: 0, cd: 360, min: 5, max: 30, anim: 'roar', color: 'fire', rec: 24, n: 10, r: 7 }),
+  // ---- 派手な技（v1.4.0）：全ての異形が、勢力ごとの得意技をひとつ持つ ----
+  S('blade_rain', '刃の雨', { shape: 'multi', n: 5, r: 2, spread: 5, wind: 24, lock: 10, mult: 0.6, cd: 150, max: 24, anim: 'cast', color: 'holy', rec: 12 }),
+  S('ember_crown', '火の冠', { shape: 'ring', r0: 1, r: 4.5, grow: 1, pulses: 2, gap: 10, wind: 20, mult: 0.8, cd: 160, max: 6, anim: 'cast', color: 'fire', fire: 6, rec: 10 }),
+  S('storm_call', '嵐の呼び声', { shape: 'multi', n: 6, r: 2, spread: 6, bolt: true, wind: 26, lock: 10, mult: 1.0, cd: 190, max: 26, anim: 'cast', color: 'storm', rec: 14 }),
+  S('frost_prison', '氷の牢', { shape: 'zone', r: 3.5, wind: 24, lock: 10, mult: 1.0, cd: 180, max: 20, anim: 'cast', color: 'frost', eff: [['slowness', 200, 4]], linger: [100, 0.1], rec: 12 }),
+  S('blood_wave', '血の波動', { shape: 'ring', r0: 0, r: 7, grow: 2, pulses: 3, gap: 8, wind: 26, mult: 0.9, cd: 200, max: 12, anim: 'cast', color: 'void', rec: 14 }),
+  S('hell_gate', '地獄の門', { shape: 'zone', r: 4, wind: 30, lock: 12, mult: 1.6, cd: 220, max: 24, anim: 'cast', color: 'fire', fire: 6, linger: [100, 0.4], rec: 16 }),
+  S('gravity_crush', '重圧', { shape: 'zone', r: 4.5, wind: 30, lock: 14, mult: 1.8, cd: 220, max: 22, anim: 'cast', color: 'void', move: 'pull', kb: [0.1, 1.8], rec: 16 }),
+  S('sky_piercer', '天杭', { shape: 'under', r: 2.5, wind: 26, lock: 8, mult: 2.2, cd: 200, max: 26, anim: 'cast', color: 'storm', bolt: true, rec: 14 }),
+  S('void_rift', '虚の裂け目', { shape: 'line', len: 20, w: 2.6, wind: 28, lock: 8, mult: 1.8, cd: 200, max: 20, anim: 'cast', color: 'void', linger: [80, 0.3], rec: 14 }),
+  S('mirror_charge', '鏡影の突き', { shape: 'line', len: 10, w: 2, wind: 16, lock: 4, mult: 2.2, cd: 170, max: 12, move: 'blink', anim: 'charge', color: 'void', rec: 16 }),
+  S('fang_tempest', '牙の嵐', { shape: 'cone', r: 3.6, arc: 120, wind: 12, mult: 0.5, pulses: 6, gap: 5, cd: 130, max: 3.6, anim: 'combo', rec: 10 }),
   S('void_orb', '虚の珠', { shape: 'zone', r: 3.5, wind: 30, lock: 12, mult: 1.8, cd: 180, max: 22, anim: 'cast', color: 'void', move: 'pull' }),
   S('water_jet', '水の槍', { shape: 'line', len: 14, w: 1.6, wind: 18, lock: 6, mult: 1.4, cd: 120, max: 14, anim: 'roar', color: 'frost', kb: [1.6, 0.4] }),
   S('steam', '蒸気の噴き', { shape: 'circle', r: 4.5, wind: 20, mult: 1.0, cd: 150, max: 4.5, anim: 'cast', color: 'fire', eff: [['blindness', 40, 0]] }),
