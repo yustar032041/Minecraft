@@ -318,6 +318,13 @@ for key, name, ce, rc, scale, hp, egg, (w, h) in GIANT_SPECS:
 
 HAN_HP = {'tengai:han_soldier': 24, 'tengai:han_archer': 20, 'tengai:han_sky': 16, 'tengai:han_siege': 80, 'tengai:han_caster': 30,
           'tengai:kui_minion': 32}
+
+# v1.2.0 竜は竜の姿：バニラの竜の形・動き・死の演出を使い、絵だけ塗り直す
+# （本体色・光る色・大きさ。ura は裏の形の色。kui_houten＝崩天竜も幻影から本物の竜へ）
+DRAGON_LOOKS = {
+    'tengai:dragon_form': {'main': (16, 16, 24), 'glow': (216, 178, 74), 'scale': '1.0', 'ura': ((26, 8, 12), (230, 66, 74))},
+    'tengai:kui_houten': {'main': (28, 10, 6), 'glow': (228, 94, 24), 'scale': '0.85', 'ura': None},
+}
 for m in MOBS:
     if m['id'] in HAN_HP:
         ent = m['bp']['minecraft:entity']
@@ -347,7 +354,7 @@ mob('tengai:dragon_form', '天の番竜', ('#101018', '#c0a040'),
     dragon_groups, dragon_events)
 
 mob('tengai:piglin_merc', 'ピグリンの傭兵', ('#a06040', '#f0c020'),
-    {'ce': 'piglin', 'rc': 'piglin', 'tint': 'merc'},
+    {'ce': 'piglin_brute', 'rc': 'piglin', 'tint': 'merc'},
     merge(family('tengai_neutral', 'piglin_merc', 'mob'), health(40), walker(0.35), melee(8), equip('merc'),
           {'minecraft:collision_box': {'width': 0.6, 'height': 1.9}, 'minecraft:fire_immune': {}, 'minecraft:nameable': {},
            'minecraft:tameable': {'probability': 1.0, 'tame_items': 'gold_ingot', 'tame_event': {'event': 'tengai:hired', 'target': 'self'}},
@@ -483,6 +490,43 @@ def render_controller(look, short):
         rc['overlay_color'] = {'r': '1.0', 'g': '0.25', 'b': '0.05',
                                'a': "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"}
     return {f'controller.render.tengai.{short}': rc}
+
+
+# ---------------------------------------------------------------- 天変の帯電クリーパー（v1.2.0）
+# 災害級や上位の異形が呼ぶ「天変」。姿の見えない帯電クリーパーが周囲にいっせいに現れ、そのまま即時に爆発する。
+# 威力はふつうのクリーパー（3）・帯電（6）を大きく超える 8。守り（結界・縄張り）の中は destruction.js が壊れなくする。
+def cataclysm_entity():
+    write(BP / 'entities' / 'cataclysm.json', {'format_version': '1.26.0', 'minecraft:entity': {
+        'description': {'identifier': 'tengai:cataclysm', 'is_spawnable': False, 'is_summonable': True, 'is_experimental': False},
+        'components': {
+            'minecraft:type_family': {'family': ['creeper', 'monster', 'mob']},
+            'minecraft:collision_box': {'width': 0.6, 'height': 1.7},
+            'minecraft:health': {'value': 20, 'max': 20},
+            'minecraft:physics': {},
+            'minecraft:pushable': {'is_pushable': False, 'is_pushable_by_piston': True},
+            'minecraft:movement': {'value': 0.24},
+            'minecraft:navigation.walk': {'avoid_water': True, 'avoid_damage_blocks': True},
+            'minecraft:jump.static': {},
+            'minecraft:breathable': {'total_supply': 15, 'suffocate_time': 0},
+            'minecraft:is_charged': {},
+            'minecraft:explode': {'causes_fire': False, 'fuse_lit': True, 'power': 8, 'destroy_affected_by_griefing': True,
+                                  'fuse_length': 0.5},
+            'minecraft:loot': {'table': 'loot_tables/entities/empty.json'},
+            'minecraft:behavior.float': {'priority': 0},
+        }}})
+    write(RP / 'entity' / 'cataclysm.entity.json', {'format_version': '1.10.0', 'minecraft:client_entity': {'description': {
+        'identifier': 'tengai:cataclysm', 'materials': {'default': 'entity_alphatest'},
+        'textures': {'default': 'textures/entity/tengai/cataclysm'},
+        'geometry': {'default': 'geometry.tengai.cataclysm'},
+        'render_controllers': ['controller.render.tengai.creature']}}})
+    write(RP / 'models' / 'entity' / 'tengai_cataclysm.geo.json', {'format_version': '1.10.0', 'minecraft:geometry': [{
+        'description': {'identifier': 'geometry.tengai.cataclysm', 'texture_width': 4, 'texture_height': 4,
+                        'visible_bounds_width': 1, 'visible_bounds_height': 1, 'visible_bounds_offset': [0, 0.5, 0]},
+        'bones': [{'name': 'root', 'pivot': [0, 0, 0]}]}]})
+    from PIL import Image
+    p = RP / 'textures/entity/tengai/cataclysm.png'
+    p.parent.mkdir(parents=True, exist_ok=True)
+    Image.new('RGBA', (4, 4), (0, 0, 0, 0)).save(p)
 
 
 def falling_client():
@@ -796,16 +840,33 @@ def main():
         short = m['id'].split(':')[1]
         write(BP / 'entities' / f'{short}.json', m['bp'])
         ce, rc = client_entity(m)
-        tbg.upgrade_existing(globals(), ce, short, best['skins'])
-        if m['look'].get('giant'):  # v1.5.0 天喰いの災害級の姿（部位を足した形と、その絵）
-            import tengai_giant_art
-            tengai_giant_art.apply(globals(), ce, m['look']['giant'])
-        tca.restyle(ce, short)
+        if m['id'] in DRAGON_LOOKS:  # v1.2.0 竜は竜の姿（崩天竜も幻影から本物の竜へ）
+            lk = DRAGON_LOOKS[m['id']]
+            tca.dragon_skin(RP / f'textures/entity/tengai/d_{short}.png', lk['main'], lk['glow'])
+            if lk['ura']:
+                tca.dragon_skin(RP / f'textures/entity/tengai/d_{short}_ura.png', *lk['ura'])
+            drc = tca.dragon_client(ce, m['id'], lk['scale'],
+                                    vanilla('entity/ender_dragon.entity.json')['minecraft:client_entity']['description'],
+                                    ura=bool(lk['ura']))
+            rcs.update(drc)
+            for old in (RP / 'textures/entity/tengai').glob(f'm_{short}_*.png'):
+                old.unlink()
+            if m['look'].get('giant'):  # 幻影の姿の絵と形はもう使わない
+                for old in (RP / 'models/entity').glob(f'tengai_giant_{m["look"]["giant"]}.geo.json'):
+                    old.unlink()
+        else:
+            tbg.upgrade_existing(globals(), ce, short, best['skins'])
+            if m['look'].get('giant'):  # v1.5.0 天喰いの災害級の姿（部位を足した形と、その絵）
+                import tengai_giant_art
+                tengai_giant_art.apply(globals(), ce, m['look']['giant'])
+            tca.restyle(ce, short)
         write(RP / 'entity' / f'{short}.entity.json', ce)
-        rcs.update(rc)
+        if m['id'] not in DRAGON_LOOKS:
+            rcs.update(rc)
         lang.append(f"entity.{m['id']}.name={m['name']}")
         lang.append(f"item.spawn_egg.entity.{m['id']}.name={m['name']}を呼ぶ")
     write(BP / 'entities' / 'falling_block.json', FALLING)
+    cataclysm_entity()  # v1.2.0 天変の帯電クリーパー（見えない。技から呼ばれて即時に爆発する）
     ce, rc, geo = falling_client()
     write(RP / 'entity' / 'falling_block.entity.json', ce)
     write(RP / 'models' / 'entity' / 'tengai_cube.geo.json', geo)

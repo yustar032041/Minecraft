@@ -326,6 +326,13 @@ BASE_MOB_DESIGN = {
 def upgrade_existing(g, ce: dict, short: str, skins_by_key: dict):
     """既存の 18 体にも専用の意匠のテクスチャを描く（v1.4.0。色違いはやめた）。"""
     d = ce['minecraft:client_entity']['description']
+    if short == 'piglin_merc':
+        # v1.2.0 傭兵は本物のピグリンの姿：バニラの絵（piglin_brute）をそのまま使い、金の色をうすく重ねる
+        p = g['RP'] / f'{TEX_DIR}/m_piglin_merc_default.png'
+        p.parent.mkdir(parents=True, exist_ok=True)
+        vanilla_image(g, 'textures/entity/piglin/piglin_brute').save(p)
+        d['textures'] = {'default': f'{TEX_DIR}/m_piglin_merc_default'}
+        return
     body, faction, rank, name, ab = BASE_MOB_DESIGN.get(short, ('zombie', 'han', 'e', short, ''))
     sp = {'id': f'mob_{short}', 'body': body, 'skin': SKIN_FOR_MOB.get(short, 'ura'), 'faction': faction, 'rank': rank,
           'name': name, 'ab': ab, 'forms': [], 'role': 'inf'}

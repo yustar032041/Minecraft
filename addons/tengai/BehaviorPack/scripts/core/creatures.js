@@ -217,7 +217,8 @@ export function hpStep(cycle = 1, players = 1) {
   return Math.max(0, Math.min(HP_STEPS.length - 1, Math.round(v)));
 }
 export function attackOf(c, cycle = 1, chapter = 0) {
-  return c.atk * (1 + 0.2 * (cycle - 1)) * (1 + 0.08 * chapter);
+  // v1.2.0 強さを引き上げた（周期 ×0.25 ずつ・章 ×0.12 ずつ）
+  return c.atk * (1 + 0.25 * (cycle - 1)) * (1 + 0.12 * chapter);
 }
 
 /** 出す種族を選ぶ。hab は場所の文字（o/n/e/d/s）。rank を省くと格は章で決まる */

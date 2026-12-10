@@ -663,7 +663,6 @@ EXISTING = {
     'han_siege': ('quad', 'horned|none|none|crystals,tail', 'ura_iron', 1.35, 2.2),
     'han_caster': ('robe', 'hood|staff|book|orbit', 'ura_violet', 1.0, 2.0),
     'kui_minion': ('floater', 'none|none|none|tentacles', 'kui_void', 1.0, 1.4),
-    'piglin_merc': ('beast', 'tricorne|cutlass|none|coat', 'n_gold', 1.0, 2.0),
     'pillar_guardian': ('giant', 'mask|axe|none|crystals', 'p_black', 1.0, 3.2),
     'ura_tenno': ('knight', 'crown|greatsword|none|cape,wings4,orbit', 'k_royal', 1.0, 3.0),
 }
@@ -732,6 +731,14 @@ def build(g, lang: list, rcs: dict) -> dict:
         out = RP / f'{TEX}/{ident}.png'
         out.write_bytes(png)
         RESTYLE[short] = (ident, body, scale)
+    # 置き換えの対象から外れた古い形（ピグリンの傭兵など）を掃除する
+    keep_x = {f'x_{short}' for short in EXISTING}
+    for old in (RP / 'models/entity/tengai_c').glob('x_*.geo.json'):
+        if old.name.removesuffix('.geo.json') not in keep_x:
+            old.unlink()
+    for old in (RP / TEX).glob('x_*.png'):
+        if old.name.removesuffix('.png') not in keep_x:
+            old.unlink()
     g['write'](RP / ANIM_FILE, {'format_version': '1.8.0', 'animations': dict(sorted(anims.items()))})
     return {'creatures': len(data['creatures']), 'skills': len(data['skills'])}
 
@@ -756,6 +763,78 @@ def restyle(ce: dict, short: str) -> bool:
         d['spawn_egg'] = egg
     ce['format_version'] = '1.10.0'
     return True
+
+
+# ---- v1.2.0 竜の姿：バニラの竜の形・動き・死の演出をそのまま使い、絵だけ天蓋の色に塗り直す ----
+VANILLA_RP = 'repos/Mojang/bedrock-samples/contents/resource_pack'
+VCACHE = Path('/tmp/tengai_vanilla')
+
+
+def vanilla_dragon() -> 'Image.Image':
+    VCACHE.mkdir(parents=True, exist_ok=True)
+    local = VCACHE / 'textures__entity__dragon__dragon.tga'
+    if not local.exists():
+        raw = subprocess.run(['gh', 'api', f'{VANILLA_RP}/textures/entity/dragon/dragon.tga',
+                              '-H', 'Accept: application/vnd.github.raw'], check=True, capture_output=True).stdout
+        local.write_bytes(raw)
+    return Image.open(local).convert('RGBA')
+
+
+def dragon_skin(out: Path, main, glow) -> None:
+    """バニラの竜の絵を明るさで 2 色に塗り分ける。鱗・翼の膜・形は竜のまま。"""
+    src = vanilla_dragon()
+    gray = src.convert('L')
+
+    def lut(i):
+        return [round(main[i] + (glow[i] - main[i]) * (v / 255) ** 1.25) for v in range(256)]
+
+    im = Image.merge('RGBA', (gray.point(lut(0)), gray.point(lut(1)), gray.point(lut(2)), src.getchannel('A')))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out)
+
+
+def dragon_client(ce: dict, ident: str, scale: str, src_ce: dict, ura: bool = False) -> dict:
+    """竜の client entity を、バニラの竜（geometry.dragon・羽ばたき・死の演出）に組み替える。
+    ura=True のとき variant で裏の色の絵に切り替わる。作った描画コントローラの表を返す。"""
+    short = ident.split(':')[1]
+    d = ce['minecraft:client_entity']['description']
+    egg = d.get('spawn_egg')
+    d.clear()
+    textures = {'default': f'textures/entity/tengai/d_{short}',
+                'exploding': 'textures/entity/dragon/dragon_exploding',
+                'beam': 'textures/entity/endercrystal/endercrystal_beam'}
+    if ura:
+        textures['ura'] = f'textures/entity/tengai/d_{short}_ura'
+    rcs = [{'controller.render.ender_dragon_death_pre_pass': 'query.death_ticks > 1.0'},
+           {'controller.render.ender_dragon_death_main_pass': 'query.death_ticks > 1.0'}]
+    if ura:
+        rcs.append({f'controller.render.tengai.d_{short}': 'query.death_ticks <= 1.0 && query.variant == 0'})
+        rcs.append({f'controller.render.tengai.d_{short}_ura': 'query.death_ticks <= 1.0 && query.variant != 0'})
+    else:
+        rcs.append({f'controller.render.tengai.d_{short}': 'query.death_ticks <= 1.0'})
+    d.update({
+        'identifier': ident,
+        'materials': copy.deepcopy(src_ce.get('materials', {})),
+        'textures': textures,
+        'geometry': copy.deepcopy(src_ce.get('geometry', {})),
+        'render_controllers': rcs,
+        'animations': copy.deepcopy(src_ce.get('animations', {})),
+    })
+    scripts = copy.deepcopy(src_ce.get('scripts', {}))
+    if 'pre_animation' in scripts:
+        scripts['pre_animation'] = [p.replace('query.wing_flap_position', 'math.mod(query.life_time * 0.9, 1.0)')
+                                    for p in scripts['pre_animation']]
+    if scale and scale != '1.0':
+        scripts['scale'] = scale
+    d['scripts'] = scripts
+    if egg:
+        d['spawn_egg'] = egg
+    ce['format_version'] = '1.10.0'
+    main = {'geometry': 'Geometry.default', 'materials': [{'*': 'Material.default'}], 'textures': ['Texture.default']}
+    out = {f'controller.render.tengai.d_{short}': main}
+    if ura:
+        out[f'controller.render.tengai.d_{short}_ura'] = {**main, 'textures': ['Texture.ura']}
+    return out
 
 
 # ---------------------------------------------------------------- 素材のアイコン・予兆の印の粒

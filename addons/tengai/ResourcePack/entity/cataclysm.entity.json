@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:cataclysm",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/cataclysm"
+      },
+      "geometry": {
+        "default": "geometry.tengai.cataclysm"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ]
+    }
+  }
+}

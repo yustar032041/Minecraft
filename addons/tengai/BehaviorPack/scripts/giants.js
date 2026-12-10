@@ -36,6 +36,8 @@ function typeOf(e) {
   return m && GIANTS[m[1]] ? m[1] : undefined;
 }
 
+function hpOf(e) { try { return e.getComponent('minecraft:health'); } catch { return undefined; } }
+
 // ---- 目覚め ------------------------------------------------------------
 
 export function wakeGiant(type, near) {
@@ -123,7 +125,7 @@ function moveGiant(e, type, b) {
   const dx = t.location.x - from.x, dz = t.location.z - from.z;
   const len = Math.max(0.001, Math.hypot(dx, dz));
   const near = len < REACH[type];
-  const sp = near ? 0 : SPEED[type] * (STEP_TICKS / 20) * 2;
+  const sp = near ? 0 : SPEED[type] * (STEP_TICKS / 20) * 2 * (b.enraged ? 1.35 : 1);
   const nx = from.x + (dx / len) * Math.min(sp, len), nz = from.z + (dz / len) * Math.min(sp, len);
   const body = GIANT_BODY[type];
   const g = footprintGround(e.dimension, nx, nz, body.r);
@@ -209,6 +211,9 @@ function disaster(e, type, b) {
   const h = b.heading ?? { x: 0, z: 1 };
   const busy = destructionStats().queue > 6; // 破壊の仕事がたまっているときは控えめにする
   const ground = { x: loc.x, y: b.level !== undefined ? b.level - 1 : loc.y - 1, z: loc.z };
+  // 天変（v1.2.0）：姿の見えない帯電クリーパーの嵐。怒ったときは間隔が縮む
+  const calamityAt = b.enraged ? 45 : 60;
+  if (s % calamityAt === 15 && b.target && destructionStats().queue <= 8) calamity(e, type, b);
   switch (type) {
     case 'kame':
       if (s % 3 === 0) {
@@ -346,6 +351,48 @@ function titleNear(e, title, sub) {
   titleAll(title, sub, OVERWORLD, e.location, 96);
 }
 
+// ---- 天変（v1.2.0） ---------------------------------------------------------------
+// 姿の見えない帯電クリーパー（tengai:cataclysm・威力 8）を、狙った相手のまわりに呼んで即時に爆発させる。
+// 足元の輪のような印は出さない。ヒューという呼びの音と、現れる瞬間の光だけが手がかり。
+// 守り（結界・縄張り）の中は destruction.js がブロックを壊させない。
+function calamity(e, type, b) {
+  const t = b.target;
+  if (!t) return;
+  const p = groundAt(e, t.location);
+  if (!p) return;
+  const spots = [];
+  const n = b.enraged ? 12 : 9;
+  if (type === 'kame') { // 大崩落：まわりをぐるりと囲む輪
+    const r = 7 + Math.random() * 2;
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; spots.push({ x: p.x + Math.cos(a) * r, z: p.z + Math.sin(a) * r }); }
+  } else if (type === 'houten') { // 天焦がし：狙った場所を横切る二本の炎の帯
+    const a = Math.random() * Math.PI;
+    for (const off of [-3.5, 3.5]) for (let i = -2; i <= 2; i++) spots.push({ x: p.x + Math.cos(a) * i * 4 - Math.sin(a) * off, z: p.z + Math.sin(a) * i * 4 + Math.cos(a) * off });
+  } else if (type === 'hai') { // 灰の豪雨：めった打ちのようにばらまく
+    for (let i = 0; i < n + 2; i++) { const a = Math.random() * Math.PI * 2, d = 3 + Math.random() * 11; spots.push({ x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d }); }
+  } else if (type === 'uzu') { // 渦の雷：外から内へ渦を巻いて沈める
+    for (let i = 0; i < n; i++) { const a = i * 0.9, d = Math.max(2, 10 - i); spots.push({ x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d }); }
+  } else { // 虚の雷鳴：狙った相手を貫く一直線
+    const hd = b.heading ?? { x: 0, z: 1 };
+    for (let i = -3; i <= 3; i++) spots.push({ x: p.x + hd.x * i * 3.5, z: p.z + hd.z * i * 3.5 });
+  }
+  titleNear(e, { kame: '§6大崩落', houten: '§c天焦がし', hai: '§7灰の豪雨', uzu: '§b渦の雷', uro: '§5虚の雷鳴' }[type] ?? '§c天変',
+    '§7天喰いが空を割った ― 音がしたら走れ');
+  shake(e, 0.5, 2, 96);
+  soundAll('mob.enderdragon.growl', OVERWORLD, e.location, 96, { volume: 0.8, pitch: 0.6 });
+  spots.forEach((s2, i) => system.runTimeout(() => {
+    try {
+      const y = surfaceY(e.dimension, Math.floor(s2.x), Math.floor(s2.z));
+      if (y === undefined) return;
+      const at = { x: s2.x, y: y + 0.2, z: s2.z };
+      e.dimension.spawnParticle('minecraft:knockback_roar_particle', at);
+      e.dimension.runCommand(`playsound random.fuse @a[r=72] ${Math.round(at.x)} ${Math.round(at.y)} ${Math.round(at.z)} 1 1.1`);
+      const c = e.dimension.spawnEntity('tengai:cataclysm', at);
+      if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
+    } catch { /* 読み込まれていない */ }
+  }, i * 3));
+}
+
 function quake(e, r, dmg) {
   try {
     for (const v of e.dimension.getEntities({ location: e.location, maxDistance: r })) {
@@ -381,6 +428,17 @@ function tick() {
     let b = brain.get(e.id);
     if (!b) { b = { type, steps: 0 }; brain.set(e.id, b); }
     b.steps++;
+    // 怒り（v1.2.0）：体力が半分を切ると、歩みと天変が激しくなる
+    if (!b.enraged) {
+      const h = hpOf(e);
+      if (h && h.currentValue > 0 && h.currentValue < h.effectiveMax * 0.5) {
+        b.enraged = true;
+        titleNear(e, '§c天喰いが怒った', '§7歩みが速くなり、天変が近づく');
+        soundAll('mob.enderdragon.growl', OVERWORLD, e.location, 96, { volume: 0.8, pitch: 0.6 });
+        shake(e, 0.5, 1.5, 96);
+        try { e.dimension.spawnParticle('minecraft:huge_explosion_emitter', e.location); } catch { /* 演出 */ }
+      }
+    }
     moveGiant(e, type, b);
     disaster(e, type, b);
     const g = giants.find(x => x.type === type);

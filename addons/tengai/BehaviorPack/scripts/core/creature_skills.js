@@ -1,8 +1,8 @@
 // 異形（v1.0.0 の専用 MOB 118 体）の技の表と、戦いの決まりごと。ゲームの API を使わない純粋な関数だけを置く。
 //
 // どの技も「予兆 → 発動 → 隙」の 3 段でできている：
-//   予兆（wind）：体が構える動きをし、地面に当たる範囲が赤い印で出る。範囲の外へ出れば当たらない。
-//   狙いの固定（lock）：相手の位置を狙う技は、発動の lock ティック前まで相手を追いかけ、そこで止まる。
+//   予兆（wind）：体が構える動きと声で知らせる。当たる範囲は地面の印に出さず、技ごとの動き・音・
+//         光で読む（v1.2.0：足元の輪はやめて、読み合いを楽しくする）。狙いは発動の lock ティック前まで追い、そこで止まる。
 //   隙（rec）：大技のあとは動けない。この間は受ける傷が増える（反撃の好機）。
 // 盾を構えた（しゃがみ＋盾）まま正面で受けると傷が大きく減り、発動の直前に構えると「弾き」になって
 // 相手の体幹を大きく削る。予兆の最中に殴ると体幹が 2 倍削れ、体幹が尽きると「崩れ」て大きな隙になる。
@@ -87,6 +87,9 @@ export const SKILLS = Object.freeze(Object.fromEntries([
   S('meteor', '隕石', { shape: 'multi', n: 3, r: 3.2, spread: 6, wind: 36, lock: 16, mult: 2.0, cd: 220, max: 30, anim: 'cast', color: 'fire', rec: 16, fire: 4 }),
   S('star_rain', '星降り', { shape: 'multi', n: 7, r: 2.2, spread: 8, wind: 34, lock: 14, mult: 1.3, cd: 220, max: 30, anim: 'cast', color: 'holy', rec: 16 }),
   S('judgement', '天の裁き', { shape: 'cross', len: 22, w: 3, wind: 40, lock: 14, mult: 2.6, cd: 260, max: 30, anim: 'cast', color: 'holy', rec: 24 }),
+  // 天変（v1.2.0）：姿の見えない帯電クリーパーを狙った場所のまわりに呼び、即時に爆発させる。
+  // 印は出さない。呼び声（咆哮）と、現れる瞬間の音と光だけが手がかり。上級（c・d・z）だけが使う。
+  S('calamity', '天変呼び', { shape: 'calamity', wind: 34, lock: 0, mult: 0, cd: 420, min: 5, max: 30, anim: 'roar', color: 'fire', rec: 24, n: 8, r: 6 }),
   S('void_orb', '虚の珠', { shape: 'zone', r: 3.5, wind: 30, lock: 12, mult: 1.8, cd: 180, max: 22, anim: 'cast', color: 'void', move: 'pull' }),
   S('water_jet', '水の槍', { shape: 'line', len: 14, w: 1.6, wind: 18, lock: 6, mult: 1.4, cd: 120, max: 14, anim: 'roar', color: 'frost', kb: [1.6, 0.4] }),
   S('steam', '蒸気の噴き', { shape: 'circle', r: 4.5, wind: 20, mult: 1.0, cd: 150, max: 4.5, anim: 'cast', color: 'fire', eff: [['blindness', 40, 0]] }),

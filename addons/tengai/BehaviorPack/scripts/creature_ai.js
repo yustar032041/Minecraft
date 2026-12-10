@@ -2,9 +2,9 @@
 // 体ごとの数値は core/creatures.js。形・絵・動きは tools/tengai_creature_art.py が作る。
 //
 // 1 つの技は「予兆 → 発動 → 隙」：
-//   予兆：構えの動きをし、当たる範囲を地面に色の印で描く（赤＝ふつう、橙＝火、青＝氷、紫＝虚、金＝聖、緑＝毒、水色＝嵐）。
-//         相手を狙う技は、発動の少し前まで印が相手を追い、そこで止まる。印の外へ出れば当たらない。
-//   発動：印の中にいる相手に当たる。しゃがんで盾を構えて正面で受けると 3 割に減り、発動の直前に構えると「弾き」。
+//   予兆：構えの動きと声で知らせる。当たる範囲を地面の輪で示すことはしない（v1.2.0）。
+//         動き・音・光から読む。相手を狙う技は、発動の少し前まで狙いが相手を追い、そこで止まる。
+//   発動：範囲にいた相手に当たる。しゃがんで盾を構えて正面で受けると 3 割に減り、発動の直前に構えると「弾き」。
 //   隙　：大技のあとは動けず、受ける傷が増える。予兆の最中に殴ると体幹が 2 倍削れ、尽きると「崩れ」る。
 import { MolangVariableMap, system, world } from '@minecraft/server';
 import {
@@ -13,7 +13,7 @@ import {
 } from './core/creature_skills.js';
 import { BODY_PLANS, CREATURE_BY_ID, CREATURES, attackOf, creatureEntity, creatureOfEntity, hpStep, pickCreature, poiseOf } from './core/creatures.js';
 import { getStory } from './store.js';
-import { NETHER, TAG, THE_END, dist2, familyOf, loadFactor, spawn, storyPlayers, tellAll } from './common.js';
+import { NETHER, TAG, THE_END, dist2, familyOf, spawn, storyPlayers, tellAll } from './common.js';
 import { hakkaiPresent } from './hakkai_link.js';
 import { bossAllowed } from './monsters.js';
 import { quirkAttack, quirkOf, quirkPoise, quirkRankShift } from './core/merit.js';
@@ -124,7 +124,8 @@ function adopt(e) {
     turned: typeof owner === 'string' ? owner : undefined,
     entity: e, c, cd: {}, act: null, poise: pm, poiseMax: pm, staggerUntil: 0, recUntil: 0, stance: null, stanceUntil: 0,
     barrierUntil: 0, enraged: false, broken: false, next: tick + 10 + Math.floor(Math.random() * 20), counterUntil: 0,
-    skills: skillIds(c.skills), summons: c.skills.map(s => String(s).split(':')).filter(([id]) => id === 'summon' || id === 'howl'),
+    skills: skillIds(c.skills).concat(['c', 'd', 'z'].includes(c.rank) && !owner ? ['calamity'] : []),
+    summons: c.skills.map(s => String(s).split(':')).filter(([id]) => id === 'summon' || id === 'howl'),
   };
   live.set(e.id, st);
   if ((c.rank === 'c' || c.rank === 'd') && !c.quiet && !st.turned) announce(st);
@@ -224,15 +225,6 @@ function track(st) {
     if (sk.shape === 'multi') a.ctx.points = scatter(sk, a.ctx.aim);
     if (sk.shape === 'under') a.ctx.points = foesIn(st, 24).map(p => ({ x: p.location.x, z: p.location.z }));
   }
-  if ((tick - a.start) % 3 === 0) drawMark(st, a, left <= sk.lock);
-}
-function drawMark(st, a, locked) {
-  const { sk } = a;
-  if (sk.shape === 'self' || sk.shape === 'proj' || sk.shape === 'orb') return;
-  const dimension = st.entity.dimension;
-  const pts = outline(sk, a.ctx, a.pulse, 0.9, Math.round(64 * Math.min(1, loadFactor() + 0.2)));
-  const y = ['zone', 'multi', 'under', 'cross'].includes(sk.shape) ? a.ay : a.y;
-  for (const p of pts) mark(dimension, p.x, y + 0.15, p.z, sk.color, locked ? 0.28 : 0.2, 0.2);
 }
 function foesIn(st, r) { return nearby(st, r, e => foeOf(st, e)); }
 function strike(st) {
@@ -249,13 +241,48 @@ function strike(st) {
   if (sk.shape === 'self') return selfSkill(st, sk);
   if (sk.shape === 'proj') return shoot(st, a, atk);
   if (sk.shape === 'orb') { orbs.push({ st, sk, pos: { ...e.location, y: e.location.y + 1.4 }, target: a.target, life: sk.life ?? 80, atk }); return; }
+  if (sk.shape === 'calamity') return cataclysm(st, a);
   const y = ['zone', 'multi', 'under', 'cross'].includes(sk.shape) ? a.ay : a.y;
   for (const p of outline(sk, a.ctx, a.pulse, 1.4, 40)) mark(dimension, p.x, y + 0.3, p.z, sk.color, 0.45, 0.35);
   if (sk.bolt) for (const p of a.ctx.points ?? [a.ctx.aim]) { try { dimension.spawnEntity('minecraft:lightning_bolt', { x: p.x, y, z: p.z }); } catch { /* 雷が落ちない */ } }
   fx(dimension, sk.anim === 'heavy' ? 'minecraft:smash_ground_particle_center' : 'minecraft:critical_hit_emitter', { x: a.ctx.aim?.x ?? e.location.x, y: y + 0.2, z: a.ctx.aim?.z ?? e.location.z });
-  snd(dimension, sk.anim === 'heavy' ? 'random.explode' : 'mob.irongolem.throw', e.location, sk.anim === 'heavy' ? 0.7 : 1.1, 0.7);
+  // 着弾の音は属性ごとに変える（火＝爆発・氷＝割れる・虚＝ソニック・聖＝鐘・毒＝唾・嵐＝雷）
+  const boom = { fire: 'random.explode', frost: 'random.glass', void: 'mob.warden.sonic_boom', holy: 'beacon.power', poison: 'mob.spider.say', storm: 'random.thunder' }[sk.color];
+  snd(dimension, boom ?? (sk.anim === 'heavy' ? 'random.explode' : 'mob.irongolem.throw'), e.location, sk.anim === 'heavy' ? 0.7 : 1.1, 0.7);
   hitArea(st, a, atk * sk.mult, a.pulse);
   if (sk.linger) lingers.push({ st, sk, ctx: JSON.parse(JSON.stringify(a.ctx)), y, until: tick + sk.linger[0], mult: sk.linger[1], atk, dim: dimension });
+}
+// ---- 天変（v1.2.0） ---------------------------------------------------------------
+// 姿の見えない帯電クリーパーを、狙った場所のまわりに呼んで即時に爆発させる（威力 8 は通常 3・帯電 6 を大きく超える）。
+// 足元の輪のような印は出さない。呼び声と、現れる瞬間の音と光だけが手がかり。守り（結界・縄張り）の中は壊れない。
+function cataclysm(st, a) {
+  const { sk } = a;
+  const dimension = st.entity.dimension;
+  const aim = a.ctx.aim;
+  const n = Math.max(4, Math.min(12, sk.n ?? 8));
+  const r = sk.r ?? 6;
+  const pts = [];
+  if ((sk.pattern ?? 'ring') === 'ring') {
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2 + Math.random() * 0.2;
+      pts.push({ x: aim.x + Math.cos(ang) * r, z: aim.z + Math.sin(ang) * r });
+    }
+  } else {
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2, d = r * (0.3 + Math.random() * 0.7);
+      pts.push({ x: aim.x + Math.cos(ang) * d, z: aim.z + Math.sin(ang) * d });
+    }
+  }
+  pts.forEach((p, i) => system.runTimeout(() => callCataclysm(dimension, p, aim.y), i * 4));
+}
+function callCataclysm(dimension, p, y) {
+  const at = { x: p.x, y: y + 0.2, z: p.z };
+  try {
+    fx(dimension, 'minecraft:knockback_roar_particle', at);
+    snd(dimension, 'random.fuse', at, 1.2, 1);
+    const c = spawn(dimension, 'tengai:cataclysm', at);
+    if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
+  } catch { /* 呼べない */ }
 }
 function hitArea(st, a, dmg, pulse) {
   const { sk } = a;
@@ -462,8 +489,9 @@ function onDie({ deadEntity }) {
   let loc, dimension;
   try { loc = deadEntity.location; dimension = deadEntity.dimension; } catch { return; }
   if (st.c.passives.includes('explode')) {
-    const sk = { shape: 'circle', r: 3.5, color: 'fire', grow: 0 };
-    for (const p of outline(sk, { o: loc, f: { x: 0, z: 1 } }, 0, 0.9, 40)) mark(dimension, p.x, loc.y + 0.15, p.z, 'fire', 0.3, 1.2);
+    // 死に爆発の予兆は音と光だけ（v1.2.0：足元の輪は出さない）
+    snd(dimension, 'random.fuse', loc, 1.2, 1);
+    fx(dimension, 'minecraft:large_explosion', loc);
     system.runTimeout(() => { try { dimension.createExplosion(loc, 2.5, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 24);
   }
   let child = false;
@@ -492,11 +520,13 @@ function think(st) {
   }
   if (tick < st.staggerUntil || tick < st.recUntil || tick < st.next) return;
   st.next = tick + 8;
-  if (!st.enraged && (st.c.rank === 'c' || st.c.rank === 'd') && hpRatio(e) < 0.5) {
+    if (!st.enraged && (st.c.rank === 'c' || st.c.rank === 'd') && hpRatio(e) < 0.5) {
     st.enraged = true;
     st.skills = [...st.skills, ...skillIds(st.c.rage)];
     anim(st, 'roar');
     snd(e.dimension, 'mob.enderdragon.growl', e.location, 0.8, 1);
+    fx(e.dimension, 'minecraft:large_explosion', e.location);
+    effect(e, 'speed', 200, 1);
     try { for (const p of e.dimension.getPlayers({ location: e.location, maxDistance: 48 })) p.onScreenDisplay.setActionBar(`§c${st.c.name}が激昂した！ §7― 技が速く、増える`); } catch { /* 表示できない */ }
   }
   const t = targetOf(st);

@@ -11,12 +11,34 @@
         "dissolve_1": "entity_dissolve_layer1.skinning"
       },
       "textures": {
-        "default": "textures/entity/tengai/m_dragon_form_default",
+        "default": "textures/entity/tengai/d_dragon_form",
         "exploding": "textures/entity/dragon/dragon_exploding",
-        "beam": "textures/entity/endercrystal/endercrystal_beam"
+        "beam": "textures/entity/endercrystal/endercrystal_beam",
+        "ura": "textures/entity/tengai/d_dragon_form_ura"
       },
       "geometry": {
         "default": "geometry.dragon"
+      },
+      "render_controllers": [
+        {
+          "controller.render.ender_dragon_death_pre_pass": "query.death_ticks > 1.0"
+        },
+        {
+          "controller.render.ender_dragon_death_main_pass": "query.death_ticks > 1.0"
+        },
+        {
+          "controller.render.tengai.d_dragon_form": "query.death_ticks <= 1.0 && query.variant == 0"
+        },
+        {
+          "controller.render.tengai.d_dragon_form_ura": "query.death_ticks <= 1.0 && query.variant != 0"
+        }
+      ],
+      "animations": {
+        "setup": "animation.ender_dragon.setup",
+        "jaw_movement": "animation.ender_dragon.jaw_movement",
+        "neck_head_movement": "animation.ender_dragon.neck_head_movement",
+        "wings_limbs_movement": "animation.ender_dragon.wings_limbs_movement",
+        "tail_movement": "animation.ender_dragon.tail_movement"
       },
       "scripts": {
         "pre_animation": [
@@ -205,16 +227,6 @@
           "tail_movement"
         ]
       },
-      "animations": {
-        "setup": "animation.ender_dragon.setup",
-        "jaw_movement": "animation.ender_dragon.jaw_movement",
-        "neck_head_movement": "animation.ender_dragon.neck_head_movement",
-        "wings_limbs_movement": "animation.ender_dragon.wings_limbs_movement",
-        "tail_movement": "animation.ender_dragon.tail_movement"
-      },
-      "render_controllers": [
-        "controller.render.tengai.dragon_form"
-      ],
       "spawn_egg": {
         "texture": "tengai_egg_dragon_form",
         "texture_index": 0

@@ -1825,18 +1825,6 @@
         }
       }
     },
-    "animation.tengai.cd.x_piglin_merc": {
-      "loop": true,
-      "bones": {
-        "body": {
-          "position": [
-            0,
-            0,
-            0
-          ]
-        }
-      }
-    },
     "animation.tengai.cd.x_pillar_guardian": {
       "loop": true,
       "bones": {

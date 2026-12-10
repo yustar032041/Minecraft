@@ -1783,30 +1783,16 @@
         "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
       }
     },
-    "controller.render.tengai.kui_houten": {
-      "arrays": {
-        "materials": {
-          "Array.materials": [
-            "Material.default",
-            "Material.invisible"
-          ]
-        }
-      },
+    "controller.render.tengai.d_kui_houten": {
       "geometry": "Geometry.default",
       "materials": [
         {
-          "*": "Array.materials[query.is_invisible]"
+          "*": "Material.default"
         }
       ],
       "textures": [
         "Texture.default"
-      ],
-      "overlay_color": {
-        "r": "1.0",
-        "g": "0.25",
-        "b": "0.05",
-        "a": "math.clamp(1 - query.health / math.max(1, query.max_health), 0, 1) * 0.35"
-      }
+      ]
     },
     "controller.render.tengai.kui_hai": {
       "geometry": "Geometry.default",
@@ -1884,7 +1870,7 @@
         "a": "query.variant == 0 ? 0.40 : 0.45"
       }
     },
-    "controller.render.tengai.dragon_form": {
+    "controller.render.tengai.d_dragon_form": {
       "geometry": "Geometry.default",
       "materials": [
         {
@@ -1893,13 +1879,18 @@
       ],
       "textures": [
         "Texture.default"
+      ]
+    },
+    "controller.render.tengai.d_dragon_form_ura": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
       ],
-      "overlay_color": {
-        "r": "query.variant == 0 ? 0.95 : 0.60",
-        "g": "query.variant == 0 ? 0.80 : 0.00",
-        "b": "query.variant == 0 ? 0.35 : 0.10",
-        "a": "query.variant == 0 ? 0.28 : 0.45"
-      }
+      "textures": [
+        "Texture.ura"
+      ]
     },
     "controller.render.tengai.piglin_merc": {
       "geometry": "Geometry.default",

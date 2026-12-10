@@ -28,7 +28,11 @@ test('異形の表に食い違いがなく、118 体すべて見た目が違う'
     if (c.rank === 'c' || c.rank === 'd') assert.ok(skillIds(c.rage).length >= 1, `${c.id} は激昂の技を持つ`);
     for (const p of c.passives) assert.ok(PASSIVES[p], p);
   }
-  for (const id of Object.keys(SKILLS)) assert.ok(CREATURES.some(c => skillIds([...c.skills, ...c.rage]).includes(id)), `${id} を誰かが使う`);
+  for (const id of Object.keys(SKILLS)) {
+    // calamity（天変呼び）は表には書かず、格 c・d・z が自動で覚える（creature_ai.js）
+    if (id === 'calamity') continue;
+    assert.ok(CREATURES.some(c => skillIds([...c.skills, ...c.rage]).includes(id)), `${id} を誰かが使う`);
+  }
 });
 
 test('格・体力・攻撃・体幹の目安', () => {
@@ -75,7 +79,7 @@ test('技の当たり判定と予兆の印', () => {
     assert.ok(sk.wind >= 6 && sk.cd > sk.wind, `${sk.id} は予兆より長い間隔`);
     const pts = outline(sk, ctx, 0, 0.9, 72);
     assert.ok(pts.length <= 72, sk.id);
-    if (!['self', 'proj', 'orb'].includes(sk.shape)) assert.ok(pts.length > 0, `${sk.id} の印`);
+    if (!['self', 'proj', 'orb', 'calamity'].includes(sk.shape)) assert.ok(pts.length > 0, `${sk.id} の印`);
   }
   const s = scatter(SKILLS.meteor, { x: 0, z: 0 }, () => 0.5);
   assert.equal(s.length, SKILLS.meteor.n);
