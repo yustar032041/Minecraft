@@ -1,0 +1,43 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_silverfish",
+      "materials": {
+        "default": "silverfish",
+        "body_layer": "silverfish_layers"
+      },
+      "textures": {
+        "default": "textures/entity/silverfish",
+        "tengai_s0": "textures/entity/tengai/b_silverfish/shimi",
+        "tengai_s1": "textures/entity/tengai/b_silverfish/ishi_kui",
+        "tengai_s2": "textures/entity/tengai/b_silverfish/hone_kui",
+        "tengai_s3": "textures/entity/tengai/b_silverfish/kui_mushi",
+        "tengai_s4": "textures/entity/tengai/b_silverfish/kabe_kui",
+        "tengai_s5": "textures/entity/tengai/b_silverfish/sokai_mushi",
+        "tengai_s6": "textures/entity/tengai/b_silverfish/tesso",
+        "tengai_s7": "textures/entity/tengai/b_silverfish/tesso_f1",
+        "tengai_s8": "textures/entity/tengai/b_silverfish/ishi_no_ou",
+        "tengai_s9": "textures/entity/tengai/b_silverfish/ishi_no_ou_f1"
+      },
+      "geometry": {
+        "default": "geometry.silverfish"
+      },
+      "animations": {
+        "move": "animation.silverfish.move"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.silverfish.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_silverfish"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_silverfish",
+        "texture_index": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hakkai.war_mech.walk": {
+      "loop": true,
+      "bones": {
+        "leftleg": {
+          "rotation": [
+            "math.cos(query.anim_time * 300) * 22",
+            0,
+            0
+          ]
+        },
+        "rightleg": {
+          "rotation": [
+            "math.cos(query.anim_time * 300 + 180) * 22",
+            0,
+            0
+          ]
+        },
+        "leftarm": {
+          "rotation": [
+            "math.cos(query.anim_time * 300 + 180) * 9",
+            0,
+            0
+          ]
+        },
+        "rightarm": {
+          "rotation": [
+            "math.cos(query.anim_time * 300) * 9",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.war_mech.fire": {
+      "loop": false,
+      "animation_length": 0.35,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.08": [
+              -24,
+              0,
+              0
+            ],
+            "0.35": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.08": [
+              -7,
+              0,
+              0
+            ],
+            "0.35": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.war_mech.step": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "leftleg": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.125": [
+              18,
+              0,
+              0
+            ],
+            "0.375": [
+              -18,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightleg": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.125": [
+              -18,
+              0,
+              0
+            ],
+            "0.375": [
+              18,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.125": [
+              -6,
+              0,
+              0
+            ],
+            "0.375": [
+              6,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.125": [
+              6,
+              0,
+              0
+            ],
+            "0.375": [
+              -6,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

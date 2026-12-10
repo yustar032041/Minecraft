@@ -1,0 +1,13 @@
+# Generated builds, local dependency caches, and Python bytecode
+/build/
+/.cache/
+/__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+
+# Add-on archives are published as GitHub release assets, not Git objects.
+*.mcaddon
+*.mcpack
+/downloads/

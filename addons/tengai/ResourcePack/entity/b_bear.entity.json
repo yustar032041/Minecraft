@@ -1,0 +1,46 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bear",
+      "materials": {
+        "default": "polar_bear"
+      },
+      "textures": {
+        "default": "textures/entity/polar_bear",
+        "baby": "textures/entity/polar_bear/polar_bear_baby",
+        "tengai_s0": "textures/entity/tengai/b_bear/hai_kuma",
+        "tengai_s1": "textures/entity/tengai/b_bear/hi_kuma",
+        "tengai_s2": "textures/entity/tengai/b_bear/kori_kuma",
+        "tengai_s3": "textures/entity/tengai/b_bear/tsukinowa",
+        "tengai_s4": "textures/entity/tengai/b_bear/onikuma",
+        "tengai_s5": "textures/entity/tengai/b_bear/onikuma_f1"
+      },
+      "geometry": {
+        "default": "geometry.polarbear",
+        "baby": "geometry.polar_bear.baby"
+      },
+      "animations": {
+        "walk": "animation.quadruped.walk",
+        "move": "animation.polarbear.move",
+        "look_at_target": "animation.common.look_at_target",
+        "baby_transform": "animation.polarbear.baby_transform"
+      },
+      "scripts": {
+        "scale": "query.is_baby ? 2.0 : 1.2"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.polar_bear.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_bear"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_bear",
+        "texture_index": 0
+      }
+    }
+  }
+}

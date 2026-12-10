@@ -1,0 +1,64 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_creeper",
+      "materials": {
+        "default": "creeper",
+        "charged": "charged_creeper"
+      },
+      "textures": {
+        "default": "textures/entity/creeper/creeper",
+        "charged": "textures/entity/creeper/creeper_armor",
+        "tengai_s0": "textures/entity/tengai/b_creeper/hai_kayaku",
+        "tengai_s1": "textures/entity/tengai/b_creeper/doku_kayaku",
+        "tengai_s2": "textures/entity/tengai/b_creeper/kyo_kayaku",
+        "tengai_s3": "textures/entity/tengai/b_creeper/kori_kayaku",
+        "tengai_s4": "textures/entity/tengai/b_creeper/oo_kayaku",
+        "tengai_s5": "textures/entity/tengai/b_creeper/bunretsu_kayaku",
+        "tengai_s6": "textures/entity/tengai/b_creeper/hikari_kayaku",
+        "tengai_s7": "textures/entity/tengai/b_creeper/kayaku_ou",
+        "tengai_s8": "textures/entity/tengai/b_creeper/kayaku_ou_f1",
+        "tengai_s9": "textures/entity/tengai/b_creeper/hate_kayaku",
+        "tengai_s10": "textures/entity/tengai/b_creeper/sokai_kayaku",
+        "tengai_s11": "textures/entity/tengai/b_creeper/shinen_kayaku"
+      },
+      "geometry": {
+        "default": "geometry.creeper.v1.8",
+        "charged": "geometry.creeper.charged.v1.8"
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_b_creeper",
+        "texture_index": 0
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.wobble = Math.sin(query.swell_amount * 5730) * query.swell_amount * 0.01 + 1.0;",
+          "variable.swelling_scale1 = (Math.pow(Math.clamp(query.swell_amount, 0.0, 1.0), 4.0) * 0.4 + 1.0) * variable.wobble;",
+          "variable.swelling_scale2 = (Math.pow(Math.clamp(query.swell_amount, 0.0, 1.0), 4.0) * 0.1 + 1.0) / variable.wobble;",
+          "variable.leg_rot = Math.cos(query.modified_distance_moved * 38.17326) * 80.22 * query.modified_move_speed;",
+          "variable.flash = Math.mod(Math.Round(query.swell_amount * 10.0), 2.0);"
+        ],
+        "animate": [
+          "creeper_head_controller",
+          "creeper_legs_controller",
+          "creeper_swelling_controller"
+        ]
+      },
+      "animations": {
+        "creeper_head": "animation.common.look_at_target",
+        "creeper_legs": "animation.creeper.legs",
+        "creeper_swelling": "animation.creeper.swelling",
+        "creeper_head_controller": "controller.animation.creeper.head",
+        "creeper_legs_controller": "controller.animation.creeper.legs",
+        "creeper_swelling_controller": "controller.animation.creeper.swelling"
+      },
+      "render_controllers": [
+        "controller.render.tengai.b_creeper",
+        {
+          "controller.render.creeper_armor": "query.is_powered"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_kurai_hebiou",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_kurai_hebiou"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_kurai_hebiou"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.naga.idle",
+        "walk": "animation.tengai.cp.naga.walk",
+        "detail": "animation.tengai.cd.c_kurai_hebiou"
+      },
+      "scripts": {
+        "scale": "1.398",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_kurai_hebiou",
+        "texture_index": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "hakkai_gallery_floor",
+    "normal": "hakkai_gallery_floor_normal",
+    "metalness_emissive_roughness": "hakkai_gallery_floor_mer"
+  }
+}

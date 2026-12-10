@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:gokuen_kote"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "ETE",
+      "TIT"
+    ],
+    "key": {
+      "E": {
+        "item": "tengai:gokuen_ember"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "result": {
+      "item": "tengai:gokuen_kote",
+      "count": 1
+    }
+  }
+}

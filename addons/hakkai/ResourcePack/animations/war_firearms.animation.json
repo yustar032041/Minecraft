@@ -1,0 +1,5561 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hakkai.gun_pistol_reload_open": {
+      "loop": false,
+      "animation_length": 0.4,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.072": [
+              "variable.is_first_person ? 0.0 : -23.4",
+              "variable.is_first_person ? 0.0 : 1.8",
+              "variable.is_first_person ? 0.0 : 6.48"
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -23.4",
+              "variable.is_first_person ? 0.0 : 1.8",
+              "variable.is_first_person ? 0.0 : 6.48"
+            ],
+            "0.240": [
+              "variable.is_first_person ? 0.0 : -32.5",
+              "variable.is_first_person ? 0.0 : 2.5",
+              "variable.is_first_person ? 0.0 : 9.0"
+            ],
+            "0.320": [
+              "variable.is_first_person ? 0.0 : -32.24",
+              "variable.is_first_person ? 0.0 : 2.48",
+              "variable.is_first_person ? 0.0 : 8.928"
+            ],
+            "0.400": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.072": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.240": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.320": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.400": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.072": [
+              "variable.is_first_person ? 0.0 : -30.42",
+              "variable.is_first_person ? 0.0 : -9.36",
+              "variable.is_first_person ? 0.0 : -24.57"
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -20.8",
+              "variable.is_first_person ? 0.0 : -6.4",
+              "variable.is_first_person ? 0.0 : -16.8"
+            ],
+            "0.240": [
+              "variable.is_first_person ? 0.0 : -18.72",
+              "variable.is_first_person ? 0.0 : -5.76",
+              "variable.is_first_person ? 0.0 : -15.12"
+            ],
+            "0.320": [
+              "variable.is_first_person ? 0.0 : -16.64",
+              "variable.is_first_person ? 0.0 : -5.12",
+              "variable.is_first_person ? 0.0 : -13.44"
+            ],
+            "0.400": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.072": [
+              "variable.is_first_person ? 0.0 : 0.45",
+              "variable.is_first_person ? 0.0 : -1.8",
+              0
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : 0.6",
+              "variable.is_first_person ? 0.0 : -2.4",
+              0
+            ],
+            "0.240": [
+              "variable.is_first_person ? 0.0 : 1.0",
+              "variable.is_first_person ? 0.0 : -4.0",
+              0
+            ],
+            "0.320": [
+              "variable.is_first_person ? 0.0 : 0.88",
+              "variable.is_first_person ? 0.0 : -3.52",
+              0
+            ],
+            "0.400": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.072": [
+              "variable.is_first_person ? 0.0 : -5.4",
+              "variable.is_first_person ? 0.0 : 1.8",
+              "variable.is_first_person ? 0.0 : 3.6"
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -4.8",
+              "variable.is_first_person ? 0.0 : 1.6",
+              "variable.is_first_person ? 0.0 : 3.2"
+            ],
+            "0.240": [
+              "variable.is_first_person ? 0.0 : -4.98",
+              "variable.is_first_person ? 0.0 : 1.66",
+              "variable.is_first_person ? 0.0 : 3.32"
+            ],
+            "0.320": [
+              "variable.is_first_person ? 0.0 : -4.8",
+              "variable.is_first_person ? 0.0 : 1.6",
+              "variable.is_first_person ? 0.0 : 3.2"
+            ],
+            "0.400": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_reload_feed": {
+      "loop": false,
+      "animation_length": 0.65,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.104": [
+              "variable.is_first_person ? 0.0 : -18.2",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.221": [
+              "variable.is_first_person ? 0.0 : -21.84",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 12.6"
+            ],
+            "0.338": [
+              "variable.is_first_person ? 0.0 : -22.88",
+              "variable.is_first_person ? 0.0 : 4.4",
+              "variable.is_first_person ? 0.0 : 13.2"
+            ],
+            "0.455": [
+              "variable.is_first_person ? 0.0 : -20.28",
+              "variable.is_first_person ? 0.0 : 3.9",
+              "variable.is_first_person ? 0.0 : 11.7"
+            ],
+            "0.559": [
+              "variable.is_first_person ? 0.0 : -18.2",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.104": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.221": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.338": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.455": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "0.559": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.104": [
+              "variable.is_first_person ? 0.0 : -65.8",
+              "variable.is_first_person ? 0.0 : -22.4",
+              "variable.is_first_person ? 0.0 : -21.0"
+            ],
+            "0.221": [
+              "variable.is_first_person ? 0.0 : -56.4",
+              "variable.is_first_person ? 0.0 : -19.2",
+              "variable.is_first_person ? 0.0 : -18.0"
+            ],
+            "0.338": [
+              "variable.is_first_person ? 0.0 : -27.26",
+              "variable.is_first_person ? 0.0 : -9.28",
+              "variable.is_first_person ? 0.0 : -8.7"
+            ],
+            "0.455": [
+              "variable.is_first_person ? 0.0 : -53.58",
+              "variable.is_first_person ? 0.0 : -18.24",
+              "variable.is_first_person ? 0.0 : -17.1"
+            ],
+            "0.559": [
+              "variable.is_first_person ? 0.0 : -37.6",
+              "variable.is_first_person ? 0.0 : -12.8",
+              "variable.is_first_person ? 0.0 : -12.0"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.104": [
+              "variable.is_first_person ? 0.0 : 1.12",
+              "variable.is_first_person ? 0.0 : -3.64",
+              "variable.is_first_person ? 0.0 : 0.84"
+            ],
+            "0.221": [
+              "variable.is_first_person ? 0.0 : 1.44",
+              "variable.is_first_person ? 0.0 : -4.68",
+              "variable.is_first_person ? 0.0 : 1.08"
+            ],
+            "0.338": [
+              "variable.is_first_person ? 0.0 : 1.8",
+              "variable.is_first_person ? 0.0 : -5.85",
+              "variable.is_first_person ? 0.0 : 1.35"
+            ],
+            "0.455": [
+              "variable.is_first_person ? 0.0 : 1.728",
+              "variable.is_first_person ? 0.0 : -5.616",
+              "variable.is_first_person ? 0.0 : 1.296"
+            ],
+            "0.559": [
+              "variable.is_first_person ? 0.0 : 1.4",
+              "variable.is_first_person ? 0.0 : -4.55",
+              "variable.is_first_person ? 0.0 : 1.05"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.104": [
+              "variable.is_first_person ? 0.0 : -10.08",
+              "variable.is_first_person ? 0.0 : 3.36",
+              "variable.is_first_person ? 0.0 : 8.4"
+            ],
+            "0.221": [
+              "variable.is_first_person ? 0.0 : -12.24",
+              "variable.is_first_person ? 0.0 : 4.08",
+              "variable.is_first_person ? 0.0 : 10.2"
+            ],
+            "0.338": [
+              "variable.is_first_person ? 0.0 : -8.4",
+              "variable.is_first_person ? 0.0 : 2.8",
+              "variable.is_first_person ? 0.0 : 7.0"
+            ],
+            "0.455": [
+              "variable.is_first_person ? 0.0 : -13.248",
+              "variable.is_first_person ? 0.0 : 4.416",
+              "variable.is_first_person ? 0.0 : 11.04"
+            ],
+            "0.559": [
+              "variable.is_first_person ? 0.0 : -8.64",
+              "variable.is_first_person ? 0.0 : 2.88",
+              "variable.is_first_person ? 0.0 : 7.2"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_reload_close": {
+      "loop": false,
+      "animation_length": 0.45,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -28.35",
+              "variable.is_first_person ? 0.0 : -1.26",
+              "variable.is_first_person ? 0.0 : 2.52"
+            ],
+            "0.189": [
+              "variable.is_first_person ? 0.0 : -27.0",
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 2.4"
+            ],
+            "0.279": [
+              "variable.is_first_person ? 0.0 : -31.5",
+              "variable.is_first_person ? 0.0 : -1.4",
+              "variable.is_first_person ? 0.0 : 2.8"
+            ],
+            "0.360": [
+              "variable.is_first_person ? 0.0 : -27.0",
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 2.4"
+            ],
+            "0.450": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.189": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.279": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.360": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.450": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -16.576",
+              "variable.is_first_person ? 0.0 : -1.12",
+              "variable.is_first_person ? 0.0 : -3.36"
+            ],
+            "0.189": [
+              "variable.is_first_person ? 0.0 : -18.204",
+              "variable.is_first_person ? 0.0 : -1.23",
+              "variable.is_first_person ? 0.0 : -3.69"
+            ],
+            "0.279": [
+              "variable.is_first_person ? 0.0 : -37.0",
+              "variable.is_first_person ? 0.0 : -2.5",
+              "variable.is_first_person ? 0.0 : -7.5"
+            ],
+            "0.360": [
+              "variable.is_first_person ? 0.0 : -33.3",
+              "variable.is_first_person ? 0.0 : -2.25",
+              "variable.is_first_person ? 0.0 : -6.75"
+            ],
+            "0.450": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -0.56",
+              "variable.is_first_person ? 0.0 : 1.4",
+              0
+            ],
+            "0.189": [
+              "variable.is_first_person ? 0.0 : -0.54",
+              "variable.is_first_person ? 0.0 : 1.35",
+              0
+            ],
+            "0.279": [
+              "variable.is_first_person ? 0.0 : -0.67",
+              "variable.is_first_person ? 0.0 : 1.675",
+              0
+            ],
+            "0.360": [
+              "variable.is_first_person ? 0.0 : -0.6",
+              "variable.is_first_person ? 0.0 : 1.5",
+              0
+            ],
+            "0.450": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -1.925",
+              0,
+              "variable.is_first_person ? 0.0 : 1.925"
+            ],
+            "0.189": [
+              "variable.is_first_person ? 0.0 : -1.5",
+              0,
+              "variable.is_first_person ? 0.0 : 1.5"
+            ],
+            "0.279": [
+              "variable.is_first_person ? 0.0 : -1.375",
+              0,
+              "variable.is_first_person ? 0.0 : 1.375"
+            ],
+            "0.360": [
+              "variable.is_first_person ? 0.0 : -1.15",
+              0,
+              "variable.is_first_person ? 0.0 : 1.15"
+            ],
+            "0.450": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -12",
+              0,
+              "variable.is_first_person ? 0.0 : 2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -0.96 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -6.0",
+              0,
+              "variable.is_first_person ? 0.0 : -2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -2.64",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -9.6",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -7.8",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -0.624 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -3.9",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -1.716",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -6.24",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -30.24",
+              "variable.is_first_person ? 0.0 : -1.344",
+              "variable.is_first_person ? 0.0 : 2.688"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -24.864",
+              "variable.is_first_person ? 0.0 : -1.68",
+              "variable.is_first_person ? 0.0 : -5.04"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -0.672",
+              "variable.is_first_person ? 0.0 : 1.68",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.68",
+              0,
+              "variable.is_first_person ? 0.0 : 1.68"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_pistol_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -13.6",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 7.2"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_reload_open": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -30.0",
+              "variable.is_first_person ? 0.0 : 3.2",
+              "variable.is_first_person ? 0.0 : 8.0"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -47.25",
+              "variable.is_first_person ? 0.0 : 5.04",
+              "variable.is_first_person ? 0.0 : 12.6"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -60.0",
+              "variable.is_first_person ? 0.0 : 6.4",
+              "variable.is_first_person ? 0.0 : 16.0"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -46.5",
+              "variable.is_first_person ? 0.0 : 4.96",
+              "variable.is_first_person ? 0.0 : 12.4"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.200": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.300": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.400": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -40.3",
+              "variable.is_first_person ? 0.0 : -6.5",
+              "variable.is_first_person ? 0.0 : -26.0"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -43.4",
+              "variable.is_first_person ? 0.0 : -7.0",
+              "variable.is_first_person ? 0.0 : -28.0"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -35.712",
+              "variable.is_first_person ? 0.0 : -5.76",
+              "variable.is_first_person ? 0.0 : -23.04"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -24.8",
+              "variable.is_first_person ? 0.0 : -4.0",
+              "variable.is_first_person ? 0.0 : -16.0"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : 1.0",
+              "variable.is_first_person ? 0.0 : -2.5",
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : -5.25",
+              0
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : 3.2",
+              "variable.is_first_person ? 0.0 : -8.0",
+              0
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : 2.2",
+              "variable.is_first_person ? 0.0 : -5.5",
+              0
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : 1.5",
+              "variable.is_first_person ? 0.0 : 7.5"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -12.6",
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -11.952",
+              "variable.is_first_person ? 0.0 : 1.992",
+              "variable.is_first_person ? 0.0 : 9.96"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : 1.5",
+              "variable.is_first_person ? 0.0 : 7.5"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_reload_feed": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -21.7",
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -43.4",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 21.0"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -54.56",
+              "variable.is_first_person ? 0.0 : 5.28",
+              "variable.is_first_person ? 0.0 : 26.4"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -40.3",
+              "variable.is_first_person ? 0.0 : 3.9",
+              "variable.is_first_person ? 0.0 : 19.5"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -21.7",
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.306": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.468": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.630": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "0.774": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -82.6",
+              "variable.is_first_person ? 0.0 : -19.6",
+              "variable.is_first_person ? 0.0 : -12.6"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -118",
+              "variable.is_first_person ? 0.0 : -28",
+              "variable.is_first_person ? 0.0 : -18"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -68.44",
+              "variable.is_first_person ? 0.0 : -16.24",
+              "variable.is_first_person ? 0.0 : -10.44"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -112.1",
+              "variable.is_first_person ? 0.0 : -26.6",
+              "variable.is_first_person ? 0.0 : -17.1"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -47.2",
+              "variable.is_first_person ? 0.0 : -11.2",
+              "variable.is_first_person ? 0.0 : -7.2"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : 2.24",
+              "variable.is_first_person ? 0.0 : -5.04",
+              "variable.is_first_person ? 0.0 : 0.56"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : 4.8",
+              "variable.is_first_person ? 0.0 : -10.8",
+              "variable.is_first_person ? 0.0 : 1.2"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : 7.2",
+              "variable.is_first_person ? 0.0 : -16.2",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : 5.76",
+              "variable.is_first_person ? 0.0 : -12.96",
+              "variable.is_first_person ? 0.0 : 1.44"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : 2.8",
+              "variable.is_first_person ? 0.0 : -6.3",
+              "variable.is_first_person ? 0.0 : 0.7"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -11.76",
+              "variable.is_first_person ? 0.0 : 2.52",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -23.8",
+              "variable.is_first_person ? 0.0 : 5.1",
+              "variable.is_first_person ? 0.0 : 21.25"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -19.6",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 17.5"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -25.76",
+              "variable.is_first_person ? 0.0 : 5.52",
+              "variable.is_first_person ? 0.0 : 23.0"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -10.08",
+              "variable.is_first_person ? 0.0 : 2.16",
+              "variable.is_first_person ? 0.0 : 9.0"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_reload_close": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -45.0",
+              "variable.is_first_person ? 0.0 : -3.6",
+              "variable.is_first_person ? 0.0 : 2.25"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -60.0",
+              "variable.is_first_person ? 0.0 : -4.8",
+              "variable.is_first_person ? 0.0 : 3.0"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -63.0",
+              "variable.is_first_person ? 0.0 : -5.04",
+              "variable.is_first_person ? 0.0 : 3.15"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -30.0",
+              "variable.is_first_person ? 0.0 : -2.4",
+              "variable.is_first_person ? 0.0 : 1.5"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.252": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.372": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.480": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -28.8",
+              "variable.is_first_person ? 0.0 : -2.56",
+              "variable.is_first_person ? 0.0 : -6.4"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -44.28",
+              "variable.is_first_person ? 0.0 : -3.936",
+              "variable.is_first_person ? 0.0 : -9.84"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -81.0",
+              "variable.is_first_person ? 0.0 : -7.2",
+              "variable.is_first_person ? 0.0 : -18.0"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -40.5",
+              "variable.is_first_person ? 0.0 : -3.6",
+              "variable.is_first_person ? 0.0 : -9.0"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 3.2",
+              0
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -1.62",
+              "variable.is_first_person ? 0.0 : 4.32",
+              0
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -1.809",
+              "variable.is_first_person ? 0.0 : 4.824",
+              0
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -0.9",
+              "variable.is_first_person ? 0.0 : 2.4",
+              0
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -7.7",
+              0,
+              "variable.is_first_person ? 0.0 : -2.75"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -8.4",
+              0,
+              "variable.is_first_person ? 0.0 : -3.0"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -6.93",
+              0,
+              "variable.is_first_person ? 0.0 : -2.475"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -3.22",
+              0,
+              "variable.is_first_person ? 0.0 : -1.15"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -23",
+              0,
+              "variable.is_first_person ? 0.0 : 2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.84 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -11.5",
+              0,
+              "variable.is_first_person ? 0.0 : -2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -5.06",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -18.4",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -14.95",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.196 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -7.475",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -3.289",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -11.96",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -42.0",
+              "variable.is_first_person ? 0.0 : -3.36",
+              "variable.is_first_person ? 0.0 : 2.1"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -37.8",
+              "variable.is_first_person ? 0.0 : -3.36",
+              "variable.is_first_person ? 0.0 : -8.4"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.26",
+              "variable.is_first_person ? 0.0 : 3.36",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -5.88",
+              0,
+              "variable.is_first_person ? 0.0 : -2.1"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_shotgun_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -16.9",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 8.3"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_reload_open": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -31.2",
+              "variable.is_first_person ? 0.0 : 3.2",
+              "variable.is_first_person ? 0.0 : 6.0"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -49.14",
+              "variable.is_first_person ? 0.0 : 5.04",
+              "variable.is_first_person ? 0.0 : 9.45"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -54.6",
+              "variable.is_first_person ? 0.0 : 5.6",
+              "variable.is_first_person ? 0.0 : 10.5"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -48.36",
+              "variable.is_first_person ? 0.0 : 4.96",
+              "variable.is_first_person ? 0.0 : 9.3"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.200": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.300": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.400": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -33.8",
+              "variable.is_first_person ? 0.0 : -7.8",
+              "variable.is_first_person ? 0.0 : -24.7"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -36.4",
+              "variable.is_first_person ? 0.0 : -8.4",
+              "variable.is_first_person ? 0.0 : -26.6"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -26.208",
+              "variable.is_first_person ? 0.0 : -6.048",
+              "variable.is_first_person ? 0.0 : -19.152"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -20.8",
+              "variable.is_first_person ? 0.0 : -4.8",
+              "variable.is_first_person ? 0.0 : -15.2"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : 0.75",
+              "variable.is_first_person ? 0.0 : -3.0",
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : 1.575",
+              "variable.is_first_person ? 0.0 : -6.3",
+              0
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : -8.4",
+              0
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : 1.65",
+              "variable.is_first_person ? 0.0 : -6.6",
+              0
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.090": [
+              "variable.is_first_person ? 0.0 : -7.0",
+              "variable.is_first_person ? 0.0 : 2.5",
+              "variable.is_first_person ? 0.0 : 6.0"
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -9.8",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 8.4"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -8.134",
+              "variable.is_first_person ? 0.0 : 2.905",
+              "variable.is_first_person ? 0.0 : 6.972"
+            ],
+            "0.400": [
+              "variable.is_first_person ? 0.0 : -7.0",
+              "variable.is_first_person ? 0.0 : 2.5",
+              "variable.is_first_person ? 0.0 : 6.0"
+            ],
+            "0.500": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_reload_feed": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -23.8",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 8.75"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -33.32",
+              "variable.is_first_person ? 0.0 : 4.9",
+              "variable.is_first_person ? 0.0 : 12.25"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -47.872",
+              "variable.is_first_person ? 0.0 : 7.04",
+              "variable.is_first_person ? 0.0 : 17.6"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -35.36",
+              "variable.is_first_person ? 0.0 : 5.2",
+              "variable.is_first_person ? 0.0 : 13.0"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -23.8",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 8.75"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.306": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.468": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.630": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "0.774": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -78.4",
+              "variable.is_first_person ? 0.0 : -16.8",
+              "variable.is_first_person ? 0.0 : -17.5"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -78.4",
+              "variable.is_first_person ? 0.0 : -16.8",
+              "variable.is_first_person ? 0.0 : -17.5"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -51.968",
+              "variable.is_first_person ? 0.0 : -11.136",
+              "variable.is_first_person ? 0.0 : -11.6"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -85.12",
+              "variable.is_first_person ? 0.0 : -18.24",
+              "variable.is_first_person ? 0.0 : -19.0"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -44.8",
+              "variable.is_first_person ? 0.0 : -9.6",
+              "variable.is_first_person ? 0.0 : -10.0"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : 1.4",
+              "variable.is_first_person ? 0.0 : -4.2",
+              "variable.is_first_person ? 0.0 : 0.56"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : -6.3",
+              "variable.is_first_person ? 0.0 : 0.84"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : 3.6",
+              "variable.is_first_person ? 0.0 : -10.8",
+              "variable.is_first_person ? 0.0 : 1.44"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : 2.88",
+              "variable.is_first_person ? 0.0 : -8.64",
+              "variable.is_first_person ? 0.0 : 1.152"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : 1.75",
+              "variable.is_first_person ? 0.0 : -5.25",
+              "variable.is_first_person ? 0.0 : 0.7"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.144": [
+              "variable.is_first_person ? 0.0 : -10.08",
+              "variable.is_first_person ? 0.0 : 3.78",
+              "variable.is_first_person ? 0.0 : 7.98"
+            ],
+            "0.306": [
+              "variable.is_first_person ? 0.0 : -14.28",
+              "variable.is_first_person ? 0.0 : 5.355",
+              "variable.is_first_person ? 0.0 : 11.305"
+            ],
+            "0.468": [
+              "variable.is_first_person ? 0.0 : -13.44",
+              "variable.is_first_person ? 0.0 : 5.04",
+              "variable.is_first_person ? 0.0 : 10.64"
+            ],
+            "0.630": [
+              "variable.is_first_person ? 0.0 : -17.664",
+              "variable.is_first_person ? 0.0 : 6.624",
+              "variable.is_first_person ? 0.0 : 13.984"
+            ],
+            "0.774": [
+              "variable.is_first_person ? 0.0 : -8.64",
+              "variable.is_first_person ? 0.0 : 3.24",
+              "variable.is_first_person ? 0.0 : 6.84"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_reload_close": {
+      "loop": false,
+      "animation_length": 0.6,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -44.1",
+              "variable.is_first_person ? 0.0 : -2.25",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -58.8",
+              "variable.is_first_person ? 0.0 : -3.0",
+              "variable.is_first_person ? 0.0 : 2.4"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -68.6",
+              "variable.is_first_person ? 0.0 : -3.5",
+              "variable.is_first_person ? 0.0 : 2.8"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -29.4",
+              "variable.is_first_person ? 0.0 : -1.5",
+              "variable.is_first_person ? 0.0 : 1.2"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.252": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.372": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.480": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -27.84",
+              "variable.is_first_person ? 0.0 : -2.56",
+              "variable.is_first_person ? 0.0 : -5.76"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -42.804",
+              "variable.is_first_person ? 0.0 : -3.936",
+              "variable.is_first_person ? 0.0 : -8.856"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -87",
+              "variable.is_first_person ? 0.0 : -8",
+              "variable.is_first_person ? 0.0 : -18"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -39.15",
+              "variable.is_first_person ? 0.0 : -3.6",
+              "variable.is_first_person ? 0.0 : -8.1"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 3.2",
+              0
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -1.62",
+              "variable.is_first_person ? 0.0 : 4.32",
+              0
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -2.01",
+              "variable.is_first_person ? 0.0 : 5.36",
+              0
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -0.9",
+              "variable.is_first_person ? 0.0 : 2.4",
+              0
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -6.05",
+              "variable.is_first_person ? 0.0 : 0.55",
+              "variable.is_first_person ? 0.0 : -2.2"
+            ],
+            "0.252": [
+              "variable.is_first_person ? 0.0 : -6.6",
+              "variable.is_first_person ? 0.0 : 0.6",
+              "variable.is_first_person ? 0.0 : -2.4"
+            ],
+            "0.372": [
+              "variable.is_first_person ? 0.0 : -6.05",
+              "variable.is_first_person ? 0.0 : 0.55",
+              "variable.is_first_person ? 0.0 : -2.2"
+            ],
+            "0.480": [
+              "variable.is_first_person ? 0.0 : -2.53",
+              "variable.is_first_person ? 0.0 : 0.23",
+              "variable.is_first_person ? 0.0 : -0.92"
+            ],
+            "0.600": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -14",
+              0,
+              "variable.is_first_person ? 0.0 : 2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.12 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -7.0",
+              0,
+              "variable.is_first_person ? 0.0 : -2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -3.08",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -11.2",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -9.1",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -0.728 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -4.55",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -2.002",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -7.28",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -41.16",
+              "variable.is_first_person ? 0.0 : -2.1",
+              "variable.is_first_person ? 0.0 : 1.68"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -36.54",
+              "variable.is_first_person ? 0.0 : -3.36",
+              "variable.is_first_person ? 0.0 : -7.56"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.26",
+              "variable.is_first_person ? 0.0 : 3.36",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -4.62",
+              "variable.is_first_person ? 0.0 : 0.42",
+              "variable.is_first_person ? 0.0 : -1.68"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_rifle_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -14.2",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 7.4"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_reload_open": {
+      "loop": false,
+      "animation_length": 0.7,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.126": [
+              "variable.is_first_person ? 0.0 : -28.8",
+              "variable.is_first_person ? 0.0 : 4.0",
+              "variable.is_first_person ? 0.0 : 7.2"
+            ],
+            "0.280": [
+              "variable.is_first_person ? 0.0 : -51.84",
+              "variable.is_first_person ? 0.0 : 7.2",
+              "variable.is_first_person ? 0.0 : 12.96"
+            ],
+            "0.420": [
+              "variable.is_first_person ? 0.0 : -57.6",
+              "variable.is_first_person ? 0.0 : 8.0",
+              "variable.is_first_person ? 0.0 : 14.4"
+            ],
+            "0.560": [
+              "variable.is_first_person ? 0.0 : -44.64",
+              "variable.is_first_person ? 0.0 : 6.2",
+              "variable.is_first_person ? 0.0 : 11.16"
+            ],
+            "0.700": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.126": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.280": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.420": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.560": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.700": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.126": [
+              "variable.is_first_person ? 0.0 : -39.0",
+              "variable.is_first_person ? 0.0 : -5.2",
+              "variable.is_first_person ? 0.0 : -27.3"
+            ],
+            "0.280": [
+              "variable.is_first_person ? 0.0 : -48.0",
+              "variable.is_first_person ? 0.0 : -6.4",
+              "variable.is_first_person ? 0.0 : -33.6"
+            ],
+            "0.420": [
+              "variable.is_first_person ? 0.0 : -34.56",
+              "variable.is_first_person ? 0.0 : -4.608",
+              "variable.is_first_person ? 0.0 : -24.192"
+            ],
+            "0.560": [
+              "variable.is_first_person ? 0.0 : -24.0",
+              "variable.is_first_person ? 0.0 : -3.2",
+              "variable.is_first_person ? 0.0 : -16.8"
+            ],
+            "0.700": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.126": [
+              "variable.is_first_person ? 0.0 : 1.5",
+              "variable.is_first_person ? 0.0 : -4.0",
+              "variable.is_first_person ? 0.0 : 0.25"
+            ],
+            "0.280": [
+              "variable.is_first_person ? 0.0 : 3.6",
+              "variable.is_first_person ? 0.0 : -9.6",
+              "variable.is_first_person ? 0.0 : 0.6"
+            ],
+            "0.420": [
+              "variable.is_first_person ? 0.0 : 4.8",
+              "variable.is_first_person ? 0.0 : -12.8",
+              "variable.is_first_person ? 0.0 : 0.8"
+            ],
+            "0.560": [
+              "variable.is_first_person ? 0.0 : 3.3",
+              "variable.is_first_person ? 0.0 : -8.8",
+              "variable.is_first_person ? 0.0 : 0.55"
+            ],
+            "0.700": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.126": [
+              "variable.is_first_person ? 0.0 : -10.0",
+              "variable.is_first_person ? 0.0 : 3.0",
+              "variable.is_first_person ? 0.0 : 8.5"
+            ],
+            "0.280": [
+              "variable.is_first_person ? 0.0 : -16.0",
+              "variable.is_first_person ? 0.0 : 4.8",
+              "variable.is_first_person ? 0.0 : 13.6"
+            ],
+            "0.420": [
+              "variable.is_first_person ? 0.0 : -13.28",
+              "variable.is_first_person ? 0.0 : 3.984",
+              "variable.is_first_person ? 0.0 : 11.288"
+            ],
+            "0.560": [
+              "variable.is_first_person ? 0.0 : -10.0",
+              "variable.is_first_person ? 0.0 : 3.0",
+              "variable.is_first_person ? 0.0 : 8.5"
+            ],
+            "0.700": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_reload_feed": {
+      "loop": false,
+      "animation_length": 1.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -20.3",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 9.8"
+            ],
+            "0.425": [
+              "variable.is_first_person ? 0.0 : -36.54",
+              "variable.is_first_person ? 0.0 : 7.56",
+              "variable.is_first_person ? 0.0 : 17.64"
+            ],
+            "0.650": [
+              "variable.is_first_person ? 0.0 : -51.04",
+              "variable.is_first_person ? 0.0 : 10.56",
+              "variable.is_first_person ? 0.0 : 24.64"
+            ],
+            "0.875": [
+              "variable.is_first_person ? 0.0 : -33.93",
+              "variable.is_first_person ? 0.0 : 7.02",
+              "variable.is_first_person ? 0.0 : 16.38"
+            ],
+            "1.075": [
+              "variable.is_first_person ? 0.0 : -20.3",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 9.8"
+            ],
+            "1.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.200": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.425": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.650": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.875": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "1.075": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "1.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -86.8",
+              "variable.is_first_person ? 0.0 : -21.0",
+              "variable.is_first_person ? 0.0 : -16.8"
+            ],
+            "0.425": [
+              "variable.is_first_person ? 0.0 : -111.6",
+              "variable.is_first_person ? 0.0 : -27.0",
+              "variable.is_first_person ? 0.0 : -21.6"
+            ],
+            "0.650": [
+              "variable.is_first_person ? 0.0 : -71.92",
+              "variable.is_first_person ? 0.0 : -17.4",
+              "variable.is_first_person ? 0.0 : -13.92"
+            ],
+            "0.875": [
+              "variable.is_first_person ? 0.0 : -106.02",
+              "variable.is_first_person ? 0.0 : -25.65",
+              "variable.is_first_person ? 0.0 : -20.52"
+            ],
+            "1.075": [
+              "variable.is_first_person ? 0.0 : -49.6",
+              "variable.is_first_person ? 0.0 : -12.0",
+              "variable.is_first_person ? 0.0 : -9.6"
+            ],
+            "1.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : 2.8",
+              "variable.is_first_person ? 0.0 : -5.6",
+              "variable.is_first_person ? 0.0 : 1.12"
+            ],
+            "0.425": [
+              "variable.is_first_person ? 0.0 : 5.4",
+              "variable.is_first_person ? 0.0 : -10.8",
+              "variable.is_first_person ? 0.0 : 2.16"
+            ],
+            "0.650": [
+              "variable.is_first_person ? 0.0 : 9.0",
+              "variable.is_first_person ? 0.0 : -18.0",
+              "variable.is_first_person ? 0.0 : 3.6"
+            ],
+            "0.875": [
+              "variable.is_first_person ? 0.0 : 6.48",
+              "variable.is_first_person ? 0.0 : -12.96",
+              "variable.is_first_person ? 0.0 : 2.592"
+            ],
+            "1.075": [
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : -7.0",
+              "variable.is_first_person ? 0.0 : 1.4"
+            ],
+            "1.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.200": [
+              "variable.is_first_person ? 0.0 : -13.44",
+              "variable.is_first_person ? 0.0 : 3.78",
+              "variable.is_first_person ? 0.0 : 10.92"
+            ],
+            "0.425": [
+              "variable.is_first_person ? 0.0 : -24.48",
+              "variable.is_first_person ? 0.0 : 6.885",
+              "variable.is_first_person ? 0.0 : 19.89"
+            ],
+            "0.650": [
+              "variable.is_first_person ? 0.0 : -22.4",
+              "variable.is_first_person ? 0.0 : 6.3",
+              "variable.is_first_person ? 0.0 : 18.2"
+            ],
+            "0.875": [
+              "variable.is_first_person ? 0.0 : -26.496",
+              "variable.is_first_person ? 0.0 : 7.452",
+              "variable.is_first_person ? 0.0 : 21.528"
+            ],
+            "1.075": [
+              "variable.is_first_person ? 0.0 : -11.52",
+              "variable.is_first_person ? 0.0 : 3.24",
+              "variable.is_first_person ? 0.0 : 9.36"
+            ],
+            "1.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_reload_close": {
+      "loop": false,
+      "animation_length": 0.8,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -45.9",
+              "variable.is_first_person ? 0.0 : -1.8",
+              "variable.is_first_person ? 0.0 : 1.35"
+            ],
+            "0.336": [
+              "variable.is_first_person ? 0.0 : -61.2",
+              "variable.is_first_person ? 0.0 : -2.4",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.496": [
+              "variable.is_first_person ? 0.0 : -64.26",
+              "variable.is_first_person ? 0.0 : -2.52",
+              "variable.is_first_person ? 0.0 : 1.89"
+            ],
+            "0.640": [
+              "variable.is_first_person ? 0.0 : -30.6",
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 0.9"
+            ],
+            "0.800": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.336": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.496": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.640": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.800": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -30.4",
+              "variable.is_first_person ? 0.0 : -3.2",
+              "variable.is_first_person ? 0.0 : -7.36"
+            ],
+            "0.336": [
+              "variable.is_first_person ? 0.0 : -46.74",
+              "variable.is_first_person ? 0.0 : -4.92",
+              "variable.is_first_person ? 0.0 : -11.316"
+            ],
+            "0.496": [
+              "variable.is_first_person ? 0.0 : -85.5",
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : -20.7"
+            ],
+            "0.640": [
+              "variable.is_first_person ? 0.0 : -42.75",
+              "variable.is_first_person ? 0.0 : -4.5",
+              "variable.is_first_person ? 0.0 : -10.35"
+            ],
+            "0.800": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -2.0",
+              "variable.is_first_person ? 0.0 : 4.0",
+              0
+            ],
+            "0.336": [
+              "variable.is_first_person ? 0.0 : -2.7",
+              "variable.is_first_person ? 0.0 : 5.4",
+              0
+            ],
+            "0.496": [
+              "variable.is_first_person ? 0.0 : -3.015",
+              "variable.is_first_person ? 0.0 : 6.03",
+              0
+            ],
+            "0.640": [
+              "variable.is_first_person ? 0.0 : -1.5",
+              "variable.is_first_person ? 0.0 : 3.0",
+              0
+            ],
+            "0.800": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.160": [
+              "variable.is_first_person ? 0.0 : -8.25",
+              "variable.is_first_person ? 0.0 : 1.1",
+              "variable.is_first_person ? 0.0 : -3.3"
+            ],
+            "0.336": [
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : 1.2",
+              "variable.is_first_person ? 0.0 : -3.6"
+            ],
+            "0.496": [
+              "variable.is_first_person ? 0.0 : -7.425",
+              "variable.is_first_person ? 0.0 : 0.99",
+              "variable.is_first_person ? 0.0 : -2.97"
+            ],
+            "0.640": [
+              "variable.is_first_person ? 0.0 : -3.45",
+              "variable.is_first_person ? 0.0 : 0.46",
+              "variable.is_first_person ? 0.0 : -1.38"
+            ],
+            "0.800": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -18",
+              0,
+              "variable.is_first_person ? 0.0 : 2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.44 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -9.0",
+              0,
+              "variable.is_first_person ? 0.0 : -2"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -3.96",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -14.4",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -11.7",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -0.936 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -5.85",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -2.574",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -9.36",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -42.84",
+              "variable.is_first_person ? 0.0 : -1.68",
+              "variable.is_first_person ? 0.0 : 1.26"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -39.9",
+              "variable.is_first_person ? 0.0 : -4.2",
+              "variable.is_first_person ? 0.0 : -9.66"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -2.1",
+              "variable.is_first_person ? 0.0 : 4.2",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -6.3",
+              "variable.is_first_person ? 0.0 : 0.84",
+              "variable.is_first_person ? 0.0 : -2.52"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_machine_gun_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -15.4",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 7.8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_reload_open": {
+      "loop": false,
+      "animation_length": 0.75,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.135": [
+              "variable.is_first_person ? 0.0 : -24.0",
+              "variable.is_first_person ? 0.0 : 5.6",
+              "variable.is_first_person ? 0.0 : 10.4"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -32.4",
+              "variable.is_first_person ? 0.0 : 7.56",
+              "variable.is_first_person ? 0.0 : 14.04"
+            ],
+            "0.450": [
+              "variable.is_first_person ? 0.0 : -36.0",
+              "variable.is_first_person ? 0.0 : 8.4",
+              "variable.is_first_person ? 0.0 : 15.6"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -37.2",
+              "variable.is_first_person ? 0.0 : 8.68",
+              "variable.is_first_person ? 0.0 : 16.12"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.135": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.300": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.450": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.600": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.135": [
+              "variable.is_first_person ? 0.0 : -37.7",
+              "variable.is_first_person ? 0.0 : -7.8",
+              "variable.is_first_person ? 0.0 : -31.2"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -34.8",
+              "variable.is_first_person ? 0.0 : -7.2",
+              "variable.is_first_person ? 0.0 : -28.8"
+            ],
+            "0.450": [
+              "variable.is_first_person ? 0.0 : -25.056",
+              "variable.is_first_person ? 0.0 : -5.184",
+              "variable.is_first_person ? 0.0 : -20.736"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -23.2",
+              "variable.is_first_person ? 0.0 : -4.8",
+              "variable.is_first_person ? 0.0 : -19.2"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.135": [
+              "variable.is_first_person ? 0.0 : 2.5",
+              "variable.is_first_person ? 0.0 : -4.5",
+              "variable.is_first_person ? 0.0 : 0.75"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : 4.5",
+              "variable.is_first_person ? 0.0 : -8.1",
+              "variable.is_first_person ? 0.0 : 1.35"
+            ],
+            "0.450": [
+              "variable.is_first_person ? 0.0 : 6.0",
+              "variable.is_first_person ? 0.0 : -10.8",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : 5.5",
+              "variable.is_first_person ? 0.0 : -9.9",
+              "variable.is_first_person ? 0.0 : 1.65"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.135": [
+              "variable.is_first_person ? 0.0 : -14.0",
+              "variable.is_first_person ? 0.0 : 4.0",
+              "variable.is_first_person ? 0.0 : 12.0"
+            ],
+            "0.300": [
+              "variable.is_first_person ? 0.0 : -16.8",
+              "variable.is_first_person ? 0.0 : 4.8",
+              "variable.is_first_person ? 0.0 : 14.4"
+            ],
+            "0.450": [
+              "variable.is_first_person ? 0.0 : -13.944",
+              "variable.is_first_person ? 0.0 : 3.984",
+              "variable.is_first_person ? 0.0 : 11.952"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -14.0",
+              "variable.is_first_person ? 0.0 : 4.0",
+              "variable.is_first_person ? 0.0 : 12.0"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_reload_feed": {
+      "loop": false,
+      "animation_length": 1.35,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.216": [
+              "variable.is_first_person ? 0.0 : -16.8",
+              "variable.is_first_person ? 0.0 : 5.6",
+              "variable.is_first_person ? 0.0 : 11.9"
+            ],
+            "0.459": [
+              "variable.is_first_person ? 0.0 : -20.16",
+              "variable.is_first_person ? 0.0 : 6.72",
+              "variable.is_first_person ? 0.0 : 14.28"
+            ],
+            "0.702": [
+              "variable.is_first_person ? 0.0 : -21.12",
+              "variable.is_first_person ? 0.0 : 7.04",
+              "variable.is_first_person ? 0.0 : 14.96"
+            ],
+            "0.945": [
+              "variable.is_first_person ? 0.0 : -15.6",
+              "variable.is_first_person ? 0.0 : 5.2",
+              "variable.is_first_person ? 0.0 : 11.05"
+            ],
+            "1.161": [
+              "variable.is_first_person ? 0.0 : -16.8",
+              "variable.is_first_person ? 0.0 : 5.6",
+              "variable.is_first_person ? 0.0 : 11.9"
+            ],
+            "1.350": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.216": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.459": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.702": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.945": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "1.161": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "1.350": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.216": [
+              "variable.is_first_person ? 0.0 : -91.0",
+              "variable.is_first_person ? 0.0 : -24.5",
+              "variable.is_first_person ? 0.0 : -19.6"
+            ],
+            "0.459": [
+              "variable.is_first_person ? 0.0 : -78.0",
+              "variable.is_first_person ? 0.0 : -21.0",
+              "variable.is_first_person ? 0.0 : -16.8"
+            ],
+            "0.702": [
+              "variable.is_first_person ? 0.0 : -37.7",
+              "variable.is_first_person ? 0.0 : -10.15",
+              "variable.is_first_person ? 0.0 : -8.12"
+            ],
+            "0.945": [
+              "variable.is_first_person ? 0.0 : -61.75",
+              "variable.is_first_person ? 0.0 : -16.625",
+              "variable.is_first_person ? 0.0 : -13.3"
+            ],
+            "1.161": [
+              "variable.is_first_person ? 0.0 : -52.0",
+              "variable.is_first_person ? 0.0 : -14.0",
+              "variable.is_first_person ? 0.0 : -11.2"
+            ],
+            "1.350": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.216": [
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : -7.0",
+              "variable.is_first_person ? 0.0 : 1.4"
+            ],
+            "0.459": [
+              "variable.is_first_person ? 0.0 : 5.4",
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.702": [
+              "variable.is_first_person ? 0.0 : 6.75",
+              "variable.is_first_person ? 0.0 : -11.25",
+              "variable.is_first_person ? 0.0 : 2.25"
+            ],
+            "0.945": [
+              "variable.is_first_person ? 0.0 : 5.4",
+              "variable.is_first_person ? 0.0 : -9.0",
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "1.161": [
+              "variable.is_first_person ? 0.0 : 5.25",
+              "variable.is_first_person ? 0.0 : -8.75",
+              "variable.is_first_person ? 0.0 : 1.75"
+            ],
+            "1.350": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.216": [
+              "variable.is_first_person ? 0.0 : -17.64",
+              "variable.is_first_person ? 0.0 : 5.04",
+              "variable.is_first_person ? 0.0 : 13.44"
+            ],
+            "0.459": [
+              "variable.is_first_person ? 0.0 : -21.42",
+              "variable.is_first_person ? 0.0 : 6.12",
+              "variable.is_first_person ? 0.0 : 16.32"
+            ],
+            "0.702": [
+              "variable.is_first_person ? 0.0 : -14.7",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : 11.2"
+            ],
+            "0.945": [
+              "variable.is_first_person ? 0.0 : -19.32",
+              "variable.is_first_person ? 0.0 : 5.52",
+              "variable.is_first_person ? 0.0 : 14.72"
+            ],
+            "1.161": [
+              "variable.is_first_person ? 0.0 : -15.12",
+              "variable.is_first_person ? 0.0 : 4.32",
+              "variable.is_first_person ? 0.0 : 11.52"
+            ],
+            "1.350": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_reload_close": {
+      "loop": false,
+      "animation_length": 0.9,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.180": [
+              "variable.is_first_person ? 0.0 : -41.4",
+              "variable.is_first_person ? 0.0 : -3.6",
+              "variable.is_first_person ? 0.0 : 3.6"
+            ],
+            "0.378": [
+              "variable.is_first_person ? 0.0 : -46.0",
+              "variable.is_first_person ? 0.0 : -4.0",
+              "variable.is_first_person ? 0.0 : 4.0"
+            ],
+            "0.558": [
+              "variable.is_first_person ? 0.0 : -51.52",
+              "variable.is_first_person ? 0.0 : -4.48",
+              "variable.is_first_person ? 0.0 : 4.48"
+            ],
+            "0.720": [
+              "variable.is_first_person ? 0.0 : -27.6",
+              "variable.is_first_person ? 0.0 : -2.4",
+              "variable.is_first_person ? 0.0 : 2.4"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.180": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.378": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.558": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.720": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.180": [
+              "variable.is_first_person ? 0.0 : -32.0",
+              "variable.is_first_person ? 0.0 : -4.48",
+              "variable.is_first_person ? 0.0 : -9.6"
+            ],
+            "0.378": [
+              "variable.is_first_person ? 0.0 : -41.0",
+              "variable.is_first_person ? 0.0 : -5.74",
+              "variable.is_first_person ? 0.0 : -12.3"
+            ],
+            "0.558": [
+              "variable.is_first_person ? 0.0 : -80.0",
+              "variable.is_first_person ? 0.0 : -11.2",
+              "variable.is_first_person ? 0.0 : -24.0"
+            ],
+            "0.720": [
+              "variable.is_first_person ? 0.0 : -45.0",
+              "variable.is_first_person ? 0.0 : -6.3",
+              "variable.is_first_person ? 0.0 : -13.5"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.180": [
+              "variable.is_first_person ? 0.0 : -3.2",
+              "variable.is_first_person ? 0.0 : 5.6",
+              "variable.is_first_person ? 0.0 : -1.2"
+            ],
+            "0.378": [
+              "variable.is_first_person ? 0.0 : -3.6",
+              "variable.is_first_person ? 0.0 : 6.3",
+              "variable.is_first_person ? 0.0 : -1.35"
+            ],
+            "0.558": [
+              "variable.is_first_person ? 0.0 : -4.288",
+              "variable.is_first_person ? 0.0 : 7.504",
+              "variable.is_first_person ? 0.0 : -1.608"
+            ],
+            "0.720": [
+              "variable.is_first_person ? 0.0 : -2.4",
+              "variable.is_first_person ? 0.0 : 4.2",
+              "variable.is_first_person ? 0.0 : -0.9"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.180": [
+              "variable.is_first_person ? 0.0 : -12.1",
+              "variable.is_first_person ? 0.0 : 1.1",
+              "variable.is_first_person ? 0.0 : -4.4"
+            ],
+            "0.378": [
+              "variable.is_first_person ? 0.0 : -11.0",
+              "variable.is_first_person ? 0.0 : 1.0",
+              "variable.is_first_person ? 0.0 : -4.0"
+            ],
+            "0.558": [
+              "variable.is_first_person ? 0.0 : -9.68",
+              "variable.is_first_person ? 0.0 : 0.88",
+              "variable.is_first_person ? 0.0 : -3.52"
+            ],
+            "0.720": [
+              "variable.is_first_person ? 0.0 : -5.06",
+              "variable.is_first_person ? 0.0 : 0.46",
+              "variable.is_first_person ? 0.0 : -1.84"
+            ],
+            "0.900": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -30.6",
+              0,
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -2.72 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -15.3",
+              0,
+              "variable.is_first_person ? 0.0 : -1.8"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -6.732",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -24.48",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -22.1",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.768 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -11.05",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -4.862",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -17.68",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -38.64",
+              "variable.is_first_person ? 0.0 : -3.36",
+              "variable.is_first_person ? 0.0 : 3.36"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -42.0",
+              "variable.is_first_person ? 0.0 : -5.88",
+              "variable.is_first_person ? 0.0 : -12.6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -3.36",
+              "variable.is_first_person ? 0.0 : 5.88",
+              "variable.is_first_person ? 0.0 : -1.26"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -9.24",
+              "variable.is_first_person ? 0.0 : 0.84",
+              "variable.is_first_person ? 0.0 : -3.36"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_cannon_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -20.2",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 9.4"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_reload_open": {
+      "loop": false,
+      "animation_length": 0.65,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.117": [
+              "variable.is_first_person ? 0.0 : -32.0",
+              "variable.is_first_person ? 0.0 : 2.4",
+              "variable.is_first_person ? 0.0 : 6.0"
+            ],
+            "0.260": [
+              "variable.is_first_person ? 0.0 : -43.2",
+              "variable.is_first_person ? 0.0 : 3.24",
+              "variable.is_first_person ? 0.0 : 8.1"
+            ],
+            "0.390": [
+              "variable.is_first_person ? 0.0 : -40.0",
+              "variable.is_first_person ? 0.0 : 3.0",
+              "variable.is_first_person ? 0.0 : 7.5"
+            ],
+            "0.520": [
+              "variable.is_first_person ? 0.0 : -44.64",
+              "variable.is_first_person ? 0.0 : 3.348",
+              "variable.is_first_person ? 0.0 : 8.37"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.117": [
+              0,
+              "variable.is_first_person ? -2.8 : 0",
+              0
+            ],
+            "0.260": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.390": [
+              0,
+              "variable.is_first_person ? -7.0 : 0",
+              0
+            ],
+            "0.520": [
+              0,
+              "variable.is_first_person ? -4.34 : 0",
+              0
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.117": [
+              "variable.is_first_person ? 0.0 : -35.1",
+              "variable.is_first_person ? 0.0 : -9.1",
+              "variable.is_first_person ? 0.0 : -24.7"
+            ],
+            "0.260": [
+              "variable.is_first_person ? 0.0 : -32.4",
+              "variable.is_first_person ? 0.0 : -8.4",
+              "variable.is_first_person ? 0.0 : -22.8"
+            ],
+            "0.390": [
+              "variable.is_first_person ? 0.0 : -19.44",
+              "variable.is_first_person ? 0.0 : -5.04",
+              "variable.is_first_person ? 0.0 : -13.68"
+            ],
+            "0.520": [
+              "variable.is_first_person ? 0.0 : -19.44",
+              "variable.is_first_person ? 0.0 : -5.04",
+              "variable.is_first_person ? 0.0 : -13.68"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.117": [
+              "variable.is_first_person ? 0.0 : 0.5",
+              "variable.is_first_person ? 0.0 : -3.0",
+              0
+            ],
+            "0.260": [
+              "variable.is_first_person ? 0.0 : 0.9",
+              "variable.is_first_person ? 0.0 : -5.4",
+              0
+            ],
+            "0.390": [
+              "variable.is_first_person ? 0.0 : 1.0",
+              "variable.is_first_person ? 0.0 : -6.0",
+              0
+            ],
+            "0.520": [
+              "variable.is_first_person ? 0.0 : 0.99",
+              "variable.is_first_person ? 0.0 : -5.94",
+              0
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.117": [
+              "variable.is_first_person ? 0.0 : -8.0",
+              "variable.is_first_person ? 0.0 : 2.0",
+              "variable.is_first_person ? 0.0 : 6.0"
+            ],
+            "0.260": [
+              "variable.is_first_person ? 0.0 : -9.6",
+              "variable.is_first_person ? 0.0 : 2.4",
+              "variable.is_first_person ? 0.0 : 7.2"
+            ],
+            "0.390": [
+              "variable.is_first_person ? 0.0 : -6.64",
+              "variable.is_first_person ? 0.0 : 1.66",
+              "variable.is_first_person ? 0.0 : 4.98"
+            ],
+            "0.520": [
+              "variable.is_first_person ? 0.0 : -7.2",
+              "variable.is_first_person ? 0.0 : 1.8",
+              "variable.is_first_person ? 0.0 : 5.4"
+            ],
+            "0.650": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_reload_feed": {
+      "loop": false,
+      "animation_length": 1.1,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.176": [
+              "variable.is_first_person ? 0.0 : -23.1",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 8.75"
+            ],
+            "0.374": [
+              "variable.is_first_person ? 0.0 : -41.58",
+              "variable.is_first_person ? 0.0 : 6.3",
+              "variable.is_first_person ? 0.0 : 15.75"
+            ],
+            "0.572": [
+              "variable.is_first_person ? 0.0 : -40.656",
+              "variable.is_first_person ? 0.0 : 6.16",
+              "variable.is_first_person ? 0.0 : 15.4"
+            ],
+            "0.770": [
+              "variable.is_first_person ? 0.0 : -38.61",
+              "variable.is_first_person ? 0.0 : 5.85",
+              "variable.is_first_person ? 0.0 : 14.625"
+            ],
+            "0.946": [
+              "variable.is_first_person ? 0.0 : -23.1",
+              "variable.is_first_person ? 0.0 : 3.5",
+              "variable.is_first_person ? 0.0 : 8.75"
+            ],
+            "1.100": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.176": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "0.374": [
+              0,
+              "variable.is_first_person ? -6.3 : 0",
+              0
+            ],
+            "0.572": [
+              0,
+              "variable.is_first_person ? -7.92 : 0",
+              0
+            ],
+            "0.770": [
+              0,
+              "variable.is_first_person ? -5.85 : 0",
+              0
+            ],
+            "0.946": [
+              0,
+              "variable.is_first_person ? -3.15 : 0",
+              0
+            ],
+            "1.100": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.176": [
+              "variable.is_first_person ? 0.0 : -73.5",
+              "variable.is_first_person ? 0.0 : -19.6",
+              "variable.is_first_person ? 0.0 : -17.5"
+            ],
+            "0.374": [
+              "variable.is_first_person ? 0.0 : -94.5",
+              "variable.is_first_person ? 0.0 : -25.2",
+              "variable.is_first_person ? 0.0 : -22.5"
+            ],
+            "0.572": [
+              "variable.is_first_person ? 0.0 : -42.63",
+              "variable.is_first_person ? 0.0 : -11.368",
+              "variable.is_first_person ? 0.0 : -10.15"
+            ],
+            "0.770": [
+              "variable.is_first_person ? 0.0 : -89.775",
+              "variable.is_first_person ? 0.0 : -23.94",
+              "variable.is_first_person ? 0.0 : -21.375"
+            ],
+            "0.946": [
+              "variable.is_first_person ? 0.0 : -42.0",
+              "variable.is_first_person ? 0.0 : -11.2",
+              "variable.is_first_person ? 0.0 : -10.0"
+            ],
+            "1.100": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.176": [
+              "variable.is_first_person ? 0.0 : 1.68",
+              "variable.is_first_person ? 0.0 : -4.48",
+              "variable.is_first_person ? 0.0 : 0.56"
+            ],
+            "0.374": [
+              "variable.is_first_person ? 0.0 : 3.24",
+              "variable.is_first_person ? 0.0 : -8.64",
+              "variable.is_first_person ? 0.0 : 1.08"
+            ],
+            "0.572": [
+              "variable.is_first_person ? 0.0 : 3.78",
+              "variable.is_first_person ? 0.0 : -10.08",
+              "variable.is_first_person ? 0.0 : 1.26"
+            ],
+            "0.770": [
+              "variable.is_first_person ? 0.0 : 3.888",
+              "variable.is_first_person ? 0.0 : -10.368",
+              "variable.is_first_person ? 0.0 : 1.296"
+            ],
+            "0.946": [
+              "variable.is_first_person ? 0.0 : 2.1",
+              "variable.is_first_person ? 0.0 : -5.6",
+              "variable.is_first_person ? 0.0 : 0.7"
+            ],
+            "1.100": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.176": [
+              "variable.is_first_person ? 0.0 : -11.34",
+              "variable.is_first_person ? 0.0 : 3.36",
+              "variable.is_first_person ? 0.0 : 8.4"
+            ],
+            "0.374": [
+              "variable.is_first_person ? 0.0 : -20.655",
+              "variable.is_first_person ? 0.0 : 6.12",
+              "variable.is_first_person ? 0.0 : 15.3"
+            ],
+            "0.572": [
+              "variable.is_first_person ? 0.0 : -13.23",
+              "variable.is_first_person ? 0.0 : 3.92",
+              "variable.is_first_person ? 0.0 : 9.8"
+            ],
+            "0.770": [
+              "variable.is_first_person ? 0.0 : -22.356",
+              "variable.is_first_person ? 0.0 : 6.624",
+              "variable.is_first_person ? 0.0 : 16.56"
+            ],
+            "0.946": [
+              "variable.is_first_person ? 0.0 : -9.72",
+              "variable.is_first_person ? 0.0 : 2.88",
+              "variable.is_first_person ? 0.0 : 7.2"
+            ],
+            "1.100": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_reload_close": {
+      "loop": false,
+      "animation_length": 0.75,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.150": [
+              "variable.is_first_person ? 0.0 : -42.12",
+              "variable.is_first_person ? 0.0 : -2.43",
+              "variable.is_first_person ? 0.0 : 1.62"
+            ],
+            "0.315": [
+              "variable.is_first_person ? 0.0 : -41.6",
+              "variable.is_first_person ? 0.0 : -2.4",
+              "variable.is_first_person ? 0.0 : 1.6"
+            ],
+            "0.465": [
+              "variable.is_first_person ? 0.0 : -36.4",
+              "variable.is_first_person ? 0.0 : -2.1",
+              "variable.is_first_person ? 0.0 : 1.4"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -31.2",
+              "variable.is_first_person ? 0.0 : -1.8",
+              "variable.is_first_person ? 0.0 : 1.2"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.150": [
+              0,
+              "variable.is_first_person ? -2.7 : 0",
+              0
+            ],
+            "0.315": [
+              0,
+              "variable.is_first_person ? -6.0 : 0",
+              0
+            ],
+            "0.465": [
+              0,
+              "variable.is_first_person ? -4.2 : 0",
+              0
+            ],
+            "0.600": [
+              0,
+              "variable.is_first_person ? -1.8 : 0",
+              0
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.150": [
+              "variable.is_first_person ? 0.0 : -27.648",
+              "variable.is_first_person ? 0.0 : -2.88",
+              "variable.is_first_person ? 0.0 : -5.184"
+            ],
+            "0.315": [
+              "variable.is_first_person ? 0.0 : -31.488",
+              "variable.is_first_person ? 0.0 : -3.28",
+              "variable.is_first_person ? 0.0 : -5.904"
+            ],
+            "0.465": [
+              "variable.is_first_person ? 0.0 : -48.0",
+              "variable.is_first_person ? 0.0 : -5.0",
+              "variable.is_first_person ? 0.0 : -9.0"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -43.2",
+              "variable.is_first_person ? 0.0 : -4.5",
+              "variable.is_first_person ? 0.0 : -8.1"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.150": [
+              "variable.is_first_person ? 0.0 : -1.44",
+              "variable.is_first_person ? 0.0 : 2.88",
+              0
+            ],
+            "0.315": [
+              "variable.is_first_person ? 0.0 : -1.44",
+              "variable.is_first_person ? 0.0 : 2.88",
+              0
+            ],
+            "0.465": [
+              "variable.is_first_person ? 0.0 : -1.34",
+              "variable.is_first_person ? 0.0 : 2.68",
+              0
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -1.2",
+              "variable.is_first_person ? 0.0 : 2.4",
+              0
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.000": [
+              0,
+              0,
+              0
+            ],
+            "0.150": [
+              "variable.is_first_person ? 0.0 : -8.91",
+              "variable.is_first_person ? 0.0 : 0.99",
+              "variable.is_first_person ? 0.0 : -2.97"
+            ],
+            "0.315": [
+              "variable.is_first_person ? 0.0 : -7.2",
+              "variable.is_first_person ? 0.0 : 0.8",
+              "variable.is_first_person ? 0.0 : -2.4"
+            ],
+            "0.465": [
+              "variable.is_first_person ? 0.0 : -4.95",
+              "variable.is_first_person ? 0.0 : 0.55",
+              "variable.is_first_person ? 0.0 : -1.65"
+            ],
+            "0.600": [
+              "variable.is_first_person ? 0.0 : -4.14",
+              "variable.is_first_person ? 0.0 : 0.46",
+              "variable.is_first_person ? 0.0 : -1.38"
+            ],
+            "0.750": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_fire": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -24.3",
+              0,
+              "variable.is_first_person ? 0.0 : 1.8"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -2.16 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -12.15",
+              0,
+              "variable.is_first_person ? 0.0 : -1.8"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -5.346",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -19.44",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_fire_aimed": {
+      "loop": false,
+      "animation_length": 0.16,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -17.55",
+              0,
+              "variable.is_first_person ? 0.0 : 1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              0,
+              "variable.is_first_person ? -1.404 : 0",
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -8.775",
+              0,
+              "variable.is_first_person ? 0.0 : -1.3"
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -3.861",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.077": [
+              "variable.is_first_person ? 0.0 : -14.04",
+              0,
+              0
+            ],
+            "0.160": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_aim_enter": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -39.312",
+              "variable.is_first_person ? 0.0 : -2.268",
+              "variable.is_first_person ? 0.0 : 1.512"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -36.288",
+              "variable.is_first_person ? 0.0 : -3.78",
+              "variable.is_first_person ? 0.0 : -6.804"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -1.512",
+              "variable.is_first_person ? 0.0 : 3.024",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -6.804",
+              "variable.is_first_person ? 0.0 : 0.756",
+              "variable.is_first_person ? 0.0 : -2.268"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.gun_sniper_empty": {
+      "loop": false,
+      "animation_length": 0.25,
+      "bones": {
+        "rightarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -18.1",
+              0,
+              "variable.is_first_person ? 0.0 : 8"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? -1.5 : 0",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leftarm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              "variable.is_first_person ? 0.0 : -8",
+              0,
+              "variable.is_first_person ? 0.0 : -6"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              "variable.is_first_person ? 0.0 : 3",
+              0
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rightitem": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.120": [
+              0,
+              0,
+              "variable.is_first_person ? 0.0 : 8.7"
+            ],
+            "0.250": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

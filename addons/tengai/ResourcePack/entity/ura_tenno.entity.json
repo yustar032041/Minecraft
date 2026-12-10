@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:ura_tenno",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/x_ura_tenno"
+      },
+      "geometry": {
+        "default": "geometry.tengai.x_ura_tenno"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.knight.idle",
+        "walk": "animation.tengai.cp.knight.walk",
+        "detail": "animation.tengai.cd.x_ura_tenno"
+      },
+      "scripts": {
+        "scale": "0.992",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_ura_tenno",
+        "texture_index": 0
+      }
+    }
+  }
+}

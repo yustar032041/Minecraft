@@ -1,0 +1,44 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "hakkai:war_sniper",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/items/hakkai_war_sniper_held",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.war_sniper_held"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "context.is_first_person"
+          },
+          {
+            "third": "!context.is_first_person"
+          },
+          "parts"
+        ]
+      },
+      "animations": {
+        "first": "animation.hakkai.held.war_sniper.first",
+        "third": "animation.hakkai.held.war_sniper.third",
+        "parts": "controller.animation.hakkai.war_gun_parts",
+        "fire_a": "animation.hakkai.gun_part.sniper.fire_a",
+        "fire_b": "animation.hakkai.gun_part.sniper.fire_b",
+        "reload_out": "animation.hakkai.gun_part.sniper.reload_out",
+        "reload_in": "animation.hakkai.gun_part.sniper.reload_in",
+        "reload_rack": "animation.hakkai.gun_part.sniper.reload_rack",
+        "empty": "animation.hakkai.gun_part.sniper.empty"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.war_gun"
+      ]
+    }
+  }
+}

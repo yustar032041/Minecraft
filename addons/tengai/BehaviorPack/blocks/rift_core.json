@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tengai:rift_core",
+      "menu_category": {
+        "category": "construction"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.tengai:rift_core.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tengai_rift_core",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#5020a0",
+      "minecraft:light_emission": 10,
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 30
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.5
+      },
+      "minecraft:loot": "loot_tables/tengai/blocks/rift_core.json"
+    }
+  }
+}

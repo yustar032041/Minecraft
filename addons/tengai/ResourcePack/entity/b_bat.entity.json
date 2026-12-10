@@ -1,0 +1,42 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bat",
+      "materials": {
+        "default": "bat_v2"
+      },
+      "textures": {
+        "default": "textures/entity/bat_v2",
+        "tengai_s0": "textures/entity/tengai/b_bat/nobusuma",
+        "tengai_s1": "textures/entity/tengai/b_bat/kyuketsu_komori",
+        "tengai_s2": "textures/entity/tengai/b_bat/hai_komori",
+        "tengai_s3": "textures/entity/tengai/b_bat/kage_komori",
+        "tengai_s4": "textures/entity/tengai/b_bat/oo_komori",
+        "tengai_s5": "textures/entity/tengai/b_bat/sokai_komori"
+      },
+      "geometry": {
+        "default": "geometry.bat_v2"
+      },
+      "scripts": {
+        "scale": "1.0"
+      },
+      "animations": {
+        "resting": "animation.bat.resting",
+        "flying": "animation.bat.flying"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.bat.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_bat"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_bat",
+        "texture_index": 0
+      }
+    }
+  }
+}

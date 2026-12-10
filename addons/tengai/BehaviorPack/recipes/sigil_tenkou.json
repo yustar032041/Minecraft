@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "tengai:sigil_tenkou"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "tengai:tenkou",
+        "count": 6
+      },
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "tengai:sigil_tenkou",
+      "count": 1
+    }
+  }
+}

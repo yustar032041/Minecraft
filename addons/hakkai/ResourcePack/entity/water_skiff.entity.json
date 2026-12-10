@@ -1,0 +1,20 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:water_skiff",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/water_skiff"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.water_skiff"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ]
+    }
+  }
+}

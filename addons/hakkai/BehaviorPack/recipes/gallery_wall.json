@@ -1,0 +1,30 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "hakkai:gallery_wall"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "AB",
+      "BA"
+    ],
+    "key": {
+      "A": {
+        "item": "hakkai:brasswork"
+      },
+      "B": {
+        "item": "hakkai:clockstone"
+      }
+    },
+    "result": {
+      "item": "hakkai:gallery_wall",
+      "count": 4
+    }
+  }
+}

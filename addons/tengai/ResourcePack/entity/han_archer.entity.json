@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:han_archer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/x_han_archer"
+      },
+      "geometry": {
+        "default": "geometry.tengai.x_han_archer"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.slim.idle",
+        "walk": "animation.tengai.cp.slim.walk",
+        "detail": "animation.tengai.cd.x_han_archer"
+      },
+      "scripts": {
+        "scale": "0.816",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_han_archer",
+        "texture_index": 0
+      }
+    }
+  }
+}

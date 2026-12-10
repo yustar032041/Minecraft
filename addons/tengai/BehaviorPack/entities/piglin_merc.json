@@ -1,0 +1,210 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:piglin_merc",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "tengai_neutral",
+          "piglin_merc",
+          "mob"
+        ]
+      },
+      "minecraft:health": {
+        "value": 40,
+        "max": 40
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:movement": {
+        "value": 0.35
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_damage_blocks": true,
+        "can_open_doors": true,
+        "can_break_doors": true
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 7,
+        "speed_multiplier": 0.8
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 8,
+        "look_distance": 8
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:can_climb": {},
+      "minecraft:attack": {
+        "damage": 8
+      },
+      "minecraft:behavior.melee_box_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.1,
+        "track_target": true
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/tengai/equipment/merc.json"
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:nameable": {},
+      "minecraft:tameable": {
+        "probability": 1.0,
+        "tame_items": "gold_ingot",
+        "tame_event": {
+          "event": "tengai:hired",
+          "target": "self"
+        }
+      },
+      "minecraft:despawn": {
+        "despawn_from_distance": {
+          "min_distance": 96,
+          "max_distance": 128
+        }
+      }
+    },
+    "component_groups": {
+      "tengai:hired": {
+        "minecraft:type_family": {
+          "family": [
+            "tengai_omote",
+            "piglin_merc",
+            "mob"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 40,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_han"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_kui"
+                  }
+                ]
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:is_tamed": {},
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.2,
+          "start_distance": 10,
+          "stop_distance": 3
+        },
+        "minecraft:despawn": {
+          "despawn_from_distance": {
+            "min_distance": 512,
+            "max_distance": 1024
+          }
+        }
+      },
+      "tengai:turned": {
+        "minecraft:type_family": {
+          "family": [
+            "tengai_han",
+            "piglin_merc",
+            "monster",
+            "mob"
+          ]
+        },
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 2,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 28,
+          "entity_types": [
+            {
+              "filters": {
+                "any_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "villager"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "irongolem"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "wandering_trader"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_omote"
+                  },
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "tengai_kui_minor"
+                  }
+                ]
+              },
+              "max_dist": 28
+            }
+          ]
+        }
+      }
+    },
+    "events": {
+      "tengai:hired": {
+        "add": {
+          "component_groups": [
+            "tengai:hired"
+          ]
+        },
+        "remove": {
+          "component_groups": [
+            "tengai:turned"
+          ]
+        }
+      },
+      "tengai:turn_han": {
+        "add": {
+          "component_groups": [
+            "tengai:turned"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "hakkai:war_rifle",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/items/hakkai_war_rifle_held",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.war_rifle_held"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "first": "context.is_first_person"
+          },
+          {
+            "third": "!context.is_first_person"
+          },
+          "parts"
+        ]
+      },
+      "animations": {
+        "first": "animation.hakkai.held.war_rifle.first",
+        "third": "animation.hakkai.held.war_rifle.third",
+        "parts": "controller.animation.hakkai.war_gun_parts",
+        "fire_a": "animation.hakkai.gun_part.rifle.fire_a",
+        "fire_b": "animation.hakkai.gun_part.rifle.fire_b",
+        "reload_out": "animation.hakkai.gun_part.rifle.reload_out",
+        "reload_in": "animation.hakkai.gun_part.rifle.reload_in",
+        "reload_rack": "animation.hakkai.gun_part.rifle.reload_rack",
+        "empty": "animation.hakkai.gun_part.rifle.empty"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.war_gun"
+      ]
+    }
+  }
+}

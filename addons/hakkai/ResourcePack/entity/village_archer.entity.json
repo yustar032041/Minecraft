@@ -1,0 +1,34 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:village_archer",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/village_archer"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.village_archer"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.brute.stride",
+        "patrol_shot": "animation.hakkai.patrol_shot"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          {
+            "patrol_shot": "variable.attack_time > 0.0"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:saiyaku_maken",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:saiyaku_maken.name"
+      },
+      "minecraft:icon": "tengai_saiyaku_maken",
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": 38,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 6000
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "tengai:tenkou"
+            ],
+            "repair_amount": 1500
+          }
+        ]
+      },
+      "minecraft:cooldown": {
+        "category": "tengai_saiyaku_maken",
+        "duration": 20.0
+      },
+      "minecraft:interact_button": "action.interact.tengai.use",
+      "tengai:arm": {},
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      }
+    }
+  }
+}

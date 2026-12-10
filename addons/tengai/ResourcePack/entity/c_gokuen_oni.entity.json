@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_gokuen_oni",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_gokuen_oni"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_gokuen_oni"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.giant.idle",
+        "walk": "animation.tengai.cp.giant.walk",
+        "detail": "animation.tengai.cd.c_gokuen_oni"
+      },
+      "scripts": {
+        "scale": "0.816",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_gokuen_oni",
+        "texture_index": 0
+      }
+    }
+  }
+}

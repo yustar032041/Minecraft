@@ -1,0 +1,170 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:wither_form",
+      "is_spawnable": true,
+      "is_summonable": true
+    },
+    "components": {
+      "minecraft:health": {
+        "value": 1500,
+        "max": 1500
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:movement": {
+        "value": 0
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "lava",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fire_tick",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "block_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "entity_explosion",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "magma",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "contact",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "freezing",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:loot": {
+        "table": "loot_tables/tengai/entities/wither_form.json"
+      },
+      "minecraft:collision_box": {
+        "width": 3,
+        "height": 7
+      },
+      "minecraft:nameable": {},
+      "minecraft:experience_reward": {
+        "on_death": "200"
+      }
+    },
+    "component_groups": {
+      "tengai:form_0": {
+        "minecraft:variant": {
+          "value": 0
+        },
+        "minecraft:type_family": {
+          "family": [
+            "tengai_omote",
+            "tengai_pillar_god",
+            "mob"
+          ]
+        },
+        "minecraft:boss": {
+          "name": "楔の刃",
+          "hud_range": 160,
+          "should_darken_sky": false
+        }
+      },
+      "tengai:form_1": {
+        "minecraft:variant": {
+          "value": 1
+        },
+        "minecraft:type_family": {
+          "family": [
+            "tengai_han",
+            "tengai_pillar_god",
+            "mob"
+          ]
+        },
+        "minecraft:boss": {
+          "name": "裏の枯れ王",
+          "hud_range": 160,
+          "should_darken_sky": false
+        }
+      },
+      "tengai:form_2": {
+        "minecraft:variant": {
+          "value": 2
+        },
+        "minecraft:type_family": {
+          "family": [
+            "tengai_kui",
+            "tengai_pillar_god",
+            "mob"
+          ]
+        },
+        "minecraft:boss": {
+          "name": "枯れ王",
+          "hud_range": 160,
+          "should_darken_sky": false
+        }
+      }
+    },
+    "events": {
+      "tengai:form_0": {
+        "add": {
+          "component_groups": [
+            "tengai:form_0"
+          ]
+        }
+      },
+      "tengai:form_1": {
+        "add": {
+          "component_groups": [
+            "tengai:form_1"
+          ]
+        }
+      },
+      "tengai:form_2": {
+        "add": {
+          "component_groups": [
+            "tengai:form_2"
+          ]
+        }
+      }
+    }
+  }
+}

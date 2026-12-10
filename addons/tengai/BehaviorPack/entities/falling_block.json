@@ -1,0 +1,89 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "tengai:falling_block",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "tengai:look": {
+          "type": "int",
+          "range": [
+            0,
+            63
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "tengai:size": {
+          "type": "int",
+          "range": [
+            1,
+            8
+          ],
+          "default": 3,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "tengai_fx",
+          "inanimate"
+        ]
+      },
+      "minecraft:health": {
+        "value": 1,
+        "max": 1
+      },
+      "minecraft:collision_box": {
+        "width": 0.1,
+        "height": 0.1
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:timer": {
+        "looping": false,
+        "time": [
+          40,
+          40
+        ],
+        "time_down_event": {
+          "event": "tengai:expire",
+          "target": "self"
+        }
+      },
+      "minecraft:conditional_bandwidth_optimization": {}
+    },
+    "component_groups": {
+      "tengai:expired": {
+        "minecraft:instant_despawn": {}
+      }
+    },
+    "events": {
+      "tengai:expire": {
+        "add": {
+          "component_groups": [
+            "tengai:expired"
+          ]
+        }
+      }
+    }
+  }
+}

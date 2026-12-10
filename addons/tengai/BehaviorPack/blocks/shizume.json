@@ -1,0 +1,65 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "tengai:shizume",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "tengai:charge": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.tengai:shizume.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "tengai_shizume",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#a0e8ff",
+      "minecraft:light_emission": 15,
+      "minecraft:light_dampening": 15,
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600000
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2.5
+      }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('tengai:charge') == 0",
+        "components": {
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "tengai_shizume_off",
+              "render_method": "opaque"
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('tengai:charge') == 1",
+        "components": {
+          "minecraft:light_emission": 9
+        }
+      },
+      {
+        "condition": "q.block_state('tengai:charge') == 2",
+        "components": {
+          "minecraft:light_emission": 12
+        }
+      }
+    ]
+  }
+}

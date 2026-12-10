@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:vessel_helm"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "minecraft:spruce_planks"
+      },
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "minecraft:compass"
+      },
+      {
+        "item": "hakkai:shaft"
+      }
+    ],
+    "result": {
+      "item": "hakkai:vessel_helm",
+      "count": 1
+    }
+  }
+}

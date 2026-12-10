@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:war_mech",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/war_mech"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.war_mech"
+      },
+      "animations": {
+        "walk": "animation.hakkai.war_mech.walk",
+        "fire": "animation.hakkai.war_mech.fire",
+        "step": "animation.hakkai.war_mech.step"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:gear_051"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "minecraft:stick"
+      },
+      {
+        "item": "hakkai:crystal_11"
+      },
+      {
+        "item": "hakkai:shard_13"
+      }
+    ],
+    "result": {
+      "item": "hakkai:gear_051",
+      "count": 1
+    }
+  }
+}

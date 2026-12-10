@@ -1,0 +1,5701 @@
+{
+  "format_version": "1.10.0",
+  "animations": {
+    "animation.hakkai.held.gear_001.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_001.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_002.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_002.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_003.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_003.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_004.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_004.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_005.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_005.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_006.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_006.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_007.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_007.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_008.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_008.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_009.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_009.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_014.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_014.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_015.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_015.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_016.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_016.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_017.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_017.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_018.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_018.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_019.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_019.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_020.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_020.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_021.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_021.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_022.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_022.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_023.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_023.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_024.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_024.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_025.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_025.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_030.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_030.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_031.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_031.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_032.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_032.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_033.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_033.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_034.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_034.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_035.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_035.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_036.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_036.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_037.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_037.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_038.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_038.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_039.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_039.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_040.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_040.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_041.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_041.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_046.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_046.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_047.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_047.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_048.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_048.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_049.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_049.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_050.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_050.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_051.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_051.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_052.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_052.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_053.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_053.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_054.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_054.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_055.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_055.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_056.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_056.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_057.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_057.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_062.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_062.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_063.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_063.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_064.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_064.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_065.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_065.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_066.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_066.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_067.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_067.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_068.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_068.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_069.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_069.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_070.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_070.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_071.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_071.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_072.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_072.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_073.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_073.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_078.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_078.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_079.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_079.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_080.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_080.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_081.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_081.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_082.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_082.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_083.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_083.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_084.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_084.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_085.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_085.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_086.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_086.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_087.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_087.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_088.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_088.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_089.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_089.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_094.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_094.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_095.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_095.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_096.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_096.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_097.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_097.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_098.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_098.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_099.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_099.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_100.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_100.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_101.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_101.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_102.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_102.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_103.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_103.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_104.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_104.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_105.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_105.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_110.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_110.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_111.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_111.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_112.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_112.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_113.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_113.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_114.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_114.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_115.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_115.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_116.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_116.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_117.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_117.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_118.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_118.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_119.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_119.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_120.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_120.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_121.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_121.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_126.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_126.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_127.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_127.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_128.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_128.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_129.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_129.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_130.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_130.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_131.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_131.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_132.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_132.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_133.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_133.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_134.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_134.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_135.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_135.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_136.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_136.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_137.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_137.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_142.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_142.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_143.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_143.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_144.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_144.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_145.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_145.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_146.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_146.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_147.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_147.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_148.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_148.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_149.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_149.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_150.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_150.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_151.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_151.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_152.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_152.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_153.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_153.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_158.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_158.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_159.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_159.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_160.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_160.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_161.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_161.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_162.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_162.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_163.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_163.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_164.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_164.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_165.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_165.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_166.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_166.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_167.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_167.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_168.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_168.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_169.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_169.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_174.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.5,
+            9.76,
+            -5.736
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_174.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.255,
+            -7.056,
+            -7.044
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_175.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            10.52,
+            -6.451
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_175.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -4.434,
+            -7.928,
+            -7.302
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_176.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_176.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_177.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_177.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_178.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            74.47,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.125,
+            9.145
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_178.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -31.49,
+            60.1,
+            97.98
+          ],
+          "position": [
+            -1.447,
+            4.945,
+            6.824
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_179.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.391,
+            0.984
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_179.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.792,
+            0.31,
+            -0.094
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_180.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.882,
+            0.919
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_180.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.412,
+            0.099,
+            0.142
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_181.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -2.142,
+            10.325
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_181.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            0.505,
+            7.094,
+            6.556
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_182.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            18.0,
+            0.0,
+            0.0
+          ],
+          "position": [
+            -6.0,
+            -6.906,
+            1.254
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_182.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            107.77,
+            59.95,
+            -22.87
+          ],
+          "position": [
+            1.077,
+            1.242,
+            7.455
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_183.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -0.077,
+            5.935
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_183.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.584,
+            4.309,
+            2.732
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_184.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            8.194,
+            -5.29
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_184.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -3.554,
+            -6.592,
+            -5.972
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.gear_185.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            26.53,
+            0.0,
+            0.0
+          ],
+          "position": [
+            0.0,
+            12.024,
+            -7.202
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.gear_185.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            73.74,
+            48.23,
+            -77.97
+          ],
+          "position": [
+            -5.002,
+            -8.79,
+            -8.161
+          ],
+          "scale": 0.8
+        }
+      }
+    },
+    "animation.hakkai.held.legend_0.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.946
+        }
+      }
+    },
+    "animation.hakkai.held.legend_0.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.946
+        }
+      }
+    },
+    "animation.hakkai.held.legend_1.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_1.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_2.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.759
+        }
+      }
+    },
+    "animation.hakkai.held.legend_2.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.759
+        }
+      }
+    },
+    "animation.hakkai.held.legend_3.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_3.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.legend_4.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.862
+        }
+      }
+    },
+    "animation.hakkai.held.legend_4.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.862
+        }
+      }
+    },
+    "animation.hakkai.held.legend_5.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.867
+        }
+      }
+    },
+    "animation.hakkai.held.legend_5.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.867
+        }
+      }
+    },
+    "animation.hakkai.held.legend_6.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.714
+        }
+      }
+    },
+    "animation.hakkai.held.legend_6.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.714
+        }
+      }
+    },
+    "animation.hakkai.held.legend_7.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.962
+        }
+      }
+    },
+    "animation.hakkai.held.legend_7.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            0.0,
+            -1.2,
+            -0.6
+          ],
+          "scale": 0.962
+        }
+      }
+    },
+    "animation.hakkai.held.ult_axe.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.52,
+            -0.154
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.ult_axe.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            -0.193,
+            -0.953,
+            -0.149
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.ult_sword.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            83.22,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            0.452,
+            2.231
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.ult_sword.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            40.88,
+            41.96,
+            91.64
+          ],
+          "position": [
+            1.572,
+            1.565,
+            0.188
+          ]
+        }
+      }
+    },
+    "animation.hakkai.held.war_cannon.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.479,
+            4.38
+          ],
+          "scale": 0.694
+        }
+      }
+    },
+    "animation.hakkai.held.war_cannon.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -1.657,
+            2.431,
+            0.831
+          ],
+          "scale": 0.59
+        }
+      }
+    },
+    "animation.hakkai.held.war_machine_gun.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.591,
+            3.536
+          ],
+          "scale": 0.569
+        }
+      }
+    },
+    "animation.hakkai.held.war_machine_gun.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -1.258,
+            1.857,
+            0.64
+          ],
+          "scale": 0.484
+        }
+      }
+    },
+    "animation.hakkai.held.war_pistol.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.453,
+            4.359
+          ],
+          "scale": 0.682
+        }
+      }
+    },
+    "animation.hakkai.held.war_pistol.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -1.668,
+            2.409,
+            0.816
+          ],
+          "scale": 0.58
+        }
+      }
+    },
+    "animation.hakkai.held.war_rifle.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.535,
+            3.235
+          ],
+          "scale": 0.537
+        }
+      }
+    },
+    "animation.hakkai.held.war_rifle.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -1.188,
+            1.628,
+            0.541
+          ],
+          "scale": 0.456
+        }
+      }
+    },
+    "animation.hakkai.held.war_shotgun.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.759,
+            3.108
+          ],
+          "scale": 0.541
+        }
+      }
+    },
+    "animation.hakkai.held.war_shotgun.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -0.975,
+            1.596,
+            0.58
+          ],
+          "scale": 0.46
+        }
+      }
+    },
+    "animation.hakkai.held.war_sniper.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            -90.0,
+            63.0,
+            -90.0
+          ],
+          "position": [
+            0.0,
+            -1.816,
+            2.78
+          ],
+          "scale": 0.526
+        }
+      }
+    },
+    "animation.hakkai.held.war_sniper.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            166.95,
+            27.21,
+            90.15
+          ],
+          "position": [
+            -0.81,
+            1.377,
+            0.511
+          ],
+          "scale": 0.447
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_0.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.112,
+            -1.344
+          ],
+          "scale": 0.789
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_0.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.016,
+            -1.757,
+            -1.101
+          ],
+          "scale": 0.789
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_1.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.116,
+            -1.308
+          ],
+          "scale": 0.75
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_1.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.015,
+            -1.73,
+            -1.076
+          ],
+          "scale": 0.75
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_2.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.107,
+            -1.386
+          ],
+          "scale": 0.833
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_2.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.017,
+            -1.788,
+            -1.129
+          ],
+          "scale": 0.833
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_3.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.118,
+            -1.291
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_3.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.015,
+            -1.717,
+            -1.065
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_4.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.118,
+            -1.291
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_4.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.015,
+            -1.717,
+            -1.065
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_5.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.114,
+            -1.325
+          ],
+          "scale": 0.769
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_5.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.016,
+            -1.743,
+            -1.088
+          ],
+          "scale": 0.769
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_6.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.118,
+            -1.291
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_6.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.015,
+            -1.717,
+            -1.065
+          ],
+          "scale": 0.732
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_7.third": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            90.0,
+            6.78,
+            90.0
+          ],
+          "position": [
+            0.0,
+            -1.114,
+            -1.325
+          ],
+          "scale": 0.769
+        }
+      }
+    },
+    "animation.hakkai.held.warden_blade_7.first": {
+      "loop": true,
+      "bones": {
+        "prop": {
+          "rotation": [
+            49.94,
+            -29.12,
+            151.58
+          ],
+          "position": [
+            -0.016,
+            -1.743,
+            -1.088
+          ],
+          "scale": 0.769
+        }
+      }
+    }
+  }
+}

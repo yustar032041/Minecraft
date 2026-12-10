@@ -1,0 +1,39 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:shogun_helmet",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:shogun_helmet.name"
+      },
+      "minecraft:icon": "tengai_shogun_helmet",
+      "minecraft:max_stack_size": 1,
+      "minecraft:wearable": {
+        "slot": "slot.armor.head",
+        "protection": 9
+      },
+      "minecraft:durability": {
+        "max_durability": 2200
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "tengai:tenkou"
+            ],
+            "repair_amount": 550
+          }
+        ]
+      },
+      "minecraft:enchantable": {
+        "slot": "armor_head",
+        "value": 14
+      }
+    }
+  }
+}

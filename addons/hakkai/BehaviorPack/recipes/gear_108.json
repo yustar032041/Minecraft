@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:gear_108"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "hakkai:gear_028"
+      },
+      {
+        "item": "hakkai:crystal_6"
+      },
+      {
+        "item": "hakkai:shard_6"
+      },
+      {
+        "item": "minecraft:diamond"
+      }
+    ],
+    "result": {
+      "item": "hakkai:gear_108",
+      "count": 1
+    }
+  }
+}

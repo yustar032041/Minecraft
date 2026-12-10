@@ -1,0 +1,65 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:falling_block",
+      "materials": {
+        "default": "entity_alphatest",
+        "clear": "entity_alphablend"
+      },
+      "textures": {
+        "t0": "textures/blocks/soul_soil",
+        "t1": "textures/blocks/pale_moss_block",
+        "t2": "textures/blocks/deepslate/deepslate",
+        "t3": "textures/blocks/tuff",
+        "t4": "textures/blocks/deepslate/cobbled_deepslate",
+        "t5": "textures/blocks/deepslate/deepslate_bricks",
+        "t6": "textures/blocks/basalt_side",
+        "t7": "textures/blocks/pale_oak_planks",
+        "t8": "textures/blocks/pale_oak_leaves",
+        "t9": "textures/blocks/blackstone",
+        "t10": "textures/blocks/soul_sand",
+        "t11": "textures/blocks/polished_blackstone",
+        "t12": "textures/blocks/nether_brick",
+        "t13": "textures/blocks/tinted_glass",
+        "t14": "textures/blocks/glass_orange",
+        "t15": "textures/blocks/glass_light_blue",
+        "t16": "textures/blocks/polished_tuff",
+        "t17": "textures/blocks/packed_mud",
+        "t18": "textures/blocks/concrete_black",
+        "t19": "textures/blocks/shroomlight",
+        "t20": "textures/blocks/deepslate/polished_deepslate",
+        "t21": "textures/blocks/netherrack",
+        "t22": "textures/blocks/obsidian",
+        "t23": "textures/blocks/deepslate/cracked_deepslate_bricks",
+        "t24": "textures/blocks/polished_blackstone_bricks",
+        "t25": "textures/blocks/deepslate/deepslate_tiles",
+        "t26": "textures/blocks/grass_carried",
+        "t27": "textures/blocks/dirt",
+        "t28": "textures/blocks/stone",
+        "t29": "textures/blocks/planks_oak",
+        "t30": "textures/blocks/log_oak",
+        "t31": "textures/blocks/leaves_oak_carried",
+        "t32": "textures/blocks/cobblestone",
+        "t33": "textures/blocks/sand",
+        "t34": "textures/blocks/sandstone_normal",
+        "t35": "textures/blocks/stonebrick",
+        "t36": "textures/blocks/glass_blue",
+        "t37": "textures/blocks/snow",
+        "t38": "textures/blocks/end_stone",
+        "t39": "textures/blocks/gravel",
+        "t40": "textures/blocks/coarse_dirt",
+        "t41": "textures/blocks/blue_ice"
+      },
+      "geometry": {
+        "default": "geometry.tengai.cube"
+      },
+      "scripts": {
+        "scale": "query.property('tengai:size')"
+      },
+      "render_controllers": [
+        "controller.render.tengai.falling_block"
+      ]
+    }
+  }
+}

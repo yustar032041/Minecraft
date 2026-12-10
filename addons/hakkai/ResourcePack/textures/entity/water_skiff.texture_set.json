@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "water_skiff",
+    "metalness_emissive_roughness": "water_skiff_mer",
+    "normal": "water_skiff_n"
+  }
+}

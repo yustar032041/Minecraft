@@ -1,0 +1,4364 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hakkai.keeper_0.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_0.detail": {
+      "loop": true,
+      "bones": {
+        "orbit": {
+          "rotation": [
+            0,
+            "query.life_time*90",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*150)*0.8",
+            0
+          ]
+        },
+        "weapon": {
+          "position": [
+            0,
+            "math.sin(query.life_time*100)*0.3",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_0.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_0_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -120,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_0_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -120,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_0_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_0_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.5": [
+              1.5,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_0_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1.5,
+              1.5,
+              1.5
+            ],
+            "0.15": [
+              2,
+              0.6,
+              2
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_1.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_1.detail": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_1.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_1_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_1_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -165,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_1_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_1_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_1_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_2.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_2.detail": {
+      "loop": true,
+      "bones": {
+        "halo": {
+          "rotation": [
+            0,
+            0,
+            "query.life_time*45"
+          ]
+        },
+        "fan_l": {
+          "rotation": [
+            0,
+            0,
+            "-(10+math.sin(query.life_time*160)*12)"
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*120)*1.2",
+            0
+          ]
+        },
+        "fan_r": {
+          "rotation": [
+            0,
+            0,
+            "(10+math.sin(query.life_time*160)*12)"
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*120)*1.2",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_2.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_2_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -120,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_2_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -120,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_2_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_2_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_2_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_3.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_3.detail": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_3.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_3_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              -10,
+              -8
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_3_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -165,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -165,
+              -10,
+              -8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_3_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_3_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_3_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_4.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_4.detail": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_4.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_4_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              -10,
+              -8
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_4_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -165,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -165,
+              -10,
+              -8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_4_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_4_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_4_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_5.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_5.detail": {
+      "loop": true,
+      "bones": {
+        "orbit": {
+          "rotation": [
+            0,
+            "query.life_time*90",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*150)*0.8",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_5.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*2.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*2.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*2.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*2.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*2.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*2.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_5_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              -10,
+              -8
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_5_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -165,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -165,
+              -10,
+              -8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_5_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_5_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.5": [
+              1.5,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_5_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1.5,
+              1.5,
+              1.5
+            ],
+            "0.15": [
+              2,
+              0.6,
+              2
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_6.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_6.detail": {
+      "loop": true,
+      "bones": {
+        "orbit": {
+          "rotation": [
+            0,
+            "query.life_time*90",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*150)*0.8",
+            0
+          ]
+        },
+        "cape": {
+          "rotation": [
+            "8+math.sin(query.life_time*140)*4+query.modified_move_speed*40",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_6.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_6_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -120,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_6_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -120,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_6_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_6_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.5": [
+              1.5,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_6_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1.5,
+              1.5,
+              1.5
+            ],
+            "0.15": [
+              2,
+              0.6,
+              2
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_7.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_7.detail": {
+      "loop": true,
+      "bones": {
+        "cape": {
+          "rotation": [
+            "8+math.sin(query.life_time*140)*4+query.modified_move_speed*40",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_7.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_7_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -120,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_7_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -120,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_7_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_7_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_7_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_8.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_8.detail": {
+      "loop": true,
+      "bones": {
+        "orbit": {
+          "rotation": [
+            0,
+            "query.life_time*90",
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(query.life_time*150)*0.8",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_8.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_8_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -120,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_8_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -120,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_8_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_8_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.5": [
+              1.5,
+              1.5,
+              1.5
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_8_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "orbit": {
+          "scale": {
+            "0.0": [
+              1.5,
+              1.5,
+              1.5
+            ],
+            "0.15": [
+              2,
+              0.6,
+              2
+            ],
+            "0.5": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_9.idle": {
+      "loop": true,
+      "animation_length": 3,
+      "bones": {
+        "body": {
+          "position": [
+            0,
+            "math.sin(query.anim_time*120)*0.4",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "math.sin(query.anim_time*60)*3",
+            "math.sin(query.anim_time*40)*6",
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "math.sin(query.anim_time*120)*3",
+            0,
+            "-3-math.sin(query.anim_time*120)*2"
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*120)*3",
+            0,
+            "3+math.sin(query.anim_time*120)*2"
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_9.detail": {
+      "loop": true,
+      "bones": {
+        "cape": {
+          "rotation": [
+            "8+math.sin(query.life_time*140)*4+query.modified_move_speed*40",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_9.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_l": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "leg_r": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*26",
+            0,
+            0
+          ]
+        },
+        "arm_l": {
+          "rotation": [
+            "-math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            -4
+          ]
+        },
+        "arm_r": {
+          "rotation": [
+            "math.sin(query.anim_time*360*3.2/3.2)*20",
+            0,
+            4
+          ]
+        },
+        "body": {
+          "position": [
+            0,
+            "math.abs(math.cos(query.anim_time*360*3.2/3.2))*0.8",
+            0
+          ],
+          "rotation": [
+            4,
+            "math.sin(query.anim_time*360*3.2/3.2)*4",
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.keeper_9_windup": {
+      "animation_length": 0.5,
+      "override_previous_animation": false,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -165,
+              10,
+              8
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -12,
+              -14,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_9_strike": {
+      "animation_length": 0.55,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -165,
+              10,
+              8
+            ],
+            "0.12": [
+              30,
+              0,
+              0
+            ],
+            "0.3": [
+              20,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -12,
+              -14,
+              0
+            ],
+            "0.12": [
+              18,
+              10,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              0,
+              -1.5,
+              -1
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_9_contact": {
+      "animation_length": 0.4,
+      "bones": {
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -95,
+              -20,
+              0
+            ],
+            "0.22": [
+              15,
+              10,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -4,
+              -18,
+              0
+            ],
+            "0.22": [
+              6,
+              14,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_9_cast_windup": {
+      "animation_length": 0.5,
+      "hold_on_last_frame": true,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              -24
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -160,
+              0,
+              24
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -8,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              1.5,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              -18,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.hakkai.keeper_9_cast_strike": {
+      "animation_length": 0.5,
+      "bones": {
+        "arm_l": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              -24
+            ],
+            "0.15": [
+              -80,
+              0,
+              -40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_r": {
+          "rotation": {
+            "0.0": [
+              -160,
+              0,
+              24
+            ],
+            "0.15": [
+              -80,
+              0,
+              40
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              -8,
+              0,
+              0
+            ],
+            "0.15": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0.0": [
+              0,
+              1.5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:wild_0_1",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wild_0_1"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.wild_0_1"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.wild_0_1_walk",
+        "creature_windup": "animation.hakkai.wild_0_1_windup",
+        "creature_strike": "animation.hakkai.wild_0_1_strike",
+        "native_contact": "animation.hakkai.wild_0_1_contact"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#97704d",
+        "overlay_color": "#776089"
+      }
+    }
+  }
+}

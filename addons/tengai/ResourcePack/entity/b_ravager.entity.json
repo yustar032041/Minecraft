@@ -1,0 +1,56 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_ravager",
+      "textures": {
+        "default": "textures/entity/illager/ravager",
+        "tengai_s0": "textures/entity/tengai/b_ravager/ura_araju",
+        "tengai_s1": "textures/entity/tengai/b_ravager/shiro_kudaki",
+        "tengai_s2": "textures/entity/tengai/b_ravager/shiro_kudaki_f1",
+        "tengai_s3": "textures/entity/tengai/b_ravager/gozu",
+        "tengai_s4": "textures/entity/tengai/b_ravager/gozu_f1",
+        "tengai_s5": "textures/entity/tengai/b_ravager/sokai_yaju",
+        "tengai_s6": "textures/entity/tengai/b_ravager/yamakuzushi",
+        "tengai_s7": "textures/entity/tengai/b_ravager/yamakuzushi_f1"
+      },
+      "materials": {
+        "default": "ravager"
+      },
+      "geometry": {
+        "default": "geometry.ravager"
+      },
+      "render_controllers": [
+        "controller.render.tengai.b_ravager"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_ravager",
+        "texture_index": 0
+      },
+      "animations": {
+        "walk": "animation.ravager.walk",
+        "look_at_target": "animation.common.look_at_target",
+        "idle_mouth": "animation.ravager.idle_mouth",
+        "stunned": "animation.ravager.stunned",
+        "roaring": "animation.ravager.roaring",
+        "move": "controller.animation.ravager.move",
+        "head": "controller.animation.ravager.head_movement",
+        "biting": "animation.ravager.biting"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.roar_length = 1.0;",
+          "variable.bite_anim_duration = 0.75f;",
+          "variable.bite_neck_length = 10;"
+        ],
+        "animate": [
+          "move",
+          "head"
+        ]
+      },
+      "particle_effects": {
+        "stun_particles": "minecraft:stunned_emitter"
+      }
+    }
+  }
+}

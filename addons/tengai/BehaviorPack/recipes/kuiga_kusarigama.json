@@ -1,0 +1,34 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:kuiga_kusarigama"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "FF ",
+      " SI",
+      " S "
+    ],
+    "key": {
+      "F": {
+        "item": "tengai:kui_fang"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "result": {
+      "item": "tengai:kuiga_kusarigama",
+      "count": 1
+    }
+  }
+}

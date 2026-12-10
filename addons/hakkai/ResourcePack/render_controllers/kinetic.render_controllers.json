@@ -1,0 +1,68 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.hakkai.kinetic": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.machine[query.property('hakkai:visual_variant')]"
+      ],
+      "part_visibility": [
+        {
+          "*": 1
+        },
+        {
+          "wind": "query.property('hakkai:kind') == 1"
+        },
+        {
+          "water": "query.property('hakkai:kind') == 2"
+        },
+        {
+          "gear": "query.property('hakkai:kind') == 3"
+        },
+        {
+          "millwork": "query.property('hakkai:kind') == 4"
+        },
+        {
+          "ram": "query.property('hakkai:kind') == 5"
+        },
+        {
+          "mixwork": "query.property('hakkai:kind') == 6 || query.property('hakkai:kind') == 7"
+        },
+        {
+          "assembly": "query.property('hakkai:kind') == 8"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.machine": [
+            "Texture.default",
+            "Texture.wind_rotor",
+            "Texture.water_wheel",
+            "Texture.gear_up",
+            "Texture.gear_down",
+            "Texture.gear_up_z",
+            "Texture.gear_down_z",
+            "Texture.gear_up_y",
+            "Texture.gear_down_y",
+            "Texture.clutch",
+            "Texture.crusher",
+            "Texture.saw",
+            "Texture.press",
+            "Texture.washer",
+            "Texture.mixer",
+            "Texture.assembler",
+            "Texture.fluid_basin",
+            "Texture.farm_harvester",
+            "Texture.farm_fertilizer",
+            "Texture.farm_planter"
+          ]
+        }
+      }
+    }
+  }
+}

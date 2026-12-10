@@ -1,0 +1,61 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_bee",
+      "materials": {
+        "default": "bee"
+      },
+      "textures": {
+        "default": "textures/entity/bee/bee",
+        "angry": "textures/entity/bee/bee_angry",
+        "nectar": "textures/entity/bee/bee_nectar",
+        "angry_nectar": "textures/entity/bee/bee_angry_nectar",
+        "baby_default": "textures/entity/bee/bee_baby",
+        "baby_angry": "textures/entity/bee/bee_angry_baby",
+        "baby_nectar": "textures/entity/bee/bee_nectar_baby",
+        "baby_angry_nectar": "textures/entity/bee/bee_angry_nectar_baby",
+        "tengai_s0": "textures/entity/tengai/b_bee/hai_hachi",
+        "tengai_s1": "textures/entity/tengai/b_bee/hi_hachi",
+        "tengai_s2": "textures/entity/tengai/b_bee/shin_hachi",
+        "tengai_s3": "textures/entity/tengai/b_bee/jo_bachi",
+        "tengai_s4": "textures/entity/tengai/b_bee/jo_bachi_f1",
+        "tengai_s5": "textures/entity/tengai/b_bee/haiiro_hane",
+        "tengai_s6": "textures/entity/tengai/b_bee/ubume",
+        "tengai_s7": "textures/entity/tengai/b_bee/ubume_f1"
+      },
+      "geometry": {
+        "default": "geometry.bee",
+        "baby": "geometry.bee.baby"
+      },
+      "animations": {
+        "flying": "animation.bee.flying",
+        "drip": "controller.animation.bee.drip",
+        "controller_bee_sting": "controller.animation.bee.sting",
+        "bee_sting": "animation.bee.sting",
+        "bee_no_stinger": "animation.bee.no_stinger",
+        "bee_fly_bobbing": "animation.bee.fly.bobbing",
+        "bee_root_controller": "controller.animation.bee.root"
+      },
+      "particle_effects": {
+        "nectar_dripping": "minecraft:nectar_drip_particle"
+      },
+      "scripts": {
+        "animate": [
+          "bee_root_controller",
+          {
+            "bee_no_stinger": "query.mark_variant == 1"
+          }
+        ],
+        "scale": "query.is_baby ? 2.0 : 1.0"
+      },
+      "render_controllers": [
+        "controller.render.tengai.b_bee"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_bee",
+        "texture_index": 0
+      }
+    }
+  }
+}

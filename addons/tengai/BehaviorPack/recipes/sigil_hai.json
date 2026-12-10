@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "tengai:sigil_hai"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "tengai:part_hai",
+        "count": 2
+      },
+      {
+        "item": "tengai:tenkou",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "tengai:sigil_hai",
+      "count": 1
+    }
+  }
+}

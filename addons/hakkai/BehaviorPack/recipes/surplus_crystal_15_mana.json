@@ -1,0 +1,29 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:surplus_crystal_15_mana"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "item": "minecraft:glow_berries"
+      },
+      {
+        "item": "hakkai:crystal_15"
+      }
+    ],
+    "result": {
+      "item": "hakkai:mana_tonic",
+      "count": 1
+    }
+  }
+}

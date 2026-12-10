@@ -1,0 +1,48 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_blaze",
+      "materials": {
+        "body": "blaze_body",
+        "head": "blaze_head"
+      },
+      "textures": {
+        "default": "textures/entity/blaze",
+        "tengai_s0": "textures/entity/tengai/b_blaze/en_rei",
+        "tengai_s1": "textures/entity/tengai/b_blaze/kori_rei",
+        "tengai_s2": "textures/entity/tengai/b_blaze/hai_rei",
+        "tengai_s3": "textures/entity/tengai/b_blaze/sakasa_en",
+        "tengai_s4": "textures/entity/tengai/b_blaze/enrei_osa",
+        "tengai_s5": "textures/entity/tengai/b_blaze/enrei_osa_f1",
+        "tengai_s6": "textures/entity/tengai/b_blaze/onibi_ou",
+        "tengai_s7": "textures/entity/tengai/b_blaze/onibi_ou_f1"
+      },
+      "geometry": {
+        "default": "geometry.blaze"
+      },
+      "animations": {
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.blaze.move"
+      },
+      "particle_effects": {
+        "charged_flames": "minecraft:mobflame_emitter"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.blaze.move"
+        },
+        {
+          "flame": "controller.animation.blaze.flame"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_blaze"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_blaze",
+        "texture_index": 0
+      }
+    }
+  }
+}

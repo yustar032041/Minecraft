@@ -1,0 +1,6 @@
+# Optional: needed for art generation and the gear/misc/planned art tests, not for the pack.
+Pillow>=10,<13
+
+# Optional: skiff icon source matting and derived relief maps.
+numpy>=1.26,<3
+scipy>=1.11,<2

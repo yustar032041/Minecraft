@@ -1,0 +1,213 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "hakkai:war_duelist",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "hakkai:arms": {
+          "type": "int",
+          "range": [
+            0,
+            4
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "hakkai:rank": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "hakkai:tool": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "hakkai:shield": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "hakkai:look": {
+          "type": "int",
+          "range": [
+            0,
+            3
+          ],
+          "default": "math.random_integer(0, 3)",
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "hakkai:rank_1": {
+        "minecraft:health": {
+          "value": 100,
+          "max": 100
+        },
+        "minecraft:knockback_resistance": {
+          "value": 0.5
+        }
+      },
+      "hakkai:rank_2": {
+        "minecraft:health": {
+          "value": 240,
+          "max": 240
+        },
+        "minecraft:knockback_resistance": {
+          "value": 0.85
+        },
+        "minecraft:scale": {
+          "value": 1.15
+        },
+        "minecraft:movement": {
+          "value": 0.27
+        }
+      }
+    },
+    "events": {
+      "hakkai:become_captain": {
+        "add": {
+          "component_groups": [
+            "hakkai:rank_1"
+          ]
+        },
+        "set_property": {
+          "hakkai:rank": 1
+        }
+      },
+      "hakkai:become_general": {
+        "add": {
+          "component_groups": [
+            "hakkai:rank_2"
+          ]
+        },
+        "set_property": {
+          "hakkai:rank": 2
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "mob",
+          "monster",
+          "hakkai_duelist"
+        ]
+      },
+      "minecraft:health": {
+        "value": 50,
+        "max": 50
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:movement": {
+        "value": 0.25
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "can_open_doors": false
+      },
+      "minecraft:knockback_resistance": {
+        "value": 0.25
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 1
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": true,
+        "entity_types": [
+          {
+            "filters": {
+              "test": "is_family",
+              "subject": "other",
+              "value": "player"
+            },
+            "max_dist": 24
+          },
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "villager"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "irongolem"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "hakkai_patrol"
+                }
+              ]
+            },
+            "max_dist": 20
+          }
+        ]
+      },
+      "minecraft:attack": {
+        "damage": 0
+      },
+      "minecraft:behavior.melee_attack": {
+        "priority": 3,
+        "speed_multiplier": 1.1,
+        "track_target": true,
+        "reach_multiplier": 1.0
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.7
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 10
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      },
+      "minecraft:nameable": {},
+      "minecraft:despawn": {
+        "despawn_from_distance": {
+          "min_distance": 64,
+          "max_distance": 96
+        }
+      },
+      "minecraft:experience_reward": {
+        "on_death": "query.last_hit_by_player ? (query.property('hakkai:rank') >= 2 ? 60 : (query.property('hakkai:rank') >= 1 ? 18 : 6)) : 0"
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_witch",
+      "materials": {
+        "default": "witch"
+      },
+      "textures": {
+        "default": "textures/entity/witch",
+        "tengai_s0": "textures/entity/tengai/b_witch/doku_baba",
+        "tengai_s1": "textures/entity/tengai/b_witch/yami_majo",
+        "tengai_s2": "textures/entity/tengai/b_witch/hi_majo",
+        "tengai_s3": "textures/entity/tengai/b_witch/kori_majo",
+        "tengai_s4": "textures/entity/tengai/b_witch/kusuri_shi",
+        "tengai_s5": "textures/entity/tengai/b_witch/sakasa_miko",
+        "tengai_s6": "textures/entity/tengai/b_witch/ura_gakunin",
+        "tengai_s7": "textures/entity/tengai/b_witch/yuki_onna",
+        "tengai_s8": "textures/entity/tengai/b_witch/yuki_onna_f1",
+        "tengai_s9": "textures/entity/tengai/b_witch/sakasa_bina",
+        "tengai_s10": "textures/entity/tengai/b_witch/sakasa_bina_f1"
+      },
+      "geometry": {
+        "default": "geometry.villager.witch.v1.8"
+      },
+      "scripts": {
+        "scale": "0.9375"
+      },
+      "animations": {
+        "villager_general": "animation.villager.general",
+        "look_at_target": "animation.common.look_at_target",
+        "move": "animation.villager.move",
+        "general": "animation.witch.general"
+      },
+      "animation_controllers": [
+        {
+          "general": "controller.animation.witch.general"
+        },
+        {
+          "move": "controller.animation.villager.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_witch"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_witch",
+        "texture_index": 0
+      }
+    }
+  }
+}

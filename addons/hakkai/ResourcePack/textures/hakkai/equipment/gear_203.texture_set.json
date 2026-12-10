@@ -1,0 +1,8 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:texture_set": {
+    "color": "gear_203",
+    "normal": "gear_203_n",
+    "metalness_emissive_roughness": "gear_203_mer"
+  }
+}

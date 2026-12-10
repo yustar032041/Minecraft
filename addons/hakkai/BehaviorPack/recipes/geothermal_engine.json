@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:geothermal_engine"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "minecraft:furnace"
+      },
+      {
+        "item": "minecraft:copper_block"
+      },
+      {
+        "item": "minecraft:piston"
+      },
+      {
+        "item": "hakkai:shaft"
+      }
+    ],
+    "result": {
+      "item": "hakkai:geothermal_engine",
+      "count": 1
+    }
+  }
+}

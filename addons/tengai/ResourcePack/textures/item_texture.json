@@ -1,0 +1,690 @@
+{
+  "resource_pack_name": "tengai",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "tengai_book": {
+      "textures": "textures/items/tengai_book"
+    },
+    "tengai_part_kame": {
+      "textures": "textures/items/tengai_part_kame"
+    },
+    "tengai_part_houten": {
+      "textures": "textures/items/tengai_part_houten"
+    },
+    "tengai_part_hai": {
+      "textures": "textures/items/tengai_part_hai"
+    },
+    "tengai_part_uzu": {
+      "textures": "textures/items/tengai_part_uzu"
+    },
+    "tengai_part_uro": {
+      "textures": "textures/items/tengai_part_uro"
+    },
+    "tengai_tenkou": {
+      "textures": "textures/items/tengai_tenkou"
+    },
+    "tengai_ura_shard": {
+      "textures": "textures/items/tengai_ura_shard"
+    },
+    "tengai_sigil_kame": {
+      "textures": "textures/items/tengai_sigil_kame"
+    },
+    "tengai_sigil_houten": {
+      "textures": "textures/items/tengai_sigil_houten"
+    },
+    "tengai_sigil_hai": {
+      "textures": "textures/items/tengai_sigil_hai"
+    },
+    "tengai_sigil_uzu": {
+      "textures": "textures/items/tengai_sigil_uzu"
+    },
+    "tengai_sigil_uro": {
+      "textures": "textures/items/tengai_sigil_uro"
+    },
+    "tengai_sigil_tenkou": {
+      "textures": "textures/items/tengai_sigil_tenkou"
+    },
+    "tengai_sigil_ura": {
+      "textures": "textures/items/tengai_sigil_ura"
+    },
+    "tengai_ura_record": {
+      "textures": "textures/items/tengai_ura_record"
+    },
+    "tengai_tenkou_blade": {
+      "textures": "textures/items/tengai_tenkou_blade"
+    },
+    "tengai_kusabi_hammer": {
+      "textures": "textures/items/tengai_kusabi_hammer"
+    },
+    "tengai_kame_halberd": {
+      "textures": "textures/items/tengai_kame_halberd"
+    },
+    "tengai_hai_spear": {
+      "textures": "textures/items/tengai_hai_spear"
+    },
+    "tengai_uzu_scythe": {
+      "textures": "textures/items/tengai_uzu_scythe"
+    },
+    "tengai_uro_twinblade": {
+      "textures": "textures/items/tengai_uro_twinblade"
+    },
+    "tengai_houten_greatsword": {
+      "textures": "textures/items/tengai_houten_greatsword"
+    },
+    "tengai_ura_staff": {
+      "textures": "textures/items/tengai_ura_staff"
+    },
+    "tengai_tenno_tachi": {
+      "textures": "textures/items/tengai_tenno_tachi"
+    },
+    "tengai_hanki_naginata": {
+      "textures": "textures/items/tengai_hanki_naginata"
+    },
+    "tengai_kuiga_kusarigama": {
+      "textures": "textures/items/tengai_kuiga_kusarigama"
+    },
+    "tengai_kokaku_tessen": {
+      "textures": "textures/items/tengai_kokaku_tessen"
+    },
+    "tengai_gokuen_kote": {
+      "textures": "textures/items/tengai_gokuen_kote"
+    },
+    "tengai_seitsui_yumi": {
+      "textures": "textures/items/tengai_seitsui_yumi"
+    },
+    "tengai_shoheki_tate": {
+      "textures": "textures/items/tengai_shoheki_tate"
+    },
+    "tengai_jabara_ken": {
+      "textures": "textures/items/tengai_jabara_ken"
+    },
+    "tengai_hashira_oobachi": {
+      "textures": "textures/items/tengai_hashira_oobachi"
+    },
+    "tengai_saiyaku_maken": {
+      "textures": "textures/items/tengai_saiyaku_maken"
+    },
+    "tengai_shogun_helmet": {
+      "textures": "textures/items/tengai_shogun_helmet"
+    },
+    "tengai_shogun_chest": {
+      "textures": "textures/items/tengai_shogun_chest"
+    },
+    "tengai_shogun_leggings": {
+      "textures": "textures/items/tengai_shogun_leggings"
+    },
+    "tengai_shogun_boots": {
+      "textures": "textures/items/tengai_shogun_boots"
+    },
+    "tengai_white_flag": {
+      "textures": "textures/items/tengai_white_flag"
+    },
+    "tengai_territory_map": {
+      "textures": "textures/items/tengai_territory_map"
+    },
+    "tengai_han_crest": {
+      "textures": "textures/items/tengai_han_crest"
+    },
+    "tengai_kui_fang": {
+      "textures": "textures/items/tengai_kui_fang"
+    },
+    "tengai_void_core": {
+      "textures": "textures/items/tengai_void_core"
+    },
+    "tengai_gokuen_ember": {
+      "textures": "textures/items/tengai_gokuen_ember"
+    },
+    "tengai_star_fragment": {
+      "textures": "textures/items/tengai_star_fragment"
+    },
+    "tengai_deep_crystal": {
+      "textures": "textures/items/tengai_deep_crystal"
+    },
+    "tengai_pillar_seal": {
+      "textures": "textures/items/tengai_pillar_seal"
+    },
+    "tengai_castle_relic": {
+      "textures": "textures/items/tengai_castle_relic"
+    },
+    "tengai_calamity_heart": {
+      "textures": "textures/items/tengai_calamity_heart"
+    },
+    "tengai_egg_b_bat": {
+      "textures": "textures/items/eggs/b_bat"
+    },
+    "tengai_egg_b_bear": {
+      "textures": "textures/items/eggs/b_bear"
+    },
+    "tengai_egg_b_bee": {
+      "textures": "textures/items/eggs/b_bee"
+    },
+    "tengai_egg_b_blaze": {
+      "textures": "textures/items/eggs/b_blaze"
+    },
+    "tengai_egg_b_bogged": {
+      "textures": "textures/items/eggs/b_bogged"
+    },
+    "tengai_egg_b_breeze": {
+      "textures": "textures/items/eggs/b_breeze"
+    },
+    "tengai_egg_b_brute": {
+      "textures": "textures/items/eggs/b_brute"
+    },
+    "tengai_egg_b_creaking": {
+      "textures": "textures/items/eggs/b_creaking"
+    },
+    "tengai_egg_b_creeper": {
+      "textures": "textures/items/eggs/b_creeper"
+    },
+    "tengai_egg_b_cspider": {
+      "textures": "textures/items/eggs/b_cspider"
+    },
+    "tengai_egg_b_drowned": {
+      "textures": "textures/items/eggs/b_drowned"
+    },
+    "tengai_egg_b_eguardian": {
+      "textures": "textures/items/eggs/b_eguardian"
+    },
+    "tengai_egg_b_enderman": {
+      "textures": "textures/items/eggs/b_enderman"
+    },
+    "tengai_egg_b_endermite": {
+      "textures": "textures/items/eggs/b_endermite"
+    },
+    "tengai_egg_b_evoker": {
+      "textures": "textures/items/eggs/b_evoker"
+    },
+    "tengai_egg_b_fox": {
+      "textures": "textures/items/eggs/b_fox"
+    },
+    "tengai_egg_b_ghast": {
+      "textures": "textures/items/eggs/b_ghast"
+    },
+    "tengai_egg_b_goat": {
+      "textures": "textures/items/eggs/b_goat"
+    },
+    "tengai_egg_b_golem": {
+      "textures": "textures/items/eggs/b_golem"
+    },
+    "tengai_egg_b_guardian": {
+      "textures": "textures/items/eggs/b_guardian"
+    },
+    "tengai_egg_b_hoglin": {
+      "textures": "textures/items/eggs/b_hoglin"
+    },
+    "tengai_egg_b_husk": {
+      "textures": "textures/items/eggs/b_husk"
+    },
+    "tengai_egg_b_llama": {
+      "textures": "textures/items/eggs/b_llama"
+    },
+    "tengai_egg_b_magma": {
+      "textures": "textures/items/eggs/b_magma"
+    },
+    "tengai_egg_b_phantom": {
+      "textures": "textures/items/eggs/b_phantom"
+    },
+    "tengai_egg_b_pillager": {
+      "textures": "textures/items/eggs/b_pillager"
+    },
+    "tengai_egg_b_ravager": {
+      "textures": "textures/items/eggs/b_ravager"
+    },
+    "tengai_egg_b_silverfish": {
+      "textures": "textures/items/eggs/b_silverfish"
+    },
+    "tengai_egg_b_skeleton": {
+      "textures": "textures/items/eggs/b_skeleton"
+    },
+    "tengai_egg_b_slime": {
+      "textures": "textures/items/eggs/b_slime"
+    },
+    "tengai_egg_b_snowman": {
+      "textures": "textures/items/eggs/b_snowman"
+    },
+    "tengai_egg_b_spider": {
+      "textures": "textures/items/eggs/b_spider"
+    },
+    "tengai_egg_b_stray": {
+      "textures": "textures/items/eggs/b_stray"
+    },
+    "tengai_egg_b_strider": {
+      "textures": "textures/items/eggs/b_strider"
+    },
+    "tengai_egg_b_vex": {
+      "textures": "textures/items/eggs/b_vex"
+    },
+    "tengai_egg_b_vindicator": {
+      "textures": "textures/items/eggs/b_vindicator"
+    },
+    "tengai_egg_b_warden": {
+      "textures": "textures/items/eggs/b_warden"
+    },
+    "tengai_egg_b_witch": {
+      "textures": "textures/items/eggs/b_witch"
+    },
+    "tengai_egg_b_wolf": {
+      "textures": "textures/items/eggs/b_wolf"
+    },
+    "tengai_egg_b_wskeleton": {
+      "textures": "textures/items/eggs/b_wskeleton"
+    },
+    "tengai_egg_b_zoglin": {
+      "textures": "textures/items/eggs/b_zoglin"
+    },
+    "tengai_egg_b_zombie": {
+      "textures": "textures/items/eggs/b_zombie"
+    },
+    "tengai_egg_b_zpigman": {
+      "textures": "textures/items/eggs/b_zpigman"
+    },
+    "tengai_egg_b_zvillager": {
+      "textures": "textures/items/eggs/b_zvillager"
+    },
+    "tengai_egg_c_enma_no_kan": {
+      "textures": "textures/items/eggs/c_enma_no_kan"
+    },
+    "tengai_egg_c_fuujin_hei": {
+      "textures": "textures/items/eggs/c_fuujin_hei"
+    },
+    "tengai_egg_c_gan_kui": {
+      "textures": "textures/items/eggs/c_gan_kui"
+    },
+    "tengai_egg_c_gashadokuro": {
+      "textures": "textures/items/eggs/c_gashadokuro"
+    },
+    "tengai_egg_c_gokuen_oni": {
+      "textures": "textures/items/eggs/c_gokuen_oni"
+    },
+    "tengai_egg_c_gokuen_ou": {
+      "textures": "textures/items/eggs/c_gokuen_ou"
+    },
+    "tengai_egg_c_gokusotsu_ou": {
+      "textures": "textures/items/eggs/c_gokusotsu_ou"
+    },
+    "tengai_egg_c_gyakujou_monban": {
+      "textures": "textures/items/eggs/c_gyakujou_monban"
+    },
+    "tengai_egg_c_gyakujou_shisho": {
+      "textures": "textures/items/eggs/c_gyakujou_shisho"
+    },
+    "tengai_egg_c_gyakuten_kenki": {
+      "textures": "textures/items/eggs/c_gyakuten_kenki"
+    },
+    "tengai_egg_c_hagane_kyojin": {
+      "textures": "textures/items/eggs/c_hagane_kyojin"
+    },
+    "tengai_egg_c_hai_garasu": {
+      "textures": "textures/items/eggs/c_hai_garasu"
+    },
+    "tengai_egg_c_hai_kooni": {
+      "textures": "textures/items/eggs/c_hai_kooni"
+    },
+    "tengai_egg_c_hanten_shogun": {
+      "textures": "textures/items/eggs/c_hanten_shogun"
+    },
+    "tengai_egg_c_hashira_kanshu": {
+      "textures": "textures/items/eggs/c_hashira_kanshu"
+    },
+    "tengai_egg_c_hashira_kenrei": {
+      "textures": "textures/items/eggs/c_hashira_kenrei"
+    },
+    "tengai_egg_c_hashira_mon": {
+      "textures": "textures/items/eggs/c_hashira_mon"
+    },
+    "tengai_egg_c_hashira_mori": {
+      "textures": "textures/items/eggs/c_hashira_mori"
+    },
+    "tengai_egg_c_hashira_onmyouji": {
+      "textures": "textures/items/eggs/c_hashira_onmyouji"
+    },
+    "tengai_egg_c_hate_kishi": {
+      "textures": "textures/items/eggs/c_hate_kishi"
+    },
+    "tengai_egg_c_hate_no_ryuu": {
+      "textures": "textures/items/eggs/c_hate_no_ryuu"
+    },
+    "tengai_egg_c_hate_tenshi": {
+      "textures": "textures/items/eggs/c_hate_tenshi"
+    },
+    "tengai_egg_c_hinezumi": {
+      "textures": "textures/items/eggs/c_hinezumi"
+    },
+    "tengai_egg_c_hone_musha": {
+      "textures": "textures/items/eggs/c_hone_musha"
+    },
+    "tengai_egg_c_hoshi_kui": {
+      "textures": "textures/items/eggs/c_hoshi_kui"
+    },
+    "tengai_egg_c_houten_hina": {
+      "textures": "textures/items/eggs/c_houten_hina"
+    },
+    "tengai_egg_c_kaen_yumi": {
+      "textures": "textures/items/eggs/c_kaen_yumi"
+    },
+    "tengai_egg_c_kagami_bito": {
+      "textures": "textures/items/eggs/c_kagami_bito"
+    },
+    "tengai_egg_c_kairou_souken": {
+      "textures": "textures/items/eggs/c_kairou_souken"
+    },
+    "tengai_egg_c_kame_no_ko": {
+      "textures": "textures/items/eggs/c_kame_no_ko"
+    },
+    "tengai_egg_c_kesshou_hei": {
+      "textures": "textures/items/eggs/c_kesshou_hei"
+    },
+    "tengai_egg_c_kiri_bito": {
+      "textures": "textures/items/eggs/c_kiri_bito"
+    },
+    "tengai_egg_c_kokuen_ryuu": {
+      "textures": "textures/items/eggs/c_kokuen_ryuu"
+    },
+    "tengai_egg_c_konoe_tenpei": {
+      "textures": "textures/items/eggs/c_konoe_tenpei"
+    },
+    "tengai_egg_c_kumo_tengu": {
+      "textures": "textures/items/eggs/c_kumo_tengu"
+    },
+    "tengai_egg_c_kurai_gumo": {
+      "textures": "textures/items/eggs/c_kurai_gumo"
+    },
+    "tengai_egg_c_kurai_hachi": {
+      "textures": "textures/items/eggs/c_kurai_hachi"
+    },
+    "tengai_egg_c_kurai_haha": {
+      "textures": "textures/items/eggs/c_kurai_haha"
+    },
+    "tengai_egg_c_kurai_hebi": {
+      "textures": "textures/items/eggs/c_kurai_hebi"
+    },
+    "tengai_egg_c_kurai_hebiou": {
+      "textures": "textures/items/eggs/c_kurai_hebiou"
+    },
+    "tengai_egg_c_kurai_joou": {
+      "textures": "textures/items/eggs/c_kurai_joou"
+    },
+    "tengai_egg_c_kurai_kabuto": {
+      "textures": "textures/items/eggs/c_kurai_kabuto"
+    },
+    "tengai_egg_c_kurai_kamakiri": {
+      "textures": "textures/items/eggs/c_kurai_kamakiri"
+    },
+    "tengai_egg_c_kurai_kamakiri_ou": {
+      "textures": "textures/items/eggs/c_kurai_kamakiri_ou"
+    },
+    "tengai_egg_c_kurai_manako": {
+      "textures": "textures/items/eggs/c_kurai_manako"
+    },
+    "tengai_egg_c_kurai_mukade": {
+      "textures": "textures/items/eggs/c_kurai_mukade"
+    },
+    "tengai_egg_c_kurai_oogumo": {
+      "textures": "textures/items/eggs/c_kurai_oogumo"
+    },
+    "tengai_egg_c_kurai_ookami": {
+      "textures": "textures/items/eggs/c_kurai_ookami"
+    },
+    "tengai_egg_c_kurai_shishi": {
+      "textures": "textures/items/eggs/c_kurai_shishi"
+    },
+    "tengai_egg_c_kurai_tokage": {
+      "textures": "textures/items/eggs/c_kurai_tokage"
+    },
+    "tengai_egg_c_kurayami_kishi": {
+      "textures": "textures/items/eggs/c_kurayami_kishi"
+    },
+    "tengai_egg_c_kuro_tenshi": {
+      "textures": "textures/items/eggs/c_kuro_tenshi"
+    },
+    "tengai_egg_c_kusabi_kui": {
+      "textures": "textures/items/eggs/c_kusabi_kui"
+    },
+    "tengai_egg_c_kuu_no_me": {
+      "textures": "textures/items/eggs/c_kuu_no_me"
+    },
+    "tengai_egg_c_nenjuu": {
+      "textures": "textures/items/eggs/c_nenjuu"
+    },
+    "tengai_egg_c_nue": {
+      "textures": "textures/items/eggs/c_nue"
+    },
+    "tengai_egg_c_oonamazu": {
+      "textures": "textures/items/eggs/c_oonamazu"
+    },
+    "tengai_egg_c_raichou": {
+      "textures": "textures/items/eggs/c_raichou"
+    },
+    "tengai_egg_c_raijin_hei": {
+      "textures": "textures/items/eggs/c_raijin_hei"
+    },
+    "tengai_egg_c_rakuyou_gunshi": {
+      "textures": "textures/items/eggs/c_rakuyou_gunshi"
+    },
+    "tengai_egg_c_sakasa_ashigaru": {
+      "textures": "textures/items/eggs/c_sakasa_ashigaru"
+    },
+    "tengai_egg_c_sakasa_inu": {
+      "textures": "textures/items/eggs/c_sakasa_inu"
+    },
+    "tengai_egg_c_sakasa_kodama": {
+      "textures": "textures/items/eggs/c_sakasa_kodama"
+    },
+    "tengai_egg_c_sakasa_kouhi": {
+      "textures": "textures/items/eggs/c_sakasa_kouhi"
+    },
+    "tengai_egg_c_sakasa_miko": {
+      "textures": "textures/items/eggs/c_sakasa_miko"
+    },
+    "tengai_egg_c_shakunetsu_kikou": {
+      "textures": "textures/items/eggs/c_shakunetsu_kikou"
+    },
+    "tengai_egg_c_shourou_no_nushi": {
+      "textures": "textures/items/eggs/c_shourou_no_nushi"
+    },
+    "tengai_egg_c_sokai_kouzan": {
+      "textures": "textures/items/eggs/c_sokai_kouzan"
+    },
+    "tengai_egg_c_sokai_mogura": {
+      "textures": "textures/items/eggs/c_sokai_mogura"
+    },
+    "tengai_egg_c_sokai_shokushu": {
+      "textures": "textures/items/eggs/c_sokai_shokushu"
+    },
+    "tengai_egg_c_sora_kurage": {
+      "textures": "textures/items/eggs/c_sora_kurage"
+    },
+    "tengai_egg_c_teikai_kyojuu": {
+      "textures": "textures/items/eggs/c_teikai_kyojuu"
+    },
+    "tengai_egg_c_tenba_taishou": {
+      "textures": "textures/items/eggs/c_tenba_taishou"
+    },
+    "tengai_egg_c_tenchuu_ou": {
+      "textures": "textures/items/eggs/c_tenchuu_ou"
+    },
+    "tengai_egg_c_tenkuu_kujira_ko": {
+      "textures": "textures/items/eggs/c_tenkuu_kujira_ko"
+    },
+    "tengai_egg_c_tenkuu_kyoshin": {
+      "textures": "textures/items/eggs/c_tenkuu_kyoshin"
+    },
+    "tengai_egg_c_tenkyou_madoushi": {
+      "textures": "textures/items/eggs/c_tenkyou_madoushi"
+    },
+    "tengai_egg_c_tsuchigumo": {
+      "textures": "textures/items/eggs/c_tsuchigumo"
+    },
+    "tengai_egg_c_ura_daisou": {
+      "textures": "textures/items/eggs/c_ura_daisou"
+    },
+    "tengai_egg_c_ura_hatamochi": {
+      "textures": "textures/items/eggs/c_ura_hatamochi"
+    },
+    "tengai_egg_c_ura_hibuse": {
+      "textures": "textures/items/eggs/c_ura_hibuse"
+    },
+    "tengai_egg_c_ura_houhei": {
+      "textures": "textures/items/eggs/c_ura_houhei"
+    },
+    "tengai_egg_c_ura_ikusabune": {
+      "textures": "textures/items/eggs/c_ura_ikusabune"
+    },
+    "tengai_egg_c_ura_juhei": {
+      "textures": "textures/items/eggs/c_ura_juhei"
+    },
+    "tengai_egg_c_ura_jutsushi": {
+      "textures": "textures/items/eggs/c_ura_jutsushi"
+    },
+    "tengai_egg_c_ura_kagemusha": {
+      "textures": "textures/items/eggs/c_ura_kagemusha"
+    },
+    "tengai_egg_c_ura_kanpuhei": {
+      "textures": "textures/items/eggs/c_ura_kanpuhei"
+    },
+    "tengai_egg_c_ura_kensei": {
+      "textures": "textures/items/eggs/c_ura_kensei"
+    },
+    "tengai_egg_c_ura_kenshi": {
+      "textures": "textures/items/eggs/c_ura_kenshi"
+    },
+    "tengai_egg_c_ura_kesshou_ou": {
+      "textures": "textures/items/eggs/c_ura_kesshou_ou"
+    },
+    "tengai_egg_c_ura_kikouhei": {
+      "textures": "textures/items/eggs/c_ura_kikouhei"
+    },
+    "tengai_egg_c_ura_kishi": {
+      "textures": "textures/items/eggs/c_ura_kishi"
+    },
+    "tengai_egg_c_ura_kodama_ou": {
+      "textures": "textures/items/eggs/c_ura_kodama_ou"
+    },
+    "tengai_egg_c_ura_kouhei": {
+      "textures": "textures/items/eggs/c_ura_kouhei"
+    },
+    "tengai_egg_c_ura_kugutsushi": {
+      "textures": "textures/items/eggs/c_ura_kugutsushi"
+    },
+    "tengai_egg_c_ura_kurogane": {
+      "textures": "textures/items/eggs/c_ura_kurogane"
+    },
+    "tengai_egg_c_ura_kusarigama": {
+      "textures": "textures/items/eggs/c_ura_kusarigama"
+    },
+    "tengai_egg_c_ura_kyuudou": {
+      "textures": "textures/items/eggs/c_ura_kyuudou"
+    },
+    "tengai_egg_c_ura_majo": {
+      "textures": "textures/items/eggs/c_ura_majo"
+    },
+    "tengai_egg_c_ura_ningyou": {
+      "textures": "textures/items/eggs/c_ura_ningyou"
+    },
+    "tengai_egg_c_ura_ninja_kashira": {
+      "textures": "textures/items/eggs/c_ura_ninja_kashira"
+    },
+    "tengai_egg_c_ura_onohei": {
+      "textures": "textures/items/eggs/c_ura_onohei"
+    },
+    "tengai_egg_c_ura_ookami_kishi": {
+      "textures": "textures/items/eggs/c_ura_ookami_kishi"
+    },
+    "tengai_egg_c_ura_ootate": {
+      "textures": "textures/items/eggs/c_ura_ootate"
+    },
+    "tengai_egg_c_ura_ryuukihei": {
+      "textures": "textures/items/eggs/c_ura_ryuukihei"
+    },
+    "tengai_egg_c_ura_seijo": {
+      "textures": "textures/items/eggs/c_ura_seijo"
+    },
+    "tengai_egg_c_ura_shinobi": {
+      "textures": "textures/items/eggs/c_ura_shinobi"
+    },
+    "tengai_egg_c_ura_shisai": {
+      "textures": "textures/items/eggs/c_ura_shisai"
+    },
+    "tengai_egg_c_ura_sorahei": {
+      "textures": "textures/items/eggs/c_ura_sorahei"
+    },
+    "tengai_egg_c_ura_taiko": {
+      "textures": "textures/items/eggs/c_ura_taiko"
+    },
+    "tengai_egg_c_ura_tenshou": {
+      "textures": "textures/items/eggs/c_ura_tenshou"
+    },
+    "tengai_egg_c_ura_yarikiba": {
+      "textures": "textures/items/eggs/c_ura_yarikiba"
+    },
+    "tengai_egg_c_ura_youjutsu": {
+      "textures": "textures/items/eggs/c_ura_youjutsu"
+    },
+    "tengai_egg_c_ura_yumishi": {
+      "textures": "textures/items/eggs/c_ura_yumishi"
+    },
+    "tengai_egg_c_uro_kakera": {
+      "textures": "textures/items/eggs/c_uro_kakera"
+    },
+    "tengai_egg_c_uzu_chigyo": {
+      "textures": "textures/items/eggs/c_uzu_chigyo"
+    },
+    "tengai_egg_c_yamata_ko": {
+      "textures": "textures/items/eggs/c_yamata_ko"
+    },
+    "tengai_egg_c_youkou_gumo": {
+      "textures": "textures/items/eggs/c_youkou_gumo"
+    },
+    "tengai_egg_dragon_form": {
+      "textures": "textures/items/eggs/dragon_form"
+    },
+    "tengai_egg_han_archer": {
+      "textures": "textures/items/eggs/han_archer"
+    },
+    "tengai_egg_han_caster": {
+      "textures": "textures/items/eggs/han_caster"
+    },
+    "tengai_egg_han_siege": {
+      "textures": "textures/items/eggs/han_siege"
+    },
+    "tengai_egg_han_sky": {
+      "textures": "textures/items/eggs/han_sky"
+    },
+    "tengai_egg_han_soldier": {
+      "textures": "textures/items/eggs/han_soldier"
+    },
+    "tengai_egg_kui_hai": {
+      "textures": "textures/items/eggs/kui_hai"
+    },
+    "tengai_egg_kui_houten": {
+      "textures": "textures/items/eggs/kui_houten"
+    },
+    "tengai_egg_kui_kame": {
+      "textures": "textures/items/eggs/kui_kame"
+    },
+    "tengai_egg_kui_minion": {
+      "textures": "textures/items/eggs/kui_minion"
+    },
+    "tengai_egg_kui_uro": {
+      "textures": "textures/items/eggs/kui_uro"
+    },
+    "tengai_egg_kui_uzu": {
+      "textures": "textures/items/eggs/kui_uzu"
+    },
+    "tengai_egg_piglin_merc": {
+      "textures": "textures/items/eggs/piglin_merc"
+    },
+    "tengai_egg_pillar_guardian": {
+      "textures": "textures/items/eggs/pillar_guardian"
+    },
+    "tengai_egg_ura_self": {
+      "textures": "textures/items/eggs/ura_self"
+    },
+    "tengai_egg_ura_tenno": {
+      "textures": "textures/items/eggs/ura_tenno"
+    },
+    "tengai_egg_wither_form": {
+      "textures": "textures/items/eggs/wither_form"
+    }
+  }
+}

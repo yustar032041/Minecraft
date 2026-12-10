@@ -1,0 +1,44 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:uzu_scythe",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:uzu_scythe.name"
+      },
+      "minecraft:icon": "tengai_uzu_scythe",
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": 26,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 2400
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "tengai:tenkou"
+            ],
+            "repair_amount": 600
+          }
+        ]
+      },
+      "minecraft:cooldown": {
+        "category": "tengai_uzu_scythe",
+        "duration": 12.0
+      },
+      "minecraft:interact_button": "action.interact.tengai.use",
+      "tengai:arm": {},
+      "minecraft:can_destroy_in_creative": false,
+      "minecraft:enchantable": {
+        "slot": "sword",
+        "value": 14
+      }
+    }
+  }
+}

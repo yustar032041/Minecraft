@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "tengai:great_ward"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "pattern": [
+      "WWW",
+      "WTW",
+      "WWW"
+    ],
+    "key": {
+      "W": {
+        "item": "tengai:ward"
+      },
+      "T": {
+        "item": "tengai:tenkou"
+      }
+    },
+    "result": {
+      "item": "tengai:great_ward",
+      "count": 1
+    }
+  }
+}

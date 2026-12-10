@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:han_siege",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/x_han_siege"
+      },
+      "geometry": {
+        "default": "geometry.tengai.x_han_siege"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.quad.idle",
+        "walk": "animation.tengai.cp.quad.walk",
+        "detail": "animation.tengai.cd.x_han_siege"
+      },
+      "scripts": {
+        "scale": "1.159",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_han_siege",
+        "texture_index": 0
+      }
+    }
+  }
+}

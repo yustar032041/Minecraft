@@ -1,0 +1,42 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:b_cspider",
+      "materials": {
+        "default": "spider",
+        "invisible": "spider_invisible"
+      },
+      "textures": {
+        "default": "textures/entity/spider/cave_spider",
+        "tengai_s0": "textures/entity/tengai/b_cspider/ko_gumo",
+        "tengai_s1": "textures/entity/tengai/b_cspider/hari_gumo",
+        "tengai_s2": "textures/entity/tengai/b_cspider/mure_gumo",
+        "tengai_s3": "textures/entity/tengai/b_cspider/kumo_no_ito"
+      },
+      "geometry": {
+        "default": "geometry.spider.v1.8"
+      },
+      "scripts": {
+        "scale": "0.7"
+      },
+      "animations": {
+        "default_leg_pose": "animation.spider.default_leg_pose",
+        "look_at_target": "animation.spider.look_at_target",
+        "walk": "animation.spider.walk"
+      },
+      "animation_controllers": [
+        {
+          "move": "controller.animation.spider.move"
+        }
+      ],
+      "render_controllers": [
+        "controller.render.tengai.b_cspider"
+      ],
+      "spawn_egg": {
+        "texture": "tengai_egg_b_cspider",
+        "texture_index": 0
+      }
+    }
+  }
+}

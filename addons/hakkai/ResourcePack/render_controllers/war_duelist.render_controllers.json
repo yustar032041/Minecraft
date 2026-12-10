@@ -1,0 +1,79 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.hakkai.war_duelist": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.soldier",
+            "Texture.captain",
+            "Texture.general"
+          ]
+        },
+        "geometries": {
+          "Array.geos": [
+            "Geometry.soldier",
+            "Geometry.captain",
+            "Geometry.general"
+          ]
+        }
+      },
+      "geometry": "Array.geos[q.property('hakkai:rank')]",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.skins[q.property('hakkai:rank')]"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "w_sword": "q.property('hakkai:arms') == 0 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_axe": "q.property('hakkai:arms') == 1 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_spear": "q.property('hakkai:arms') == 2 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_hammer": "q.property('hakkai:arms') == 3 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_fan": "q.property('hakkai:arms') == 4 && q.property('hakkai:tool') == 0"
+        },
+        {
+          "w_bow": "q.property('hakkai:tool') == 1"
+        },
+        {
+          "o_shield": "q.property('hakkai:shield') && q.property('hakkai:tool') != 1 && q.property('hakkai:arms') != 3"
+        },
+        {
+          "o_flask": "q.property('hakkai:tool') == 2"
+        },
+        {
+          "a_helmet": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 1"
+        },
+        {
+          "a_chest": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 1"
+        },
+        {
+          "a_rarm": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_larm": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_rleg": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        },
+        {
+          "a_lleg": "q.property('hakkai:rank') >= 1 || q.property('hakkai:look') >= 2"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:wild_6_2",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/wild_6_2"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.wild_6_2"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.wild_6_2_walk",
+        "creature_windup": "animation.hakkai.wild_6_2_windup",
+        "creature_strike": "animation.hakkai.wild_6_2_strike",
+        "talent_windup": "animation.hakkai.wild_6_2_windup",
+        "talent_strike": "animation.hakkai.wild_6_2_strike",
+        "native_contact": "animation.hakkai.wild_6_2_contact"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#749fbe",
+        "overlay_color": "#bb9666"
+      }
+    }
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "resource_pack_name": "hakkai",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "hakkai_ore_0": {
+      "textures": "textures/blocks/hakkai_ore_0"
+    },
+    "hakkai_ore_1": {
+      "textures": "textures/blocks/hakkai_ore_1"
+    },
+    "hakkai_ore_2": {
+      "textures": "textures/blocks/hakkai_ore_2"
+    },
+    "hakkai_ore_3": {
+      "textures": "textures/blocks/hakkai_ore_3"
+    },
+    "hakkai_ore_4": {
+      "textures": "textures/blocks/hakkai_ore_4"
+    },
+    "hakkai_ore_5": {
+      "textures": "textures/blocks/hakkai_ore_5"
+    },
+    "hakkai_ore_6": {
+      "textures": "textures/blocks/hakkai_ore_6"
+    },
+    "hakkai_ore_7": {
+      "textures": "textures/blocks/hakkai_ore_7"
+    },
+    "hakkai_ore_8": {
+      "textures": "textures/blocks/hakkai_ore_8"
+    },
+    "hakkai_ore_9": {
+      "textures": "textures/blocks/hakkai_ore_9"
+    },
+    "hakkai_ore_10": {
+      "textures": "textures/blocks/hakkai_ore_10"
+    },
+    "hakkai_ore_11": {
+      "textures": "textures/blocks/hakkai_ore_11"
+    },
+    "hakkai_ore_12": {
+      "textures": "textures/blocks/hakkai_ore_12"
+    },
+    "hakkai_ore_13": {
+      "textures": "textures/blocks/hakkai_ore_13"
+    },
+    "hakkai_ore_14": {
+      "textures": "textures/blocks/hakkai_ore_14"
+    },
+    "hakkai_ore_15": {
+      "textures": "textures/blocks/hakkai_ore_15"
+    },
+    "hakkai_ore_16": {
+      "textures": "textures/blocks/hakkai_ore_16"
+    },
+    "hakkai_ore_17": {
+      "textures": "textures/blocks/hakkai_ore_17"
+    },
+    "hakkai_ore_18": {
+      "textures": "textures/blocks/hakkai_ore_18"
+    },
+    "hakkai_ore_19": {
+      "textures": "textures/blocks/hakkai_ore_19"
+    },
+    "hakkai_mill": {
+      "textures": "textures/blocks/hakkai_mill"
+    },
+    "hakkai_sorter": {
+      "textures": "textures/blocks/hakkai_sorter"
+    },
+    "hakkai_conveyor": {
+      "textures": "textures/blocks/hakkai_conveyor"
+    },
+    "hakkai_compressor": {
+      "textures": "textures/blocks/hakkai_compressor"
+    },
+    "hakkai_miner": {
+      "textures": "textures/blocks/hakkai_miner"
+    },
+    "hakkai_kiln": {
+      "textures": "textures/blocks/hakkai_kiln"
+    },
+    "hakkai_town_bell": {
+      "textures": "textures/blocks/hakkai_town_bell"
+    },
+    "hakkai_watch_post": {
+      "textures": "textures/blocks/hakkai_watch_post"
+    },
+    "hakkai_snare": {
+      "textures": "textures/blocks/hakkai_snare"
+    },
+    "hakkai_season_plot": {
+      "textures": "textures/blocks/hakkai_season_plot"
+    },
+    "hakkai_season_0": {
+      "textures": "textures/blocks/hakkai_season_0"
+    },
+    "hakkai_season_1": {
+      "textures": "textures/blocks/hakkai_season_1"
+    },
+    "hakkai_season_2": {
+      "textures": "textures/blocks/hakkai_season_2"
+    },
+    "hakkai_season_3": {
+      "textures": "textures/blocks/hakkai_season_3"
+    },
+    "hakkai_spring_tulip": {
+      "textures": "textures/blocks/hakkai_spring_tulip"
+    },
+    "hakkai_summer_corn": {
+      "textures": "textures/blocks/hakkai_summer_corn"
+    },
+    "hakkai_autumn_squash": {
+      "textures": "textures/blocks/hakkai_autumn_squash"
+    },
+    "hakkai_ice_blossom": {
+      "textures": "textures/blocks/hakkai_ice_blossom"
+    },
+    "hakkai_summer_sunflower": {
+      "textures": "textures/blocks/hakkai_summer_sunflower"
+    },
+    "hakkai_canopy_0": {
+      "textures": "textures/blocks/hakkai_canopy_0"
+    },
+    "hakkai_canopy_1": {
+      "textures": "textures/blocks/hakkai_canopy_1"
+    },
+    "hakkai_canopy_2": {
+      "textures": "textures/blocks/hakkai_canopy_2"
+    },
+    "hakkai_canopy_3": {
+      "textures": "textures/blocks/hakkai_canopy_3"
+    },
+    "hakkai_field_cache": {
+      "textures": "textures/blocks/hakkai_field_cache"
+    },
+    "hakkai_relic_statue": {
+      "textures": "textures/blocks/hakkai_relic_statue"
+    },
+    "hakkai_relic_gate_time": {
+      "textures": "textures/blocks/hakkai_relic_gate_time"
+    },
+    "hakkai_relic_gate_fire": {
+      "textures": "textures/blocks/hakkai_relic_gate_fire"
+    },
+    "hakkai_chronicle": {
+      "textures": "textures/blocks/hakkai_chronicle"
+    },
+    "hakkai_windworn_sandstone": {
+      "textures": "textures/blocks/hakkai_windworn_sandstone"
+    },
+    "hakkai_red_dune_stone": {
+      "textures": "textures/blocks/hakkai_red_dune_stone"
+    },
+    "hakkai_mirror_ice": {
+      "textures": "textures/blocks/hakkai_mirror_ice"
+    },
+    "hakkai_frost_stone": {
+      "textures": "textures/blocks/hakkai_frost_stone"
+    },
+    "hakkai_frost_crystal": {
+      "textures": "textures/blocks/hakkai_frost_crystal"
+    },
+    "hakkai_thunderstone": {
+      "textures": "textures/blocks/hakkai_thunderstone"
+    },
+    "hakkai_copper_slate": {
+      "textures": "textures/blocks/hakkai_copper_slate"
+    },
+    "hakkai_storm_crystal": {
+      "textures": "textures/blocks/hakkai_storm_crystal"
+    },
+    "hakkai_abyssal_stone": {
+      "textures": "textures/blocks/hakkai_abyssal_stone"
+    },
+    "hakkai_glow_moss": {
+      "textures": "textures/blocks/hakkai_glow_moss"
+    },
+    "hakkai_moonstone": {
+      "textures": "textures/blocks/hakkai_moonstone"
+    },
+    "hakkai_cloudstone": {
+      "textures": "textures/blocks/hakkai_cloudstone"
+    },
+    "hakkai_aether_stone": {
+      "textures": "textures/blocks/hakkai_aether_stone"
+    },
+    "hakkai_sky_crystal": {
+      "textures": "textures/blocks/hakkai_sky_crystal"
+    },
+    "hakkai_clockstone": {
+      "textures": "textures/blocks/hakkai_clockstone"
+    },
+    "hakkai_brasswork": {
+      "textures": "textures/blocks/hakkai_brasswork"
+    },
+    "hakkai_timeglass": {
+      "textures": "textures/blocks/hakkai_timeglass"
+    },
+    "hakkai_memory_pedestal": {
+      "textures": "textures/blocks/hakkai_memory_pedestal"
+    },
+    "hakkai_shaft_0": {
+      "textures": "textures/blocks/hakkai_shaft_0"
+    },
+    "hakkai_shaft_1": {
+      "textures": "textures/blocks/hakkai_shaft_1"
+    },
+    "hakkai_shaft_2": {
+      "textures": "textures/blocks/hakkai_shaft_2"
+    },
+    "hakkai_shaft_3": {
+      "textures": "textures/blocks/hakkai_shaft_3"
+    },
+    "hakkai_wind_rotor_0": {
+      "textures": "textures/blocks/hakkai_wind_rotor_0"
+    },
+    "hakkai_wind_rotor_1": {
+      "textures": "textures/blocks/hakkai_wind_rotor_1"
+    },
+    "hakkai_wind_rotor_2": {
+      "textures": "textures/blocks/hakkai_wind_rotor_2"
+    },
+    "hakkai_wind_rotor_3": {
+      "textures": "textures/blocks/hakkai_wind_rotor_3"
+    },
+    "hakkai_water_wheel_0": {
+      "textures": "textures/blocks/hakkai_water_wheel_0"
+    },
+    "hakkai_water_wheel_1": {
+      "textures": "textures/blocks/hakkai_water_wheel_1"
+    },
+    "hakkai_water_wheel_2": {
+      "textures": "textures/blocks/hakkai_water_wheel_2"
+    },
+    "hakkai_water_wheel_3": {
+      "textures": "textures/blocks/hakkai_water_wheel_3"
+    },
+    "hakkai_factory_pipe": {
+      "textures": "textures/blocks/hakkai_factory_pipe"
+    },
+    "hakkai_crusher_0": {
+      "textures": "textures/blocks/hakkai_crusher_0"
+    },
+    "hakkai_crusher_1": {
+      "textures": "textures/blocks/hakkai_crusher_1"
+    },
+    "hakkai_crusher_2": {
+      "textures": "textures/blocks/hakkai_crusher_2"
+    },
+    "hakkai_crusher_3": {
+      "textures": "textures/blocks/hakkai_crusher_3"
+    },
+    "hakkai_washer_0": {
+      "textures": "textures/blocks/hakkai_washer_0"
+    },
+    "hakkai_washer_1": {
+      "textures": "textures/blocks/hakkai_washer_1"
+    },
+    "hakkai_washer_2": {
+      "textures": "textures/blocks/hakkai_washer_2"
+    },
+    "hakkai_washer_3": {
+      "textures": "textures/blocks/hakkai_washer_3"
+    },
+    "hakkai_press_0": {
+      "textures": "textures/blocks/hakkai_press_0"
+    },
+    "hakkai_press_1": {
+      "textures": "textures/blocks/hakkai_press_1"
+    },
+    "hakkai_press_2": {
+      "textures": "textures/blocks/hakkai_press_2"
+    },
+    "hakkai_press_3": {
+      "textures": "textures/blocks/hakkai_press_3"
+    },
+    "hakkai_saw_0": {
+      "textures": "textures/blocks/hakkai_saw_0"
+    },
+    "hakkai_saw_1": {
+      "textures": "textures/blocks/hakkai_saw_1"
+    },
+    "hakkai_saw_2": {
+      "textures": "textures/blocks/hakkai_saw_2"
+    },
+    "hakkai_saw_3": {
+      "textures": "textures/blocks/hakkai_saw_3"
+    },
+    "hakkai_mixer_0": {
+      "textures": "textures/blocks/hakkai_mixer_0"
+    },
+    "hakkai_mixer_1": {
+      "textures": "textures/blocks/hakkai_mixer_1"
+    },
+    "hakkai_mixer_2": {
+      "textures": "textures/blocks/hakkai_mixer_2"
+    },
+    "hakkai_mixer_3": {
+      "textures": "textures/blocks/hakkai_mixer_3"
+    },
+    "hakkai_assembler_0": {
+      "textures": "textures/blocks/hakkai_assembler_0"
+    },
+    "hakkai_assembler_1": {
+      "textures": "textures/blocks/hakkai_assembler_1"
+    },
+    "hakkai_assembler_2": {
+      "textures": "textures/blocks/hakkai_assembler_2"
+    },
+    "hakkai_assembler_3": {
+      "textures": "textures/blocks/hakkai_assembler_3"
+    },
+    "hakkai_filter_router_0": {
+      "textures": "textures/blocks/hakkai_filter_router_0"
+    },
+    "hakkai_filter_router_1": {
+      "textures": "textures/blocks/hakkai_filter_router_1"
+    },
+    "hakkai_filter_router_2": {
+      "textures": "textures/blocks/hakkai_filter_router_2"
+    },
+    "hakkai_filter_router_3": {
+      "textures": "textures/blocks/hakkai_filter_router_3"
+    },
+    "hakkai_factory_pipe_west": {
+      "textures": "textures/blocks/hakkai_factory_pipe_west"
+    },
+    "hakkai_factory_pipe_north": {
+      "textures": "textures/blocks/hakkai_factory_pipe_north"
+    },
+    "hakkai_factory_pipe_south": {
+      "textures": "textures/blocks/hakkai_factory_pipe_south"
+    },
+    "hakkai_factory_pipe_up": {
+      "textures": "textures/blocks/hakkai_factory_pipe_up"
+    },
+    "hakkai_factory_pipe_down": {
+      "textures": "textures/blocks/hakkai_factory_pipe_down"
+    },
+    "hakkai_fluid_pipe": {
+      "textures": "textures/blocks/hakkai_fluid_pipe"
+    },
+    "hakkai_fluid_tank": {
+      "textures": "textures/blocks/hakkai_fluid_tank"
+    },
+    "hakkai_fluid_tank_0": {
+      "textures": "textures/blocks/hakkai_fluid_tank_0"
+    },
+    "hakkai_fluid_pump": {
+      "textures": "textures/blocks/hakkai_fluid_pump"
+    },
+    "hakkai_fluid_pump_west": {
+      "textures": "textures/blocks/hakkai_fluid_pump_west"
+    },
+    "hakkai_fluid_pump_north": {
+      "textures": "textures/blocks/hakkai_fluid_pump_north"
+    },
+    "hakkai_fluid_pump_south": {
+      "textures": "textures/blocks/hakkai_fluid_pump_south"
+    },
+    "hakkai_fluid_pump_up": {
+      "textures": "textures/blocks/hakkai_fluid_pump_up"
+    },
+    "hakkai_fluid_pump_down": {
+      "textures": "textures/blocks/hakkai_fluid_pump_down"
+    },
+    "hakkai_fluid_basin": {
+      "textures": "textures/blocks/hakkai_fluid_basin"
+    },
+    "hakkai_fluid_tank_1_1": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_1"
+    },
+    "hakkai_fluid_tank_1_2": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_2"
+    },
+    "hakkai_fluid_tank_1_3": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_3"
+    },
+    "hakkai_fluid_tank_1_4": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_4"
+    },
+    "hakkai_fluid_tank_1_5": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_5"
+    },
+    "hakkai_fluid_tank_1_6": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_6"
+    },
+    "hakkai_fluid_tank_1_7": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_7"
+    },
+    "hakkai_fluid_tank_1_8": {
+      "textures": "textures/blocks/hakkai_fluid_tank_1_8"
+    },
+    "hakkai_fluid_tank_2_1": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_1"
+    },
+    "hakkai_fluid_tank_2_2": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_2"
+    },
+    "hakkai_fluid_tank_2_3": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_3"
+    },
+    "hakkai_fluid_tank_2_4": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_4"
+    },
+    "hakkai_fluid_tank_2_5": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_5"
+    },
+    "hakkai_fluid_tank_2_6": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_6"
+    },
+    "hakkai_fluid_tank_2_7": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_7"
+    },
+    "hakkai_fluid_tank_2_8": {
+      "textures": "textures/blocks/hakkai_fluid_tank_2_8"
+    },
+    "hakkai_fluid_loader": {
+      "textures": "textures/blocks/hakkai_fluid_loader"
+    },
+    "hakkai_gear_up_z": {
+      "textures": "textures/blocks/hakkai_gear_up_z"
+    },
+    "hakkai_gear_up_y": {
+      "textures": "textures/blocks/hakkai_gear_up_y"
+    },
+    "hakkai_gear_down_z": {
+      "textures": "textures/blocks/hakkai_gear_down_z"
+    },
+    "hakkai_gear_down_y": {
+      "textures": "textures/blocks/hakkai_gear_down_y"
+    },
+    "hakkai_gantry_frame": {
+      "textures": "textures/blocks/hakkai_gantry_frame"
+    },
+    "hakkai_gantry_panel": {
+      "textures": "textures/blocks/hakkai_gantry_panel"
+    },
+    "hakkai_gantry": {
+      "textures": "textures/blocks/hakkai_gantry"
+    },
+    "hakkai_gantry_west": {
+      "textures": "textures/blocks/hakkai_gantry_west"
+    },
+    "hakkai_gantry_north": {
+      "textures": "textures/blocks/hakkai_gantry_north"
+    },
+    "hakkai_gantry_south": {
+      "textures": "textures/blocks/hakkai_gantry_south"
+    },
+    "hakkai_gantry_up": {
+      "textures": "textures/blocks/hakkai_gantry_up"
+    },
+    "hakkai_gantry_down": {
+      "textures": "textures/blocks/hakkai_gantry_down"
+    },
+    "hakkai_gantry_joint": {
+      "textures": "textures/blocks/hakkai_gantry_joint"
+    },
+    "hakkai_gantry_joint_west": {
+      "textures": "textures/blocks/hakkai_gantry_joint_west"
+    },
+    "hakkai_gantry_joint_north": {
+      "textures": "textures/blocks/hakkai_gantry_joint_north"
+    },
+    "hakkai_gantry_joint_south": {
+      "textures": "textures/blocks/hakkai_gantry_joint_south"
+    },
+    "hakkai_gantry_joint_up": {
+      "textures": "textures/blocks/hakkai_gantry_joint_up"
+    },
+    "hakkai_gantry_joint_down": {
+      "textures": "textures/blocks/hakkai_gantry_joint_down"
+    },
+    "hakkai_bearing": {
+      "textures": "textures/blocks/hakkai_bearing"
+    },
+    "hakkai_farm_harvester": {
+      "textures": "textures/blocks/hakkai_farm_harvester"
+    },
+    "hakkai_farm_fertilizer": {
+      "textures": "textures/blocks/hakkai_farm_fertilizer"
+    },
+    "hakkai_item_duct": {
+      "textures": "textures/blocks/hakkai_item_duct"
+    },
+    "hakkai_item_extractor": {
+      "textures": "textures/blocks/hakkai_item_extractor"
+    },
+    "hakkai_item_extractor_west": {
+      "textures": "textures/blocks/hakkai_item_extractor_west"
+    },
+    "hakkai_item_extractor_north": {
+      "textures": "textures/blocks/hakkai_item_extractor_north"
+    },
+    "hakkai_item_extractor_south": {
+      "textures": "textures/blocks/hakkai_item_extractor_south"
+    },
+    "hakkai_item_extractor_up": {
+      "textures": "textures/blocks/hakkai_item_extractor_up"
+    },
+    "hakkai_item_extractor_down": {
+      "textures": "textures/blocks/hakkai_item_extractor_down"
+    },
+    "hakkai_farm_planter": {
+      "textures": "textures/blocks/hakkai_farm_planter"
+    },
+    "hakkai_gantry_harvester": {
+      "textures": "textures/blocks/hakkai_gantry_harvester"
+    },
+    "hakkai_wind_soil": {
+      "textures": "textures/blocks/hakkai_wind_soil"
+    },
+    "hakkai_mist_loam": {
+      "textures": "textures/blocks/hakkai_mist_loam"
+    },
+    "hakkai_sun_silt": {
+      "textures": "textures/blocks/hakkai_sun_silt"
+    },
+    "hakkai_rime_soil": {
+      "textures": "textures/blocks/hakkai_rime_soil"
+    },
+    "hakkai_storm_grit": {
+      "textures": "textures/blocks/hakkai_storm_grit"
+    },
+    "hakkai_deep_loam": {
+      "textures": "textures/blocks/hakkai_deep_loam"
+    },
+    "hakkai_cloud_loam": {
+      "textures": "textures/blocks/hakkai_cloud_loam"
+    },
+    "hakkai_epoch_soil": {
+      "textures": "textures/blocks/hakkai_epoch_soil"
+    },
+    "hakkai_workstation_guide": {
+      "textures": "textures/blocks/hakkai_workstation_guide"
+    },
+    "hakkai_workstation_healer": {
+      "textures": "textures/blocks/hakkai_workstation_healer"
+    },
+    "hakkai_workstation_artisan": {
+      "textures": "textures/blocks/hakkai_workstation_artisan"
+    },
+    "hakkai_workstation_guard": {
+      "textures": "textures/blocks/hakkai_workstation_guard"
+    },
+    "hakkai_workstation_builder": {
+      "textures": "textures/blocks/hakkai_workstation_builder"
+    },
+    "hakkai_gun_workbench": {
+      "textures": "textures/blocks/hakkai_gun_workbench"
+    },
+    "hakkai_fluid_pump_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_3d"
+    },
+    "hakkai_geothermal_engine": {
+      "textures": "textures/blocks/hakkai_geothermal_engine"
+    },
+    "hakkai_display_lamp": {
+      "textures": "textures/blocks/hakkai_display_lamp"
+    },
+    "hakkai_gallery_monument": {
+      "textures": "textures/blocks/hakkai_gallery_monument"
+    },
+    "hakkai_gallery_wall": {
+      "textures": "textures/blocks/hakkai_gallery_wall"
+    },
+    "hakkai_display_column": {
+      "textures": "textures/blocks/hakkai_display_column"
+    },
+    "hakkai_gallery_ceiling": {
+      "textures": "textures/blocks/hakkai_gallery_ceiling"
+    },
+    "hakkai_gallery_floor": {
+      "textures": "textures/blocks/hakkai_gallery_floor"
+    },
+    "hakkai_display_tile": {
+      "textures": "textures/blocks/hakkai_display_tile"
+    },
+    "hakkai_display_frame": {
+      "textures": "textures/blocks/hakkai_display_frame"
+    },
+    "hakkai_realm_gallery_meadow": {
+      "textures": "textures/blocks/hakkai_realm_gallery_meadow"
+    },
+    "hakkai_realm_gallery_mist": {
+      "textures": "textures/blocks/hakkai_realm_gallery_mist"
+    },
+    "hakkai_realm_gallery_dune": {
+      "textures": "textures/blocks/hakkai_realm_gallery_dune"
+    },
+    "hakkai_realm_gallery_frost": {
+      "textures": "textures/blocks/hakkai_realm_gallery_frost"
+    },
+    "hakkai_realm_gallery_thunder": {
+      "textures": "textures/blocks/hakkai_realm_gallery_thunder"
+    },
+    "hakkai_realm_gallery_garden": {
+      "textures": "textures/blocks/hakkai_realm_gallery_garden"
+    },
+    "hakkai_realm_gallery_cloud": {
+      "textures": "textures/blocks/hakkai_realm_gallery_cloud"
+    },
+    "hakkai_realm_gallery_time": {
+      "textures": "textures/blocks/hakkai_realm_gallery_time"
+    },
+    "hakkai_gear_up": {
+      "textures": "textures/blocks/hakkai_gear_up"
+    },
+    "hakkai_gear_down": {
+      "textures": "textures/blocks/hakkai_gear_down"
+    },
+    "hakkai_clutch": {
+      "textures": "textures/blocks/hakkai_clutch"
+    },
+    "hakkai_clutch_engaged": {
+      "textures": "textures/blocks/hakkai_clutch_engaged"
+    },
+    "hakkai_fluid_pump_west_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_west_3d"
+    },
+    "hakkai_fluid_pump_north_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_north_3d"
+    },
+    "hakkai_fluid_pump_south_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_south_3d"
+    },
+    "hakkai_fluid_pump_up_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_up_3d"
+    },
+    "hakkai_fluid_pump_down_3d": {
+      "textures": "textures/blocks/hakkai_fluid_pump_down_3d"
+    },
+    "hakkai_ruin_windstone": {
+      "textures": "textures/blocks/hakkai_ruin_windstone"
+    },
+    "hakkai_ruin_mossstone": {
+      "textures": "textures/blocks/hakkai_ruin_mossstone"
+    },
+    "hakkai_ruin_sandstone": {
+      "textures": "textures/blocks/hakkai_ruin_sandstone"
+    },
+    "hakkai_ruin_iceglass": {
+      "textures": "textures/blocks/hakkai_ruin_iceglass"
+    },
+    "hakkai_ruin_thunderstone": {
+      "textures": "textures/blocks/hakkai_ruin_thunderstone"
+    },
+    "hakkai_ruin_moonstone": {
+      "textures": "textures/blocks/hakkai_ruin_moonstone"
+    },
+    "hakkai_ruin_cloudstone": {
+      "textures": "textures/blocks/hakkai_ruin_cloudstone"
+    },
+    "hakkai_ruin_clockstone": {
+      "textures": "textures/blocks/hakkai_ruin_clockstone"
+    },
+    "hakkai_warden_arena_stone": {
+      "textures": "textures/blocks/hakkai_warden_arena_stone"
+    },
+    "hakkai_warden_arena_light": {
+      "textures": "textures/blocks/hakkai_warden_arena_light"
+    },
+    "hakkai_vessel_helm": {
+      "textures": "textures/blocks/hakkai_vessel_helm"
+    },
+    "hakkai_vessel_helm_1": {
+      "textures": "textures/blocks/hakkai_vessel_helm_1"
+    },
+    "hakkai_vessel_helm_2": {
+      "textures": "textures/blocks/hakkai_vessel_helm_2"
+    },
+    "hakkai_vessel_helm_3": {
+      "textures": "textures/blocks/hakkai_vessel_helm_3"
+    },
+    "hakkai_vessel_propeller": {
+      "textures": "textures/blocks/hakkai_vessel_propeller"
+    },
+    "hakkai_vessel_balloon": {
+      "textures": "textures/blocks/hakkai_vessel_balloon"
+    },
+    "hakkai_gantry_joint_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_cluster"
+    },
+    "hakkai_gantry_joint_west_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_west_cluster"
+    },
+    "hakkai_gantry_joint_north_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_north_cluster"
+    },
+    "hakkai_gantry_joint_south_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_south_cluster"
+    },
+    "hakkai_gantry_joint_up_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_up_cluster"
+    },
+    "hakkai_gantry_joint_down_cluster": {
+      "textures": "textures/blocks/hakkai_gantry_joint_down_cluster"
+    },
+    "hakkai_vessel_reserve": {
+      "textures": "textures/blocks/hakkai_vessel_reserve"
+    },
+    "hakkai_vessel_cannon_front": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_front"
+    },
+    "hakkai_vessel_cannon_back": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_back"
+    },
+    "hakkai_vessel_cannon_side": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_side"
+    },
+    "hakkai_vessel_cannon_top_x": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_top_x"
+    },
+    "hakkai_vessel_cannon_top_z": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_top_z"
+    },
+    "hakkai_vessel_cannon_bottom": {
+      "textures": "textures/blocks/hakkai_vessel_cannon_bottom"
+    }
+  }
+}

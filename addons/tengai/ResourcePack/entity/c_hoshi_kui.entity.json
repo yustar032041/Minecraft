@@ -1,0 +1,41 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "tengai:c_hoshi_kui",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/tengai/c/c_hoshi_kui"
+      },
+      "geometry": {
+        "default": "geometry.tengai.c_hoshi_kui"
+      },
+      "render_controllers": [
+        "controller.render.tengai.creature"
+      ],
+      "animations": {
+        "idle": "animation.tengai.cp.serpent.idle",
+        "walk": "animation.tengai.cp.serpent.walk",
+        "detail": "animation.tengai.cd.c_hoshi_kui"
+      },
+      "scripts": {
+        "scale": "1.56",
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "detail"
+        ]
+      },
+      "spawn_egg": {
+        "texture": "tengai_egg_c_hoshi_kui",
+        "texture_index": 0
+      }
+    }
+  }
+}

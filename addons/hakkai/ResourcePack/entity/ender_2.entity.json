@@ -1,0 +1,38 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:ender_2",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/hakkai_ender_r2"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.ender_2"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.ender_2_walk",
+        "creature_windup": "animation.hakkai.ender_2_windup",
+        "creature_strike": "animation.hakkai.ender_2_strike",
+        "traveler_detail": "animation.hakkai.ender_2_detail"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          },
+          "traveler_detail"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#181526",
+        "overlay_color": "#f6a555"
+      }
+    }
+  }
+}

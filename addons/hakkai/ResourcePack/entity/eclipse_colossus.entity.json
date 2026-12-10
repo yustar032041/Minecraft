@@ -1,0 +1,47 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:eclipse_colossus",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/eclipse_colossus"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.eclipse_colossus"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "idle": "animation.hakkai.eclipse_colossus.idle",
+        "walk": "animation.hakkai.eclipse_colossus.walk",
+        "creature_windup": "animation.hakkai.creature_windup",
+        "creature_strike": "animation.hakkai.creature_strike",
+        "eclipse_cleave_windup": "animation.hakkai.eclipse_cleave_windup",
+        "eclipse_cleave_strike": "animation.hakkai.eclipse_cleave_strike",
+        "eclipse_cast_windup": "animation.hakkai.eclipse_cast_windup",
+        "eclipse_cast_strike": "animation.hakkai.eclipse_cast_strike",
+        "eclipse_wave_windup": "animation.hakkai.eclipse_wave_windup",
+        "eclipse_wave_strike": "animation.hakkai.eclipse_wave_strike",
+        "eclipse_cleave_contact": "animation.hakkai.eclipse_cleave_contact"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "idle": "query.modified_move_speed <= 0.01"
+          },
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#27132f",
+        "overlay_color": "#f06c69"
+      }
+    }
+  }
+}

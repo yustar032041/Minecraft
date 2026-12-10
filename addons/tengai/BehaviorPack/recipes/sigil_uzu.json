@@ -1,0 +1,28 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "tengai:sigil_uzu"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "tengai:part_uzu",
+        "count": 2
+      },
+      {
+        "item": "tengai:tenkou",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "tengai:sigil_uzu",
+      "count": 1
+    }
+  }
+}

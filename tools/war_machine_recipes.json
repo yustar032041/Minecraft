@@ -1,0 +1,374 @@
+[
+ {
+  "name": "war_receiver",
+  "costs": [
+   {
+    "id": "hakkai:warden_core",
+    "count": 1
+   },
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 3
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_receiver",
+  "amount": 1,
+  "industryTier": 1
+ },
+ {
+  "name": "war_ammo",
+  "costs": [
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+   },
+   {
+    "id": "minecraft:gunpowder",
+    "count": 1
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_ammo",
+  "amount": 16,
+  "industryTier": 1
+ },
+ {
+  "name": "war_pistol",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:redstone",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_pistol",
+  "amount": 1,
+  "industryTier": 1
+ },
+ {
+  "name": "war_shotgun",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_shotgun",
+  "amount": 1,
+  "industryTier": 2
+ },
+ {
+  "name": "war_rifle",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:diamond",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_rifle",
+  "amount": 1,
+  "industryTier": 3
+ },
+ {
+  "name": "war_machine_gun",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:netherite_scrap",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_machine_gun",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_shell",
+  "costs": [
+   {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+   },
+   {
+    "id": "minecraft:gunpowder",
+    "count": 2
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_shell",
+  "amount": 4,
+  "industryTier": 4
+ },
+ {
+  "name": "war_cannon",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:nether_star",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_cannon",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_sniper",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:spyglass",
+    "count": 1
+   },
+   {
+    "id": "minecraft:emerald",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_sniper",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_upgrade_core",
+  "costs": [
+   {
+    "id": "hakkai:warden_core",
+    "count": 1
+   },
+   {
+    "id": "minecraft:nether_star",
+    "count": 1
+   },
+   {
+    "id": "minecraft:diamond",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_upgrade_core",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_optic_module",
+  "costs": [
+   {
+    "id": "minecraft:spyglass",
+    "count": 1
+   },
+   {
+    "id": "minecraft:quartz",
+    "count": 1
+   },
+   {
+    "id": "minecraft:redstone",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_optic_module",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_stabilizer_module",
+  "costs": [
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:redstone",
+    "count": 2
+   },
+   {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_stabilizer_module",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_magazine_module",
+  "costs": [
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 3
+   },
+   {
+    "id": "minecraft:leather",
+    "count": 1
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_magazine_module",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_cycle_module",
+  "costs": [
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:redstone",
+    "count": 1
+   },
+   {
+    "id": "minecraft:repeater",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_cycle_module",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_efficiency_module",
+  "costs": [
+   {
+    "id": "minecraft:gold_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:redstone",
+    "count": 1
+   },
+   {
+    "id": "minecraft:quartz",
+    "count": 1
+   },
+   {
+    "id": "minecraft:leather",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_efficiency_module",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_mech_frame",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 2
+   },
+   {
+    "id": "minecraft:piston",
+    "count": 4
+   },
+   {
+    "id": "minecraft:netherite_ingot",
+    "count": 1
+   },
+   {
+    "id": "minecraft:diamond_block",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_mech_frame",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_mech_controller",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:comparator",
+    "count": 1
+   },
+   {
+    "id": "minecraft:amethyst_shard",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_mech_controller",
+  "amount": 1,
+  "industryTier": 4
+ },
+ {
+  "name": "war_sentry_frame",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:piston",
+    "count": 2
+   },
+   {
+    "id": "minecraft:iron_block",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_sentry_frame",
+  "amount": 1,
+  "industryTier": 3
+ },
+ {
+  "name": "war_sentry_controller",
+  "costs": [
+   {
+    "id": "hakkai:war_receiver",
+    "count": 1
+   },
+   {
+    "id": "minecraft:observer",
+    "count": 1
+   },
+   {
+    "id": "minecraft:amethyst_shard",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_sentry_controller",
+  "amount": 1,
+  "industryTier": 3
+ }
+]

@@ -1,0 +1,104 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.hakkai.plague_revenant.walk": {
+      "loop": true,
+      "bones": {
+        "left_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.ash_stalker.walk": {
+      "loop": true,
+      "bones": {
+        "left_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.hakkai.blight_captain.walk": {
+      "loop": true,
+      "bones": {
+        "left_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        },
+        "right_arm": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "left_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 0) * 25",
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": [
+            "math.cos(query.anim_time * 420 + 180) * 25",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

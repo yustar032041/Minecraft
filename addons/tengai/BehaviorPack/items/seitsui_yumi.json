@@ -1,0 +1,40 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "tengai:seitsui_yumi",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.tengai:seitsui_yumi.name"
+      },
+      "minecraft:icon": "tengai_seitsui_yumi",
+      "minecraft:max_stack_size": 1,
+      "minecraft:damage": 8,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 2000
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "tengai:tenkou"
+            ],
+            "repair_amount": 500
+          }
+        ]
+      },
+      "minecraft:cooldown": {
+        "category": "tengai_seitsui_yumi",
+        "duration": 2.5
+      },
+      "minecraft:interact_button": "action.interact.tengai.use",
+      "tengai:arm": {},
+      "minecraft:can_destroy_in_creative": false
+    }
+  }
+}

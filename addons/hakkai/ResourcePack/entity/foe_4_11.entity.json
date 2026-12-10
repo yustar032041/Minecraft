@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "hakkai:foe_4_11",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/foe_4_11"
+      },
+      "geometry": {
+        "default": "geometry.hakkai.foe_4_11"
+      },
+      "render_controllers": [
+        "controller.render.hakkai.beast"
+      ],
+      "animations": {
+        "walk": "animation.hakkai.foe_4_11_walk",
+        "creature_windup": "animation.hakkai.foe_4_11_windup",
+        "creature_strike": "animation.hakkai.foe_4_11_strike",
+        "talent_windup": "animation.hakkai.foe_4_11_windup",
+        "talent_strike": "animation.hakkai.foe_4_11_strike",
+        "native_contact": "animation.hakkai.foe_4_11_contact"
+      },
+      "scripts": {
+        "animate": [
+          {
+            "walk": "query.modified_move_speed > 0.01"
+          }
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#86a67b",
+        "overlay_color": "#bc9551"
+      }
+    }
+  }
+}

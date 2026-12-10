@@ -1,0 +1,678 @@
+{
+ "_source": "Resolved texture paths only (no images) from Mojang/bedrock-samples resource_pack/blocks.json and textures/terrain_texture.json, fetched 2026-11-23. sea_lantern.png is a 16x80 five-frame flipbook.",
+ "minecraft:acacia_planks": {
+  "down": "textures/blocks/planks_acacia",
+  "east": "textures/blocks/planks_acacia",
+  "north": "textures/blocks/planks_acacia",
+  "south": "textures/blocks/planks_acacia",
+  "up": "textures/blocks/planks_acacia",
+  "west": "textures/blocks/planks_acacia"
+ },
+ "minecraft:bamboo_planks": {
+  "down": "textures/blocks/bamboo_planks",
+  "east": "textures/blocks/bamboo_planks",
+  "north": "textures/blocks/bamboo_planks",
+  "south": "textures/blocks/bamboo_planks",
+  "up": "textures/blocks/bamboo_planks",
+  "west": "textures/blocks/bamboo_planks"
+ },
+ "minecraft:barrel": {
+  "down": "textures/blocks/barrel_side",
+  "east": "textures/blocks/barrel_side",
+  "north": "textures/blocks/barrel_top",
+  "south": "textures/blocks/barrel_bottom",
+  "up": "textures/blocks/barrel_side",
+  "west": "textures/blocks/barrel_side"
+ },
+ "minecraft:barrel#open": {
+  "north": "textures/blocks/barrel_top_open"
+ },
+ "minecraft:birch_planks": {
+  "down": "textures/blocks/planks_birch",
+  "east": "textures/blocks/planks_birch",
+  "north": "textures/blocks/planks_birch",
+  "south": "textures/blocks/planks_birch",
+  "up": "textures/blocks/planks_birch",
+  "west": "textures/blocks/planks_birch"
+ },
+ "minecraft:black_concrete": {
+  "down": "textures/blocks/concrete_black",
+  "east": "textures/blocks/concrete_black",
+  "north": "textures/blocks/concrete_black",
+  "south": "textures/blocks/concrete_black",
+  "up": "textures/blocks/concrete_black",
+  "west": "textures/blocks/concrete_black"
+ },
+ "minecraft:black_stained_glass": {
+  "down": "textures/blocks/glass_black",
+  "east": "textures/blocks/glass_black",
+  "north": "textures/blocks/glass_black",
+  "south": "textures/blocks/glass_black",
+  "up": "textures/blocks/glass_black",
+  "west": "textures/blocks/glass_black"
+ },
+ "minecraft:black_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_black",
+  "east": "textures/blocks/hardened_clay_stained_black",
+  "north": "textures/blocks/hardened_clay_stained_black",
+  "south": "textures/blocks/hardened_clay_stained_black",
+  "up": "textures/blocks/hardened_clay_stained_black",
+  "west": "textures/blocks/hardened_clay_stained_black"
+ },
+ "minecraft:black_wool": {
+  "down": "textures/blocks/wool_colored_black",
+  "east": "textures/blocks/wool_colored_black",
+  "north": "textures/blocks/wool_colored_black",
+  "south": "textures/blocks/wool_colored_black",
+  "up": "textures/blocks/wool_colored_black",
+  "west": "textures/blocks/wool_colored_black"
+ },
+ "minecraft:blue_concrete": {
+  "down": "textures/blocks/concrete_blue",
+  "east": "textures/blocks/concrete_blue",
+  "north": "textures/blocks/concrete_blue",
+  "south": "textures/blocks/concrete_blue",
+  "up": "textures/blocks/concrete_blue",
+  "west": "textures/blocks/concrete_blue"
+ },
+ "minecraft:blue_stained_glass": {
+  "down": "textures/blocks/glass_blue",
+  "east": "textures/blocks/glass_blue",
+  "north": "textures/blocks/glass_blue",
+  "south": "textures/blocks/glass_blue",
+  "up": "textures/blocks/glass_blue",
+  "west": "textures/blocks/glass_blue"
+ },
+ "minecraft:blue_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_blue",
+  "east": "textures/blocks/hardened_clay_stained_blue",
+  "north": "textures/blocks/hardened_clay_stained_blue",
+  "south": "textures/blocks/hardened_clay_stained_blue",
+  "up": "textures/blocks/hardened_clay_stained_blue",
+  "west": "textures/blocks/hardened_clay_stained_blue"
+ },
+ "minecraft:blue_wool": {
+  "down": "textures/blocks/wool_colored_blue",
+  "east": "textures/blocks/wool_colored_blue",
+  "north": "textures/blocks/wool_colored_blue",
+  "south": "textures/blocks/wool_colored_blue",
+  "up": "textures/blocks/wool_colored_blue",
+  "west": "textures/blocks/wool_colored_blue"
+ },
+ "minecraft:brick_block": {
+  "down": "textures/blocks/brick",
+  "east": "textures/blocks/brick",
+  "north": "textures/blocks/brick",
+  "south": "textures/blocks/brick",
+  "up": "textures/blocks/brick",
+  "west": "textures/blocks/brick"
+ },
+ "minecraft:brown_concrete": {
+  "down": "textures/blocks/concrete_brown",
+  "east": "textures/blocks/concrete_brown",
+  "north": "textures/blocks/concrete_brown",
+  "south": "textures/blocks/concrete_brown",
+  "up": "textures/blocks/concrete_brown",
+  "west": "textures/blocks/concrete_brown"
+ },
+ "minecraft:brown_stained_glass": {
+  "down": "textures/blocks/glass_brown",
+  "east": "textures/blocks/glass_brown",
+  "north": "textures/blocks/glass_brown",
+  "south": "textures/blocks/glass_brown",
+  "up": "textures/blocks/glass_brown",
+  "west": "textures/blocks/glass_brown"
+ },
+ "minecraft:brown_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_brown",
+  "east": "textures/blocks/hardened_clay_stained_brown",
+  "north": "textures/blocks/hardened_clay_stained_brown",
+  "south": "textures/blocks/hardened_clay_stained_brown",
+  "up": "textures/blocks/hardened_clay_stained_brown",
+  "west": "textures/blocks/hardened_clay_stained_brown"
+ },
+ "minecraft:brown_wool": {
+  "down": "textures/blocks/wool_colored_brown",
+  "east": "textures/blocks/wool_colored_brown",
+  "north": "textures/blocks/wool_colored_brown",
+  "south": "textures/blocks/wool_colored_brown",
+  "up": "textures/blocks/wool_colored_brown",
+  "west": "textures/blocks/wool_colored_brown"
+ },
+ "minecraft:cherry_planks": {
+  "down": "textures/blocks/cherry_planks",
+  "east": "textures/blocks/cherry_planks",
+  "north": "textures/blocks/cherry_planks",
+  "south": "textures/blocks/cherry_planks",
+  "up": "textures/blocks/cherry_planks",
+  "west": "textures/blocks/cherry_planks"
+ },
+ "minecraft:cyan_concrete": {
+  "down": "textures/blocks/concrete_cyan",
+  "east": "textures/blocks/concrete_cyan",
+  "north": "textures/blocks/concrete_cyan",
+  "south": "textures/blocks/concrete_cyan",
+  "up": "textures/blocks/concrete_cyan",
+  "west": "textures/blocks/concrete_cyan"
+ },
+ "minecraft:cyan_stained_glass": {
+  "down": "textures/blocks/glass_cyan",
+  "east": "textures/blocks/glass_cyan",
+  "north": "textures/blocks/glass_cyan",
+  "south": "textures/blocks/glass_cyan",
+  "up": "textures/blocks/glass_cyan",
+  "west": "textures/blocks/glass_cyan"
+ },
+ "minecraft:cyan_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_cyan",
+  "east": "textures/blocks/hardened_clay_stained_cyan",
+  "north": "textures/blocks/hardened_clay_stained_cyan",
+  "south": "textures/blocks/hardened_clay_stained_cyan",
+  "up": "textures/blocks/hardened_clay_stained_cyan",
+  "west": "textures/blocks/hardened_clay_stained_cyan"
+ },
+ "minecraft:cyan_wool": {
+  "down": "textures/blocks/wool_colored_cyan",
+  "east": "textures/blocks/wool_colored_cyan",
+  "north": "textures/blocks/wool_colored_cyan",
+  "south": "textures/blocks/wool_colored_cyan",
+  "up": "textures/blocks/wool_colored_cyan",
+  "west": "textures/blocks/wool_colored_cyan"
+ },
+ "minecraft:dark_oak_planks": {
+  "down": "textures/blocks/planks_big_oak",
+  "east": "textures/blocks/planks_big_oak",
+  "north": "textures/blocks/planks_big_oak",
+  "south": "textures/blocks/planks_big_oak",
+  "up": "textures/blocks/planks_big_oak",
+  "west": "textures/blocks/planks_big_oak"
+ },
+ "minecraft:deepslate_bricks": {
+  "down": "textures/blocks/deepslate/deepslate_bricks",
+  "east": "textures/blocks/deepslate/deepslate_bricks",
+  "north": "textures/blocks/deepslate/deepslate_bricks",
+  "south": "textures/blocks/deepslate/deepslate_bricks",
+  "up": "textures/blocks/deepslate/deepslate_bricks",
+  "west": "textures/blocks/deepslate/deepslate_bricks"
+ },
+ "minecraft:deepslate_tiles": {
+  "down": "textures/blocks/deepslate/deepslate_tiles",
+  "east": "textures/blocks/deepslate/deepslate_tiles",
+  "north": "textures/blocks/deepslate/deepslate_tiles",
+  "south": "textures/blocks/deepslate/deepslate_tiles",
+  "up": "textures/blocks/deepslate/deepslate_tiles",
+  "west": "textures/blocks/deepslate/deepslate_tiles"
+ },
+ "minecraft:glass": {
+  "down": "textures/blocks/glass",
+  "east": "textures/blocks/glass",
+  "north": "textures/blocks/glass",
+  "south": "textures/blocks/glass",
+  "up": "textures/blocks/glass",
+  "west": "textures/blocks/glass"
+ },
+ "minecraft:gray_concrete": {
+  "down": "textures/blocks/concrete_gray",
+  "east": "textures/blocks/concrete_gray",
+  "north": "textures/blocks/concrete_gray",
+  "south": "textures/blocks/concrete_gray",
+  "up": "textures/blocks/concrete_gray",
+  "west": "textures/blocks/concrete_gray"
+ },
+ "minecraft:gray_stained_glass": {
+  "down": "textures/blocks/glass_gray",
+  "east": "textures/blocks/glass_gray",
+  "north": "textures/blocks/glass_gray",
+  "south": "textures/blocks/glass_gray",
+  "up": "textures/blocks/glass_gray",
+  "west": "textures/blocks/glass_gray"
+ },
+ "minecraft:gray_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_gray",
+  "east": "textures/blocks/hardened_clay_stained_gray",
+  "north": "textures/blocks/hardened_clay_stained_gray",
+  "south": "textures/blocks/hardened_clay_stained_gray",
+  "up": "textures/blocks/hardened_clay_stained_gray",
+  "west": "textures/blocks/hardened_clay_stained_gray"
+ },
+ "minecraft:gray_wool": {
+  "down": "textures/blocks/wool_colored_gray",
+  "east": "textures/blocks/wool_colored_gray",
+  "north": "textures/blocks/wool_colored_gray",
+  "south": "textures/blocks/wool_colored_gray",
+  "up": "textures/blocks/wool_colored_gray",
+  "west": "textures/blocks/wool_colored_gray"
+ },
+ "minecraft:green_concrete": {
+  "down": "textures/blocks/concrete_green",
+  "east": "textures/blocks/concrete_green",
+  "north": "textures/blocks/concrete_green",
+  "south": "textures/blocks/concrete_green",
+  "up": "textures/blocks/concrete_green",
+  "west": "textures/blocks/concrete_green"
+ },
+ "minecraft:green_stained_glass": {
+  "down": "textures/blocks/glass_green",
+  "east": "textures/blocks/glass_green",
+  "north": "textures/blocks/glass_green",
+  "south": "textures/blocks/glass_green",
+  "up": "textures/blocks/glass_green",
+  "west": "textures/blocks/glass_green"
+ },
+ "minecraft:green_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_green",
+  "east": "textures/blocks/hardened_clay_stained_green",
+  "north": "textures/blocks/hardened_clay_stained_green",
+  "south": "textures/blocks/hardened_clay_stained_green",
+  "up": "textures/blocks/hardened_clay_stained_green",
+  "west": "textures/blocks/hardened_clay_stained_green"
+ },
+ "minecraft:green_wool": {
+  "down": "textures/blocks/wool_colored_green",
+  "east": "textures/blocks/wool_colored_green",
+  "north": "textures/blocks/wool_colored_green",
+  "south": "textures/blocks/wool_colored_green",
+  "up": "textures/blocks/wool_colored_green",
+  "west": "textures/blocks/wool_colored_green"
+ },
+ "minecraft:jungle_planks": {
+  "down": "textures/blocks/planks_jungle",
+  "east": "textures/blocks/planks_jungle",
+  "north": "textures/blocks/planks_jungle",
+  "south": "textures/blocks/planks_jungle",
+  "up": "textures/blocks/planks_jungle",
+  "west": "textures/blocks/planks_jungle"
+ },
+ "minecraft:light_blue_concrete": {
+  "down": "textures/blocks/concrete_light_blue",
+  "east": "textures/blocks/concrete_light_blue",
+  "north": "textures/blocks/concrete_light_blue",
+  "south": "textures/blocks/concrete_light_blue",
+  "up": "textures/blocks/concrete_light_blue",
+  "west": "textures/blocks/concrete_light_blue"
+ },
+ "minecraft:light_blue_stained_glass": {
+  "down": "textures/blocks/glass_light_blue",
+  "east": "textures/blocks/glass_light_blue",
+  "north": "textures/blocks/glass_light_blue",
+  "south": "textures/blocks/glass_light_blue",
+  "up": "textures/blocks/glass_light_blue",
+  "west": "textures/blocks/glass_light_blue"
+ },
+ "minecraft:light_blue_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_light_blue",
+  "east": "textures/blocks/hardened_clay_stained_light_blue",
+  "north": "textures/blocks/hardened_clay_stained_light_blue",
+  "south": "textures/blocks/hardened_clay_stained_light_blue",
+  "up": "textures/blocks/hardened_clay_stained_light_blue",
+  "west": "textures/blocks/hardened_clay_stained_light_blue"
+ },
+ "minecraft:light_blue_wool": {
+  "down": "textures/blocks/wool_colored_light_blue",
+  "east": "textures/blocks/wool_colored_light_blue",
+  "north": "textures/blocks/wool_colored_light_blue",
+  "south": "textures/blocks/wool_colored_light_blue",
+  "up": "textures/blocks/wool_colored_light_blue",
+  "west": "textures/blocks/wool_colored_light_blue"
+ },
+ "minecraft:light_gray_concrete": {
+  "down": "textures/blocks/concrete_silver",
+  "east": "textures/blocks/concrete_silver",
+  "north": "textures/blocks/concrete_silver",
+  "south": "textures/blocks/concrete_silver",
+  "up": "textures/blocks/concrete_silver",
+  "west": "textures/blocks/concrete_silver"
+ },
+ "minecraft:light_gray_stained_glass": {
+  "down": "textures/blocks/glass_silver",
+  "east": "textures/blocks/glass_silver",
+  "north": "textures/blocks/glass_silver",
+  "south": "textures/blocks/glass_silver",
+  "up": "textures/blocks/glass_silver",
+  "west": "textures/blocks/glass_silver"
+ },
+ "minecraft:light_gray_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_silver",
+  "east": "textures/blocks/hardened_clay_stained_silver",
+  "north": "textures/blocks/hardened_clay_stained_silver",
+  "south": "textures/blocks/hardened_clay_stained_silver",
+  "up": "textures/blocks/hardened_clay_stained_silver",
+  "west": "textures/blocks/hardened_clay_stained_silver"
+ },
+ "minecraft:light_gray_wool": {
+  "down": "textures/blocks/wool_colored_silver",
+  "east": "textures/blocks/wool_colored_silver",
+  "north": "textures/blocks/wool_colored_silver",
+  "south": "textures/blocks/wool_colored_silver",
+  "up": "textures/blocks/wool_colored_silver",
+  "west": "textures/blocks/wool_colored_silver"
+ },
+ "minecraft:lime_concrete": {
+  "down": "textures/blocks/concrete_lime",
+  "east": "textures/blocks/concrete_lime",
+  "north": "textures/blocks/concrete_lime",
+  "south": "textures/blocks/concrete_lime",
+  "up": "textures/blocks/concrete_lime",
+  "west": "textures/blocks/concrete_lime"
+ },
+ "minecraft:lime_stained_glass": {
+  "down": "textures/blocks/glass_lime",
+  "east": "textures/blocks/glass_lime",
+  "north": "textures/blocks/glass_lime",
+  "south": "textures/blocks/glass_lime",
+  "up": "textures/blocks/glass_lime",
+  "west": "textures/blocks/glass_lime"
+ },
+ "minecraft:lime_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_lime",
+  "east": "textures/blocks/hardened_clay_stained_lime",
+  "north": "textures/blocks/hardened_clay_stained_lime",
+  "south": "textures/blocks/hardened_clay_stained_lime",
+  "up": "textures/blocks/hardened_clay_stained_lime",
+  "west": "textures/blocks/hardened_clay_stained_lime"
+ },
+ "minecraft:lime_wool": {
+  "down": "textures/blocks/wool_colored_lime",
+  "east": "textures/blocks/wool_colored_lime",
+  "north": "textures/blocks/wool_colored_lime",
+  "south": "textures/blocks/wool_colored_lime",
+  "up": "textures/blocks/wool_colored_lime",
+  "west": "textures/blocks/wool_colored_lime"
+ },
+ "minecraft:magenta_concrete": {
+  "down": "textures/blocks/concrete_magenta",
+  "east": "textures/blocks/concrete_magenta",
+  "north": "textures/blocks/concrete_magenta",
+  "south": "textures/blocks/concrete_magenta",
+  "up": "textures/blocks/concrete_magenta",
+  "west": "textures/blocks/concrete_magenta"
+ },
+ "minecraft:magenta_stained_glass": {
+  "down": "textures/blocks/glass_magenta",
+  "east": "textures/blocks/glass_magenta",
+  "north": "textures/blocks/glass_magenta",
+  "south": "textures/blocks/glass_magenta",
+  "up": "textures/blocks/glass_magenta",
+  "west": "textures/blocks/glass_magenta"
+ },
+ "minecraft:magenta_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_magenta",
+  "east": "textures/blocks/hardened_clay_stained_magenta",
+  "north": "textures/blocks/hardened_clay_stained_magenta",
+  "south": "textures/blocks/hardened_clay_stained_magenta",
+  "up": "textures/blocks/hardened_clay_stained_magenta",
+  "west": "textures/blocks/hardened_clay_stained_magenta"
+ },
+ "minecraft:magenta_wool": {
+  "down": "textures/blocks/wool_colored_magenta",
+  "east": "textures/blocks/wool_colored_magenta",
+  "north": "textures/blocks/wool_colored_magenta",
+  "south": "textures/blocks/wool_colored_magenta",
+  "up": "textures/blocks/wool_colored_magenta",
+  "west": "textures/blocks/wool_colored_magenta"
+ },
+ "minecraft:mangrove_planks": {
+  "down": "textures/blocks/mangrove_planks",
+  "east": "textures/blocks/mangrove_planks",
+  "north": "textures/blocks/mangrove_planks",
+  "south": "textures/blocks/mangrove_planks",
+  "up": "textures/blocks/mangrove_planks",
+  "west": "textures/blocks/mangrove_planks"
+ },
+ "minecraft:oak_planks": {
+  "down": "textures/blocks/planks_oak",
+  "east": "textures/blocks/planks_oak",
+  "north": "textures/blocks/planks_oak",
+  "south": "textures/blocks/planks_oak",
+  "up": "textures/blocks/planks_oak",
+  "west": "textures/blocks/planks_oak"
+ },
+ "minecraft:orange_concrete": {
+  "down": "textures/blocks/concrete_orange",
+  "east": "textures/blocks/concrete_orange",
+  "north": "textures/blocks/concrete_orange",
+  "south": "textures/blocks/concrete_orange",
+  "up": "textures/blocks/concrete_orange",
+  "west": "textures/blocks/concrete_orange"
+ },
+ "minecraft:orange_stained_glass": {
+  "down": "textures/blocks/glass_orange",
+  "east": "textures/blocks/glass_orange",
+  "north": "textures/blocks/glass_orange",
+  "south": "textures/blocks/glass_orange",
+  "up": "textures/blocks/glass_orange",
+  "west": "textures/blocks/glass_orange"
+ },
+ "minecraft:orange_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_orange",
+  "east": "textures/blocks/hardened_clay_stained_orange",
+  "north": "textures/blocks/hardened_clay_stained_orange",
+  "south": "textures/blocks/hardened_clay_stained_orange",
+  "up": "textures/blocks/hardened_clay_stained_orange",
+  "west": "textures/blocks/hardened_clay_stained_orange"
+ },
+ "minecraft:orange_wool": {
+  "down": "textures/blocks/wool_colored_orange",
+  "east": "textures/blocks/wool_colored_orange",
+  "north": "textures/blocks/wool_colored_orange",
+  "south": "textures/blocks/wool_colored_orange",
+  "up": "textures/blocks/wool_colored_orange",
+  "west": "textures/blocks/wool_colored_orange"
+ },
+ "minecraft:pale_oak_planks": {
+  "down": "textures/blocks/pale_oak_planks",
+  "east": "textures/blocks/pale_oak_planks",
+  "north": "textures/blocks/pale_oak_planks",
+  "south": "textures/blocks/pale_oak_planks",
+  "up": "textures/blocks/pale_oak_planks",
+  "west": "textures/blocks/pale_oak_planks"
+ },
+ "minecraft:pink_concrete": {
+  "down": "textures/blocks/concrete_pink",
+  "east": "textures/blocks/concrete_pink",
+  "north": "textures/blocks/concrete_pink",
+  "south": "textures/blocks/concrete_pink",
+  "up": "textures/blocks/concrete_pink",
+  "west": "textures/blocks/concrete_pink"
+ },
+ "minecraft:pink_stained_glass": {
+  "down": "textures/blocks/glass_pink",
+  "east": "textures/blocks/glass_pink",
+  "north": "textures/blocks/glass_pink",
+  "south": "textures/blocks/glass_pink",
+  "up": "textures/blocks/glass_pink",
+  "west": "textures/blocks/glass_pink"
+ },
+ "minecraft:pink_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_pink",
+  "east": "textures/blocks/hardened_clay_stained_pink",
+  "north": "textures/blocks/hardened_clay_stained_pink",
+  "south": "textures/blocks/hardened_clay_stained_pink",
+  "up": "textures/blocks/hardened_clay_stained_pink",
+  "west": "textures/blocks/hardened_clay_stained_pink"
+ },
+ "minecraft:pink_wool": {
+  "down": "textures/blocks/wool_colored_pink",
+  "east": "textures/blocks/wool_colored_pink",
+  "north": "textures/blocks/wool_colored_pink",
+  "south": "textures/blocks/wool_colored_pink",
+  "up": "textures/blocks/wool_colored_pink",
+  "west": "textures/blocks/wool_colored_pink"
+ },
+ "minecraft:purple_concrete": {
+  "down": "textures/blocks/concrete_purple",
+  "east": "textures/blocks/concrete_purple",
+  "north": "textures/blocks/concrete_purple",
+  "south": "textures/blocks/concrete_purple",
+  "up": "textures/blocks/concrete_purple",
+  "west": "textures/blocks/concrete_purple"
+ },
+ "minecraft:purple_stained_glass": {
+  "down": "textures/blocks/glass_purple",
+  "east": "textures/blocks/glass_purple",
+  "north": "textures/blocks/glass_purple",
+  "south": "textures/blocks/glass_purple",
+  "up": "textures/blocks/glass_purple",
+  "west": "textures/blocks/glass_purple"
+ },
+ "minecraft:purple_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_purple",
+  "east": "textures/blocks/hardened_clay_stained_purple",
+  "north": "textures/blocks/hardened_clay_stained_purple",
+  "south": "textures/blocks/hardened_clay_stained_purple",
+  "up": "textures/blocks/hardened_clay_stained_purple",
+  "west": "textures/blocks/hardened_clay_stained_purple"
+ },
+ "minecraft:purple_wool": {
+  "down": "textures/blocks/wool_colored_purple",
+  "east": "textures/blocks/wool_colored_purple",
+  "north": "textures/blocks/wool_colored_purple",
+  "south": "textures/blocks/wool_colored_purple",
+  "up": "textures/blocks/wool_colored_purple",
+  "west": "textures/blocks/wool_colored_purple"
+ },
+ "minecraft:quartz_block": {
+  "down": "textures/blocks/quartz_block_top",
+  "east": "textures/blocks/quartz_block_side",
+  "north": "textures/blocks/quartz_block_side",
+  "south": "textures/blocks/quartz_block_side",
+  "up": "textures/blocks/quartz_block_top",
+  "west": "textures/blocks/quartz_block_side"
+ },
+ "minecraft:red_concrete": {
+  "down": "textures/blocks/concrete_red",
+  "east": "textures/blocks/concrete_red",
+  "north": "textures/blocks/concrete_red",
+  "south": "textures/blocks/concrete_red",
+  "up": "textures/blocks/concrete_red",
+  "west": "textures/blocks/concrete_red"
+ },
+ "minecraft:red_stained_glass": {
+  "down": "textures/blocks/glass_red",
+  "east": "textures/blocks/glass_red",
+  "north": "textures/blocks/glass_red",
+  "south": "textures/blocks/glass_red",
+  "up": "textures/blocks/glass_red",
+  "west": "textures/blocks/glass_red"
+ },
+ "minecraft:red_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_red",
+  "east": "textures/blocks/hardened_clay_stained_red",
+  "north": "textures/blocks/hardened_clay_stained_red",
+  "south": "textures/blocks/hardened_clay_stained_red",
+  "up": "textures/blocks/hardened_clay_stained_red",
+  "west": "textures/blocks/hardened_clay_stained_red"
+ },
+ "minecraft:red_wool": {
+  "down": "textures/blocks/wool_colored_red",
+  "east": "textures/blocks/wool_colored_red",
+  "north": "textures/blocks/wool_colored_red",
+  "south": "textures/blocks/wool_colored_red",
+  "up": "textures/blocks/wool_colored_red",
+  "west": "textures/blocks/wool_colored_red"
+ },
+ "minecraft:sea_lantern": {
+  "down": "textures/blocks/sea_lantern",
+  "east": "textures/blocks/sea_lantern",
+  "north": "textures/blocks/sea_lantern",
+  "south": "textures/blocks/sea_lantern",
+  "up": "textures/blocks/sea_lantern",
+  "west": "textures/blocks/sea_lantern"
+ },
+ "minecraft:smooth_stone": {
+  "down": "textures/blocks/stone_slab_top",
+  "east": "textures/blocks/stone_slab_top",
+  "north": "textures/blocks/stone_slab_top",
+  "south": "textures/blocks/stone_slab_top",
+  "up": "textures/blocks/stone_slab_top",
+  "west": "textures/blocks/stone_slab_top"
+ },
+ "minecraft:spruce_planks": {
+  "down": "textures/blocks/planks_spruce",
+  "east": "textures/blocks/planks_spruce",
+  "north": "textures/blocks/planks_spruce",
+  "south": "textures/blocks/planks_spruce",
+  "up": "textures/blocks/planks_spruce",
+  "west": "textures/blocks/planks_spruce"
+ },
+ "minecraft:stone_bricks": {
+  "down": "textures/blocks/stonebrick",
+  "east": "textures/blocks/stonebrick",
+  "north": "textures/blocks/stonebrick",
+  "south": "textures/blocks/stonebrick",
+  "up": "textures/blocks/stonebrick",
+  "west": "textures/blocks/stonebrick"
+ },
+ "minecraft:tinted_glass": {
+  "down": "textures/blocks/tinted_glass",
+  "east": "textures/blocks/tinted_glass",
+  "north": "textures/blocks/tinted_glass",
+  "south": "textures/blocks/tinted_glass",
+  "up": "textures/blocks/tinted_glass",
+  "west": "textures/blocks/tinted_glass"
+ },
+ "minecraft:white_concrete": {
+  "down": "textures/blocks/concrete_white",
+  "east": "textures/blocks/concrete_white",
+  "north": "textures/blocks/concrete_white",
+  "south": "textures/blocks/concrete_white",
+  "up": "textures/blocks/concrete_white",
+  "west": "textures/blocks/concrete_white"
+ },
+ "minecraft:white_stained_glass": {
+  "down": "textures/blocks/glass_white",
+  "east": "textures/blocks/glass_white",
+  "north": "textures/blocks/glass_white",
+  "south": "textures/blocks/glass_white",
+  "up": "textures/blocks/glass_white",
+  "west": "textures/blocks/glass_white"
+ },
+ "minecraft:white_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_white",
+  "east": "textures/blocks/hardened_clay_stained_white",
+  "north": "textures/blocks/hardened_clay_stained_white",
+  "south": "textures/blocks/hardened_clay_stained_white",
+  "up": "textures/blocks/hardened_clay_stained_white",
+  "west": "textures/blocks/hardened_clay_stained_white"
+ },
+ "minecraft:white_wool": {
+  "down": "textures/blocks/wool_colored_white",
+  "east": "textures/blocks/wool_colored_white",
+  "north": "textures/blocks/wool_colored_white",
+  "south": "textures/blocks/wool_colored_white",
+  "up": "textures/blocks/wool_colored_white",
+  "west": "textures/blocks/wool_colored_white"
+ },
+ "minecraft:yellow_concrete": {
+  "down": "textures/blocks/concrete_yellow",
+  "east": "textures/blocks/concrete_yellow",
+  "north": "textures/blocks/concrete_yellow",
+  "south": "textures/blocks/concrete_yellow",
+  "up": "textures/blocks/concrete_yellow",
+  "west": "textures/blocks/concrete_yellow"
+ },
+ "minecraft:yellow_stained_glass": {
+  "down": "textures/blocks/glass_yellow",
+  "east": "textures/blocks/glass_yellow",
+  "north": "textures/blocks/glass_yellow",
+  "south": "textures/blocks/glass_yellow",
+  "up": "textures/blocks/glass_yellow",
+  "west": "textures/blocks/glass_yellow"
+ },
+ "minecraft:yellow_terracotta": {
+  "down": "textures/blocks/hardened_clay_stained_yellow",
+  "east": "textures/blocks/hardened_clay_stained_yellow",
+  "north": "textures/blocks/hardened_clay_stained_yellow",
+  "south": "textures/blocks/hardened_clay_stained_yellow",
+  "up": "textures/blocks/hardened_clay_stained_yellow",
+  "west": "textures/blocks/hardened_clay_stained_yellow"
+ },
+ "minecraft:yellow_wool": {
+  "down": "textures/blocks/wool_colored_yellow",
+  "east": "textures/blocks/wool_colored_yellow",
+  "north": "textures/blocks/wool_colored_yellow",
+  "south": "textures/blocks/wool_colored_yellow",
+  "up": "textures/blocks/wool_colored_yellow",
+  "west": "textures/blocks/wool_colored_yellow"
+ }
+}
