@@ -89,7 +89,7 @@ export const SKILLS = Object.freeze(Object.fromEntries([
   S('judgement', '天の裁き', { shape: 'cross', len: 22, w: 3, wind: 40, lock: 14, mult: 2.6, cd: 260, max: 30, anim: 'cast', color: 'holy', rec: 24 }),
   // 天変（v1.2.0）：姿の見えない帯電クリーパーを狙った場所のまわりに呼び、即時に爆発させる。
   // 印は出さない。呼び声（咆哮）と、現れる瞬間の音と光だけが手がかり。上級（c・d・z）だけが使う。
-  S('calamity', '天変呼び', { shape: 'calamity', wind: 34, lock: 0, mult: 0, cd: 420, min: 5, max: 30, anim: 'roar', color: 'fire', rec: 24, n: 8, r: 6 }),
+  S('calamity', '天変呼び', { shape: 'calamity', wind: 30, lock: 0, mult: 0, cd: 360, min: 5, max: 30, anim: 'roar', color: 'fire', rec: 24, n: 10, r: 7 }),
   S('void_orb', '虚の珠', { shape: 'zone', r: 3.5, wind: 30, lock: 12, mult: 1.8, cd: 180, max: 22, anim: 'cast', color: 'void', move: 'pull' }),
   S('water_jet', '水の槍', { shape: 'line', len: 14, w: 1.6, wind: 18, lock: 6, mult: 1.4, cd: 120, max: 14, anim: 'roar', color: 'frost', kb: [1.6, 0.4] }),
   S('steam', '蒸気の噴き', { shape: 'circle', r: 4.5, wind: 20, mult: 1.0, cd: 150, max: 4.5, anim: 'cast', color: 'fire', eff: [['blindness', 40, 0]] }),

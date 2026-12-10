@@ -156,7 +156,7 @@ function strike(e, type, b) {
   const hit = ahead(loc, h, body.r + 2);
   const y = b?.level !== undefined ? b.level - 1 : loc.y - 1;
   const at = { x: hit.x, y, z: hit.z };
-  const dmg = type === 'hai' ? 22 : 17;
+  const dmg = (type === 'hai' ? 22 : 17) * (b?.enraged ? 1.3 : 1);
   try {
     for (const v of e.dimension.getEntities({ location: { x: at.x, y: at.y + 1, z: at.z }, maxDistance: body.r + 5 })) {
       const f = familyOf(v);
@@ -216,6 +216,7 @@ function disaster(e, type, b) {
   if (s % calamityAt === 15 && b.target && destructionStats().queue <= 8) calamity(e, type, b);
   switch (type) {
     case 'kame':
+      if (s % 30 === 18) splitTheEarth(e, type, b, busy); // とっておき：大地を縦に割り、壁で閉じる
       if (s % 3 === 0) {
         // 一歩：左右の足が交互に地面を踏み抜き、衝撃の輪が走る
         const side = (s / 3) % 2 ? body.r * 0.6 : -body.r * 0.6;
@@ -256,6 +257,7 @@ function disaster(e, type, b) {
       }
       break;
     case 'houten':
+      if (s % 45 === 20 && b.target) meteorBarrage(e, type, b, busy); // とっておき：隕石の列
       if (s % 4 === 0) {
         for (const p of storyPlayers(OVERWORLD)) {
           if (dist2(p.location, loc) > 80 * 80) continue;
@@ -289,6 +291,7 @@ function disaster(e, type, b) {
       }
       break;
     case 'hai':
+      if (s % 40 === 25) ashSurge(e, type, b, busy); // とっておき：灰の雲と火口の列
       if (s % 2 === 0) {
         try { e.dimension.spawnParticle('minecraft:campfire_tall_smoke_particle', { x: loc.x, y: loc.y + body.h, z: loc.z }); } catch { /* 演出 */ }
       }
@@ -307,6 +310,7 @@ function disaster(e, type, b) {
       }
       break;
     case 'uzu':
+      if (s % 36 === 28 && b.target) theSwallow(e, type, b, busy); // とっておき：一面を引きずり込み沈める
       pull(e, 22);
       if (s % 3 === 0) {
         for (let i = 0; i < 10; i++) {
@@ -326,6 +330,7 @@ function disaster(e, type, b) {
       }
       break;
     case 'uro':
+      if (s % 32 === 20 && b.target) voidTide(e, type, b, busy); // とっておき：裏側へ回り込み奈落で閉じる
       if (s % 4 === 0 && !busy) {
         // 虚の爪：前方を三本の奈落で切り裂く（自分の下は掘らない）
         for (const side of [-2.5, 0, 2.5]) {
@@ -352,7 +357,7 @@ function titleNear(e, title, sub) {
 }
 
 // ---- 天変（v1.2.0） ---------------------------------------------------------------
-// 姿の見えない帯電クリーパー（tengai:cataclysm・威力 8）を、狙った相手のまわりに呼んで即時に爆発させる。
+// 姿の見えない帯電クリーパー（tengai:cataclysm・威力 14＋見えない追撃爆発）を、狙った相手のまわりに呼んで即時に爆発させる。
 // 足元の輪のような印は出さない。ヒューという呼びの音と、現れる瞬間の光だけが手がかり。
 // 守り（結界・縄張り）の中は destruction.js がブロックを壊させない。
 function calamity(e, type, b) {
@@ -380,17 +385,148 @@ function calamity(e, type, b) {
     '§7天喰いが空を割った ― 音がしたら走れ');
   shake(e, 0.5, 2, 96);
   soundAll('mob.enderdragon.growl', OVERWORLD, e.location, 96, { volume: 0.8, pitch: 0.6 });
-  spots.forEach((s2, i) => system.runTimeout(() => {
-    try {
-      const y = surfaceY(e.dimension, Math.floor(s2.x), Math.floor(s2.z));
-      if (y === undefined) return;
-      const at = { x: s2.x, y: y + 0.2, z: s2.z };
-      e.dimension.spawnParticle('minecraft:knockback_roar_particle', at);
-      e.dimension.runCommand(`playsound random.fuse @a[r=72] ${Math.round(at.x)} ${Math.round(at.y)} ${Math.round(at.z)} 1 1.1`);
-      const c = e.dimension.spawnEntity('tengai:cataclysm', at);
-      if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
-    } catch { /* 読み込まれていない */ }
-  }, i * 3));
+  spots.forEach((s2, i) => system.runTimeout(() => cataclysmAt(e, s2.x, s2.z), i * 3));
+  // 怒っているときは二波が来る。一波目が割れた地面に、さらに深く追い打ちをかける
+  if (b.enraged) spots.forEach((s2, i) => system.runTimeout(() => cataclysmAt(e, s2.x + (Math.random() - 0.5) * 3, s2.z + (Math.random() - 0.5) * 3), 36 + i * 3));
+}
+
+// 天変の1発：帯電クリーパー（威力 14）を落とし、その爆発に重ねて「見えない追撃爆発」を撃つ。
+// 追撃爆発は地形を壊さない（守りの中は安全）。クリーパーの爆発が地形を割る（守りの外は災害の傷が残る）。
+function cataclysmAt(e, x, z) {
+  try {
+    const y = surfaceY(e.dimension, Math.floor(x), Math.floor(z));
+    if (y === undefined) return;
+    const at = { x, y: y + 0.2, z };
+    e.dimension.spawnParticle('minecraft:knockback_roar_particle', at);
+    e.dimension.runCommand(`playsound random.fuse @a[r=72] ${Math.round(at.x)} ${Math.round(at.y)} ${Math.round(at.z)} 1 1.1`);
+    const c = e.dimension.spawnEntity('tengai:cataclysm', at);
+    if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
+    system.runTimeout(() => { try { e.dimension.createExplosion(at, 8, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
+  } catch { /* 読み込まれていない */ }
+}
+
+// ---- それぞれの天喰いの、とっておきの災害（v1.3.0。どれも足元の輪は出さず、声と揺れで読む） ----
+
+// 割れる大地（大亀）：目の前の大地を縦に割り、両脇を隆起の壁で塞いで逃げ道を絞る
+function splitTheEarth(e, type, b, busy) {
+  const loc = e.location;
+  const h = b.heading ?? { x: 0, z: 1 };
+  titleNear(e, '§6割れる大地', '§7地鳴りの大亀が身を沈めた');
+  soundAll('random.explode', OVERWORLD, loc, 96, { volume: 1, pitch: 0.3 });
+  shake(e, 0.7, 3, 96);
+  quake(e, 18, 12);
+  if (busy) return;
+  const from = ahead(loc, h, GIANT_BODY[type].r + 2);
+  const to = ahead(loc, h, GIANT_BODY[type].r + 26);
+  const yf = surfaceY(e.dimension, Math.floor(from.x), Math.floor(from.z));
+  const yt = surfaceY(e.dimension, Math.floor(to.x), Math.floor(to.z));
+  if (yf === undefined || yt === undefined) return;
+  job(planCanyon(from, to, Math.min(yf, yt), 3, 10, b.steps), '割れる大地', to);
+  for (const side of [-5, 5]) {
+    const p = groundAt(e, ahead(loc, h, GIANT_BODY[type].r + 14, side));
+    if (p) job(planUpheaval(p, 5, 6, b.steps + side), '大地の壁', p);
+  }
+}
+
+// 天を焼く隕石の列（崩天竜）：狙った相手へ向かって、隕石が一直線に4連で坠ちる
+function meteorBarrage(e, type, b, busy) {
+  const t = b.target;
+  if (!t) return;
+  const h = b.heading ?? { x: 0, z: 1 };
+  titleNear(e, '§c天を焼く隕石の列', '§7崩天竜が空を引き裂いた');
+  soundAll('mob.enderdragon.flap', OVERWORLD, e.location, 96, { volume: 1, pitch: 0.4 });
+  shake(e, 0.5, 2, 96);
+  for (let i = 1; i <= 4; i++) {
+    system.runTimeout(() => {
+      try {
+        const tl = t.location;
+        const p = groundAt(e, { x: tl.x + h.x * i * 5, z: tl.z + h.z * i * 5 });
+        if (p) dropMeteor(OVERWORLD, p, { size: 3, radius: busy ? 3 : 4 + i, damage: 14, looks: METEOR_MOLTEN, burn: true });
+      } catch { /* 落ちない */ }
+    }, i * 8);
+  }
+}
+
+// 灰の高潮（灰の巨人）：あたりを灰の雲が包み、視界と足を奪い、火口が三方向に開く
+function ashSurge(e, type, b, busy) {
+  const loc = e.location;
+  titleNear(e, '§8灰の高潮', '§7灰の巨人が息を吸い込んだ');
+  soundAll('random.explode', OVERWORLD, loc, 96, { volume: 0.6, pitch: 0.2 });
+  shake(e, 0.4, 2, 72);
+  try {
+    for (const v of e.dimension.getEntities({ location: loc, maxDistance: 32 })) {
+      const f = familyOf(v);
+      if (f === 'kui' || v.typeId === 'minecraft:item' || v.typeId === 'tengai:falling_block') continue;
+      if (v.typeId === 'minecraft:player') {
+        v.addEffect('blindness', 120, { amplifier: 0 });
+        v.addEffect('slowness', 160, { amplifier: 2 });
+      } else {
+        v.applyDamage(10, { cause: 'entityAttack', damagingEntity: e });
+      }
+      try { v.setOnFire(3, true); } catch { /* 燃えない */ }
+    }
+  } catch { /* 届かない */ }
+  for (let k = 0; k < 24; k++) {
+    system.runTimeout(() => {
+      const a = Math.random() * Math.PI * 2, d = Math.random() * 26;
+      try { e.dimension.spawnParticle('minecraft:campfire_tall_smoke_particle', { x: loc.x + Math.cos(a) * d, y: loc.y + 2, z: loc.z + Math.sin(a) * d }); } catch { /* 演出 */ }
+    }, k * 3);
+  }
+  if (busy) return;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const p = groundAt(e, { x: loc.x + Math.cos(a) * 16, z: loc.z + Math.sin(a) * 16 });
+    if (p) job(planLavaFlow(p, 14, b.steps + i), '灰の高潮の火口', p);
+  }
+}
+
+// 呑み込み（渦の王）：あたり一面を渦の中心へ強く引きずり込み、狙った陸ごと沈める
+function theSwallow(e, type, b, busy) {
+  const loc = e.location;
+  const t = b.target;
+  titleNear(e, '§b呑み込み', '§7渦の王が海を引き寄せた');
+  soundAll('item.trident.thunder', OVERWORLD, loc, 96, { volume: 1, pitch: 0.7 });
+  shake(e, 0.5, 2.5, 96);
+  try {
+    for (const v of e.dimension.getEntities({ location: loc, maxDistance: 30 })) {
+      if (familyOf(v) === 'kui') continue;
+      const dx = loc.x - v.location.x, dz = loc.z - v.location.z;
+      const len = Math.max(1, Math.hypot(dx, dz));
+      v.applyKnockback({ x: (dx / len) * 0.55, z: (dz / len) * 0.55 }, 0);
+    }
+  } catch { /* 引き寄せられない */ }
+  if (!t) return;
+  const p = groundAt(e, t.location);
+  if (!p) return;
+  shockRing(e, p, 14, 'minecraft:water_splash_particle_manual');
+  if (busy) return;
+  job(planSinkhole(p, 9, 8, b.steps), '呑み込み', p);
+  job(planTransform(p, 12, 'flood', b.steps, { depth: 2, chance: 0.6 }), '水没', p);
+}
+
+// 虚の満ち引き（虚）：世界の裏側へ回り込み、相手を三方向の奈落で閉じ込める
+function voidTide(e, type, b, busy) {
+  const t = b.target;
+  if (!t) return;
+  titleNear(e, '§5虚の満ち引き', '§7虚が世界の裏側へ回り込んだ');
+  soundAll('mob.warden.sonic_boom', OVERWORLD, e.location, 80, { volume: 0.5, pitch: 1.4 });
+  const tv = t.location;
+  const h = b.heading ?? { x: 0, z: 1 };
+  try { e.teleport({ x: tv.x + h.x * 2.5, y: tv.y + 8, z: tv.z + h.z * 2.5 }); } catch { /* 飛べない */ }
+  try {
+    for (const p of e.dimension.getPlayers({ location: tv, maxDistance: 24 })) p.addEffect('darkness', 100, { amplifier: 0 });
+  } catch { /* 見えない */ }
+  for (let k = 0; k < 12; k++) {
+    try { e.dimension.spawnParticle('minecraft:basic_portal_particle', { x: tv.x + (Math.random() - 0.5) * 6, y: tv.y + Math.random() * 4, z: tv.z + (Math.random() - 0.5) * 6 }); } catch { /* 演出 */ }
+  }
+  if (busy || destructionStats().queue > 8) return;
+  const p = groundAt(e, tv);
+  if (!p) return;
+  for (const side of [-3, 0, 3]) {
+    const a = ahead(p, h, 12, side);
+    const z2 = ahead(p, h, -12, side);
+    job(planAbyss(a, z2, 1, b.steps + side), '虚の満ち引き', p);
+  }
 }
 
 function quake(e, r, dmg) {

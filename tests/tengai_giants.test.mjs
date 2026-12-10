@@ -60,12 +60,12 @@ test('houten: 崩天竜も本物の竜の姿（geometry.dragon・羽ばたき・
   assert.ok(ce.textures.default.startsWith('textures/entity/tengai/d_'), '専用の竜の絵');
 });
 
-test('天変（v1.2.0）：見えない帯電クリーパーが即時に爆発する。印は出さず、災害級が呼ぶ', () => {
+test('天変（v1.3.0）：見えない帯電クリーパーが即時に爆発する。印は出さず、災害級が呼ぶ', () => {
   const cat = read('BehaviorPack/entities/cataclysm.json')['minecraft:entity'];
   assert.equal(cat.description.identifier, 'tengai:cataclysm');
   assert.ok(cat.components['minecraft:is_charged'], '帯電');
   const ex = cat.components['minecraft:explode'];
-  assert.equal(ex.power, 8, '威力 8（通常 3・帯電 6 を大きく超える）');
+  assert.equal(ex.power, 14, '威力 14（帯電 6 の 2 倍以上）');
   assert.equal(ex.fuse_lit, true);
   assert.ok(ex.fuse_length <= 1, '即時に爆発する');
   assert.equal(cat.components['minecraft:loot'].table, 'loot_tables/entities/empty.json', '落とすものはない');
@@ -74,8 +74,18 @@ test('天変（v1.2.0）：見えない帯電クリーパーが即時に爆発�
   assert.ok(readFileSync(new URL('ResourcePack/textures/entity/tengai/cataclysm.png', ROOT)).length < 200, '姿は見えない（ほぼ透明の絵）');
   const ai = readFileSync(new URL('BehaviorPack/scripts/creature_ai.js', ROOT), 'utf8');
   assert.match(ai, /function cataclysm\(/, '異形の技から呼ぶ');
+  assert.match(ai, /createExplosion\(at, 8/, '見えない追撃爆発');
   assert.match(ai, /'calamity'/, '上級は自動で覚える');
-  assert.match(src, /function calamity\(/, '災害級も呼ぶ');
+  assert.match(src, /function cataclysmAt\(/, '災害級も呼ぶ');
+  assert.match(src, /createExplosion\(at, 8/, '見えない追撃爆発');
+  // 怒ると二波が来る
+  assert.match(src, /enraged\) spots\.forEach/, '激昂時は二波');
+  // とっておきの災害（帯電クリーパー以外の型）
+  for (const fn of ['splitTheEarth', 'meteorBarrage', 'ashSurge', 'theSwallow', 'voidTide']) {
+    assert.match(src, new RegExp(`function ${fn}\\(`), fn);
+  }
+  // 激昂した天喰いの一撃は重い
+  assert.match(src, /enraged \? 1\.3 : 1/, '激昂で打撃 1.3 倍');
 });
 
 test('災害は体の真下を掘らない（自分で開けた穴で岩盤まで落ちない）', () => {
