@@ -6,6 +6,7 @@ import {worldShotFx} from './war_gun_effects.js';
 import {createStreamedLand,createStreamedLandPurge,streamSectorAt,STREAM_SECTOR_SIZE} from './war_streamed_land.js';
 import {createWarLandScanner} from './war_streamed_scan.js';
 import {settleMissing,isLive} from './war_missing.js';
+import {addWorkshopPoint,workshopOf,workshopContribution,combinedIndustry} from './workshop.js';
 
 // Core theaters plus lazily simulated explored sectors. Simulation changes ledger ownership only;
 // real entities are spawned only for an explicitly enabled, witnessed battle.
@@ -117,9 +118,15 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
   const r=purge.step(16);if(r.done){save(undefined);purge=undefined;}
  }
  function clear(id){const a=load();if(!a||a.id!==id||a.enabled||fight||a.phase!=='ready'||a.deleting)return false;warning=undefined;if(!a.streamClock){save(undefined);return true;}save({...a,deleting:true});purgeStep(load());return true;}
- function factoryCanProduce(recipe){if(!recipe.industryTier)return true;const a=load();return !!a&&industryTier(industryOf(a).alliance)>=recipe.industryTier;}
- function gunTier(){const a=load();return a?industryTier(industryOf(a).alliance):0;}
- function factoryProduced(block,t){try{if(t-lastFactoryTick<40)return;const a=load();if(!a?.enabled)return;const d=WORLD_WAR_DIMENSIONS.indexOf(block.dimension.id),m=a.worlds[d],loc=block.location??{x:block.x,y:block.y,z:block.z};if(!m)return;const i=territoryAt(m,loc),s=i<0&&a.streamClock?streamSectorAt(m.bell,loc):undefined,owner=i>=0?m.owners[i]:s?cellOwner(a,m,d,s.x,s.z):undefined;if(owner===undefined||m.factions[owner]!=='alliance')return;const old=industryOf(a);lastFactoryTick=t;save({...a,industry:{...old,alliance:Math.min(5000,old.alliance+1)}});}catch(e){report('同盟の工業発展',e);}}
+ // 工房値（v2.0.0): 戦争を動かさなくても機械の加工で積まり、同盟工業段階に届く。
+ // 段階の判定は「戦争値＋工房値÷1.5」。戦争派の速さは変わらない。
+ function allIndustry(){const a=load();return combinedIndustry(a?industryOf(a).alliance:0,workshopOf(world));}
+ function factoryCanProduce(recipe){if(!recipe.industryTier)return true;const a=load();return (!!a||workshopOf(world)>0)&&industryTier(allIndustry())>=recipe.industryTier;}
+ function gunTier(){return industryTier(allIndustry());}
+ function factoryProduced(block,t){try{if(t-lastFactoryTick<40)return;lastFactoryTick=t;
+  // 工房値は戦争の有無・場所を問わず 1 成功ごとに +1（上限 5000）。
+  addWorkshopPoint(world,report);
+  const a=load();if(!a?.enabled)return;const d=WORLD_WAR_DIMENSIONS.indexOf(block.dimension.id),m=a.worlds[d],loc=block.location??{x:block.x,y:block.y,z:block.z};if(!m)return;const i=territoryAt(m,loc),s=i<0&&a.streamClock?streamSectorAt(m.bell,loc):undefined,owner=i>=0?m.owners[i]:s?cellOwner(a,m,d,s.x,s.z):undefined;if(owner===undefined||m.factions[owner]!=='alliance')return;const old=industryOf(a);save({...a,industry:{...old,alliance:Math.min(5000,old.alliance+1)}});}catch(e){report('同盟の工業発展',e);}}
  function viewTown(t){const a=load(),d=WORLD_WAR_DIMENSIONS.indexOf(t.d.id),m=a?.worlds[d];if(!m)return;const i=territoryAt(m,t.l),s=i<0&&a.streamClock?streamSectorAt(m.bell,t.l):undefined,owner=i>=0?m.owners[i]:s?cellOwner(a,m,d,s.x,s.z):undefined;if(owner===undefined)return;const owners=m.owners.slice();owners[12]=owner;return {townKey:t.key,factions:m.factions,owners};}
  function localSector(p){const a=load(),d=WORLD_WAR_DIMENSIONS.indexOf(p.dimension.id),m=a?.worlds[d];if(!m||!a.streamClock)return;const s=streamSectorAt(m.bell,p.location),owner=cellOwner(a,m,d,s.x,s.z);if(owner===undefined)return;return {x:s.x,z:s.z,owner:m.factions[owner],core:territoryAt(m,p.location)>=0};}
  // Read only: a bounded local view is not an enumeration of discovered pages.

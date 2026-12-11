@@ -16,7 +16,7 @@ for(const [,label] of RECIPE_INDEX){
 }
 const extra={
  'hakkai:war_sentry_frame':'支援ロボットフレーム','hakkai:war_sentry_controller':'支援ロボット制御器','minecraft:observer':'オブザーバー',
- 'hakkai:war_mech_frame':'戦役機体フレーム','hakkai:war_mech_controller':'戦役機体制御器','hakkai:war_receiver':'戦役用機関部','hakkai:war_ammo':'戦役弾薬','hakkai:war_pistol':'戦役ピストル','hakkai:war_shotgun':'戦役ショットガン','hakkai:war_rifle':'戦役アサルトライフル','hakkai:war_machine_gun':'戦役機関銃','hakkai:war_cannon':'戦役携帯砲','hakkai:war_shell':'戦役砲弾','hakkai:war_sniper':'戦役狙撃銃','hakkai:war_upgrade_core':'戦役強化核','hakkai:war_optic_module':'精密照準部品','hakkai:war_stabilizer_module':'反動制御部品','hakkai:war_magazine_module':'拡張弾倉部品','hakkai:war_cycle_module':'高速機構部品','hakkai:war_efficiency_module':'省力機構部品',
+ 'hakkai:war_mech_frame':'戦役機体フレーム','hakkai:war_mech_controller':'戦役機体制御器','hakkai:war_receiver':'戦役用機関部','hakkai:war_ammo':'戦役弾薬','hakkai:war_ammo_pierce':'貫通弾','hakkai:war_ammo_scatter':'散弾','hakkai:war_ammo_phosphor':'燐弾','hakkai:war_ammo_volt':'電撃弾','hakkai:war_ammo_frost':'凍結弾','hakkai:war_pistol':'戦役ピストル','hakkai:war_shotgun':'戦役ショットガン','hakkai:war_rifle':'戦役アサルトライフル','hakkai:war_machine_gun':'戦役機関銃','hakkai:war_cannon':'戦役携帯砲','hakkai:war_shell':'戦役砲弾','hakkai:war_sniper':'戦役狙撃銃','hakkai:war_upgrade_core':'戦役強化核','hakkai:war_optic_module':'精密照準部品','hakkai:war_stabilizer_module':'反動制御部品','hakkai:war_magazine_module':'拡張弾倉部品','hakkai:war_cycle_module':'高速機構部品','hakkai:war_efficiency_module':'省力機構部品',
  'minecraft:raw_iron':'原鉄','minecraft:raw_gold':'原金','minecraft:raw_copper':'原銅',
  'minecraft:gravel':'砂利','minecraft:sand':'砂','minecraft:red_sand':'赤い砂','minecraft:bone':'骨',
  'minecraft:clay':'粘土','minecraft:clay_ball':'粘土玉','minecraft:sandstone':'砂岩','minecraft:flint':'火打石',

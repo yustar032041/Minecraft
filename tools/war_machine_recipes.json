@@ -370,5 +370,105 @@
   "output": "hakkai:war_sentry_controller",
   "amount": 1,
   "industryTier": 3
+ },
+ {
+  "name": "war_ammo_pierce",
+  "costs": [
+   {
+    "id": "hakkai:war_ammo",
+    "count": 8
+   },
+   {
+    "id": "minecraft:iron_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:obsidian",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_ammo_pierce",
+  "amount": 8,
+  "industryTier": 2
+ },
+ {
+  "name": "war_ammo_scatter",
+  "costs": [
+   {
+    "id": "hakkai:war_ammo",
+    "count": 8
+   },
+   {
+    "id": "minecraft:flint",
+    "count": 2
+   },
+   {
+    "id": "minecraft:iron_nugget",
+    "count": 4
+   }
+  ],
+  "output": "hakkai:war_ammo_scatter",
+  "amount": 8,
+  "industryTier": 2
+ },
+ {
+  "name": "war_ammo_phosphor",
+  "costs": [
+   {
+    "id": "hakkai:war_ammo",
+    "count": 8
+   },
+   {
+    "id": "minecraft:blaze_powder",
+    "count": 2
+   },
+   {
+    "id": "minecraft:glowstone_dust",
+    "count": 2
+   }
+  ],
+  "output": "hakkai:war_ammo_phosphor",
+  "amount": 8,
+  "industryTier": 2
+ },
+ {
+  "name": "war_ammo_volt",
+  "costs": [
+   {
+    "id": "hakkai:war_ammo",
+    "count": 8
+   },
+   {
+    "id": "minecraft:copper_ingot",
+    "count": 2
+   },
+   {
+    "id": "minecraft:lightning_rod",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_ammo_volt",
+  "amount": 8,
+  "industryTier": 2
+ },
+ {
+  "name": "war_ammo_frost",
+  "costs": [
+   {
+    "id": "hakkai:war_ammo",
+    "count": 8
+   },
+   {
+    "id": "minecraft:snowball",
+    "count": 4
+   },
+   {
+    "id": "minecraft:blue_ice",
+    "count": 1
+   }
+  ],
+  "output": "hakkai:war_ammo_frost",
+  "amount": 8,
+  "industryTier": 2
  }
 ]
