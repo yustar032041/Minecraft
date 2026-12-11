@@ -49,8 +49,9 @@ export function mirrorStats(items = {}, enchant = 0, cycle = 1) {
   for (const k of ['head', 'chest', 'legs', 'feet']) armor += gearOf(items[k])[1];
   const cm = 1 + 0.25 * Math.max(0, (cycle ?? 1) - 1);
   const hp = Math.round((320 + points * 16 + armor * 10) * cm);
-  const dmg = Math.round(Math.max(7, weapon * 1.05 + Math.min(30, enchant) * 0.25) * Math.sqrt(cm) * 10) / 10;
-  const pierce = Math.min(0.65, 0.2 + armor * 0.012);
+  // v1.7.0 火力を下げた：写した武器の 6 割（どんなに強い武器でも 24 ぶんまで）＋付与の 1.5 割
+  const dmg = Math.round(Math.max(6, Math.min(weapon, 24) * 0.6 + Math.min(30, enchant) * 0.15) * Math.sqrt(cm) * 10) / 10;
+  const pierce = Math.min(0.4, 0.15 + armor * 0.008);
   return { points, hp, dmg, pierce, scale: URA_BODY_HP / hp, hitCap: 0.09 };
 }
 

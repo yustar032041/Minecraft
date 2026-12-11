@@ -390,7 +390,7 @@ function onHurtBefore(ev) {
   let dmg = ev.damage * st.stats.scale;
   if ((st.guardUntil ?? 0) > tick) {
     dmg *= 0.2;
-    if (att && !projectile) { const back = ev.damage * 0.5 * st.stats.scale; system.run(() => { if (valid(att)) pierceHit(att, Math.min(12, back * 4), st.entity); }); }
+    if (att && !projectile) { const back = ev.damage * 0.3 * st.stats.scale; system.run(() => { if (valid(att)) pierceHit(att, Math.min(8, back * 4), st.entity); }); }
   }
   ev.damage = Math.min(dmg, URA_BODY_HP * st.stats.hitCap);
 }

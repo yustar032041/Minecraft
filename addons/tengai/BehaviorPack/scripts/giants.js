@@ -156,7 +156,7 @@ function strike(e, type, b) {
   const hit = ahead(loc, h, body.r + 2);
   const y = b?.level !== undefined ? b.level - 1 : loc.y - 1;
   const at = { x: hit.x, y, z: hit.z };
-  const dmg = (type === 'hai' ? 12 : 10) * (b?.enraged ? 1.3 : 1);
+  const dmg = (type === 'hai' ? 10 : 8) * (b?.enraged ? 1.3 : 1);
   try {
     for (const v of e.dimension.getEntities({ location: { x: at.x, y: at.y + 1, z: at.z }, maxDistance: body.r + 5 })) {
       const f = familyOf(v);
@@ -165,7 +165,7 @@ function strike(e, type, b) {
       v.applyDamage(dmg, { cause: 'entityAttack', damagingEntity: e });
       if (v.typeId === 'minecraft:player') {
         const hp = v.getComponent('minecraft:health');
-        if (hp && hp.currentValue > 4) hp.setCurrentValue(hp.currentValue - 4); // 防具を通す傷
+        if (hp && hp.currentValue > 3) hp.setCurrentValue(hp.currentValue - 3); // 防具を通す傷
       }
       v.applyKnockback({ x: (v.location.x - loc.x) * 0.25, z: (v.location.z - loc.z) * 0.25 }, 0.7);
     }
@@ -242,7 +242,7 @@ function disaster(e, type, b) {
         for (let i = 0; i < 3; i++) {
           const a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 10;
           const p = groundAt(e, { x: loc.x + Math.cos(a) * d, z: loc.z + Math.sin(a) * d });
-          if (p) dropMeteor(OVERWORLD, p, { size: 2, radius: 2, damage: 5 });
+          if (p) dropMeteor(OVERWORLD, p, { size: 2, radius: 2, damage: 4 });
         }
         soundAll('random.explode', OVERWORLD, loc, 96, { volume: 0.8, pitch: 0.4 });
       }
@@ -264,7 +264,7 @@ function disaster(e, type, b) {
           for (let i = 0; i < 2; i++) {
             const at = { x: p.location.x + (Math.random() - 0.5) * 24, z: p.location.z + (Math.random() - 0.5) * 24 };
             const y = surfaceY(e.dimension, Math.floor(at.x), Math.floor(at.z));
-            if (y !== undefined) dropMeteor(OVERWORLD, { x: at.x, y, z: at.z }, { size: 2, radius: busy ? 2 : 3, damage: 6, looks: METEOR_MOLTEN, burn: true });
+            if (y !== undefined) dropMeteor(OVERWORLD, { x: at.x, y, z: at.z }, { size: 2, radius: busy ? 2 : 3, damage: 5, looks: METEOR_MOLTEN, burn: true });
           }
         }
       }
@@ -284,7 +284,7 @@ function disaster(e, type, b) {
         // 崩天落とし：天を割る大きな隕石
         const p = groundAt(e, { x: b.target.location.x + (Math.random() - 0.5) * 8, z: b.target.location.z + (Math.random() - 0.5) * 8 });
         if (p) {
-          dropMeteor(OVERWORLD, p, { size: 4, radius: busy ? 4 : 7, damage: 10, looks: METEOR_MOLTEN, burn: true });
+          dropMeteor(OVERWORLD, p, { size: 4, radius: busy ? 4 : 7, damage: 6, looks: METEOR_MOLTEN, burn: true });
           titleNear(e, '§c天が崩れる', '§7崩天竜が空を割った');
           shake(e, 0.5, 2, 96);
         }
@@ -357,7 +357,7 @@ function titleNear(e, title, sub) {
 }
 
 // ---- 天変（v1.2.0） ---------------------------------------------------------------
-// 姿の見えない帯電クリーパー（tengai:cataclysm・威力 9＋見えない追撃爆発）を、狙った相手のまわりに呼んで即時に爆発させる。
+// 姿の見えない帯電クリーパー（tengai:cataclysm・威力 7＋見えない追撃爆発）を、狙った相手のまわりに呼んで即時に爆発させる。
 // 足元の輪のような印は出さない。ヒューという呼びの音と、現れる瞬間の光だけが手がかり。
 // 守り（結界・縄張り）の中は destruction.js がブロックを壊させない。
 function calamity(e, type, b) {
@@ -390,7 +390,7 @@ function calamity(e, type, b) {
   if (b.enraged) spots.forEach((s2, i) => system.runTimeout(() => cataclysmAt(e, s2.x + (Math.random() - 0.5) * 3, s2.z + (Math.random() - 0.5) * 3), 36 + i * 3));
 }
 
-// 天変の1発：帯電クリーパー（威力 9）を落とし、その爆発に重ねて「見えない追撃爆発」を撃つ。
+// 天変の1発：帯電クリーパー（威力 7）を落とし、その爆発に重ねて「見えない追撃爆発」を撃つ。
 // 追撃爆発は地形を壊さない（守りの中は安全）。クリーパーの爆発が地形を割る（守りの外は災害の傷が残る）。
 function cataclysmAt(e, x, z) {
   try {
@@ -401,7 +401,7 @@ function cataclysmAt(e, x, z) {
     e.dimension.runCommand(`playsound random.fuse @a[r=72] ${Math.round(at.x)} ${Math.round(at.y)} ${Math.round(at.z)} 1 1.1`);
     const c = e.dimension.spawnEntity('tengai:cataclysm', at);
     if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
-    system.runTimeout(() => { try { e.dimension.createExplosion(at, 5, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
+    system.runTimeout(() => { try { e.dimension.createExplosion(at, 4, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
   } catch { /* 読み込まれていない */ }
 }
 
@@ -414,7 +414,7 @@ function splitTheEarth(e, type, b, busy) {
   titleNear(e, '§6割れる大地', '§7地鳴りの大亀が身を沈めた');
   soundAll('random.explode', OVERWORLD, loc, 96, { volume: 1, pitch: 0.3 });
   shake(e, 0.7, 3, 96);
-  quake(e, 18, 5);
+  quake(e, 18, 4);
   if (busy) return;
   const from = ahead(loc, h, GIANT_BODY[type].r + 2);
   const to = ahead(loc, h, GIANT_BODY[type].r + 26);
@@ -441,7 +441,7 @@ function meteorBarrage(e, type, b, busy) {
       try {
         const tl = t.location;
         const p = groundAt(e, { x: tl.x + h.x * i * 5, z: tl.z + h.z * i * 5 });
-        if (p) dropMeteor(OVERWORLD, p, { size: 3, radius: busy ? 3 : 4 + i, damage: 8, looks: METEOR_MOLTEN, burn: true });
+        if (p) dropMeteor(OVERWORLD, p, { size: 3, radius: busy ? 3 : 4 + i, damage: 6, looks: METEOR_MOLTEN, burn: true });
       } catch { /* 落ちない */ }
     }, i * 8);
   }
@@ -461,7 +461,7 @@ function ashSurge(e, type, b, busy) {
         v.addEffect('blindness', 120, { amplifier: 0 });
         v.addEffect('slowness', 160, { amplifier: 2 });
       } else {
-        v.applyDamage(5, { cause: 'entityAttack', damagingEntity: e });
+        v.applyDamage(4, { cause: 'entityAttack', damagingEntity: e });
       }
       try { v.setOnFire(3, true); } catch { /* 燃えない */ }
     }

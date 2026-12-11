@@ -217,8 +217,9 @@ export function hpStep(cycle = 1, players = 1) {
   return Math.max(0, Math.min(HP_STEPS.length - 1, Math.round(v)));
 }
 export function attackOf(c, cycle = 1, chapter = 0) {
-  // v1.5.0 強すぎたので大きく下げた：基本の 4 割。周期 ×0.3 ずつ・章 ×0.15 ずつ
-  return c.atk * 0.4 * (1 + 0.3 * (cycle - 1)) * (1 + 0.15 * chapter);
+  // v1.7.0 格ごとに引き下げ：雑兵 ×0.32・手練れ ×0.34・将 ×0.24・災厄 ×0.20（ボスはとりわけ弱く）
+  const rankMul = { z: 0.8, e: 0.85, c: 0.6, d: 0.5 }[c.rank] ?? 0.8;
+  return c.atk * 0.4 * rankMul * (1 + 0.3 * (cycle - 1)) * (1 + 0.15 * chapter);
 }
 
 /** 出す種族を選ぶ。hab は場所の文字（o/n/e/d/s）。rank を省くと格は章で決まる */
