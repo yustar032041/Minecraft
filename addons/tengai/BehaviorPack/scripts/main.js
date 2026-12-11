@@ -69,9 +69,10 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
   }
 });
 
-function giveBook(player) {
+function giveBook(player, again = false) {
   try {
-    if (player.getDynamicProperty(BOOK_FLAG)) return;
+    if (!again && player.getDynamicProperty(BOOK_FLAG)) return;
+    if (hasBook(player)) return; // 手元にあるなら渡さない（二重に増えないように）
     const inv = player.getComponent('minecraft:inventory')?.container;
     if (!inv) return;
     const rest = inv.addItem(new ItemStack(BOOK, 1));
@@ -84,8 +85,24 @@ function giveBook(player) {
   }
 }
 
+// 持ち物に「天蓋の書」があるか（読めないときは持っている扱いにして二重に渡さない）
+function hasBook(player) {
+  try {
+    const inv = player.getComponent('minecraft:inventory')?.container;
+    if (!inv) return true;
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it?.typeId === BOOK) return true;
+    }
+  } catch {
+    return true;
+  }
+  return false;
+}
+
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (initialSpawn) system.runTimeout(() => giveBook(player), 40);
+  // 死んで戻ってきたときも、手元に本がなければ渡し直す（八界風記のガイド本と同じ形）
+  system.runTimeout(() => giveBook(player, !initialSpawn), 40);
 });
 
 // 確認用の合図（/scriptevent tengai:status など。チートが必要）
