@@ -4,7 +4,7 @@
     "name": "天蓋戦争 BP",
     "description": "天蓋戦争：空が裂け、負けた未来の世界が落ちてくる。楔を守り、反転軍と天喰いから世界を取り戻せ",
     "uuid": "362e242b-8945-452f-aabb-e6880df91948",
-    "version": [1, 5, 0],
+    "version": [1, 6, 0],
     "min_engine_version": [
       1,
       26,
@@ -15,20 +15,20 @@
     {
       "type": "data",
       "uuid": "4245bffc-cac7-47b6-b806-26e028c1bec5",
-      "version": [1, 5, 0]
+      "version": [1, 6, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "89220146-3089-4b0a-bf47-33ab37d36923",
-      "version": [1, 5, 0],
+      "version": [1, 6, 0],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "de43d4df-7495-447c-ab56-0237559ee8e4",
-      "version": [1, 5, 0]
+      "version": [1, 6, 0]
     },
     {
       "module_name": "@minecraft/server",
