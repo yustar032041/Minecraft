@@ -217,8 +217,8 @@ export function hpStep(cycle = 1, players = 1) {
   return Math.max(0, Math.min(HP_STEPS.length - 1, Math.round(v)));
 }
 export function attackOf(c, cycle = 1, chapter = 0) {
-  // v1.4.0 さらに強い（周期 ×0.32 ずつ・章 ×0.16 ずつ）。八界風記の分厚い防具の前でも、痛みは伝わる
-  return c.atk * (1 + 0.32 * (cycle - 1)) * (1 + 0.16 * chapter);
+  // v1.5.0 強すぎたので大きく下げた：基本の 4 割。周期 ×0.3 ずつ・章 ×0.15 ずつ
+  return c.atk * 0.4 * (1 + 0.3 * (cycle - 1)) * (1 + 0.15 * chapter);
 }
 
 /** 出す種族を選ぶ。hab は場所の文字（o/n/e/d/s）。rank を省くと格は章で決まる */

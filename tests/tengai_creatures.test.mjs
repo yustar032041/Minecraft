@@ -172,3 +172,16 @@ test('大侵攻：章が進むほど間隔が短く、軍勢が大きい', () =>
   assert.ok(b.size > a.size && b.waves > a.waves && b.captains >= a.captains);
   assert.ok(b.waves <= 5 && b.captains <= 3);
 });
+
+test('火力は大きく下げられ、分け身と召喚には上限がある（v1.5.0）', () => {
+  const z = CREATURES.find(c => c.rank === 'z');
+  assert.ok(attackOf(z, 1, 0) <= z.atk * 0.45, '基本の半減以下');
+  assert.ok(attackOf(z, 5, 3) < z.atk * 1.4, '周期・章が進んでもばけものにならない');
+  const ai = readFileSync(new URL('../addons/tengai/BehaviorPack/scripts/creature_ai.js', import.meta.url), 'utf8');
+  assert.match(ai, /!isClone && own \+ i < 2/, '分け身はまわりに 2 体まで');
+  assert.match(ai, /e\.hasTag\('tengai_clone'\)\) return/, '分け身は召喚しない');
+  assert.match(ai, /near >= 4/, '呼ぶのは 4 体まで');
+  assert.match(ai, /!owner && !clone \? \['calamity'\]/, '分け身は天変を覚えない');
+  const main = readFileSync(new URL('../addons/tengai/BehaviorPack/scripts/main.js', import.meta.url), 'utf8');
+  assert.match(main, /giveBook\(player, !initialSpawn\)/, 'リスポーンでも本を渡し直す');
+});

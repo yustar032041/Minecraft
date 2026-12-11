@@ -120,11 +120,13 @@ function adopt(e) {
   const pm = Math.round(poiseOf(c) * quirkPoise(quirkNow()));
   let owner;
   try { owner = e.getDynamicProperty(OWNER_PROP); } catch { owner = undefined; }
+  let clone = false;
+  try { clone = e.hasTag('tengai_clone'); } catch { clone = false; } // 分け身は天変を覚えない
   const st = {
     turned: typeof owner === 'string' ? owner : undefined,
     entity: e, c, cd: {}, act: null, poise: pm, poiseMax: pm, staggerUntil: 0, recUntil: 0, stance: null, stanceUntil: 0,
     barrierUntil: 0, enraged: false, broken: false, next: tick + 10 + Math.floor(Math.random() * 20), counterUntil: 0,
-    skills: skillIds(c.skills).concat(['c', 'd', 'z'].includes(c.rank) && !owner ? ['calamity'] : []),
+    skills: skillIds(c.skills).concat(['c', 'd', 'z'].includes(c.rank) && !owner && !clone ? ['calamity'] : []),
     summons: c.skills.map(s => String(s).split(':')).filter(([id]) => id === 'summon' || id === 'howl'),
   };
   live.set(e.id, st);
@@ -283,7 +285,7 @@ function callCataclysm(dimension, p, y) {
     const c = spawn(dimension, 'tengai:cataclysm', at);
     if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
     // 見えない追撃爆発：クリーパーの爆発に重ねて火力を落とす（地形は壊さない）
-    system.runTimeout(() => { try { dimension.createExplosion(at, 10, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
+    system.runTimeout(() => { try { dimension.createExplosion(at, 5, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
   } catch { /* 呼べない */ }
 }
 function hitArea(st, a, dmg, pulse) {
@@ -386,19 +388,27 @@ function selfSkill(st, sk) {
   }
   if (sk.stance === 'phalanx') { st.stance = 'phalanx'; st.stanceUntil = tick + (sk.dur ?? 120); }
   if (sk.summon) summon(st, sk.summon);
-  if (sk.clone) for (let i = 0; i < sk.clone; i++) {
-    const at = { x: e.location.x + (Math.random() - 0.5) * 4, y: e.location.y, z: e.location.z + (Math.random() - 0.5) * 4 };
-    const cl = spawn(e.dimension, e.typeId, at, { tag: 'tengai_clone' });
-    if (cl) system.runTimeout(() => { if (valid(cl)) { const h = hp(cl); try { h?.setCurrentValue(Math.max(1, (h.effectiveMax ?? 20) * 0.2)); } catch { /* なし */ } } }, 2);
-    if (cl) system.runTimeout(() => { try { if (valid(cl)) cl.remove(); } catch { /* 消えた */ } }, 20 * 30);
+  // 分け身（v1.5.0）：出せるのは本体だけ。まわりに 2 体まで。分け身自身は分け身も召喚もしない
+  if (sk.clone) {
+    let isClone = false, own = 0;
+    try { isClone = e.hasTag('tengai_clone'); } catch { /* ない */ }
+    if (!isClone) own = nearby(st, 32, v => { try { return v.hasTag('tengai_clone'); } catch { return false; } }).length;
+    for (let i = 0; !isClone && own + i < 2 && i < sk.clone; i++) {
+      const at = { x: e.location.x + (Math.random() - 0.5) * 4, y: e.location.y, z: e.location.z + (Math.random() - 0.5) * 4 };
+      const cl = spawn(e.dimension, e.typeId, at, { tag: 'tengai_clone' });
+      if (cl) system.runTimeout(() => { if (valid(cl)) { const h = hp(cl); try { h?.setCurrentValue(Math.max(1, (h.effectiveMax ?? 20) * 0.2)); } catch { /* なし */ } } }, 2);
+      if (cl) system.runTimeout(() => { try { if (valid(cl)) cl.remove(); } catch { /* 消えた */ } }, 20 * 20);
+    }
   }
 }
 function summon(st, n) {
   const e = st.entity;
+  try { if (e.hasTag('tengai_clone')) return; } catch { /* ない */ }
+  // 呼ぶのは 4 体まで（v1.5.0。まわりの味方を数えて、それ以上は呼ばない）
   const near = nearby(st, 24, v => allyOf(st, v)).length;
-  if (near >= 10) return;
+  if (near >= 4) return;
   const who = st.summons.find(([, w]) => w)?.[1];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < Math.min(n, 4 - near); i++) {
     const c = (who && CREATURE_BY_ID[who]) || pickCreature({ faction: st.c.faction, hab: st.c.hab[0], rank: 'z' });
     const at = { x: e.location.x + (Math.random() - 0.5) * 6, y: e.location.y + 0.2, z: e.location.z + (Math.random() - 0.5) * 6 };
     fx(e.dimension, 'minecraft:large_explosion', at);
