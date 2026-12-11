@@ -816,8 +816,13 @@ def paint(geo: dict, design: dict, factor: int = 4, faces: list | None = None, a
         elif f['overlay']:
             ov = design.get('overlay', {}).get(role)
             if not ov or not alpha_ok:
-                continue
-            mat = ov
+                # design にその部位の上着の指定がなければ、ふつうの面として塗る（塗り飛ばすと
+                # 外殻が透明になる。drowned 体・エンダーマン体などの腕や体で見えていた不具合）
+                if design.get('overlay'):
+                    continue
+                mat = mats.get(f['bone'], mats.get(role, mats.get('body')))
+            else:
+                mat = ov
         else:
             mat = mats.get(f['bone'], mats.get(role, mats.get('body')))
         if isinstance(mat, dict):
