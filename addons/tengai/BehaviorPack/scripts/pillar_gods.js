@@ -151,7 +151,7 @@ function tickWither(e) {
   if (p) hover(e, p.location, ally ? 9 : 13, ally ? 8 : 16, b.t);
   if (b.t % 40 === 0) {
     const targets = hostilesNear(e, ally ? 28 : 32, ally);
-    for (const v of targets.slice(0, ally ? 4 : 2)) beam(e, v, ally ? 14 : 7);
+    for (const v of targets.slice(0, ally ? 4 : 2)) beam(e, v, ally ? 10 : 5);
   }
   // 敵の刃が通った地域は枯れる
   if (!ally && b.t % 200 === 0) {
@@ -199,7 +199,7 @@ function tickDragon(e) {
   if (b.t % 30 === 0) {
     const targets = hostilesNear(e, ally ? 48 : 12, ally);
     for (const v of targets.slice(0, 3)) {
-      beam(e, v, ally ? 12 : 10);
+      beam(e, v, ally ? 8 : 6);
       try { v.setOnFire(4, true); } catch { /* 燃えない */ }
     }
   }

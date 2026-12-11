@@ -173,10 +173,13 @@ test('大侵攻：章が進むほど間隔が短く、軍勢が大きい', () =>
   assert.ok(b.waves <= 5 && b.captains <= 3);
 });
 
-test('火力は大きく下げられ、分け身と召喚には上限がある（v1.5.0）', () => {
+test('火力は大きく下げられ、ボスはさらに弱い。分け身と召喚には上限がある（v1.7.0）', () => {
   const z = CREATURES.find(c => c.rank === 'z');
-  assert.ok(attackOf(z, 1, 0) <= z.atk * 0.45, '基本の半減以下');
-  assert.ok(attackOf(z, 5, 3) < z.atk * 1.4, '周期・章が進んでもばけものにならない');
+  assert.ok(attackOf(z, 1, 0) <= z.atk * 0.4, '雑兵は基本の 4 割以下');
+  assert.ok(attackOf(z, 5, 3) < z.atk * 1.2, '周期・章が進んでもばけものにならない');
+  const fake = rank => attackOf({ atk: 10, rank }, 1, 0);
+  assert.ok(fake('c') < fake('z') && fake('d') < fake('c'), 'ボス（将・災厄）は雑兵より大きく下げた');
+  assert.ok(fake('d') <= 10 * 0.25, '災厄は基本の 2.5 割以下');
   const ai = readFileSync(new URL('../addons/tengai/BehaviorPack/scripts/creature_ai.js', import.meta.url), 'utf8');
   assert.match(ai, /!isClone && own \+ i < 2/, '分け身はまわりに 2 体まで');
   assert.match(ai, /e\.hasTag\('tengai_clone'\)\) return/, '分け身は召喚しない');

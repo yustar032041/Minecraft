@@ -48,9 +48,11 @@ test('裏の自分：装備が強いほど固く重くなる（周回でも強�
   const full = mirrorStats({ mainhand: 'minecraft:netherite_sword', head: 'minecraft:netherite_helmet', chest: 'minecraft:netherite_chestplate',
     legs: 'minecraft:netherite_leggings', feet: 'minecraft:netherite_boots' }, 20, 1);
   assert.ok(full.hp > bare.hp && full.dmg > bare.dmg && full.pierce > bare.pierce);
-  assert.ok(bare.dmg >= 7);
-  assert.ok(full.pierce <= 0.65);
+  assert.ok(bare.dmg >= 6);
+  assert.ok(full.pierce <= 0.4, 'v1.7.0：防具をつらぬく割合は 4 割まで');
   assert.ok(mirrorStats({}, 0, 3).hp > bare.hp);
+  const heavy = mirrorStats({ mainhand: 'hakkai:ult_sword' }, 30, 1);
+  assert.ok(heavy.dmg < 25, 'どんなに強い武器を写しても一撃 25 未満');
 });
 
 test('裏の自分：攻め方から次の手を学ぶ', () => {

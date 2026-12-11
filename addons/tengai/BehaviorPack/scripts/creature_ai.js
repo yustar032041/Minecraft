@@ -285,7 +285,7 @@ function callCataclysm(dimension, p, y) {
     const c = spawn(dimension, 'tengai:cataclysm', at);
     if (c) system.runTimeout(() => { try { c.remove(); } catch { /* もう爆ぜた */ } }, 100);
     // 見えない追撃爆発：クリーパーの爆発に重ねて火力を落とす（地形は壊さない）
-    system.runTimeout(() => { try { dimension.createExplosion(at, 5, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
+    system.runTimeout(() => { try { dimension.createExplosion(at, 4, { breaksBlocks: false, causesFire: false }); } catch { /* 爆ぜない */ } }, 12);
   } catch { /* 呼べない */ }
 }
 function hitArea(st, a, dmg, pulse) {
