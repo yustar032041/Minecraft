@@ -1286,6 +1286,21 @@
     "hakkai_treasure_map": {
       "textures": "textures/items/hakkai_treasure_map"
     },
+    "hakkai_war_ammo_pierce": {
+      "textures": "textures/items/hakkai_war_ammo_pierce"
+    },
+    "hakkai_war_ammo_scatter": {
+      "textures": "textures/items/hakkai_war_ammo_scatter"
+    },
+    "hakkai_war_ammo_phosphor": {
+      "textures": "textures/items/hakkai_war_ammo_phosphor"
+    },
+    "hakkai_war_ammo_volt": {
+      "textures": "textures/items/hakkai_war_ammo_volt"
+    },
+    "hakkai_war_ammo_frost": {
+      "textures": "textures/items/hakkai_war_ammo_frost"
+    },
     "hakkai_legend_0": {
       "textures": "textures/items/hakkai_legend_0"
     },

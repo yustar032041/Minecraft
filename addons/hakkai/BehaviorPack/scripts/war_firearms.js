@@ -2,6 +2,7 @@ import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
 import {isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
 import {createGunEffects,GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,setGunProperty,gunModsMask} from './war_gun_effects.js';
+import {WAR_AMMO_KIND_KEY,WAR_AMMO_KINDS,gunAmmoKind,heldAmmoKind,ammoStats,pelletOffsets} from './war_ammo.js';
 
 // Experimental hitscan. The magazine is stored on the individual non-stackable
 // item. Writes are conservative: ambiguous engine failures can lose ammo but
@@ -44,6 +45,14 @@ function headshot(beam){
   const h=e.getHeadLocation(),y=beam.origin.y+beam.direction.y*beam.distance;return Number.isFinite(h.y)&&y>=h.y-.22&&y<=h.y+.22;
  }catch{return false;}
 }
+// 貫通弾（§10.4): 命中した個体の後ろの細い通路にいる相手を 1 体まで巻き込む。
+const corridorHit=(e,anchor,dir)=>{
+ try{const a=anchor.location,b=e.location,v={x:b.x-a.x,y:b.y-a.y,z:b.z-a.z},d=Math.hypot(v.x,v.y,v.z);if(d<.6||d>8)return false;
+  const dot=(v.x*dir.x+v.y*dir.y+v.z*dir.z)/d;if(dot<.8)return false;
+  const px={x:dir.y*v.z-dir.z*v.y,y:dir.z*v.x-dir.x*v.z,z:dir.x*v.y-dir.y*v.x};
+  return Math.hypot(px.x,px.y,px.z)/d<.8;
+ }catch{return false;}
+};
 export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],ignore=()=>undefined,notice=()=>{},report=()=>{}}){
  const steadied=new Map(),next=new Map(),holding=new Map(),reloads=new Map(),recoil=new Map(),aiming=new Map(),visualUntil=new Map(),fallbackState=new Map(),firing=new Set();
  state??=(p)=>{if(!fallbackState.has(p.id))fallbackState.set(p.id,{s:100});return fallbackState.get(p.id);};
@@ -64,14 +73,16 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
  const container=p=>p.getComponent('minecraft:inventory')?.container;
  function startReload(p,id,gun,t,item){
   if(reloads.has(p.id))return false;
-  const slot=p.selectedSlotIndex,mode=p.getGameMode(),dimension=p.dimension.id,session=state(p),snapshot=gunSnapshot(item),mods=gunMods(item),rounds=magazine(item,gunCapacity(gun,mods)),available=hasAmmo(p,gun);
+  const slot=p.selectedSlotIndex,mode=p.getGameMode(),dimension=p.dimension.id,session=state(p),snapshot=gunSnapshot(item),mods=gunMods(item),rounds=magazine(item,gunCapacity(gun,mods));
+  // 弾種は装填した弾薬で決まる（§10.4): 持ち物にある弾薬から選ぶ。専用弾（砲弾）の銃は通常弾扱い。
+  const kind=gun.ammo?'plain':heldAmmoKind(container(p)),available=gun.ammo?hasAmmo(p,gun):kind!==undefined;
   // Inventory and permission calls can change the observed state. Never start
   // a timed operation on a different slot or a replaced, observable gun.
   const current=container(p)?.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||p.dimension.id!==dimension||p.getGameMode()!==mode||![GameMode.Survival,GameMode.Adventure].includes(mode)||!unlocked(p)||tier()<gun.tier||state(p)!==session||session?.busy||session?.menu||current?.typeId!==id||gunSnapshot(current)!==snapshot)return false;
   if(!available){next.set(p.id,t+20);motion(p,id,'empty',5);rig(p,GUN_ANIM.empty,6);try{effects.empty(p);}catch{}notice(p,gun.ammo?'§e砲弾がありません':'§e弾薬がありません');return false;}
-  const [first,last]=stageTimes(gun);reloads.set(p.id,{p,id,slot,dimension,due:t+gun.reload,started:t,first,last,stage:0,rounds,snapshot});next.set(p.id,t+gun.reload);aiming.delete(p.id);
+  const [first,last]=stageTimes(gun);reloads.set(p.id,{p,id,slot,dimension,due:t+gun.reload,started:t,first,last,stage:0,rounds,snapshot,kind});next.set(p.id,t+gun.reload);aiming.delete(p.id);
   motion(p,id,'reload_open',first);rig(p,GUN_ANIM.out,gun.reload+4);reloadSound(p,0,id);
-  notice(p,`§e${gun.name}をリロード中…`);return false;
+  notice(p,`§e${gun.name}をリロード中…${kind!=='plain'?`（${WAR_AMMO_KINDS[kind].name}弾）`:''}`);return false;
  }
  function finishReload(r){
   const p=r.p,gun=WAR_GUNS[r.id];if(!p?.id||firing.has(p.id))return;firing.add(p.id);try{
@@ -83,8 +94,8 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    c.setItem(i,rest);
    // A native write might invoke other code. Never overwrite a replaced slot.
    const destination=container(p),current=destination?.getItem(r.slot),session=state(p);if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier||session!==s||session?.busy||session?.menu||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||JSON.stringify(gunMods(current))!==JSON.stringify(mods)||gunCapacity(gun,gunMods(current))!==capacity||magazine(current,capacity)!==r.rounds)return;
-   const loaded=current.clone();loaded.setDynamicProperty(WAR_MAGAZINE,r.rounds+n);destination.setItem(r.slot,loaded);
-   notice(p,`§a${gun.name} 装填 ${r.rounds+n}/${capacity}`);rig(p,GUN_ANIM.rack,4);
+   const loaded=current.clone();loaded.setDynamicProperty(WAR_MAGAZINE,r.rounds+n);if(!gun.ammo)loaded.setDynamicProperty(WAR_AMMO_KIND_KEY,r.kind??'plain');destination.setItem(r.slot,loaded);
+   notice(p,`§a${gun.name} 装填 ${r.rounds+n}/${capacity}${r.kind&&r.kind!=='plain'?`（${WAR_AMMO_KINDS[r.kind].name}弾）`:''}`);rig(p,GUN_ANIM.rack,4);
   }catch(err){report('銃のリロード',err);}finally{firing.delete(p.id);}
  }
  function fire(p,id){
@@ -95,13 +106,13 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    const t=system.currentTick;if((next.get(p.id)??-1)>t||reloads.has(p.id))return false;
    if(!unlocked(p)||tier()<gun.tier){next.set(p.id,t+20);notice(p,'§e同盟の工業段階が必要です');return false;}
    const mode=p.getGameMode(),creative=mode===GameMode.Creative,s=state(p),dimension=p.dimension.id;if(s?.busy||s?.menu)return false;
-   const snapshot=gunSnapshot(item),mods=gunMods(item),stamina=gunStamina(gun,mods),delay=gunDelay(gun,mods);
+   const snapshot=gunSnapshot(item),mods=gunMods(item),stamina=gunStamina(gun,mods),delay=gunDelay(gun,mods),kind=gunAmmoKind(item),ammo=ammoStats(gun,kind,mods);
    if(!creative&&(!Number.isFinite(s?.s)||s.s<stamina)){next.set(p.id,t+20);notice(p,'§eスタミナが足りません');return false;}
    const capacity=gunCapacity(gun,mods),rounds=creative?capacity:magazine(item,capacity);if(!rounds)return startReload(p,id,gun,t,item);
    const previous=recoil.get(p.id),bloom=Math.max(0,(previous?.amount??0)-(t-(previous?.tick??t))*.0005),aimed=!!p.isSneaking;
    const sway=Math.min(.09,bloom)*(aimed?(mods.optic?.22:.35):1),phase=(previous?.shots??0)*2.399963,dx=Math.cos(phase)*sway,dy=Math.sin(phase)*sway;
-   const offsets=gun.pellets===1?[0]:[-.055,-.018,.018,.055];
-   const trace=()=>{const direction=p.getViewDirection(),ignored=ignore(p),result=[];for(const offset of offsets){const horizontal=offset*(aimed?.65:1)+dx,v={x:direction.x-direction.z*horizontal,y:direction.y+dy,z:direction.z+direction.x*horizontal};const beam=prepareCombatRay(p,gun.range*(mods.optic&&aimed?1.15:1),e=>isCombatTarget(e,p),undefined,v,ignored);if(!beam)return;result.push(beam);}return result;};
+   const offsets=pelletOffsets(ammo.pellets);
+   const trace=()=>{const direction=p.getViewDirection(),ignored=ignore(p),result=[];for(const offset of offsets){const horizontal=offset*(aimed?.65:1)+dx,v={x:direction.x-direction.z*horizontal,y:direction.y+dy,z:direction.z+direction.x*horizontal};const beam=prepareCombatRay(p,ammo.range*(mods.optic&&aimed?1.15:1),e=>isCombatTarget(e,p),undefined,v,ignored);if(!beam)return;result.push(beam);}return result;};
    let beams=trace();if(!beams){next.set(p.id,t+8);return false;}
    if(!creative){const current=c.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||current?.typeId!==id||gunSnapshot(current)!==snapshot)return false;const updated=current.clone();updated.setDynamicProperty(WAR_MAGAZINE,rounds-1);const expected=gunSnapshot(updated);c.setItem(slot,updated);
     // Native inventory writes can synchronously change a player or the world.
@@ -114,11 +125,22 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
     const fresh=container(p)?.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||p.dimension.id!==dimension||p.getGameMode()!==mode||!unlocked(p)||tier()<gun.tier||state(p)!==s||s?.busy||s?.menu||fresh?.typeId!==id||gunSnapshot(fresh)!==snapshot)return false;
     beams=trace();if(!beams){next.set(p.id,t+8);return false;}
    }
-   next.set(p.id,t+delay);recoil.set(p.id,{amount:Math.min(.12,bloom+gun.kick*(aimed?.5:1)*(mods.stabilizer?.6:1)*(mods.cycle?1.25:1)),tick:t,shots:(previous?.shots??0)+1});
+   next.set(p.id,t+delay);recoil.set(p.id,{amount:Math.min(.12,bloom+ammo.kick*(aimed?.5:1)*(mods.stabilizer?.6:1)*(mods.cycle?1.25:1)),tick:t,shots:(previous?.shots??0)+1});
    motion(p,id,aimed?'fire_aimed':'fire',Math.min(3.2,delay));
    {const flip=!shotToggle.get(p.id);shotToggle.set(p.id,flip);rig(p,flip?GUN_ANIM.fireA:GUN_ANIM.fireB,GUN_FX[id]?.hold??6);try{effects.fire(p,id,beams);}catch{}}
-   const hits=new Map();for(const beam of beams){if(beam.target)hits.set(beam.target,(hits.get(beam.target)??0)+gun.damage*(1+mods.rank*.25)*(headshot(beam)?(mods.optic?1.75:1.5):1));}
-   for(const [target,damage] of hits)try{if(isCombatTarget(target,p)&&combatEffectAllowed(p,target))target.applyDamage(damage,{cause:EntityDamageCause.projectile,damagingEntity:p});}catch(err){report('銃の命中',err);}
+   const hits=new Map();for(const beam of beams){if(beam.target)hits.set(beam.target,(hits.get(beam.target)??0)+ammo.damage*(headshot(beam)?(mods.optic?1.75:1.5):1));}
+   // 貫通弾: 命中個体の後ろの通路にいる相手を 1 体まで同じ傷で射ぬく。
+   if(ammo.pierce){const direction=p.getViewDirection();for(const beam of beams){const first=beam.target;if(!first?.isValid)continue;
+    try{const near=p.dimension.getEntities({location:first.location,maxDistance:9}).filter(e=>e!==first&&e!==p&&isCombatTarget(e,p)&&corridorHit(e,first,direction));if(near.length)hits.set(near[0],(hits.get(near[0])??0)+ammo.damage);}catch{/* 貫通しないだけ */}}}
+   for(const [target,damage] of hits)try{
+    if(isCombatTarget(target,p)&&combatEffectAllowed(p,target)){
+     target.applyDamage(damage,{cause:EntityDamageCause.projectile,damagingEntity:p});
+     // 弾種の追加効果（§10.4): 燐は着火・電撃は硬直・凍結は足止め。演出の失敗は傷を壊さない。
+     try{if(ammo.burn)target.setOnFire?.(ammo.burn,true);}catch{}
+     try{if(ammo.stun)target.addEffect?.('slowness',ammo.stun,{amplifier:5,showParticles:false});}catch{}
+     try{if(ammo.root)target.addEffect?.('slowness',ammo.root,{amplifier:3,showParticles:false});}catch{}
+    }
+   }catch(err){report('銃の命中',err);}
    // Existing before-hurt stamina protection reads the session during
    // applyDamage; debit afterwards so spending the final points is not canceled.
    if(!creative)s.s=Math.max(0,s.s-stamina);
@@ -168,7 +190,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    const s=state(p);if(s?.busy||s?.menu||!unlocked(p)||tier()<g.tier)continue;aiming.set(p.id,key);motion(p,id,'aim_enter',5,true);
   }catch{aiming.delete(p?.id);}}
  }
- function status(p,t){try{const item=container(p)?.getItem(p.selectedSlotIndex),gun=WAR_GUNS[item?.typeId];if(!gun)return '';const r=reloads.get(p.id);if(r&&r.id===item.typeId&&r.slot===p.selectedSlotIndex)return `§e${gun.name} 装填中 ${Math.max(0,Math.ceil((r.due-t)/20))}秒`;if(p.getGameMode()===GameMode.Creative)return `§b${gun.name} 弾倉 ∞`;const mods=gunMods(item),capacity=gunCapacity(gun,mods),n=magazine(item,capacity);return `§b${gun.name}${mods.rank?' +'+mods.rank:''} 弾倉 ${n}/${capacity}${n?(n<capacity?' §7しゃがみ真下で補充':''):' §e使用で装填'}`;}catch{return '';} }
+ function status(p,t){try{const item=container(p)?.getItem(p.selectedSlotIndex),gun=WAR_GUNS[item?.typeId];if(!gun)return '';const r=reloads.get(p.id);if(r&&r.id===item.typeId&&r.slot===p.selectedSlotIndex)return `§e${gun.name} 装填中 ${Math.max(0,Math.ceil((r.due-t)/20))}秒`;if(p.getGameMode()===GameMode.Creative)return `§b${gun.name} 弾倉 ∞`;const mods=gunMods(item),capacity=gunCapacity(gun,mods),n=magazine(item,capacity),kind=gunAmmoKind(item),tag=kind!=='plain'?`（${WAR_AMMO_KINDS[kind].name}弾）`:'';return `§b${gun.name}${mods.rank?' +'+mods.rank:''} 弾倉 ${n}/${capacity}${tag}${n?(n<capacity?' §7しゃがみ真下で補充':''):' §e使用で装填'}`;}catch{return '';} }
  function leave(id){steadied.delete(id);rigReset.delete(id);shotToggle.delete(id);holding.delete(id);reloads.delete(id);recoil.delete(id);next.delete(id);aiming.delete(id);visualUntil.delete(id);fallbackState.delete(id);}
  return {use,fire,begin,stop,tick,clear,leave,status};
 }

@@ -166,3 +166,23 @@ test('map rows explicitly preserve unknown positions and use at most four page r
 test('remote windows never show forged stored cells entirely beyond the world coordinate border',async()=>{
  const {createStreamedLand,streamSectorAt}=await import('../addons/hakkai/BehaviorPack/scripts/war_streamed_land.js'),f=fixture();assert.ok(f.war.create(f.p,f.town));const a=f.war.load(),m=a.worlds[0];f.p.location={x:30000000,y:80,z:0};const center=streamSectorAt(m.bell,f.p.location).x+256,land=createStreamedLand(f.world);land.discover(a.id,0,m.seed,center,0);assert.notEqual(land.get(a.id,0,center,0),undefined);const before=JSON.stringify([...f.props]);const map=f.war.localMap(f.p,a.id,{x:256,z:0});assert.equal(map.cells[2][2],undefined);assert.equal(JSON.stringify([...f.props]),before);
 });
+
+test('工房値: 戦争を始めなくても加工で段階に届く（戦争派はそのまま最速）',()=>{
+ const f=fixture();
+ // 戦争の記録が一切ない状態でも、工房値で銃の段階が上がる。
+ f.props.set('hakkai:workshop_v1',JSON.stringify({v:1,ws:12}));
+ assert.equal(f.war.gunTier(),1);
+ assert.equal(f.war.factoryCanProduce({industryTier:1}),true);
+ assert.equal(f.war.factoryCanProduce({industryTier:2}),false);
+ // 加工成功は戦争なしでも工房値を積む（40 ティックの間隔）。
+ f.props.delete('hakkai:workshop_v1');
+ f.war.factoryProduced({dimension:f.town.d,location:{x:9999,y:80,z:9999}},10);
+ assert.equal(JSON.parse(f.props.get('hakkai:workshop_v1')).ws,1);
+ // 戦争派: 同じ 8 成功なら戦争値で届き、工房値も上乗せされる。
+ f.props.set('hakkai:workshop_v1',JSON.stringify({v:1,ws:0}));
+ assert.ok(f.war.create(f.p,f.town));
+ replace(f,a=>{a.industry.alliance=8});
+ assert.equal(f.war.gunTier(),1);
+ f.war.factoryProduced({dimension:f.town.d,location:{x:9999,y:80,z:9999}},1000);
+ assert.equal(f.war.gunTier(),1); // 工房値 1（÷1.5 は 0）では段階は動かない
+});

@@ -55,7 +55,10 @@ import { kingdomManage } from './kingdom_manage.js';
 import { createSurfaceFrontier, KINGDOM_BONUS, PERSONAL_KEY as FRONTIER_PERSONAL_KEY, readPersonal as readFrontierPersonal, clearedKinds as frontierClearedKinds } from './surface_frontier.js';
 import { hash32 } from './surface_frontier_plan.js';
 import { createSkySafety, SKY_REALM } from './sky_realm_safety.js';
-import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, warReady, industryTier } from './nine_world_war.js';
+import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, warReady, industryTier, INDUSTRY_THRESHOLDS } from './nine_world_war.js';
+import { workshopOf, workshopContribution } from './workshop.js';
+import { DIFFICULTY_MODES, modeOf } from './difficulty.js';
+import { createScene } from './scene.js';
 import { setupWarFirearms, WAR_GUNS } from './war_firearms.js';
 import { warReportMenu } from './war_report.js';
 import { setupWarMech, MECH_CONTROLLER } from './war_mech.js';
@@ -5678,6 +5681,14 @@ const warSentry=gate('war',()=>setupWarSentry({system,unlocked:warReady,tier:()=
 const warFirearms=gate('war',()=>setupWarFirearms({system,unlocked:warReady,tier:()=>nineWorldWar.gunTier(),state,players:()=>world.getAllPlayers(),ignore:p=>{const m=warMech.pilotMachine(p);return m?new Set([m.id]):undefined;},notice,report}));
 // v7.2.3: 村の戦争・領土戦で、侵略者・各軍の兵・村人・軍船の乗組員が実際に銃を撃つ（九世界戦争は元から銃兵あり）。
 const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotFx,battles:()=>[villageWar?.battleInfo?.(),villageTerritory?.battleInfo?.()].filter(Boolean)}));
+// 舞台転換（scene)ui_kit: 専用画面の土台（v2.0.0 §7)。カメラ・フェード・ボスバーの格を
+// ここで 1 個だけ作り、工房卓・銃工房・層の扉などの各画面が共有する。
+const scene=createScene({system,report,players:()=>world.getAllPlayers()});
+// H1 常時表示（最小構成）: 工業値と次の解放までを 60 ティックごとに静かに示す。
+// 難易度モードの名前も添える。持ち物の銃の表示との取り合いを避けるため短文のみ。
+if(hasFeature('war'))system.runInterval(()=>{try{const a=nineWorldWar.load(),alliance=a?.industry?.alliance??0,total=alliance+workshopContribution(workshopOf(world));
+ const next=INDUSTRY_THRESHOLDS.find(v=>v>total),mode=DIFFICULTY_MODES[modeOf(world)],text=`§b工房 ▲${total}${next!==undefined?` §7次の解放まで ${next-total}`:' §d全段階解放済み'} §7難易度:${mode.name}`;
+ for(const pl of world.getAllPlayers())try{if(pl.isValid&&!warFirearms?.status?.(pl,system.currentTick))scene.actionbar(pl,text);}catch{/* 表示だけ */}}catch{/* 戦争機能のない版 */}},60);
 if(hasFeature('war'))system.runInterval(()=>{try{warGunners.tick(system.currentTick);}catch(err){report('兵の射撃',err);}},GUNNER_INTERVAL);
 const villageCampaign=gate('war',()=>setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report}));
 const villagePandemic=gate('war',()=>setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));

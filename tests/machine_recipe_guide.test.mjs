@@ -7,7 +7,7 @@ import {MINER_DEPTH,miningGuideTargets,miningResult,miningPassable} from '../add
 import {attrs} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {FLUID_BASIN_RECIPES,FLUID_LOADER_RECIPES,FLUID_OBSIDIAN_RECIPE} from '../addons/hakkai/BehaviorPack/scripts/factory_fluids.js';
 test('all listed processing recipes derive from the actual machine implementation',()=>{
- assert.equal(MACHINE_RECIPE_GROUPS.length,16);assert.equal(MACHINE_RECIPES.length,254);
+ assert.equal(MACHINE_RECIPE_GROUPS.length,16);assert.equal(MACHINE_RECIPES.length,259);
  for(const r of MACHINE_RECIPES){
   if(r.kind==='mixer'||r.kind==='assembler'){
    assert.ok(LINE_RECIPES[r.kind].some(x=>x.output===r.out&&x.amount===r.count&&JSON.stringify(x.costs)===JSON.stringify(r.costs)));
