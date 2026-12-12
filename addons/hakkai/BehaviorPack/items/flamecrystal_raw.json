@@ -1,0 +1,18 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "hakkai:flamecrystal_raw",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.hakkai:flamecrystal_raw.name"
+      },
+      "minecraft:icon": "hakkai_flamecrystal_raw",
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

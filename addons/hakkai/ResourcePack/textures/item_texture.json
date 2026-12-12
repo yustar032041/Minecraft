@@ -1324,6 +1324,24 @@
     },
     "hakkai_legend_7": {
       "textures": "textures/items/hakkai_legend_7"
+    },
+    "hakkai_flamecrystal": {
+      "textures": "textures/items/hakkai_flamecrystal"
+    },
+    "hakkai_flamecrystal_raw": {
+      "textures": "textures/items/hakkai_flamecrystal_raw"
+    },
+    "hakkai_voidcore": {
+      "textures": "textures/items/hakkai_voidcore"
+    },
+    "hakkai_voidcore_raw": {
+      "textures": "textures/items/hakkai_voidcore_raw"
+    },
+    "hakkai_star_shard": {
+      "textures": "textures/items/hakkai_star_shard"
+    },
+    "hakkai_star_fruit": {
+      "textures": "textures/items/hakkai_star_fruit"
     }
   }
 }
