@@ -6,7 +6,7 @@ import {worldShotFx} from './war_gun_effects.js';
 import {createStreamedLand,createStreamedLandPurge,streamSectorAt,STREAM_SECTOR_SIZE} from './war_streamed_land.js';
 import {createWarLandScanner} from './war_streamed_scan.js';
 import {settleMissing,isLive} from './war_missing.js';
-import {addWorkshopPoint,workshopOf,workshopContribution,combinedIndustry} from './workshop.js';
+import {addWorkshopPoint,workshopOf,workshopContribution,combinedIndustry,WORKSHOP_WEIGHT} from './workshop.js';
 
 // Core theaters plus lazily simulated explored sectors. Simulation changes ledger ownership only;
 // real entities are spawned only for an explicitly enabled, witnessed battle.
@@ -237,5 +237,24 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
    hostilePlayers:team=>team!=='raiders'?[]:f.d.getPlayers({location:f.at,maxDistance:64}).filter(p=>p.isValid&&warReady(p)&&[GameMode.Survival,GameMode.Adventure].includes(p.getGameMode()))};
  }
  function factionTier(faction){try{const ind=fight?.industry??industryOf(load()??{});return industryTier(ind[faction]??0);}catch{return 0;}}
- return {load,create,startIssues,battleBlockers,enable,clear,expand,viewTown,localSector,localMap,sentryTargets,battleInfo,factionTier,tick,onLoad,onDeath,factoryCanProduce,factoryProduced,gunTier,isSpawning:()=>spawning,isEnemy:e=>!!fight?.enemies.has(e?.id),active:()=>!!fight};
+ // 工房値を含めた戦況の間（§10.1-3)の表示。開いている世界の内訳・次の解放・戦歴を 1 枚に。
+ function situationBoard(dimensionId=0){
+  const out=[];let a;
+  try{a=load();}catch{a=undefined;}
+  const war=a?industryOf(a).alliance:0,raiders=a?industryOf(a).raiders:0,ws=workshopOf(world),total=combinedIndustry(war,ws),tier=industryTier(total);
+  out.push(`§6=== 戦況の間 ===`);
+  out.push(`§b同盟戦争値 ${war} ＋ 工房値 ${ws}（段階には ${workshopContribution(ws)} ぶん）＝ ▲${total}`);
+  out.push(`§b同盟工業段階 ${tier}／${INDUSTRY_THRESHOLDS.length-1}`);
+  const next=INDUSTRY_THRESHOLDS.find(v=>v>total);
+  out.push(next!==undefined?`§7次の解放まで ${next-total}（工房値なら ${Math.ceil((next-war)*WORKSHOP_WEIGHT)} 加工成功）`:`§d全段階解放済み`);
+  out.push(`§7侵略者の工業値 ${raiders}`);
+  if(a?.enabled){const m=a.worlds[Math.max(0,Math.min(WORLD_WAR_DIMENSIONS.length-1,dimensionId))];if(m){
+   const owned=f=>m.owners.filter(o=>m.factions[o]===f).length;
+   out.push(`§7${WORLD_WAR_NAMES[Math.max(0,Math.min(WORLD_WAR_NAMES.length-1,dimensionId))]}: ${m.factions.map((f,i)=>owned(f)?`${WORLD_WAR_FACTION_NAMES[f]}${owned(f)}`:undefined).filter(Boolean).slice(0,4).join('・')}…`);
+   if(m.history.length)out.push(`§7直近の戦歴: ${m.history.slice(-3).map(h=>h.mode==='sim'||h.mode==='return'?`${WORLD_WAR_FACTION_NAMES[h.winner]}が奪取`:h.mode).join('／')}`);
+  }}
+  else out.push(`§7戦争は停止中。工房の加工は戦争なしでも段階を進めます`);
+  return out;
+ }
+ return {load,create,startIssues,battleBlockers,enable,clear,expand,viewTown,localSector,localMap,sentryTargets,battleInfo,factionTier,situationBoard,tick,onLoad,onDeath,factoryCanProduce,factoryProduced,gunTier,isSpawning:()=>spawning,isEnemy:e=>!!fight?.enemies.has(e?.id),active:()=>!!fight};
 }
