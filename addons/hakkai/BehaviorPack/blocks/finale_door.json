@@ -1,0 +1,34 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "hakkai:finale_door",
+      "menu_category": {
+        "category": "construction",
+        "is_hidden_in_commands": false
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.hakkai:finale_door.name",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "hakkai_finale_door",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#2d1f05",
+      "minecraft:sound": {
+        "sound": "netherite"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3600
+      },
+      "minecraft:light_emission": 11,
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true
+    }
+  }
+}

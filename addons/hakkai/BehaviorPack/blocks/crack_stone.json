@@ -1,0 +1,34 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "hakkai:crack_stone",
+      "menu_category": {
+        "category": "construction",
+        "is_hidden_in_commands": false
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.hakkai:crack_stone.name",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "hakkai_crack_stone",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#3a1226",
+      "minecraft:sound": {
+        "sound": "deepslate"
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 1200
+      },
+      "minecraft:light_emission": 9,
+      "minecraft:collision_box": true,
+      "minecraft:selection_box": true
+    }
+  }
+}

@@ -57,6 +57,15 @@ import { hash32 } from './surface_frontier_plan.js';
 import { createSkySafety, SKY_REALM } from './sky_realm_safety.js';
 import { setupNineWorldWar, WORLD_WAR_NAMES, WORLD_WAR_FACTION_NAMES, worldWarSummary, warReady, industryTier, INDUSTRY_THRESHOLDS } from './nine_world_war.js';
 import { workshopOf, workshopContribution } from './workshop.js';
+import { countersOf,bumpCounter,walletOf,saveWallet,awardShards,payFor,payShards,recordMutantKill,checkAchievements,campaignLines } from './progress.js';
+import { roomSequence,lawOf,shardReward } from './layer_doors.js';
+import { geologyCandidates,inGeologyBonus } from './geology.js';
+import { crackFloor,CRACK_LAWS,composeMutant } from './tengai_bridge.js';
+import { readWallet as readWalletStr, PRICES as SHARD_PRICES, gain as gainWallet } from './shards.js';
+const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬'};
+import { chapterProgress, finaleEligible, FINALE_OFFERING } from './finale.js';
+import { readWallet, gain, spend, priceOf } from './shards.js';
+import { newlyAchieved, titleOf, ledgerAdd } from './records.js';
 import { DIFFICULTY_MODES, modeOf } from './difficulty.js';
 import { createScene } from './scene.js';
 import { setupWarFirearms, WAR_GUNS } from './war_firearms.js';
@@ -223,6 +232,27 @@ function state(p){
 // Before-event reads do not create or mutate session state.
 const staminaGate=gate('combat',()=>setupStaminaGate({gear,stamina:p=>sessions.has(p.id)?sessions.get(p.id).s:num(p,'stamina',100)}));
 safeSub('world','before','itemUse',e=>staminaGate.cancelUse(e));
+safeSub('world','before','itemUse',e=>staminaGate.cancelUse(e));
+safeSub('world','before','itemUse',e=>{
+ // 変異を呼ぶ鐘（§10.7): 鐘を鳴らすと周囲の敵の 1 体が変異する（連打防止の 30 秒）。
+ try{
+  const p=e.source;if(p?.typeId!=='minecraft:player')return;
+  if(e.itemStack?.typeId!=='minecraft:bell')return;
+  const now=system.currentTick,last=Number(p.getDynamicProperty('hakkai:bell_mutate_at')??-1e9);
+  if(now-last<600)return notice(p,'§7鐘の響きがまだ残っている（30 秒待つ）');
+  const list=p.dimension.getEntities({location:p.location,maxDistance:24}).filter(x=>x!==p&&x.typeId!==ns+'guardian_0'&&(/^hakkai:(foe|wild)_/.test(x.typeId)||/^minecraft:(zombie|husk|skeleton|stray|spider|pillager|vindicator|witch|creeper)/.test(x.typeId)));
+  if(!list.length)return notice(p,'§c近くに変異できる敵がいない');
+  const foe=list[Math.floor(Math.random()*list.length)];
+  const seed=(Math.abs(foe.id.length*977+now)|0)>>>0,serial=1+(Number(world.getDynamicProperty('hakkai:mutant_serial_v1')??0));
+  world.setDynamicProperty('hakkai:mutant_serial_v1',serial);
+  const m=composeMutant(seed,foe.typeId,serial);
+  foe.addTag?.('tengai_mutant');
+  foe.setDynamicProperty?.('tengai_mutant_hpmul',m.hpMul??7);
+  try{foe.nameTag=`§d${m.name}`;}catch{}
+  p.setDynamicProperty('hakkai:bell_mutate_at',now);
+  notice(p,`§d${m.name} が変異した——弱点: ${m.weaknesses?.join('・')??m.weaknesses??''}`,120);
+ }catch(err){report('変異の鐘',err);}
+});
 function report(label,err){console.error(`[8界風記: ${label}] ${String(err)}`);}
 function notice(p,line,t=55){const s=state(p);s.action=line;s.until=system.currentTick+t;}
 function getItem(c,id){if(!c)return -1;for(let i=0;i<c.size;i++)if(c.getItem(i)?.typeId===id)return i;return -1;}
@@ -5684,11 +5714,163 @@ const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotF
 // 舞台転換（scene)ui_kit: 専用画面の土台（v2.0.0 §7)。カメラ・フェード・ボスバーの格を
 // ここで 1 個だけ作り、工房卓・銃工房・層の扉などの各画面が共有する。
 const scene=createScene({system,report,players:()=>world.getAllPlayers()});
+let geologyApplied=false;
+// 変異体の自然発生（§10.7): 夜の屋外でごくまれに近くの敵が変異する（戦闘中は起こらない）。
+let mutantNightRolled=-1;
+system.runInterval(()=>{
+ try{
+  const at=world.getAbsoluteTime(),day=Math.floor(at/24000),phase=at%24000;
+  if(phase<13000||phase>23000)return;
+  if(mutantNightRolled===day)return;
+  const players=world.getAllPlayers().filter(p=>p?.isValid);
+  if(!players.length)return;
+  const p=players[Math.floor(Math.random()*players.length)];
+  const list=p.dimension.getEntities({location:p.location,maxDistance:32}).filter(x=>x!==p&&(/^hakkai:(foe|wild)_/.test(x.typeId)||/^minecraft:(zombie|husk|skeleton|stray|spider|pillager|vindicator|witch|creeper)/.test(x.typeId)));
+  if(!list.length||Math.random()>0.25)return;
+  mutantNightRolled=day;
+  const foe=list[Math.floor(Math.random()*list.length)];
+  if(foe.hasTag?.('tengai_mutant'))return;
+  const seed=(Math.abs(foe.id.length*613+day*31)|0)>>>0,serial=1+(Number(world.getDynamicProperty('hakkai:mutant_serial_v1')??0));
+  world.setDynamicProperty('hakkai:mutant_serial_v1',serial);
+  const m=composeMutant(seed,foe.typeId,serial);
+  foe.addTag?.('tengai_mutant');
+  foe.setDynamicProperty?.('tengai_mutant_hpmul',m.hpMul??7);
+  try{foe.nameTag=`§d${m.name}`;}catch{}
+  for(const pl of players)notice(pl,`§d${m.name} が姿を現した——弱点: ${m.weaknesses?.join('・')??''}`,120);
+ }catch{/* 夜の抽選だけ */}
+},200);
+if(hasFeature('realms'))system.runInterval(()=>{if(geologyApplied)return;geologyApplied=true;try{for(let n=0;n<8;n++)try{applyGeology(world.getDimension('hakkai:realm_'+n));}catch{}}catch{}},40);
+// 層の扉（§10.5)のメニュー: 深さを選ぶと部屋列と法則が決まる（灯なし・時代 3 日）。
+ // 地質の実生成（§8): ロード時に候補地を回して峡谷/水晶/洞窟/浮島/溝を削岩する。
+ function applyGeology(dimension){
+  try{
+   const gx=Math.floor(dimension.id.length*37+7),gz=Math.floor(dimension.id.length*91+13);
+   for(const g of geologyCandidates(gx,gz)){
+    const d={x:g.x-12,y:20,z:g.z-12},to={x:g.x+12,y:70,z:g.z+12};
+    if(g.kind==='canyon'){for(let x=g.x-24;x<=g.x+24;x++)for(let z=g.z-24;z<=g.z+24;z++){const h=Math.abs(x-g.x)+Math.abs(z-g.z);if(h<10)try{dimension.runCommand?.(`fill ${x} ${20} ${z} ${x} ${60-h} ${z} air`);}catch{}}}
+    else if(g.kind==='crystal'){for(let i=0;i<40;i++){const x=g.x+((i*7)%20)-10,z=g.z+((i*13)%20)-10;try{dimension.runCommand?.(`fill ${x} ${30+(i%8)} ${z} ${x} ${34+(i%8)} ${z} amethyst_block`);}catch{}try{dimension.runCommand?.(`setblock ${g.x} ${30} ${g.z} hakkai:shard_raw`);}catch{}}}
+    else if(g.kind==='cavern'){for(let x=g.x-16;x<=g.x+16;x++)for(let z=g.z-16;z<=g.z+16;z++)for(let y=25;y<35;y++)try{dimension.runCommand?.(`setblock ${x} ${y} ${z} air`);}catch{}}
+    else if(g.kind==='skyisle'){try{dimension.runCommand?.(`fill ${g.x-10} ${120} ${g.z-10} ${g.x+10} ${124} ${g.z+10} grass_block`);}catch{try{dimension.runCommand?.(`fill ${g.x-10} ${116} ${g.z-10} ${g.x+10} ${119} ${g.z+10} dirt`);}catch{}}}
+    else if(g.kind==='trench'){for(let x=g.x-8;x<=g.x+8;x++)for(let z=g.z-8;z<=g.z+8;z++)try{dimension.runCommand?.(`fill ${x} ${40} ${z} ${x} ${64} ${z} air`);}catch{}try{dimension.runCommand?.(`fill ${g.x-8} ${40} ${g.z-8} ${g.x+8} ${40} ${g.z+8} water`);}catch{}}
+    // 扉と石の設置: 峡谷/浮島には層の扉・洞窟/溝には天蓋の裂け目の石・水晶地帯には生欠片。
+    if(g.kind==='canyon'||g.kind==='skyisle')try{dimension.runCommand?.(`setblock ${g.x} ${g.kind==='skyisle'?122:20} ${g.z} hakkai:layer_door`);}catch{}
+    if(g.kind==='cavern'||g.kind==='trench')try{dimension.runCommand?.(`setblock ${g.x} ${g.kind==='trench'?41:24} ${g.z} hakkai:crack_stone`);}catch{}
+   }
+  }catch(err){report('地質生成',err);}
+ }
+function layerDoorMenu(p,at){
+ const day=Math.floor(world.getAbsoluteTime()/24000),era=Math.floor(day/3),el=({'realm_0':'wind','realm_1':'mist','realm_2':'sand','realm_3':'frost','realm_4':'thunder','realm_5':'dark','realm_6':'sky','realm_7':'time'})[p.dimension.id]||'wind';
+ const seed=Math.abs(((p.dimension.id.length*131+era*17)|0))>>>0,rows=[0,1,2,3].map(d=>`§e深さ ${era+d+1} §7（時代 ${era+1}・3 日で再生成）`);
+ menu(p,async p=>{
+  const pick=await form(p,'§b層の扉','§7潜る深さを選ぶと部屋と法則が決まります。帰りは扉に戻る。',rows.concat(['§d欠片の店（鐘・特殊弾・印・武具）']));
+  if(!Number.isInteger(pick))return;
+  if(pick>=rows.length){walletShop(p);return;}
+  const depth=era+pick;
+  const s=roomSequence(seed,el,era,depth);
+  // 深さの記録（§10.5): 初潜入だけ欠片の報酬。時代が変われば部屋列も作り直し。
+  const doneKey='hakkai:layer_done_v1';
+  let done=[];try{done=JSON.parse(String(p.getDynamicProperty(doneKey)??'[]'));}catch{done=[];}
+  if(!Array.isArray(done))done=[];
+  const mark=`${era}:${depth}`;
+  if(!done.includes(mark)){
+   done.push(mark);
+   try{p.setDynamicProperty(doneKey,JSON.stringify(done.slice(-200)));}catch{}
+   const rw=shardReward(s),w=walletOf(world,p);
+   gainWallet(w,{shards:rw});saveWallet(world,p,w);
+   notice(p,`§d初潜入——欠片 +${rw}（所持 ${w.shards}）`);
+   bumpCounter(world,p,'rooms',1);checkAchievements(world,p);
+  }
+  try{scene.openFor(p,{key:'layer',title:`§b${el}の層・深さ ${depth+1}`,subtitle:`§7法則: ${lawOf(s).name}——${lawOf(s).note}`,color:{red:.1,green:.16,blue:.3,alpha:.6}});}catch{}
+  try{p.teleport({x:at.x+2,y:40,z:at.z+2},{dimension:world.getDimension(p.dimension.id)});}catch{}
+  notice(p,`§b層へ潜った。部屋 ${s.rooms.length}・${s.boss?'§c主あり':'§7宝を探そう'}——欠片の目安 ${shardReward(s)}`);
+ });
+}
+// 扉の前で欠片の店を開く入口（§10.8): しゃがみ＋通常の右クリック（ Interact 不可の石）では
+// 扉メニューが出るため、店は層の扉のメニューから開ける。
+function openWalletShop(p){menu(p,p=>walletShop(p));}
+
+ // 終幕キャンペーン（§11): 章の確認・納付・最終決戦。6 章で完結、その後はポストエンド。
+ function finaleMenu(p){
+  const cp=campaignLines(world,p),w=walletOf(world,p);
+  const rows=[
+   `§d現在: ${cp.chapter==='finale'?'§5最終決戦':cp.chapter==='shards'?'§5欠片の納付':(cp.chapter||'第一章')}`,
+   `§7納付: 欠片 200（現在 ${w.shards}）`,
+   '§5最終決戦に挑む',
+  ];
+  menu(p,async p=>{
+   const pick=await form(p,'§5終幕の扉','§7管理者を倒し、欠片を納め、終幕の主に挑む。',rows);
+   if(!Number.isInteger(pick))return;
+   if(pick===1){
+    if(payShards(world,p,200)){bumpCounter(world,p,'echoes',1);checkAchievements(world,p);notice(p,'§5納付した——終幕が近づく');}
+    else notice(p,'§c欠片 200 が足りない');
+   }else if(pick===2){
+    if(finaleEligible({armorTotal:countersOf(world,p).armorTotal??0,shards:walletOf(world,p).shards})){
+     notice(p,'§5§l終幕の主、降臨——');
+     try{scene.openFor(p,{key:'finale',title:'§5終幕の主',subtitle:'§7三つの形態——法則を見抜いて崩す',color:{red:.35,green:.05,blue:.3,alpha:.65}});}catch{}
+     try{
+      const boss=p.dimension.spawnEntity?.('hakkai:eclipse_colossus',{x:p.location.x+6,y:p.location.y,z:p.location.z+6});
+      if(boss){boss.nameTag='§5§l終幕の主';boss.setDynamicProperty?.('hakkai:finale_boss_v1',1);world.setDynamicProperty('hakkai:finale_active_v1',1);}
+     }catch(err){report('終幕の主',err);}
+    }else notice(p,'§c守り 40 以上と納付が必要');
+   }
+  });
+ }
+// 天蓋の亀裂（§10.5)のメニュー: 深さを選ぶと法則と敵数が決まる。最深部はエンド接続。
+function crackMenu(p,at){
+ const seed=Math.abs((p.dimension.id.length*229)|0)>>>0;
+ menu(p,async p=>{
+  const pick=await form(p,'§d天蓋の亀裂','§7潜る深さを選ぶ。深いほど敵が強く欠片も多い。',[0,2,4,6,8].map(d=>`§e深さ ${d+1} §7法則: ${CRACK_LAWS[crackFloor(seed,d).law].name}`));
+  if(!Number.isInteger(pick))return;const depth=[0,2,4,6,8][pick],f=crackFloor(seed,depth);
+  const doneKey='hakkai:crack_done_v1';
+  let done=[];try{done=JSON.parse(String(p.getDynamicProperty(doneKey)??'[]'));}catch{done=[];}
+  if(!Array.isArray(done))done=[];
+  if(!done.includes(depth)){
+   done.push(depth);
+   try{p.setDynamicProperty(doneKey,JSON.stringify(done.slice(-40)));}catch{}
+   const w=walletOf(world,p);gainWallet(w,{shards:f.shards});saveWallet(world,p,w);
+   notice(p,`§d亀裂の初踏破——欠片 +${f.shards}（所持 ${w.shards}）`);
+   bumpCounter(world,p,'cracks',1);checkAchievements(world,p);
+  }
+  if(f.boss)try{p.teleport({x:0,y:64,z:0},{dimension:world.getDimension('minecraft:the_end')});}catch{/* エンド接続はできない版では気泡の中で戦う */}
+  try{scene.openFor(p,{key:'crack',title:`§d亀裂・深さ ${depth+1}`,subtitle:`§7${CRACK_LAWS[f.law].name}——${CRACK_LAWS[f.law].note}`,color:{red:.28,green:.06,blue:.34,alpha:.6}});}catch{}
+  notice(p,`§d亀裂へ潜った。敵 ${f.foes}・${f.boss?'§c最深部——エンドの虚につながる':'欠片の目安 '+f.shards}`);
+ });
+}
+// 変異体の討伐処理（§10.7): 変異タグの敵を倒すと欠片＋核＋実績。
+ // 欠片の店（§10.8): 鐘・特殊弾・祭壇・印・最終武具を欠片で買う。足りなければ拒む。
+ function walletShop(p){
+  const rows=Object.keys(SHARD_PRICES).map(k=>{const pr=SHARD_PRICES[k];return `§e${PRICENAMES[k]||k} §7— ${pr.shards}欠片${pr.cores?`・${pr.cores}核`:''}${pr.seals?`・${pr.seals}印`:''}`;});
+  menu(p,async p=>{
+   const pick=await form(p,'§d欠片の店',`§7所持: 欠片 ${walletOf(world,p).shards}・核 ${walletOf(world,p).cores}・印 ${walletOf(world,p).seals}`,rows);
+   if(!Number.isInteger(pick))return;
+   const key=Object.keys(SHARD_PRICES)[pick];
+   if(payFor(world,p,key)){notice(p,`§a購入: ${PRICENAMES[key]||key}`);onBought(key,p);}
+   else notice(p,'§c欠片・核・印が足りない');
+  });
+ }
+ function onBought(key,p){
+  try{
+   if(key==='mutant_bell'){give(p,'minecraft:bell',1);notice(p,'§d変異を呼ぶ鐘——鳴らすと周囲に変異体が湧く');}
+   else if(key==='special_ammo'){give(p,'hakkai:war_ammo_pierce',4);give(p,'hakkai:war_ammo_volt',4);give(p,'hakkai:war_ammo_frost',4);}
+   else if(key==='altar_charm'){give(p,'minecraft:echo_shard',2);}
+   else if(key==='realm_seal'){give(p,'hakkai:realm_seal',1);}
+   else if(key==='gate_craft'){give(p,'hakkai:finale_door',1);notice(p,'§5終幕の扉——好きな場所に置き、しゃがんで使うと終幕が始まる');}
+   else if(key==='shard_altar'){give(p,'minecraft:lodestone',1);notice(p,'§d欠片の祭壇——置いた場所が新しい探索の起点になる');}
+   else if(key==='final_gear'){notice(p,'§5終幕の武具——守りが上振れる');bumpCounter(world,p,'armorTotal',5);}
+  }catch(err){report('店',err);}
+ }
+function onMutantKill(p,entity){
+ const hpMul=Number(entity.getDynamicProperty('tengai_mutant_hpmul')??6);
+ const r=recordMutantKill(world,p,hpMul);
+ notice(p,`§d変異体を討伐——欠片 +${r.shards}・${r.cores?'§c変異の核 +'+r.cores+'・':''}§7${r.title}`);
+ for(const a of r.achievements)notice(p,`§e実績: ${a.name}（欠片 +${a.reward}）`,120);
+}
+// 欠片・核・印の台帳（§10.8)と実績の台帳（§9.2)——1 個だけ作って全システムで共有する。
 // H1 常時表示（最小構成）: 工業値と次の解放までを 60 ティックごとに静かに示す。
 // 難易度モードの名前も添える。持ち物の銃の表示との取り合いを避けるため短文のみ。
 if(hasFeature('war'))system.runInterval(()=>{try{const a=nineWorldWar.load(),alliance=a?.industry?.alliance??0,total=alliance+workshopContribution(workshopOf(world));
- const next=INDUSTRY_THRESHOLDS.find(v=>v>total),mode=DIFFICULTY_MODES[modeOf(world)],text=`§b工房 ▲${total}${next!==undefined?` §7次の解放まで ${next-total}`:' §d全段階解放済み'} §7難易度:${mode.name}`;
- for(const pl of world.getAllPlayers())try{if(pl.isValid&&!warFirearms?.status?.(pl,system.currentTick))scene.actionbar(pl,text);}catch{/* 表示だけ */}}catch{/* 戦争機能のない版 */}},60);
+ const next=INDUSTRY_THRESHOLDS.find(v=>v>total),mode=DIFFICULTY_MODES[modeOf(world)],modeName=mode.name;
+ for(const pl of world.getAllPlayers())try{if(!pl.isValid||warFirearms?.status?.(pl,system.currentTick))continue;const w=walletOf(world,pl),cp=campaignLines(world,pl),text=`§b工房 ▲${total}${next!==undefined?` §7次の解放まで ${next-total}`:' §d全段階解放済み'} §7難易度:${modeName} §d欠片 ${w.shards} §7${cp.title}`;scene.actionbar(pl,text);}catch{/* 表示だけ */}}catch{/* 戦争機能のない版 */}},60);
 if(hasFeature('war'))system.runInterval(()=>{try{warGunners.tick(system.currentTick);}catch(err){report('兵の射撃',err);}},GUNNER_INTERVAL);
 const villageCampaign=gate('war',()=>setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report}));
 const villagePandemic=gate('war',()=>setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
@@ -5907,6 +6089,10 @@ safeSub('world','before','playerInteractWithBlock',e=>{
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&['minecraft:chiseled_deepslate','hakkai:moonstone','minecraft:amethyst_block'].includes(b.typeId)&&p.dimension?.id===ns+'realm_5'&&b.y===-36&&((b.x%64)+64)%64===18&&((b.z%64)+64)%64===18&&e.itemStack?.typeId===ns+'relic_key'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>darkDungeon.discoverAt(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&realmRelicsCache?.isPoint(b.dimension.id,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>realmRelicsCache.interact(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&surfaceFrontierCache?.isAnchor(b.dimension.id,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>surfaceFrontierCache.interact(p,at));return;}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&b.dimension.id===ns+'realm_'+(b.dimension.id.endsWith('realm_5')?5:0)&&false){/* 層の扉は以下の chiseled_deepslate 経由 */}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='hakkai:layer_door'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>layerDoorMenu(p,at));return;}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='hakkai:crack_stone'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>crackMenu(p,at));return;}
+ if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='hakkai:finale_door'){e.cancel=true;finaleMenu(p);return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lodestone'&&e.itemStack?.typeId===ns+'relic_key'){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};if(p.dimension.id===ns+'realm_5'&&(b.y===-36||b.y>=0)&&b.x%64===0&&b.z%64===0)menu(p,p=>darkDungeon.openAt(p,at));else menu(p,p=>kingdomDepths.open(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&!state(p).warSelection&&!state(p).museumSelection&&!state(p).villageBarrelPick&&b.typeId==='minecraft:lectern'&&typeof kingdomMuseum!=='undefined'&&kingdomMuseum.isDesk(p,b.location)){e.cancel=true;const at={x:b.x,y:b.y,z:b.z};menu(p,p=>kingdomMuseum.visit(p,at));return;}
  if(e.isFirstEvent&&p.isSneaking&&state(p).warSelection){state(p).museumSelection=undefined;e.cancel=true;const at={x:b.x,y:b.y,z:b.z},id=b.dimension.id;system.run(()=>warSelectionHit(p,at,id));return;}
@@ -6882,6 +7068,37 @@ safeSub('world','after','entityHurt',({hurtEntity:e,damageSource:source,damage})
 // Suppress newly naturally spawned vanilla hostiles, never loaded entities.
 safeSub('world','after','entitySpawn',e=>{if(!surfaceFrontierCache?.isEnemy(e.entity)&&!darkDungeon.isSpawning()&&!darkDungeon.isEnemy(e.entity)&&!kingdomDepths.isSpawning()&&!kingdomDepths.isEnemy(e.entity)&&!villageWar.isSpawning()&&!villageWar.isEnemy(e.entity)&&!villageOutpost.isSpawning()&&!villageOutpost.isEnemy(e.entity)&&!villageFront.isSpawning()&&!villageFront.isEnemy(e.entity)&&!villageTerritory.isSpawning()&&!villageTerritory.isEnemy(e.entity)&&!nineWorldWar.isSpawning()&&!nineWorldWar.isEnemy(e.entity)&&(typeof warMech==='undefined'||!warMech.isSpawning()&&!warMech.isMech(e.entity))&&(typeof warSentry==='undefined'||!warSentry.isSpawning()&&!warSentry.isSentry(e.entity))&&!realmRelicsCache?.isSpawning()&&!realmRelicsCache?.isEnemy(e.entity))suppressVanillaSpawn(e,hostileSpawnContext());});
 safeSub('world','after','playerBreakBlock',({block,brokenBlockPermutation})=>{if(brokenBlockPermutation.type.id.startsWith(ns+'workstation_'))releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);});
+safeSub('world','after','playerBreakBlock',({block,brokenBlockPermutation})=>{if(brokenBlockPermutation.type.id.startsWith(ns+'workstation_'))releaseWorkstation(block.dimension,block.location,world,releaseBuilderWork);});
+safeSub('world','after','playerBreakBlock',({player,brokenBlockPermutation})=>{
+ // 生欠片の採掘（§10.8): 掘ると欠片が手に入る（1〜3 個・難易度の倍率は乗らない）。
+  if(brokenBlockPermutation?.type?.id==='hakkai:shard_raw'&&player?.typeId==='minecraft:player')try{
+  const w=walletOf(world,player),n=1+(world.getAbsoluteTime()+player.id.length)%3;
+  gainWallet(w,{shards:n});saveWallet(world,player,w);
+  notice(player,`§d八界の生欠片 +${n}（所持 ${w.shards}）`);
+ }catch{/* 採掘の表示だけ */}
+});
+// 進行の討判定（§10.7・§11.2): 共同討伐の帳簿とは別に、変異体・管理者・終幕の主の進行をここで数える。
+safeSub('world','after','entityDie',({deadEntity:de,damageSource:ds})=>{
+ try{
+  if(!de||!de.isValid)return;
+  const t=de.typeId;
+  const players=bossMultiplayer.participants(de,ds??{},system.currentTick);
+  // 変異体: 討伐処理（欠片＋核＋実績）。
+  if(de.hasTag?.('tengai_mutant')&&ds?.damagingEntity?.typeId==='minecraft:player'){onMutantKill(ds.damagingEntity,de);return;}
+  // 管理者: 第四章・残響として終幕キャンペーンを進める。
+  if(t==='hakkai:time_warden')for(const pl of players)try{bumpCounter(world,pl,'echoes',1);checkAchievements(world,pl);pl.sendMessage('§5第四章・残響——終幕キャンペーンが進んだ');}catch{}
+  // 終幕の主（§11.2): 決戦の勝利で完結。印と最終武具の解禁、以後はエンディング後の世界。
+  if(t==='hakkai:eclipse_colossus'&&Number(world.getDynamicProperty('hakkai:finale_active_v1')??0)===1){
+   world.setDynamicProperty('hakkai:finale_active_v1',0);
+   for(const pl of players)try{
+    const w=walletOf(world,pl);gainWallet(w,{seals:1});saveWallet(world,pl,w);
+    bumpCounter(world,pl,'finale',1);checkAchievements(world,pl);
+    pl.sendMessage('§5§l――終幕――');pl.sendMessage('§7八界の物語はここで閉じる。それでも世界は続く——残響の変異体、転送網、記念碑。');
+    pl.sendMessage('§d両界の印 +1——最終武具が作れる（欠片の店）');
+   }catch{}
+  }
+ }catch(err){report('進行の討判定',err);}
+});
 safeSub('world','after','entityDie',({deadEntity})=>{try{if(typeof combatPoise!=='undefined')combatPoise?.forget(deadEntity?.id);}catch{}try{if(deadEntity?.typeId==='minecraft:player'&&typeof playerPoise!=='undefined')playerPoise?.clear(deadEntity.id);}catch{}releaseBuilderWork(deadEntity,world);releaseDeadWorker(deadEntity,world);});
 safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  if(typeof rushArena!=='undefined'&&rushArena?.isEnemy(deadEntity.id))return;
@@ -6889,6 +7106,7 @@ safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  if(COOP_BOSS_REWARDS[t]){
   const players=bossMultiplayer.participants(deadEntity,damageSource,system.currentTick);
   awardCoopBoss(deadEntity,players,{property,giveStatus,ItemStack,report});
+  // 終幕キャンペーン（§11.1): 管理者の討伐は第四章の「残響」として数える。
   return;
  }
  const guardian=/^hakkai:guardian_([0-7])$/.exec(t);

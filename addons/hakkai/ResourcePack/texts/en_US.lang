@@ -1111,3 +1111,7 @@ item.hakkai:war_ammo_scatter.name=Scatter Rounds
 item.hakkai:war_ammo_phosphor.name=Phosphor Rounds
 item.hakkai:war_ammo_volt.name=Shock Rounds
 item.hakkai:war_ammo_frost.name=Frost Rounds
+tile.hakkai:layer_door.name=Layer Door
+tile.hakkai:crack_stone.name=Canopy Fissure Stone
+tile.hakkai:finale_door.name=Door of the Finale
+tile.hakkai:shard_raw.name=Raw Eight-Realm Shard

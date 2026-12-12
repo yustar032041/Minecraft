@@ -1118,3 +1118,7 @@ item.hakkai:war_ammo_scatter.name=散弾
 item.hakkai:war_ammo_phosphor.name=燐弾
 item.hakkai:war_ammo_volt.name=電撃弾
 item.hakkai:war_ammo_frost.name=凍結弾
+tile.hakkai:layer_door.name=層の扉
+tile.hakkai:crack_stone.name=天蓋の裂け目の石
+tile.hakkai:finale_door.name=終幕の扉
+tile.hakkai:shard_raw.name=八界の生欠片
