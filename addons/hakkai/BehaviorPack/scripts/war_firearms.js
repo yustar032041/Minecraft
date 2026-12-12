@@ -2,7 +2,7 @@ import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
 import {isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
 import {createGunEffects,GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,setGunProperty,gunModsMask} from './war_gun_effects.js';
-import {WAR_AMMO_KIND_KEY,WAR_AMMO_KINDS,gunAmmoKind,heldAmmoKind,ammoStats,pelletOffsets} from './war_ammo.js';
+import {WAR_AMMO_KIND_KEY,WAR_AMMO_KINDS,gunAmmoKind,heldAmmoKind,ammoStats,pelletOffsets,mutantMultiplier} from './war_ammo.js';
 
 // Experimental hitscan. The magazine is stored on the individual non-stackable
 // item. Writes are conservative: ambiguous engine failures can lose ammo but
@@ -129,12 +129,16 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    motion(p,id,aimed?'fire_aimed':'fire',Math.min(3.2,delay));
    {const flip=!shotToggle.get(p.id);shotToggle.set(p.id,flip);rig(p,flip?GUN_ANIM.fireA:GUN_ANIM.fireB,GUN_FX[id]?.hold??6);try{effects.fire(p,id,beams);}catch{}}
    const hits=new Map();for(const beam of beams){if(beam.target)hits.set(beam.target,(hits.get(beam.target)??0)+ammo.damage*(headshot(beam)?(mods.optic?1.75:1.5):1));}
+   // 変異体への弾種ボーナス（§10.4): 燐弾は変異体に 1.5 倍。変異体は種族名ではなく印（タグ）で判定する。
+   const mutantKind=kind;
    // 貫通弾: 命中個体の後ろの通路にいる相手を 1 体まで同じ傷で射ぬく。
    if(ammo.pierce){const direction=p.getViewDirection();for(const beam of beams){const first=beam.target;if(!first?.isValid)continue;
     try{const near=p.dimension.getEntities({location:first.location,maxDistance:9}).filter(e=>e!==first&&e!==p&&isCombatTarget(e,p)&&corridorHit(e,first,direction));if(near.length)hits.set(near[0],(hits.get(near[0])??0)+ammo.damage);}catch{/* 貫通しないだけ */}}}
    for(const [target,damage] of hits)try{
+    let dealt=damage;
+    if(mutantKind&&(target.hasTag?.('tengai_mutant')||target.typeId?.startsWith('hakkai:mutant')))dealt=damage*mutantMultiplier(mutantKind,true);
     if(isCombatTarget(target,p)&&combatEffectAllowed(p,target)){
-     target.applyDamage(damage,{cause:EntityDamageCause.projectile,damagingEntity:p});
+     target.applyDamage(dealt,{cause:EntityDamageCause.projectile,damagingEntity:p});
      // 弾種の追加効果（§10.4): 燐は着火・電撃は硬直・凍結は足止め。演出の失敗は傷を壊さない。
      try{if(ammo.burn)target.setOnFire?.(ammo.burn,true);}catch{}
      try{if(ammo.stun)target.addEffect?.('slowness',ammo.stun,{amplifier:5,showParticles:false});}catch{}

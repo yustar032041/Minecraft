@@ -720,6 +720,18 @@
     },
     "hakkai_vessel_cannon_bottom": {
       "textures": "textures/blocks/hakkai_vessel_cannon_bottom"
+    },
+    "hakkai_layer_door": {
+      "textures": "textures/blocks/hakkai_layer_door"
+    },
+    "hakkai_crack_stone": {
+      "textures": "textures/blocks/hakkai_crack_stone"
+    },
+    "hakkai_finale_door": {
+      "textures": "textures/blocks/hakkai_finale_door"
+    },
+    "hakkai_shard_raw": {
+      "textures": "textures/blocks/hakkai_shard_raw"
     }
   }
 }

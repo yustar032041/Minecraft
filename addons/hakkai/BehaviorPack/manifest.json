@@ -4,7 +4,11 @@
     "name": "8界風記｜ビヘイビア",
     "description": "8界風記 v1.0.0（正式版）。284種のシード地形帯（絶景の地形帯100種）、大地形18種・超大建造物24種・大建造物100種・小拠点30種、建造物の主10体と超大建造物の主24体、追加MOBと固有技、20属性の生体核片、巨大レイドボス「終焉の八界王」を収録。",
     "uuid": "3bf93d37-1da0-4832-acf2-051c3a37898a",
-    "version": [1, 0, 0],
+    "version": [
+      2,
+      0,
+      0
+    ],
     "min_engine_version": [
       1,
       26,
@@ -15,20 +19,32 @@
     {
       "type": "data",
       "uuid": "a9a5e09a-87e6-494e-9277-e475ebb24d01",
-      "version": [1, 0, 0]
+      "version": [
+        2,
+        0,
+        0
+      ]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "240e74f2-345c-44ba-a38b-fd5f78d5c242",
-      "version": [1, 0, 0],
+      "version": [
+        2,
+        0,
+        0
+      ],
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "264d2bb6-d9e8-4ed4-9e39-96c2307a7a04",
-      "version": [1, 0, 0]
+      "version": [
+        1,
+        0,
+        0
+      ]
     },
     {
       "module_name": "@minecraft/server",
