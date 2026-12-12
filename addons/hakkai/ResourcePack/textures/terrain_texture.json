@@ -732,6 +732,9 @@
     },
     "hakkai_shard_raw": {
       "textures": "textures/blocks/hakkai_shard_raw"
+    },
+    "hakkai_star_altar": {
+      "textures": "textures/blocks/hakkai_star_altar"
     }
   }
 }

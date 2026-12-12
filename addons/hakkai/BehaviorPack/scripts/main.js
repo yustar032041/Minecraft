@@ -62,7 +62,7 @@ import { roomSequence,lawOf,shardReward } from './layer_doors.js';
 import { geologyCandidates,inGeologyBonus } from './geology.js';
 import { crackFloor,CRACK_LAWS,composeMutant } from './tengai_bridge.js';
 import { readWallet as readWalletStr, PRICES as SHARD_PRICES, gain as gainWallet } from './shards.js';
-const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬'};
+const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬',attr_weapon:'属性武器の鍛造',attr_weapon_upgrade:'属性武器の錬磨',shard_altar:'星の祭壇',gate_craft:'終幕の扉',raid_key:'レイドの鍵',seal_craft:'両界の印の鍛造',tengai_armor_boost:'天蓋装備の強化',ammo_special:'特殊弾の詰め合わせ'};
 import { chapterProgress, finaleEligible, FINALE_OFFERING } from './finale.js';
 import { readWallet, gain, spend, priceOf } from './shards.js';
 import { newlyAchieved, titleOf, ledgerAdd } from './records.js';
@@ -5714,6 +5714,9 @@ const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotF
 // 舞台転換（scene)ui_kit: 専用画面の土台（v2.0.0 §7)。カメラ・フェード・ボスバーの格を
 // ここで 1 個だけ作り、工房卓・銃工房・層の扉などの各画面が共有する。
 const scene=createScene({system,report,players:()=>world.getAllPlayers()});
+// v2.0.0 残りの配線（武器 48・敵強化・ネザーエンド地形・星詠み・レイド・連合・自動工房・BGM・宿）
+import { installContent } from './content.js';
+const content=installContent({world,system,ns,report,notice,form,menu,ItemStack,give,space,scene,safeSub});
 let geologyApplied=false;
 // 変異体の自然発生（§10.7): 夜の屋外でごくまれに近くの敵が変異する（戦闘中は起こらない）。
 let mutantNightRolled=-1;
@@ -5767,6 +5770,7 @@ function layerDoorMenu(p,at){
   if(pick>=rows.length){walletShop(p);return;}
   const depth=era+pick;
   const s=roomSequence(seed,el,era,depth);
+  try{p.setDynamicProperty(ns+'cur_law_v1',s.law);}catch{/* 層の法則の記録（属性武器の相性用） */}
   // 深さの記録（§10.5): 初潜入だけ欠片の報酬。時代が変われば部屋列も作り直し。
   const doneKey='hakkai:layer_done_v1';
   let done=[];try{done=JSON.parse(String(p.getDynamicProperty(doneKey)??'[]'));}catch{done=[];}
@@ -5855,7 +5859,9 @@ function crackMenu(p,at){
    else if(key==='altar_charm'){give(p,'minecraft:echo_shard',2);}
    else if(key==='realm_seal'){give(p,'hakkai:realm_seal',1);}
    else if(key==='gate_craft'){give(p,'hakkai:finale_door',1);notice(p,'§5終幕の扉——好きな場所に置き、しゃがんで使うと終幕が始まる');}
-   else if(key==='shard_altar'){give(p,'minecraft:lodestone',1);notice(p,'§d欠片の祭壇——置いた場所が新しい探索の起点になる');}
+   else if(key==='shard_altar'){give(p,'hakkai:star_altar',1);notice(p,'§9星の祭壇——置いて使うと星図の謎・連合・転送網・画廊が開く');}
+   else if(key==='attr_weapon'){content.forgeMenu(p,0);}
+   else if(key==='attr_weapon_upgrade'){content.forgeMenu(p,1);}
    else if(key==='final_gear'){notice(p,'§5終幕の武具——守りが上振れる');bumpCounter(world,p,'armorTotal',5);}
   }catch(err){report('店',err);}
  }
