@@ -25,7 +25,7 @@ export const PRICES=Object.freeze({
  'tengai_armor_boost':Object.freeze({shards:60,cores:1}),'ammo_special':Object.freeze({shards:30}),
  'mutant_bell':Object.freeze({shards:40,cores:1}),'shard_altar':Object.freeze({shards:50}),
  'seal_craft':Object.freeze({shards:400,cores:5}),'final_gear':Object.freeze({shards:900,cores:12,seals:1}),
- 'raid_key':Object.freeze({shards:150,cores:2}),'gate_craft':Object.freeze({shards:200,cores:2}),
+ 'raid_key':Object.freeze({shards:150,cores:2}),'gate_craft':Object.freeze({shards:200,cores:2}),'refine':Object.freeze({shards:80,cores:1}),
 });
 export function priceOf(key){return PRICES[key]??undefined;}
 // 銘の刻印（§16): 銘の等級 青→朱→金→虹。同一銘を重ねて刻むほど上がる。

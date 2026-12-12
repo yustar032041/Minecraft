@@ -1,11 +1,11 @@
 // content.js の純粋に近い部分の試験: 属性武器の刻印と一撃・ボスの上乗せ・
-// 強敵の種個性・連合の還元・曲の割り当て。
+// 強敵の種個性・連合の還元・曲の割り当て・銘の刻印（§16)・錬磨・継承・雑魚の火力（§14)。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ATTR_BASE_GEAR,ATTR_KEY,TRACK_SOUND,markAttrWeapon,readAttr,attrStrike,bossExtraHp,foeModelOf,FOE_FX,alliancePointsPerMinute} from '../addons/hakkai/BehaviorPack/scripts/content.js';
+import {ATTR_BASE_GEAR,ATTR_KEY,TRACK_SOUND,markAttrWeapon,readAttr,attrStrike,bossExtraHp,foeModelOf,FOE_FX,alliancePointsPerMinute,BRAND_NAMES,BRAND_ELEMENT,brandNameFor,brandGradeIdx,brandGradeName,brandDamageBonus,TRAIT_POOL,traitRollOf,inheritPlan,raiseFoeHitCalc} from '../addons/hakkai/BehaviorPack/scripts/content.js';
 import {ATTR_ELEMENTS,ATTR_FORMS} from '../addons/hakkai/BehaviorPack/scripts/attr_weapons.js';
 import {BGM_TRACKS} from '../addons/hakkai/BehaviorPack/scripts/finale_music.js';
-import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP} from '../addons/hakkai/BehaviorPack/scripts/enemy_boost.js';
+import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP,FOE_DAMAGE_CAP} from '../addons/hakkai/BehaviorPack/scripts/enemy_boost.js';
 
 function fakeItem(){
  const props=new Map();let lore=[],name;
@@ -76,3 +76,50 @@ test('48 種の id が一意で刻印が全部書ける',()=>{
  }
  assert.equal(seen.size,48);
 });
+
+test('銘の刻印（§16): 銘は敵の種類と種で決まり・等級は重ねで上がる',()=>{
+ assert.equal(BRAND_NAMES.length,16);
+ for(const b of BRAND_NAMES)assert.ok(BRAND_ELEMENT[b]);
+ // 同じ敵と種なら常に同じ銘（周回すれば同じ銘が集まる）
+ assert.equal(brandNameFor('hakkai:foe_0_3',12345),brandNameFor('hakkai:foe_0_3',12345));
+ assert.ok(BRAND_NAMES.includes(brandNameFor('hakkai:foe_0_3',12345)));
+ // 等級: 1=青・2=朱・3=金・4=虹
+ assert.equal(brandGradeIdx(1),0);assert.equal(brandGradeIdx(4),3);assert.equal(brandGradeIdx(9),3);
+ assert.equal(brandGradeName(1),'青');assert.equal(brandGradeName(2),'朱');assert.equal(brandGradeName(3),'金');assert.equal(brandGradeName(4),'虹');
+ // 小効果: 等級ごとに +8% ずつ（青 +8%・虹 +32%）
+ assert.equal(brandDamageBonus(10,1),0.8);
+ assert.equal(brandDamageBonus(10,4),3.2);
+ assert.equal(brandDamageBonus(0,4),0);
+});
+
+test('錬磨（§16): trait と数字が再抽選される',()=>{
+ assert.equal(TRAIT_POOL.length,10);
+ const a=traitRollOf(999,1),b=traitRollOf(999,1);
+ assert.deepEqual(a,b); // 同じ種と serial なら同じ結果
+ assert.ok(TRAIT_POOL.includes(a.trait));
+ assert.ok(a.bonus>=1&&a.bonus<=3);
+ assert.ok(a.label.length>0);
+ const seen=new Set();
+ for(let s=0;s<40;s++)seen.add(traitRollOf(1234,s).trait);
+ assert.ok(seen.size>=5); // 複数の trait が出る
+});
+
+test('継承（§16): 同型だけ合成・良い数字と銘を残す',()=>{
+ const keeper={typeId:'hakkai:gear_016',brand:{name:'鳴神',count:3},refine:{trait:'crit',bonus:2}};
+ const donor={typeId:'hakkai:gear_016',brand:{name:'鳴神',count:2},refine:{trait:'bleed',bonus:3}};
+ const plan=inheritPlan(keeper,donor);
+ assert.equal(plan.brand.count,3); // 多い方の銘
+ assert.equal(plan.refine.bonus,3); // 良い数字
+ assert.equal(plan.consumed,donor);
+ assert.equal(inheritPlan({...keeper,typeId:'hakkai:gear_001'},{...donor,typeId:'hakkai:gear_001'}).brand.count,3);
+ assert.equal(inheritPlan(keeper,{...donor,typeId:'hakkai:gear_001'}),undefined);
+ assert.equal(inheritPlan(keeper,undefined),undefined);
+});
+
+test('雑魚敵の火力（§14): ×1.25 で上限 8・除外はそのまま',()=>{
+ assert.equal(raiseFoeHitCalc(4,{isFoe:true}),5);
+ assert.equal(raiseFoeHitCalc(12,{isFoe:true}),FOE_DAMAGE_CAP);
+ assert.equal(raiseFoeHitCalc(6.4,{isFoe:true}),8);
+ assert.equal(raiseFoeHitCalc(12,{isFoe:true,exempt:true}),FOE_DAMAGE_CAP); // rushArena は上げず上限だけ
+});
+

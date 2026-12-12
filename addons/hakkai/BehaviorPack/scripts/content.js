@@ -5,7 +5,7 @@
 // 状態を壊さない（すべて検査してから書く）。
 import {hasFeature} from './edition.js';
 import {ATTR_ELEMENTS,ATTR_FORMS,ELEMENT_NAMES,FORM_NAMES,ATTR_RARITY,ELEMENT_EFFECTS,ELEMENT_LAW,lawSynergy,weaponStats,weaponName} from './attr_weapons.js';
-import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP,WARDEN_STAGES,COLOSSUS_STAGES,guardianPlan,bossPlan,FOE_DAMAGE_CAP,auditFoeDamage} from './enemy_boost.js';
+import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP,WARDEN_STAGES,COLOSSUS_STAGES,guardianPlan,bossPlan,FOE_DAMAGE_CAP} from './enemy_boost.js';
 import {netherCandidates,endCandidates,NETHER_GEO,END_GEO,bossAt} from './nether_end_geology.js';
 import {CONSTELLATIONS,CONSTELLATION_ORDER,nightPower,meteorNight,netherSeason,endSeason,templePuzzle,templeSolved,festivalActive,festivalReward} from './stargazing.js';
 import {raidPlan,raidOpen,raidReward,canStartRaid} from './raid.js';
@@ -15,8 +15,8 @@ import {trackFor} from './finale_music.js';
 import {EXPLORER_TRADES,executeTrade,INN_BUFF} from './finale_trades.js';
 import {chapterProgress} from './finale.js';
 import {modeOf} from './difficulty.js';
-import {walletOf,saveWallet,bumpCounter,countersOf,checkAchievements,awardShards} from './progress.js';
-import {gain as gainWallet} from './shards.js';
+import {walletOf,saveWallet,bumpCounter,countersOf,checkAchievements,awardShards,payFor} from './progress.js';
+import {gain as gainWallet,brandGrade,BRAND_GRADES} from './shards.js';
 import {addWorkshopPoint,workshopOf} from './workshop.js';
 import {galleryItems} from './records.js';
 import {composeMutant} from './tengai_bridge.js';
@@ -67,6 +67,47 @@ export function attrStrike(element,currentLaw,{hitIndex=0,airborne=false}={}){
 }
 // ボスの上乗せ HP（health_boost は 1 段で 4）。
 export function bossExtraHp(kind){return {guardian:GUARDIAN_HP.new-GUARDIAN_HP.old,warden:WARDEN_HP.new-WARDEN_HP.old,colossus:COLOSSUS_HP.new-COLOSSUS_HP.old}[kind]??0;}
+// ── 銘の刻印（§16・既存銘品の延長線): 討伐した敵の銘を武器に刻む ──
+// 銘は敵の種類と世界の種で決まる（同じ敵を回せば同じ銘が集まる＝周回の動機）。
+// 同じ銘を重ねて刻むほど等級が上がる: 青（+8%）→朱（+16%）→金（+24%）→虹（+32%）。
+export const BRAND_NAMES=Object.freeze(['鳴神','星読','焔骨','氷華','霧渡','砂塵','風変','虚歩','時蝕','翠鱗','月影','灰燼','雷爪','黒蝕','紅蓮','翠雨']);
+export const BRAND_ELEMENT=Object.freeze({鳴神:'thunder',星読:'sky',焔骨:'thunder',氷華:'frost',霧渡:'mist',砂塵:'sand',風変:'wind',虚歩:'dark',時蝕:'time',翠鱗:'wind',月影:'dark',灰燼:'mist',雷爪:'thunder',黒蝕:'dark',紅蓮:'thunder',翠雨:'mist'});
+const BRAND_SEED=Object.freeze({'brute':'灰燼','bug':'翠鱗','fox':'霧渡','bird':'風変','spider':'月影','hare':'砂塵'});
+export function brandNameFor(typeId,seed){
+ const m=foeModelOf(typeId);
+ if(m)return BRAND_SEED[m]??BRAND_NAMES[0];
+ const pool=/guardian|warden|colossus|chief|ender_/.test(String(typeId))?BRAND_NAMES.slice(0,8):BRAND_NAMES;
+ let h=(seed>>>0)>>>0;const s=String(typeId);
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+ return pool[h%pool.length];
+}
+export const brandGradeIdx=count=>Math.min(3,Math.max(0,(count|0)-1));
+export const brandGradeName=count=>BRAND_GRADES[brandGradeIdx(count)];
+// 刻んだ銘と同銘の敵への小効果: 等級ごとに +8% ずつ。
+export function brandDamageBonus(damage,count){return Math.round((damage|0)*0.08*(brandGradeIdx(count)+1)*100)/100;}
+// 錬磨の再抽選（§16): trait と数字（+1〜3）が出る。目当てが出るまで回す＝周回の動機。
+export const TRAIT_POOL=Object.freeze(['swift','heavy','armor','pierce','guardcrush','bleed','crit','drain','execute','sweep']);
+export const TRAIT_LABEL=Object.freeze({swift:'迅速',heavy:'重撃',armor:'強靭',pierce:'貫通',guardcrush:'崩し',bleed:'出血',crit:'会心',drain:'吸命',execute:'討ち取る',sweep:'薙ぎ'});
+export function traitRollOf(seed,serial){
+ let h=(seed>>>0)^(serial>>>0);h=Math.imul(h^h>>>15,2246822519)>>>0;h=Math.imul(h^h>>>13,3266489909)>>>0;
+ const trait=TRAIT_POOL[h%TRAIT_POOL.length];
+ const bonus=1+(h>>>8)%3;
+ return {trait,bonus,label:TRAIT_LABEL[trait]??trait};
+}
+// 継承（§16): 同型の 2 本を合成し、良い数字と銘を残す。
+export function inheritPlan(keeper,donor){
+ if(!keeper||!donor)return undefined;
+ if(keeper.typeId!==donor.typeId)return undefined;
+ const brand=(keeper.brand?.count??0)>=(donor.brand?.count??0)?keeper.brand:donor.brand;
+ const refine=(keeper.refine?.bonus??0)>=(donor.refine?.bonus??0)?keeper.refine:donor.refine;
+ return {typeId:keeper.typeId,brand,refine,consumed:donor};
+}
+// ── 敵の全面強化（§14)の純粋部: 雑魚敵の一撃の上乗せ ──
+// raiseFoeHit は main.js の entityHurt ハンドラ（hostilePressure の格別係数の後）から呼ぶ。
+export function raiseFoeHitCalc(damage,{isFoe=false,exempt=false}={}){
+ if(!isFoe||exempt)return Math.min(FOE_DAMAGE_CAP,damage|0);
+ return Math.min(FOE_DAMAGE_CAP,Math.round(damage*1.25*100)/100);
+}
 export function foeModelOf(typeId){
  const m=/^hakkai:(?:foe|wild)_(\d+)_(\d+)$/.exec(String(typeId));if(!m)return undefined;
  return ['brute','bug','fox','bird','spider','hare'][(Number(m[1])*7+Number(m[2]))%6];
@@ -89,7 +130,7 @@ const countItem=(p,id)=>{try{const c=spaceOf(p);let n=0;for(let i=0;i<c.size;i++
 const takeItem=(p,id,n)=>{try{const c=spaceOf(p);let left=n;for(let i=0;i<c.size&&left>0;i++){const it=c.getItem(i);if(it?.typeId===id){const take=Math.min(left,it.amount);if(take>=it.amount)c.setItem(i,undefined);else{it.amount-=take;c.setItem(i,it);}left-=take;}}return left===0;}catch{return false;}};
 
 export function installContent(deps){
- const {world,system,ns,report,notice,form,menu,ItemStack,give,scene}=deps;
+ const {world,system,ns,report,notice,form,menu,ItemStack,give,scene,exemptRush}=deps;
  const safeSub=(root,when,name,fn)=>deps.safeSub(root,when,name,fn);
  const dim=id=>world.getDimension(id);
  const play=(p,id)=>{try{p.playSound?.(id,{volume:.35});}catch{}};
@@ -138,6 +179,90 @@ export function installContent(deps){
   }
  })().catch(err=>report('属性武器',err));});
 
+ // ── 銘の刻印（§16): 討伐で銘トークンを得て、手持ちの武器に刻む ──
+ const readBrands=p=>{try{const v=JSON.parse(String(p.getDynamicProperty(ns+'brands_v1')??'{}'));return v&&typeof v==='object'?v:{};}catch{return {};}};
+ const grantBrand=(p,name)=>{
+  const b=readBrands(p),before=b[name]??0;
+  b[name]=before+1;
+  try{p.setDynamicProperty(ns+'brands_v1',JSON.stringify(b));}catch{}
+  if(before===0)notice(p,`§d銘「${name}」を得た——星の祭壇で武器に刻める`);
+  else if(before+1<=4)notice(p,`§d銘「${name}」×${before+1}——刻めば${brandGradeName(before+1)}になる`);
+  return b[name];
+ };
+ const isWeapon=id=>/^hakkai:(gear_|warden_blade|ult_|legend_)/.test(String(id));
+ const readItemBrand=item=>{try{const raw=item?.getDynamicProperty?.(ns+'brand_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {name:String(v.name),count:Math.max(1,v.count|0)};}catch{return undefined;}};
+ const readItemRefine=item=>{try{const raw=item?.getDynamicProperty?.(ns+'refine_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {trait:String(v.trait),bonus:Math.max(0,v.bonus|0)};}catch{return undefined;}};
+ const writeItemRefine=(item,refine)=>{item.setDynamicProperty?.(ns+'refine_v1',JSON.stringify(refine));};
+ const itemLoreWith=(item,brand,refine)=>{
+  const old=(item.getLore?.()??[]).filter(l=>!l.startsWith('§d銘:')&&!l.startsWith('§d錬磨:'));
+  const lines=[...old];
+  if(brand)lines.push(`§d銘: §r${brand.name}［${brandGradeName(brand.count)}］同銘の敵に +${Math.round(8*(brandGradeIdx(brand.count)+1))}%`);
+  if(refine)lines.push(`§d錬磨: ${TRAIT_LABEL[refine.trait]??refine.trait}＋${refine.bonus}`);
+  item.setLore?.(lines);
+ };
+ const brandMenu=p=>menu(p,p=>{(async()=>{
+  const held=spaceOf(p)?.getItem(p.selectedSlotIndex);
+  if(!held||!isWeapon(held.typeId))return notice(p,'§c武器を手に持って（カタログ装備・属性武器など）');
+  const brands=readBrands(p);
+  const entries=Object.entries(brands).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const ib=readItemBrand(held),ir=readItemRefine(held);
+  const rows=entries.map(([name,n])=>{const cnt=(ib?.name===name?ib.count:0)+1;return `§d銘「${name}」×${n} §7— 刻むと ${brandGradeName(cnt)}（同銘の敵へ +${Math.round(8*(brandGradeIdx(cnt)+1))}%）`;});
+  const info=`§7手持ち: ${String(held.typeId).split(':').pop()}${ib?`｜銘 ${ib.name}［${brandGradeName(ib.count)}］`:''}${ir?`｜錬磨 ${TRAIT_LABEL[ir.trait]??ir.trait}＋${ir.bonus}`:''}`;
+  const pick=await form(p,'§d銘の刻印',`${info}\n§7討伐で集めた銘を刻む。重ねて刻むほど等級が上がる（青→朱→金→虹）`,[...rows,'§e錬磨する（欠片 80・核 1・性質を再抽選）','§a継承する（同型の武器 1 本を素材に）','§7閉じる']);
+  if(!Number.isInteger(pick))return;
+  if(pick<entries.length){
+   const [name]=entries[pick],count=(ib?.name===name?ib.count:0)+1;
+   const brand={name,count};
+   held.setDynamicProperty?.(ns+'brand_v1',JSON.stringify(brand));
+   itemLoreWith(held,brand,ir);
+   try{spaceOf(p).setItem(p.selectedSlotIndex,held);}catch{}
+   bumpCounter(world,p,'brands_engraved',1);
+   if(brandGradeIdx(count)===3){bumpCounter(world,p,'rainbow_engraved',1);announce(world,`§d${pname(p)} が虹銘「${name}」を刻んだ——周回の証`);}
+   checkAchievements(world,p);
+   notice(p,`§d刻印した——${name}［${brandGradeName(count)}］`);
+   return;
+  }
+  if(pick===entries.length){
+   if(!payFor(world,p,'refine'))return notice(p,'§c欠片 80・核 1 が足りない');
+   const serial=1+Number(world.getDynamicProperty(ns+'refine_serial_v1')??0);
+   world.setDynamicProperty(ns+'refine_serial_v1',serial);
+   const r=traitRollOf(seedHash(world),serial);
+   const refine={trait:r.trait,bonus:r.bonus},bb=readItemBrand(held);
+   writeItemRefine(held,refine);
+   itemLoreWith(held,bb,refine);
+   try{spaceOf(p).setItem(p.selectedSlotIndex,held);}catch{}
+   checkAchievements(world,p);
+   notice(p,`§d錬磨——${r.label}＋${r.bonus}（気に入らなければもう一度回せる）`);
+   return;
+  }
+  if(pick===entries.length+1){
+   const c=spaceOf(p);
+   let donor=-1;
+   for(let i=0;i<c.size;i++){if(i!==p.selectedSlotIndex&&c.getItem(i)?.typeId===held.typeId){donor=i;break;}}
+   if(donor<0)return notice(p,'§c同型の武器が持ち物にない');
+   const donorItem=c.getItem(donor);
+   const plan=inheritPlan({typeId:held.typeId,brand:readItemBrand(held),refine:readItemRefine(held)},{typeId:donorItem.typeId,brand:readItemBrand(donorItem),refine:readItemRefine(donorItem)});
+   if(!plan)return notice(p,'§c継承できなかった');
+   if(plan.brand)held.setDynamicProperty?.(ns+'brand_v1',JSON.stringify(plan.brand));
+   if(plan.refine)writeItemRefine(held,plan.refine);
+   itemLoreWith(held,plan.brand,plan.refine);
+   c.setItem(donor,undefined);
+   try{c.setItem(p.selectedSlotIndex,held);}catch{}
+   checkAchievements(world,p);
+   notice(p,'§a継承した——良い数字と銘を残した');
+  }
+ })().catch(err=>report('銘の刻印',err));});
+ // 討伐で銘トークンを得る（§16 の再戦制度の全面化——銘の供給源）。
+ safeSub('world','after','entityDie',e=>{
+  try{
+   const p=e.damageSource?.damagingEntity,dead=e.deadEntity;
+   if(!p?.isValid||p.typeId!=='minecraft:player'||!dead?.isValid)return;
+   const t=dead.typeId;
+   if(!/^hakkai:(foe|wild)_|^hakkai:guardian_|tengai_mutant|time_warden|eclipse_colossus|fushi_chief/.test(t))return;
+   grantBrand(p,brandNameFor(t,seedHash(world)));
+  }catch{}
+ });
+
  // ── 星の祭壇（§20 の 21 段階）: 星図の謎・連合・転送網・画廊・自動工房 ──
  const starPuzzle=p=>menu(p,p=>{(async()=>{
   const seed=seedHash(world),era=eraOf(world);
@@ -183,18 +308,22 @@ export function installContent(deps){
  })().catch(err=>report('転送網',err));});
 
  const galleryMenu=p=>menu(p,p=>{(async()=>{
-  const items=galleryItems(countersOf(world,p));
-  await form(p,'§d終幕の画廊',`§7${items.length?items.join('\n'):'§8まだ描かれた物語はない——冒険を続けよう'}`,['§7閉じる']);
+  const counters=countersOf(world,p);
+  const items=galleryItems(counters);
+  const top=Object.entries(readBrands(p)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,c])=>`${n}×${c}`).join('・')||'まだ集めていない';
+  const text=`§7${items.length?items.join('\n'):'§8まだ描かれた物語はない——冒険を続けよう'}\n\n§d銘の収集: ${top}\n§d刻んだ銘 ${counters.brands_engraved??0} 回・虹銘 ${counters.rainbow_engraved??0} 本（§16 銘品図鑑）`;
+  await form(p,'§d終幕の画廊',text,['§7閉じる']);
  })().catch(err=>report('画廊',err));});
 
  const altarMenu=p=>menu(p,p=>{(async()=>{
   const cleared=Number(world.getDynamicProperty(ns+'finale_cleared_v1')??0)===1;
-  const rows=['§b星図の謎（星詠みの欠片）','§a冒険者連合への納付'];
+  const rows=['§b星図の謎（星詠みの欠片）','§a冒険者連合への納付','§d銘の刻印（討伐の証を武器へ）'];
   if(cleared)rows.push('§5転送網（エンディング後）','§d終幕の画廊');
   const pick=await form(p,'§9星の祭壇','§7星座が夜空に刻まれている。',rows.concat(['§7閉じる']));
   if(!Number.isInteger(pick))return;
   if(rows[pick]==='§b星図の謎（星詠みの欠片）')return starPuzzle(p);
   if(rows[pick]==='§a冒険者連合への納付')return allianceMenu(p);
+  if(rows[pick]==='§d銘の刻印（討伐の証を武器へ）')return brandMenu(p);
   if(rows[pick]==='§5転送網（エンディング後）')return portalMenu(p);
   if(rows[pick]==='§d終幕の画廊')return galleryMenu(p);
  })().catch(err=>report('星の祭壇',err));});
@@ -213,18 +342,25 @@ export function installContent(deps){
  const boostBoss=b=>{
   try{
    const kind=bossKind(b.typeId);
+   // 実体ファイルに §14 の数値（HP 1500/6800/2600・守護獣攻 5）を反映済みのため、
+   // ここは段階追跡の登録だけを行う（二重の強化はしない）。
    if(!kind||b.getDynamicProperty?.(ns+'boosted_v1'))return;
-   const extra=bossExtraHp(kind),hc=b.getComponent?.('minecraft:health');
-   if(extra>0&&hc){
-    const levels=Math.max(0,Math.round(extra/4)-1);
-    try{b.addEffect?.('health_boost',20*1800,{amplifier:levels,showParticles:false});hc.resetToMaxValue?.();}catch(err){report('ボスの強化',err);}
-   }
    b.setDynamicProperty?.(ns+'boosted_v1',1);
    b.setDynamicProperty?.(ns+'boss_stage_v1',0);
    bosses.set(b.id,b);
   }catch(err){report('ボスの出現',err);}
  };
- safeSub('world','after','entitySpawn',e=>{try{if(hasFeature('realms')&&e.entity?.isValid&&bossKind(e.entity.typeId))boostBoss(e.entity);}catch{}});
+ safeSub('world','after','entitySpawn',e=>{
+  try{
+   if(!hasFeature('realms')||!e.entity?.isValid)return;
+   if(bossKind(e.entity.typeId))return boostBoss(e.entity);
+   // 雑魚敵の強化（§14): foe/wild の HP を 1.4 倍に（rushArena の敵は別調整）。
+   if(/^hakkai:(foe|wild)_/.test(e.entity.typeId)&&!exemptRush?.(e.entity.id)&&!e.entity.getDynamicProperty?.(ns+'foe_boosted_v1')){
+    try{e.entity.addEffect?.('health_boost',20*1800,{amplifier:2,showParticles:false});}catch(err){report('雑魚の強化',err);}
+    e.entity.setDynamicProperty?.(ns+'foe_boosted_v1',1);
+   }
+  }catch{}
+ });
 
  system.runInterval(()=>{
   try{
@@ -274,13 +410,16 @@ export function installContent(deps){
   }catch(err){report('ボスの行動',err);}
  },80);
 
- // 敵の火力は上限 8（§10.11 の監査）を before で丸める
- safeSub('world','before','entityHurt',e=>{
+ // 敵の全面強化（§14): 雑魚敵の一撃は ×1.25・上限 8。main.js の entityHurt ハンドラが
+ // hostilePressure の格別係数を適用した後に呼ぶ（単独の購読はしない——倍率の二重掛けを避ける）。
+ const raiseFoeHit=e=>{
   try{
-   const src=e.damageSource?.damagingEntity;
-   if(src&&/^hakkai:(foe|wild)_/.test(src.typeId)&&e.damage>FOE_DAMAGE_CAP)e.damage=auditFoeDamage(e.damage);
+   const src=e?.damageSource?.damagingEntity;
+   if(!src||!/^hakkai:(foe|wild)_/.test(src.typeId))return;
+   if(exemptRush?.(src.id))return;
+   if(Number.isFinite(e.damage)&&e.damage>0)e.damage=raiseFoeHitCalc(e.damage,{isFoe:true});
   }catch{}
- });
+ };
  // 強敵の種個性（§14): 命中の 4 分の 1 で属性の一手
  safeSub('world','after','entityHurt',e=>{
   try{
@@ -344,6 +483,29 @@ export function installContent(deps){
     try{vic.applyKnockback?.({x:dx/l,z:dz/l},0.45);}catch{try{vic.applyKnockback?.(dx/l,dz/l,0.45,0.35);}catch{}}
    }catch{}
    if(st.self)try{p.addEffect?.('resistance',40,{amplifier:0,showParticles:false});}catch{}
+  }catch{}
+ });
+
+ // ── 銘と錬磨の小効果（§16): どの武器でも効く——同銘の敵への +8%×等級・錬磨の数字と trait ──
+ safeSub('world','after','entityHurt',e=>{
+  try{
+   const p=e.damageSource?.damagingEntity,vic=e.hurtEntity;
+   if(!p||p.typeId!=='minecraft:player'||e.cause!==EntityDamageCause.entityAttack||!vic?.isValid)return;
+   const held=spaceOf(p)?.getItem(p.selectedSlotIndex);
+   if(!held)return;
+   const ib=readItemBrand(held),ir=readItemRefine(held);
+   if(ib&&brandNameFor(vic.typeId,seedHash(world))===ib.name){
+    const bonus=brandDamageBonus(e.damage??0,ib.count);
+    if(bonus>=.5)try{vic.applyDamage?.(Math.max(1,Math.round(bonus)),{cause:EntityDamageCause.entityAttack,damagingEntity:p});}catch{}
+   }
+   if(ir&&ir.bonus>0)try{vic.applyDamage?.(ir.bonus,{cause:EntityDamageCause.entityAttack,damagingEntity:p});}catch{}
+   if(ir)try{
+    if(ir.trait==='crit'&&Math.random()<.1)vic.applyDamage?.(Math.ceil((e.damage??0)*.5),{cause:EntityDamageCause.entityAttack,damagingEntity:p});
+    else if(ir.trait==='drain'){try{const hc=p.getComponent?.('minecraft:health');hc.setCurrentValue?.(Math.min(hc.effectiveMax??hc.defaultValue??20,(hc.currentValue??20)+1));}catch{}}
+    else if(ir.trait==='bleed')vic.applyDamage?.(2,{cause:EntityDamageCause.entityAttack,damagingEntity:p});
+    else if(ir.trait==='heavy'){const dx=vic.location.x-p.location.x,dz=vic.location.z-p.location.z,l=Math.max(.1,Math.hypot(dx,dz));try{vic.applyKnockback?.({x:dx/l,z:dz/l},0.6);}catch{try{vic.applyKnockback?.(dx/l,dz/l,0.6,0.3);}catch{}}}
+    else if(ir.trait==='swift')p.addEffect?.('speed',60,{amplifier:0,showParticles:false});
+   }catch{}
   }catch{}
  });
 
@@ -670,5 +832,5 @@ export function installContent(deps){
   }catch{/* 還元だけ */}
  },1200);
 
- return {forgeMenu,altarMenu,autoMenu};
+ return {forgeMenu,altarMenu,autoMenu,raiseFoeHit};
 }

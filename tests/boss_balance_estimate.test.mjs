@@ -13,7 +13,7 @@ const hpAfter=(damage,hits,{health=20,armor=20,resistance=0}={})=>health-hits*da
 const root='addons/hakkai/BehaviorPack/entities';
 test('guardian HP and attack budgets increase as the eight realms advance',()=>{
  const hp=Array.from({length:8},(_,i)=>JSON.parse(fs.readFileSync(`${root}/guardian_${i}.json`))['minecraft:entity'].components['minecraft:health']);
- assert.deepEqual(hp.map(x=>x.value),[800,850,900,1200,1300,1400,1500,1600]);
+ assert.deepEqual(hp.map(x=>x.value),[1500,1550,1600,1900,2000,2100,2200,2300]); // §14: 基準 1500・界ごとの段階を維持
  assert.ok(hp.every(x=>x.value===x.max));assert.deepEqual(GUARDIAN_TECHNIQUES.map(x=>x.damage),[10,14,9]);
  for(const [realm,mult] of REALM_GUARDIAN_MULTIPLIERS.entries()){
   const high=scaledRealmDamage(14,realm,REALM_GUARDIAN_MULTIPLIERS);
