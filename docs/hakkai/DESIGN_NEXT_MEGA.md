@@ -636,3 +636,4 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - **試験**: `tests/hakkai_progress.test.mjs` 7 本（台帳・定額払い・変異報酬・実績の二重払いなし・キャンペーン表示・敵倍率）→ **純粋 3,993 全緑**・Lint 0・startup smoke/strict OK・単体版（combat）生成＋偽ワールド検査 OK
 - **教訓（§22.1 の再発防止）**: main.js の編集は `tools/eol_edit.py`（バイト単位・行末の流儀を保つ・アンカーは 1 件だけ一致を assert）に一本化した。天蓋戦争の純粋モジュールを単体版から import しない（橋渡しは `tengai_bridge.js`）・realms がない版では getDimension 呼び出しを hasFeature('realms') で守る
 - **版**: 両アドオンの manifest と editions.json を **2.0.0** に更新（tengai 側の hakkai_link.js の TENGAI_VERSION も 2.0.0）
+- **リリース完了**: タグ \`v2.0.0\`（8界風記・完成版＋単体版 3 種）と \`tengai-v2.0.0\`（天蓋戦争）を push。GitHub Actions の Release / Tengai release ワークフローが mcaddon をビルドして両リリースに添付した（完了確認済み）。v1.0.0 のリリースは触らず最新版だけが「Latest」に載る
