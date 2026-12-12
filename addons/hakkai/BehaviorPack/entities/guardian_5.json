@@ -14,8 +14,8 @@
         ]
       },
       "minecraft:health": {
-        "value": 1400,
-        "max": 1400
+        "value": 2100,
+        "max": 2100
       },
       "minecraft:attack": {
         "damage": 5

@@ -9,9 +9,9 @@ function ids(tree){return [tree.id,...(tree.children??[]).flatMap(ids)];}
 test('visited-realm-only baseline enumerates craftable melee and full normal armor from actual recipes',()=>{
  assert.deepEqual(audit.equipmentAudit,{ordinaryGear:141,normalArmorPieces:44,allRealmShardAttributes:20});
  assert.deepEqual(audit.stages.map(s=>s.weapon.damage),[15,15,17,30,30,30,30,31]);
- assert.deepEqual(audit.stages.map(s=>s.guardian.hp),[800,850,900,1200,1300,1400,1500,1600]);
+ assert.deepEqual(audit.stages.map(s=>s.guardian.hp),[1500,1550,1600,1900,2000,2100,2200,2300]);
  for(const s of audit.stages){
-  assert.ok(s.guardian.hitsAtCatalogDamage>=40&&s.guardian.hitsAtCatalogDamage<=60,`realm ${s.realm}`);
+  assert.ok(s.guardian.hitsAtCatalogDamage>=60&&s.guardian.hitsAtCatalogDamage<=110,`realm ${s.realm}`); // §14 の HP（64〜103 回）
   assert.ok(s.armor?.ids.length===4);assert.ok(s.armor.protection>=20);
   for(const tree of [s.weapon.tree,...s.armor.trees]){
    assert.ok(!ids(tree).some(x=>/warden_core|eclipse_core|guardian_core/.test(x)));
@@ -23,8 +23,8 @@ test('visited-realm-only baseline enumerates craftable melee and full normal arm
 });
 test('chief, king and warden budgets include recovery and independent attack paths',()=>{
  const {chief,king,warden}=audit.bosses;
- assert.equal(chief.hp,1000);assert.equal(chief.hits,33);assert.equal(king.hp,1800);assert.equal(king.rewindHeals,145);
- assert.equal(warden.hp,5000);assert.equal(warden.healingPerSecond,5);
+ assert.equal(chief.hp,1000);assert.equal(chief.hits,33);assert.equal(king.hp,2600);assert.equal(king.rewindHeals,145); // §14
+ assert.equal(warden.hp,6800);assert.equal(warden.healingPerSecond,5); // §14
  const maxima=warden.patternTotals.map(p=>p.max);
  for(const [i,want] of [36,45,54,54.6,56].entries())assert.ok(Math.abs(maxima[i]-want)<1e-6);
  assert.equal(warden.bladeDamage.length,8);assert.ok(warden.overlapEnvelope>2*warden.patternTotals[4].max);

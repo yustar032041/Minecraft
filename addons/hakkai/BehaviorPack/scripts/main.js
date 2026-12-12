@@ -5716,7 +5716,8 @@ const warGunners=gate('war',()=>setupWarGunners({system,report,shotFx:worldShotF
 const scene=createScene({system,report,players:()=>world.getAllPlayers()});
 // v2.0.0 残りの配線（武器 48・敵強化・ネザーエンド地形・星詠み・レイド・連合・自動工房・BGM・宿）
 import { installContent } from './content.js';
-const content=installContent({world,system,ns,report,notice,form,menu,ItemStack,give,space,scene,safeSub});
+const content=installContent({world,system,ns,report,notice,form,menu,ItemStack,give,space,scene,safeSub,
+ exemptRush:id=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(id));}catch{return false;}}});
 let geologyApplied=false;
 // 変異体の自然発生（§10.7): 夜の屋外でごくまれに近くの敵が変異する（戦闘中は起こらない）。
 let mutantNightRolled=-1;
@@ -7306,6 +7307,8 @@ safeSub('world','before','entityHurt',e=>{
    // 魔法・爆発・衝撃波なども、防具がどれだけ強くても最低固定ダメージは通る（倍率はかけない）
    try{hostilePressure.beforePlayerHurt(e,{scale:false});}catch{}
  }
+ // §14 の全面強化: 雑魚敵（foe/wild）の一撃は ×1.25・上限 8（rushArena の敵は別調整）。
+ try{content.raiseFoeHit(e);}catch{}
  const p=e.damageSource.damagingEntity;
  if(p?.typeId==='minecraft:player'&&e.damageSource.cause===EntityDamageCause.entityAttack&&!isCreative(p)){
   const s=state(p);

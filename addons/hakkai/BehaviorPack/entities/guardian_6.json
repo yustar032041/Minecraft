@@ -14,11 +14,11 @@
         ]
       },
       "minecraft:health": {
-        "value": 1500,
-        "max": 1500
+        "value": 2200,
+        "max": 2200
       },
       "minecraft:attack": {
-        "damage": 6
+        "damage": 5
       },
       "minecraft:collision_box": {
         "width": 0.7,
