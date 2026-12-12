@@ -2,7 +2,7 @@
 // 強敵の種個性・連合の還元・曲の割り当て・銘の刻印（§16)・錬磨・継承・雑魚の火力（§14)。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {ATTR_BASE_GEAR,ATTR_KEY,TRACK_SOUND,markAttrWeapon,readAttr,attrStrike,bossExtraHp,foeModelOf,FOE_FX,alliancePointsPerMinute,BRAND_NAMES,BRAND_ELEMENT,brandNameFor,brandGradeIdx,brandGradeName,brandDamageBonus,TRAIT_POOL,traitRollOf,inheritPlan,raiseFoeHitCalc} from '../addons/hakkai/BehaviorPack/scripts/content.js';
+import {ATTR_BASE_GEAR,ATTR_KEY,TRACK_SOUND,markAttrWeapon,readAttr,attrStrike,bossExtraHp,foeModelOf,FOE_FX,alliancePointsPerMinute,BRAND_NAMES,BRAND_ELEMENT,brandNameFor,brandGradeIdx,brandGradeName,brandDamageBonus,brandGuardBonus,TRAIT_POOL,traitRollOf,inheritPlan,raiseFoeHitCalc} from '../addons/hakkai/BehaviorPack/scripts/content.js';
 import {ATTR_ELEMENTS,ATTR_FORMS} from '../addons/hakkai/BehaviorPack/scripts/attr_weapons.js';
 import {BGM_TRACKS} from '../addons/hakkai/BehaviorPack/scripts/finale_music.js';
 import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP,FOE_DAMAGE_CAP} from '../addons/hakkai/BehaviorPack/scripts/enemy_boost.js';
@@ -123,3 +123,11 @@ test('雑魚敵の火力（§14): ×1.25 で上限 8・除外はそのまま',()
  assert.equal(raiseFoeHitCalc(12,{isFoe:true,exempt:true}),FOE_DAMAGE_CAP); // rushArena は上げず上限だけ
 });
 
+
+test('防具の銘（§23.2): 被ダメージの軽減は 6%×等級・最良の 1 枚が効く',()=>{
+ assert.equal(brandGuardBonus(10,1),0.6);
+ assert.equal(brandGuardBonus(10,2),1.2);
+ assert.equal(brandGuardBonus(10,3),1.8);
+ assert.equal(brandGuardBonus(10,4),2.4); // 虹銘の防具で同銘の敵から -24%
+ assert.equal(brandGuardBonus(0,4),0);
+});

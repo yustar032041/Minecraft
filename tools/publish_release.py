@@ -42,9 +42,8 @@ def repo_slug():
 def release_body(config, slug, archives):
     tag = f"v{config['release']}"
     lines = [f"# 8界風記 v{config['release']}", '',
-             'Minecraft 統合版（Bedrock）のアドオンです。**下のどれか1つだけ**をダウンロードしてください。',
-             '単体版は、それ1つを入れるだけで遊べます。いくつかの機能を一緒に遊びたいときは完成版を入れてください。',
-             '単体版どうし・単体版と完成版を同じワールドに重ねて入れないでください。', '',
+             'Minecraft 統合版（Bedrock）のアドオンです。**下の完成版を 1 つだけ**ダウンロードしてください。',
+             '', '',
              '| 版 | 入っている機能 | ダウンロード | 容量 |', '|---|---|---|---|']
     for edition_id, spec in config['editions'].items():
         path = archives[edition_id]
@@ -84,7 +83,7 @@ def publish_from_ci(config, tag):
     slug = os.environ['GITHUB_REPOSITORY']
     body_file = build_editions.OUT_ROOT / f'release_body_{tag}.md'
     body_file.write_text(release_body(config, slug, archives), encoding='utf-8')
-    title = f'8界風記 {tag}（完成版＋単体版3種）'
+    title = f'8界風記 {tag}（完成版）'
     if gh('release', 'view', tag, check=False).returncode == 0:
         gh('release', 'upload', tag, *map(str, archives.values()), '--clobber', capture=False)
         gh('release', 'edit', tag, '--title', title, '--notes-file', str(body_file), '--latest', capture=False)

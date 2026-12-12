@@ -29,3 +29,15 @@ export function crackLines(seed,mode='journey'){
   `§7最深部はエンドの虚につながる`,
  ];
 }
+// 踏破の記録（§23.1): 深さごとに最初の 1 回だけ報酬。リストは壊れても空に落ちる。
+export const CRACK_DONE_KEY='tengai:crack_done_v1';
+export function readDone(raw){
+ try{
+  const v=JSON.parse(String(raw??'[]'));
+  return Array.isArray(v)?v.filter(d=>Number.isInteger(d)&&d>=0&&d<CRACK_MAX_DEPTH).slice(-40):[];
+ }catch{return [];}
+}
+export function withDone(done,depth){
+ const first=!done.includes(depth);
+ return {first,next:first?[...done,depth].slice(-40):done};
+}

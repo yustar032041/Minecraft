@@ -20,7 +20,8 @@ import {gain as gainWallet,brandGrade,BRAND_GRADES} from './shards.js';
 import {addWorkshopPoint,workshopOf} from './workshop.js';
 import {galleryItems} from './records.js';
 import {composeMutant} from './tengai_bridge.js';
-import {EntityDamageCause} from '@minecraft/server';
+import {EntityDamageCause,EquipmentSlot} from '@minecraft/server';
+import {catalog} from './data.js';
 
 // 属性武器の土台（既存カタログの同一形）: アニメはカタログの物を使い、
 // 属性の特殊性能と法則相性が上乗せされる（「アニメ＋特殊性能必須」）。
@@ -85,6 +86,8 @@ export const brandGradeIdx=count=>Math.min(3,Math.max(0,(count|0)-1));
 export const brandGradeName=count=>BRAND_GRADES[brandGradeIdx(count)];
 // 刻んだ銘と同銘の敵への小効果: 等級ごとに +8% ずつ。
 export function brandDamageBonus(damage,count){return Math.round((damage|0)*0.08*(brandGradeIdx(count)+1)*100)/100;}
+// 防具の銘（§23.2): 同銘の敵からの被ダメージを 6%×等級 軽減（最良の 1 枚が効く）。
+export function brandGuardBonus(damage,count){return Math.round((damage|0)*0.06*(brandGradeIdx(count)+1)*100)/100;}
 // 錬磨の再抽選（§16): trait と数字（+1〜3）が出る。目当てが出るまで回す＝周回の動機。
 export const TRAIT_POOL=Object.freeze(['swift','heavy','armor','pierce','guardcrush','bleed','crit','drain','execute','sweep']);
 export const TRAIT_LABEL=Object.freeze({swift:'迅速',heavy:'重撃',armor:'強靭',pierce:'貫通',guardcrush:'崩し',bleed:'出血',crit:'会心',drain:'吸命',execute:'討ち取る',sweep:'薙ぎ'});
@@ -190,6 +193,10 @@ export function installContent(deps){
   return b[name];
  };
  const isWeapon=id=>/^hakkai:(gear_|warden_blade|ult_|legend_)/.test(String(id));
+ // 防具にも刻める（§23.2): カタログの鎧・兜・靴（錬磨と継承は武器専用のまま）
+ const ARMOR_KINDS=new Set(['鎧','兜','靴']);
+ const isArmor=id=>{const g=catalog.find(x=>`hakkai:${x.id}`===String(id));return Boolean(g&&ARMOR_KINDS.has(g.kind));};
+ const isEngravable=id=>isWeapon(id)||isArmor(id);
  const readItemBrand=item=>{try{const raw=item?.getDynamicProperty?.(ns+'brand_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {name:String(v.name),count:Math.max(1,v.count|0)};}catch{return undefined;}};
  const readItemRefine=item=>{try{const raw=item?.getDynamicProperty?.(ns+'refine_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {trait:String(v.trait),bonus:Math.max(0,v.bonus|0)};}catch{return undefined;}};
  const writeItemRefine=(item,refine)=>{item.setDynamicProperty?.(ns+'refine_v1',JSON.stringify(refine));};
@@ -202,7 +209,7 @@ export function installContent(deps){
  };
  const brandMenu=p=>menu(p,p=>{(async()=>{
   const held=spaceOf(p)?.getItem(p.selectedSlotIndex);
-  if(!held||!isWeapon(held.typeId))return notice(p,'§c武器を手に持って（カタログ装備・属性武器など）');
+  if(!held||!isEngravable(held.typeId))return notice(p,'§c武器か防具を手に持って（カタログ装備・属性武器など）');
   const brands=readBrands(p);
   const entries=Object.entries(brands).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const ib=readItemBrand(held),ir=readItemRefine(held);
@@ -217,12 +224,14 @@ export function installContent(deps){
    itemLoreWith(held,brand,ir);
    try{spaceOf(p).setItem(p.selectedSlotIndex,held);}catch{}
    bumpCounter(world,p,'brands_engraved',1);
+   if(isArmor(held.typeId))bumpCounter(world,p,'armor_brands_engraved',1);
    if(brandGradeIdx(count)===3){bumpCounter(world,p,'rainbow_engraved',1);announce(world,`§d${pname(p)} が虹銘「${name}」を刻んだ——周回の証`);}
    checkAchievements(world,p);
    notice(p,`§d刻印した——${name}［${brandGradeName(count)}］`);
    return;
   }
   if(pick===entries.length){
+   if(!isWeapon(held.typeId))return notice(p,'§c錬磨は武器へ（防具は刻印のみ）');
    if(!payFor(world,p,'refine'))return notice(p,'§c欠片 80・核 1 が足りない');
    const serial=1+Number(world.getDynamicProperty(ns+'refine_serial_v1')??0);
    world.setDynamicProperty(ns+'refine_serial_v1',serial);
@@ -236,6 +245,7 @@ export function installContent(deps){
    return;
   }
   if(pick===entries.length+1){
+   if(!isWeapon(held.typeId))return notice(p,'§c継承は武器へ（防具は刻印のみ）');
    const c=spaceOf(p);
    let donor=-1;
    for(let i=0;i<c.size;i++){if(i!==p.selectedSlotIndex&&c.getItem(i)?.typeId===held.typeId){donor=i;break;}}
@@ -311,19 +321,19 @@ export function installContent(deps){
   const counters=countersOf(world,p);
   const items=galleryItems(counters);
   const top=Object.entries(readBrands(p)).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,c])=>`${n}×${c}`).join('・')||'まだ集めていない';
-  const text=`§7${items.length?items.join('\n'):'§8まだ描かれた物語はない——冒険を続けよう'}\n\n§d銘の収集: ${top}\n§d刻んだ銘 ${counters.brands_engraved??0} 回・虹銘 ${counters.rainbow_engraved??0} 本（§16 銘品図鑑）`;
+  const text=`§7${items.length?items.join('\n'):'§8まだ描かれた物語はない——冒険を続けよう'}\n\n§d銘の収集: ${top}\n§d刻んだ銘 ${counters.brands_engraved??0} 回（うち防具 ${counters.armor_brands_engraved??0}）・虹銘 ${counters.rainbow_engraved??0} 本（§16 銘品図鑑・§23 防具への刻印）`;
   await form(p,'§d終幕の画廊',text,['§7閉じる']);
  })().catch(err=>report('画廊',err));});
 
  const altarMenu=p=>menu(p,p=>{(async()=>{
   const cleared=Number(world.getDynamicProperty(ns+'finale_cleared_v1')??0)===1;
-  const rows=['§b星図の謎（星詠みの欠片）','§a冒険者連合への納付','§d銘の刻印（討伐の証を武器へ）'];
+  const rows=['§b星図の謎（星詠みの欠片）','§a冒険者連合への納付','§d銘の刻印（討伐の証を武器・防具へ）'];
   if(cleared)rows.push('§5転送網（エンディング後）','§d終幕の画廊');
   const pick=await form(p,'§9星の祭壇','§7星座が夜空に刻まれている。',rows.concat(['§7閉じる']));
   if(!Number.isInteger(pick))return;
   if(rows[pick]==='§b星図の謎（星詠みの欠片）')return starPuzzle(p);
   if(rows[pick]==='§a冒険者連合への納付')return allianceMenu(p);
-  if(rows[pick]==='§d銘の刻印（討伐の証を武器へ）')return brandMenu(p);
+  if(rows[pick]==='§d銘の刻印（討伐の証を武器・防具へ）')return brandMenu(p);
   if(rows[pick]==='§5転送網（エンディング後）')return portalMenu(p);
   if(rows[pick]==='§d終幕の画廊')return galleryMenu(p);
  })().catch(err=>report('星の祭壇',err));});
@@ -505,6 +515,26 @@ export function installContent(deps){
     else if(ir.trait==='bleed')vic.applyDamage?.(2,{cause:EntityDamageCause.entityAttack,damagingEntity:p});
     else if(ir.trait==='heavy'){const dx=vic.location.x-p.location.x,dz=vic.location.z-p.location.z,l=Math.max(.1,Math.hypot(dx,dz));try{vic.applyKnockback?.({x:dx/l,z:dz/l},0.6);}catch{try{vic.applyKnockback?.(dx/l,dz/l,0.6,0.3);}catch{}}}
     else if(ir.trait==='swift')p.addEffect?.('speed',60,{amplifier:0,showParticles:false});
+   }catch{}
+  }catch{}
+ });
+
+ // ── 防具の銘の小効果（§23.2): 同銘の敵からの被ダメージを最良の 1 枚が軽減 ──
+ safeSub('world','after','entityHurt',e=>{
+  try{
+   const vic=e.hurtEntity,src=e.damageSource?.damagingEntity;
+   if(vic?.typeId!=='minecraft:player'||!src?.isValid)return;
+   if(e.cause!==EntityDamageCause.entityAttack)return;
+   const name=brandNameFor(src.typeId,seedHash(world));
+   const eq=vic.getComponent?.('minecraft:equippable');
+   let best=0;
+   if(eq)for(const s of [EquipmentSlot.Head,EquipmentSlot.Chest,EquipmentSlot.Legs,EquipmentSlot.Feet]){
+    const b=readItemBrand(eq.getEquipment?.(s));
+    if(b&&b.name===name)best=Math.max(best,brandGuardBonus(e.damage??0,b.count));
+   }
+   if(best>=.5)try{
+    const hc=vic.getComponent?.('minecraft:health');
+    hc.setCurrentValue?.(Math.min(hc.effectiveMax??hc.defaultValue??20,(hc.currentValue??20)+Math.min(e.damage??0,best)));
    }catch{}
   }catch{}
  });
