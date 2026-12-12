@@ -240,7 +240,7 @@ safeSub('world','before','itemUse',e=>{
   if(e.itemStack?.typeId!=='minecraft:bell')return;
   const now=system.currentTick,last=Number(p.getDynamicProperty('hakkai:bell_mutate_at')??-1e9);
   if(now-last<600)return notice(p,'§7鐘の響きがまだ残っている（30 秒待つ）');
-  const list=p.dimension.getEntities({location:p.location,maxDistance:24}).filter(x=>x!==p&&x.typeId!==ns+'guardian_0'&&(/^hakkai:(foe|wild)_/.test(x.typeId)||/^minecraft:(zombie|husk|skeleton|stray|spider|pillager|vindicator|witch|creeper)/.test(x.typeId)));
+  const list=p.dimension.getEntities({location:p.location,maxDistance:24}).filter(x=>x!==p&&x.typeId!==ns+'guardian_0'&&(/^hakkai:(foe|wild)_/.test(x.typeId)||/^minecraft:(zombie|husk|skeleton|stray|spider|pillager|vindicator|witch|creeper)/.test(x.typeId)||/^tengai:b_/.test(x.typeId)));
   if(!list.length)return notice(p,'§c近くに変異できる敵がいない');
   const foe=list[Math.floor(Math.random()*list.length)];
   const seed=(Math.abs(foe.id.length*977+now)|0)>>>0,serial=1+(Number(world.getDynamicProperty('hakkai:mutant_serial_v1')??0));
@@ -5836,7 +5836,7 @@ function crackMenu(p,at){
    notice(p,`§d亀裂の初踏破——欠片 +${f.shards}（所持 ${w.shards}）`);
    bumpCounter(world,p,'cracks',1);checkAchievements(world,p);
   }
-  if(f.boss)try{p.teleport({x:0,y:64,z:0},{dimension:world.getDimension('minecraft:the_end')});}catch{/* エンド接続はできない版では気泡の中で戦う */}
+  if(f.boss||depth>=8)try{p.teleport({x:0,y:64,z:0},{dimension:world.getDimension('minecraft:the_end')});}catch{/* エンド接続はできない版では気泡の中で戦う */}
   try{scene.openFor(p,{key:'crack',title:`§d亀裂・深さ ${depth+1}`,subtitle:`§7${CRACK_LAWS[f.law].name}——${CRACK_LAWS[f.law].note}`,color:{red:.28,green:.06,blue:.34,alpha:.6}});}catch{}
   notice(p,`§d亀裂へ潜った。敵 ${f.foes}・${f.boss?'§c最深部——エンドの虚につながる':'欠片の目安 '+f.shards}`);
  });

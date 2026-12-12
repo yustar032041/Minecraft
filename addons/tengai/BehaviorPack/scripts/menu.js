@@ -11,6 +11,8 @@ import { SIGILS, SIGIL_IDS, slotsFor } from './core/skills.js';
 import { HOW_TO_PLAY, RECORDS } from './core/texts.js';
 import { getSettings, getStory, getWorld, saveSettings, saveStory, saveWorld } from './store.js';
 import { hakkaiPresent } from './hakkai_link.js';
+import { openGateMenu } from './crack_gate.js';
+import { openBrandMenu } from './tengai_brands.js';
 import { destructionStats } from './destruction.js';
 import {
   GREAT_WARD_RADIUS, KEYSTONE_RADIUS, KUSABI_RADIUS, SANCTUARY_RADIUS, TERRITORY_MAX_SIDE, WARD_BASE, WARD_MAX, WARD_STEP,
@@ -143,6 +145,7 @@ export async function openMenu(player) {
   if (started) add('楔と災厄', 'kusabi');
   add('印（スキル）', 'sigil');
   add('天蓋の武具', 'arms');
+  if (!hakkaiPresent()) add('§5亀裂と変異', 'gate');
   add('守りと縄張り', 'guard');
   add('戦功と位', 'merit');
   add('遊び方', 'help');
@@ -161,6 +164,8 @@ export async function openMenu(player) {
     case 'arms':
       await new ActionFormData().title('天蓋の武具').body(`天蓋の敵への傷が 35% 大きい。使う（右クリック）と技が出る。\n\n${armsText()}\n\n§l― 防具 ―§r\n${armorText()}`).button('戻る').show(player);
       return openMenu(player);
+    case 'gate': return openGateMenu(player);
+    case 'brands': return openBrandMenu(player);
     case 'merit': return meritMenu(player);
     case 'guard': {
       const r = await new ActionFormData().title('守りと縄張り').body(GUARD_TEXT).button('自分の縄張り').button('戻る').show(player);

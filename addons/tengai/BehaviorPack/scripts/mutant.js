@@ -39,4 +39,10 @@ export function mutantReward(hpMul,mode='journey'){
 }
 // 八界側の対象（§15): foe_ と wild_ の ID も変異の母数に入れる。
 export function isMutantBase(typeId){return /(^|:)(c_[a-z0-9_]+|foe_\d+_\d+|wild_\d+_\d+)$/.test(String(typeId));}
+// 天蓋単体の母数（§23.1): 体の異形 tengai:b_<体> が変異の本体になる。
+export const MUTANT_BODY_PATTERN=/^tengai:b_/;
+export function isTengaiBody(typeId){return MUTANT_BODY_PATTERN.test(String(typeId));}
+// HP の引き上げ（§23.1): health_boost の段は hpMul-1（上限 7）。
+export const MUTANT_HP_BOOST_CAP=7;
+export function mutantBoostAmp(hpMul){return Math.max(0,Math.min(MUTANT_HP_BOOST_CAP,(hpMul|0)-1));}
 function unit(seed,...parts){let h=seed>>>0;for(const p of parts){const s=String(p);for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;}h^=h>>>13;h=Math.imul(h,3266489909)>>>0;h^=h>>>16;return (h>>>0)/4294967296;}

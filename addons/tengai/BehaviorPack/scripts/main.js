@@ -29,6 +29,8 @@ import { initInvasion } from './invasion.js';
 import { initWards } from './wards.js';
 import { initRanks } from './ranks.js';
 import { MAP_ITEM, initTerritory, useTerritoryMap } from './territory.js';
+import { initCrackGate } from './crack_gate.js';
+import { initTengaiBrands } from './tengai_brands.js';
 
 const BOOK = 'tengai:tengai_book';
 const BOOK_FLAG = 'tengai:book_given';
@@ -179,6 +181,8 @@ initCreatures();
 initInvasion();
 initWards();
 initTerritory();
+initCrackGate();
+initTengaiBrands();
 initRanks();
 initStory();
 announceHello();

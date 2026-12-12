@@ -1,6 +1,6 @@
 {
   "comment": "8界風記の配布版の定義。tools/build_editions.py が読みます。features は有効にする機能、groups は機能が無効なときに外す BehaviorPack 内のファイル（glob）です。ResourcePack 側と、外した物を参照するレシピ・地形などは参照をたどって自動で外します。 グループ名を「town|realms」のように | でつなぐと、どれか1つでも有効なら残し、すべて無効のときだけ外します（八界の構造物に含まれる村・工業ブロックなど）。",
-  "release": "2.1.0",
+  "release": "2.2.0",
   "features": {
     "combat": "アクション戦闘（回避・ガード・パリィ・連撃・必殺・体幹）と魔法・巻物",
     "gear": "175種のカタログ装備と防具シリーズ",
@@ -21,36 +21,6 @@
         "war"
       ],
       "description": "すべての機能を収録した完成版。八界の冒険、MOBとボス、アクション戦闘と装備、村と工業、戦争まで遊べます。"
-    },
-    "combat": {
-      "name": "8界風記 アクション戦闘と装備",
-      "short": "戦闘と装備",
-      "file": "Hakkai-Combat-Gear",
-      "features": [
-        "combat",
-        "gear"
-      ],
-      "description": "アクション戦闘と175種の装備だけを収録した単体版。いつものワールドのバニラMOB相手に、回避・ガード・パリィ・武器技を使えます。"
-    },
-    "adventure": {
-      "name": "8界風記 八界の冒険とMOB・ボス",
-      "short": "八界の冒険",
-      "file": "Hakkai-Realms-Adventure",
-      "features": [
-        "combat",
-        "gear",
-        "realms"
-      ],
-      "description": "8つの異世界の冒険、追加MOB、八界王などのボスを収録した単体版。ボスと戦うためのアクション戦闘と装備も入っています（村と工業・戦争は入りません）。"
-    },
-    "town": {
-      "name": "8界風記 工業と村の暮らし",
-      "short": "工業と村",
-      "file": "Hakkai-Industry-Village",
-      "features": [
-        "town"
-      ],
-      "description": "バニラの村を育てる暮らし・四季の祭り・作物と料理、動力と加工の工業、船を収録した単体版。"
     }
   },
   "groups": {
