@@ -237,6 +237,10 @@ export function installContent(deps){
     if(gm){
      const plan=guardianPlan(Number(gm[1]),frac,seedHash(world));
      b.setDynamicProperty?.(ns+'boss_stage_v1',plan.stage);
+     // 守護獣のボスバー: 属性色・段階ゲージ・§19 の格
+     for(const p of playersNear(world,{dim:b.dimension.id,x:b.location.x,z:b.location.z},32)){
+      try{scene.bossBar(p,b,{name:(b.nameTag||'守護獣').replace(/§./g,''),stage:plan.stage,stages:3,element:plan.element});}catch{}
+     }
      const near=playersNear(world,{dim:b.dimension.id,x:b.location.x,z:b.location.z},12);
      if(near.length&&plan.stage>=1){
       const fx={wind:['levitation',20],mist:['darkness',40],sand:['mining_fatigue',40],frost:['slowness',40],dark:['wither',40],time:['slowness',30]}[plan.element];
@@ -255,6 +259,10 @@ export function installContent(deps){
     }else{
      const stages=b.typeId===ns+'time_warden'?WARDEN_STAGES:COLOSSUS_STAGES;
      const plan=bossPlan(frac,stages),prev=Number(b.getDynamicProperty?.(ns+'boss_stage_v1')??0);
+     // ボスバーの格（§19): 名前・段階ゲージ・属性色を近くの挑戦者へ
+     for(const p of playersNear(world,{dim:b.dimension.id,x:b.location.x,z:b.location.z},32)){
+      try{scene.bossBar(p,b,{name:(b.nameTag||'ボス').replace(/§./g,''),stage:plan.stage,stages,element:b.typeId===ns+'eclipse_colossus'?'void':'finale'});}catch{}
+     }
      if(plan.stage>prev){
       b.setDynamicProperty?.(ns+'boss_stage_v1',plan.stage);
       try{b.addEffect?.('strength',20*30,{amplifier:plan.stage,showParticles:false});}catch{}
@@ -472,8 +480,10 @@ export function installContent(deps){
    const era=raidOpen(dayOf(world));
    const s=raidState();
    const enders=world.getAllPlayers().filter(p=>p?.isValid&&p.dimension?.id==='minecraft:the_end');
-   if(!s||s.era!==era){
-    if(enders.length&&canStartRaid(enders)){
+   const force=Number(world.getDynamicProperty(ns+'raid_force_v1')??0)===1;
+   if(!s||(s.era!==era&&force)){
+    if(enders.length&&(canStartRaid(enders)||force)){
+     if(force)world.setDynamicProperty(ns+'raid_force_v1',0);
      const plan=raidPlan(seedHash(world),era);
      writeRaid({era,wave:1,waves:plan.waves,remaining:plan.foesPerWave,plan});
      announce(world,`§c異変——「${plan.bossName}」の群れがエンドに湧いた（全 ${plan.waves} 波）`);

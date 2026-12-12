@@ -5862,6 +5862,10 @@ function crackMenu(p,at){
    else if(key==='shard_altar'){give(p,'hakkai:star_altar',1);notice(p,'§9星の祭壇——置いて使うと星図の謎・連合・転送網・画廊が開く');}
    else if(key==='attr_weapon'){content.forgeMenu(p,0);}
    else if(key==='attr_weapon_upgrade'){content.forgeMenu(p,1);}
+   else if(key==='ammo_special'){give(p,'hakkai:war_ammo_pierce',4);give(p,'hakkai:war_ammo_volt',4);give(p,'hakkai:war_ammo_frost',4);notice(p,'§e特殊弾の詰め合わせ——貫通・電撃・凍結を 4 発ずつ');}
+   else if(key==='seal_craft'){const w=walletOf(world,p);gainWallet(w,{seals:1});saveWallet(world,p,w);notice(p,'§e両界の印を鍛えた（印 +1）');}
+   else if(key==='tengai_armor_boost'){bumpCounter(world,p,'armorTotal',5);notice(p,'§e天蓋装備を強化した——守りが 5 上振れる（終幕の挑戦条件に効く）');}
+   else if(key==='raid_key'){world.setDynamicProperty('hakkai:raid_force_v1',1);notice(p,'§c異変の鍵——エンドへ行くと 3 日を待たずにレイドが始まる');}
    else if(key==='final_gear'){notice(p,'§5終幕の武具——守りが上振れる');bumpCounter(world,p,'armorTotal',5);}
   }catch(err){report('店',err);}
  }
