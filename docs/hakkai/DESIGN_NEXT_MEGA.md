@@ -722,3 +722,11 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
   - 外郭リング（受け場）: 城 y-9 の周囲リング（R+3〜R+7・縁は 2 段の壁）——落ちても虚無に落ちない
 - 玉座・裏天王の登場位置・ぶら下がる塔は従来どおり（bossCheck の座標は不変）
 - ガード: tests/tengai_castle.test.mjs 5 本（床の完全数え上げ・城壁と銃眼・門の開口と門塔・玉座の間・橋の手すりと外郭リング・規模 3 種）
+
+### 24.4 8界風記 v2.2.2: エンドレス闘技場の不具合修正（2026-11-23）
+
+- 実機報告「管理者を倒したのに機能しない」の原因は2つ確定した:
+  - 剣技の刃実体（hakkai:warden_sword_N）の攻撃が参加記録に帰属せず、time_warden_clear が書かれない（friendly_fire.playerAttacker が刃を解決していなかった・bossMultiplayer はデフォルトの attacker を使っていた）
+  - 戦利品（落下物・経験値の玉）が湧き地点を塞ぐと召喚失敗が15連続で挑戦が自動終了する
+- 修正: playerAttacker が刃の保存済み所有者IDを解決＋bossMultiplayer を playerAttacker に／湧き地点 8→16・湧き判定から戦利品と無効実体を除外／資格の内側判定を |x|,|z|≤17 に整合／管理者の核所持で討伐記録を立て直す修理道
+- 試験: tests/rush_arena_e2e.test.mjs 5本・全件 4034 pass・eslint 0
