@@ -736,3 +736,10 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - 実機で「村人にしゃがんで話しかけると出てくる探索者の宿」が参照されていないテクスチャと文字の出ないフォームになり機能していなかった（2026-12-13 ユーザー報告）。
 - 修正ではなく機能ごと削除する判断（ユーザー指示）。content.js の登録口・import と finale_trades.js（取引台帳・休憩バフ・工業の旗）を削除、tests/hakkai_music_trades.test.mjs は音楽だけの tests/hakkai_music.test.mjs に。村人へのしゃがみ話しかけは何も開かなくなる（通常の取引は従来どおり）。
 - 同じ v2.2.2 を tools/publish_release.py --replace --delete-others で立て直して配布する。
+
+### 24.6 8界風記 v2.2.3: ボスの討判定が付かなかった真因の修正（2026-11-23）
+
+- 実機報告「守護獣・管理者・八界王などを倒しても討判定にならない」の真因: entityDie のハンドラ順。進行の討判定ハンドラが先に bossMultiplayer.participants() を呼ぶと帳簿が清算され finished に印が付き、直後の報酬処理ハンドラの二度目の participants() が空配列を返すため、時空の管理者・終焉の八界王・FUSHIのチーフ・渡りのエンダーマン（八界王）の討伐記録・報酬・メッセージが誰にも付かなかった（v7.x 以来・守護獣は別インスタンスなので生きていた）。
+- 修正: guardian_multiplayer.participants() を読み取りは冪等に（一度清算した戦いは清算時の名簿を返す）＋支払い専用の payParticipants() を追加（二重の死亡イベントでは一度しか払わない）。main.js の進行処理は participants・報酬処理（共同ボスと守護獣）は payParticipants を使う。
+- v2.2.2 の刃実体の帰属修正は別の実バグ（闘技場の与ダメ帰属・味方誤爆保護）で効いているが、討判定の真因ではなかった。
+- 試験: tests/rush_arena_e2e.test.mjs に二重呼び出しの回帰試験（6本）・全件回帰・eslint 0。

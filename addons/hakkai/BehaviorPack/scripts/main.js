@@ -7114,8 +7114,8 @@ safeSub('world','after','entityDie',({deadEntity})=>{try{if(typeof combatPoise!=
 safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  if(typeof rushArena!=='undefined'&&rushArena?.isEnemy(deadEntity.id))return;
  const t=deadEntity.typeId;
- if(COOP_BOSS_REWARDS[t]){
-  const players=bossMultiplayer.participants(deadEntity,damageSource,system.currentTick);
+  if(COOP_BOSS_REWARDS[t]){
+  const players=bossMultiplayer.payParticipants(deadEntity,damageSource,system.currentTick);
   awardCoopBoss(deadEntity,players,{property,giveStatus,ItemStack,report});
   // 終幕キャンペーン（§11.1): 管理者の討伐は第四章の「残響」として数える。
   return;
@@ -7123,7 +7123,7 @@ safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
  const guardian=/^hakkai:guardian_([0-7])$/.exec(t);
  if(guardian){
    guardianMultiplayer.clear(deadEntity);
-   const players=guardianMultiplayer.participants(deadEntity,damageSource,system.currentTick);
+   const players=guardianMultiplayer.payParticipants(deadEntity,damageSource,system.currentTick);
    const d=Number(guardian[1]),bit=1<<d,core=ns+`guardian_core_${d}`;
    for(const player of players)try{
     const first=(num(player,'guards')&bit)===0;let awarded=false;

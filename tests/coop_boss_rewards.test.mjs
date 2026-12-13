@@ -93,3 +93,14 @@ test('uncertain inventory failures do not trigger fallback drops or block other 
  const f=fixture(),a=f.player('a'),b=f.player('b'),e=f.boss('hakkai:time_warden','uncertain');a.writeFailure=true;f.hit(e,a);f.hit(e,b);f.kill(e,{});
  assert.equal(f.drops.length,0);assert.equal(f.items.get('b:hakkai:warden_core'),1);assert.match(f.messages.find(([id])=>id==='a')[1],/届けられません/);
 });
+
+test('progression handler first, reward handler second: both see the roster, payment happens once',()=>{
+ const f=fixture(),a=f.player('a'),b=f.player('b',5),e=f.boss('hakkai:time_warden','seq');
+ f.hit(e,a);f.hit(e,b);
+ const progress=f.ledger.participants(e,{},f.system.currentTick);
+ assert.deepEqual(progress.map(x=>x.id),['a','b'],'進行の討判定が読んでも帳簿は残る');
+ const pay=f.ledger.payParticipants(e,{},f.system.currentTick);
+ assert.deepEqual(pay.map(x=>x.id),['a','b']);
+ assert.deepEqual(f.ledger.payParticipants(e,{},f.system.currentTick+1),[],'重複した死亡イベントで二重支払いしない');
+ assert.equal(f.ledger.participants(e,{},f.system.currentTick+2).length,2,'読み取りは支払い後も名簿を返す');
+});

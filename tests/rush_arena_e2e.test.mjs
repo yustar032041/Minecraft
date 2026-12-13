@@ -83,6 +83,24 @@ test('剣技の刃実体での攻撃も所有者に帰属し討伐記録が立�
  assert.equal(p.getDynamicProperty('hakkai:time_warden_clear'),1);
 });
 
+
+test('管理者の帳簿は進行処理と報酬処理の二重呼び出しでも同じ参加者を返す',()=>{
+ const p1=makePlayer('alpha'),p2=makePlayer('beta',3.5);
+ const warden=makeEntity('hakkai:time_warden',{x:0.5,y:80,z:-6.5});
+ const mp=createGuardianMultiplayer({spectator:GameMode.Spectator,tracked:e=>e.typeId==='hakkai:time_warden'});
+ mp.record(warden,{damagingEntity:p1},30,100);
+ mp.record(warden,{damagingEntity:p2},20,120);
+ const first=mp.participants(warden,{damagingEntity:p1},300);
+ assert.deepEqual(first.map(x=>x.id),['alpha','beta']);
+ // 実機の entityDie の順: 進行の討判定が先に帳簿を清算し、報酬処理がもう一度 participants を呼ぶ。
+ // v2.2.2 以前は二度目が空を返し、管理者・八界王・終焉の主の討伐記録と報酬が誰にも付かなかった。
+ const second=mp.participants(warden,{damagingEntity:p1},301);
+ assert.deepEqual(second.map(x=>x.id),['alpha','beta'],'二度目の呼び出しでも参加者が消えない');
+ awardCoopBoss(warden,second,{property:(e,k,v)=>e.setDynamicProperty('hakkai:'+k,v),giveStatus:()=>'ok',ItemStack:class{},report:()=>{}});
+ assert.equal(p1.getDynamicProperty('hakkai:time_warden_clear'),1);
+ assert.equal(p2.getDynamicProperty('hakkai:time_warden_clear'),1);
+});
+
 test('討伐記録があれば資格を満たし・開始から第2ウェーブまで進む',async()=>{
  const p=makePlayer('hero');
  const dim=makeDim([p]);p.dimension=dim;
