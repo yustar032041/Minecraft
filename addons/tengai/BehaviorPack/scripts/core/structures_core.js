@@ -143,25 +143,84 @@ export function kusabiShrinePlan(c, ground, seed, kind = 'o') {
 /**
  * 逆さ城：平らな土台が上にあり、塔は下へぶら下がる。土台の上が決戦の場。
  * 大きさは規模で変わる（半径 R）。原初の楔の祠から鎖の橋（天鎖）でつなぐ。
+ * v2.2.2: 城らしさの全面改修——城壁の輪（高さ 4＋銃眼）・門と門塔・8 本の壁の塔・
+ * 玉座の間（柱と屋根）・橋の手すり・落ちたときの外郭リング（受け場）。
+ * 城壁で囲まれて敵が縁から落ちず、橋にも手すりがつく。
  */
+function angDist(a, b) { return Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI); }
+
 export function castlePlan(c, R, seed, bridgeFrom) {
   const x = Math.round(c.x), y = Math.round(c.y), z = Math.round(c.z);
   const ops = [];
-  // 土台（3段）
+  // 土台（3 段）と上の空間の確保（壁・塔・屋根ぶん 9 段）
   for (let dx = -R; dx <= R; dx++) {
     for (let dz = -R; dz <= R; dz++) {
       const d = Math.sqrt(dx * dx + dz * dz);
       if (d > R) continue;
       const b = d > R - 2 ? 'crying_obsidian' : (Math.abs(dx) + Math.abs(dz)) % 7 === 0 ? 'obsidian' : 'polished_blackstone_bricks';
       ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y - 2, y1: y, b });
-      ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y + 1, y1: y + 6, b: 'air' });
+      ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y + 1, y1: y + 9, b: 'air' });
     }
   }
-  // ふちの低い壁
-  for (let k = 0; k < Math.round(R * 6); k++) {
-    const a = (k / (R * 6)) * Math.PI * 2;
-    ops.push(set(x + Math.round(Math.cos(a) * R), y + 1, z + Math.round(Math.sin(a) * R), 'blackstone_wall'));
+  // 門の向き（天鎖の橋の側・なければ +z の方）
+  const gateAngle = bridgeFrom ? Math.atan2(Math.round(bridgeFrom.z) - z, Math.round(bridgeFrom.x) - x) : Math.PI / 2;
+  const gateHalf = Math.atan2(2.6, Math.max(6, R - 1));
+  // 城壁の輪（高さ 4・2 ブロック分の厚み）＋銃眼（一段おきの凸）
+  for (let dx = -R; dx <= R; dx++) {
+    for (let dz = -R; dz <= R; dz++) {
+      const d = Math.sqrt(dx * dx + dz * dz);
+      if (d <= R - 1.5 || d > R) continue;
+      const a = Math.atan2(dz, dx);
+      if (angDist(a, gateAngle) < gateHalf) continue; // 門の開口（橋が通る）
+      ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y + 1, y1: y + 4, b: 'polished_blackstone_bricks' });
+      if ((dx + dz & 1) === 0) ops.push(set(x + dx, y + 5, z + dz, 'blackstone_wall')); // 銃眼
+    }
   }
+  // 門塔（門の両脇の 3×3 の塔）と門の上のアーチ
+  for (const s of [-1, 1]) {
+    const ta = gateAngle + s * (gateHalf + 0.12);
+    const tx = x + Math.round(Math.cos(ta) * (R - 2)), tz = z + Math.round(Math.sin(ta) * (R - 2));
+    for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
+      ops.push({ k: 'col', x: tx + ox, z: tz + oz, y0: y + 1, y1: y + 6, b: 'polished_blackstone_bricks' });
+      if ((Math.abs(ox) === 1) !== (Math.abs(oz) === 1)) ops.push(set(tx + ox, y + 7, tz + oz, 'blackstone_wall'));
+    }
+    ops.push(set(tx, y + 7, tz, 'shroomlight'));
+  }
+  {
+    const gx = x + Math.round(Math.cos(gateAngle) * (R - 1)), gz = z + Math.round(Math.sin(gateAngle) * (R - 1));
+    ops.push(box(gx - 3, y + 5, gz - 3, gx + 3, y + 6, gz + 3, 'polished_blackstone_bricks')); // 門のアーチ
+  }
+  // 壁の塔 8 本（3×3・y+7 まで・上は銃眼と灯り）
+  const nT = 8;
+  for (let k = 0; k < nT; k++) {
+    const a = ((k + 0.5) / nT) * Math.PI * 2;
+    if (angDist(a, gateAngle) < gateHalf * 2.5) continue; // 門のそばは門塔がある
+    const tx = x + Math.round(Math.cos(a) * (R - 2)), tz = z + Math.round(Math.sin(a) * (R - 2));
+    for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) {
+      ops.push({ k: 'col', x: tx + ox, z: tz + oz, y0: y + 1, y1: y + 7, b: 'polished_blackstone_bricks' });
+      if ((Math.abs(ox) === 1) !== (Math.abs(oz) === 1)) ops.push(set(tx + ox, y + 8, tz + oz, 'blackstone_wall'));
+    }
+    ops.push(set(tx, y + 8, tz, 'shroomlight'));
+  }
+  // 回廊の柱（12 本・内側の円形に並べ、鎖を下げる）
+  const nC = 12, cr = Math.round(R * 0.62);
+  for (let k = 0; k < nC; k++) {
+    const a = (k / nC) * Math.PI * 2;
+    const px = x + Math.round(Math.cos(a) * cr), pz = z + Math.round(Math.sin(a) * cr);
+    ops.push({ k: 'col', x: px, z: pz, y0: y + 1, y1: y + 4, b: 'polished_blackstone_bricks' });
+    ops.push(set(px, y + 5, pz, 'iron_chain'), set(px, y + 4, pz, 'shroomlight'));
+  }
+  // 玉座の間（4 本の柱・屋根・屋根の銃眼・シャンデリア）＋玉座
+  for (const [ox, oz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) {
+    ops.push({ k: 'col', x: x + ox, z: z + oz, y0: y + 1, y1: y + 5, b: 'polished_blackstone_bricks' });
+  }
+  ops.push(box(x - 3, y + 6, z - 3, x + 3, y + 6, z + 3, 'polished_blackstone_bricks'));
+  for (let ox = -3; ox <= 3; ox++) for (let oz = -3; oz <= 3; oz++) {
+    if (Math.abs(ox) === 3 && Math.abs(oz) === 3 && (ox + oz & 1) === 0) ops.push(set(x + ox, y + 7, z + oz, 'blackstone_wall'));
+  }
+  ops.push(set(x, y + 5, z, 'iron_chain'), set(x, y + 4, z, 'shroomlight'));
+  ops.push(box(x - 2, y + 1, z - 2, x + 2, y + 1, z + 2, 'obsidian'));
+  ops.push(set(x, y + 2, z, 'crying_obsidian'), set(x, y + 3, z, 'soul_fire'));
   // ぶら下がる塔（周りに n 本、真ん中に1本の大きな塔）
   const n = Math.max(6, Math.round(R / 5));
   for (let k = 0; k < n; k++) {
@@ -172,20 +231,31 @@ export function castlePlan(c, R, seed, bridgeFrom) {
     ops.push(...hangingTower(tx, y - 3, tz, tr, len));
   }
   ops.push(...hangingTower(x, y - 3, z, Math.max(6, Math.round(R / 4)), Math.round(R * 1.1)));
-  // 玉座（決戦の場の目印）
-  ops.push(box(x - 2, y + 1, z - 2, x + 2, y + 1, z + 2, 'obsidian'));
-  ops.push(set(x, y + 2, z, 'crying_obsidian'), set(x, y + 3, z, 'soul_fire'));
-  // 天鎖の橋
+  // 外郭リング（落ちても底なしにならない受け場・縁は 2 段の壁）
+  for (let dx = -(R + 7); dx <= R + 7; dx++) {
+    for (let dz = -(R + 7); dz <= R + 7; dz++) {
+      const d = Math.sqrt(dx * dx + dz * dz);
+      if (d < R + 3 || d > R + 7) continue;
+      ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y - 9, y1: y - 9, b: 'blackstone' });
+      if (d > R + 6) ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y - 8, y1: y - 7, b: 'polished_blackstone_bricks' });
+    }
+  }
+  // 天鎖の橋（床＋両側の手すり＋鎖のアーチ）
   if (bridgeFrom) {
     const bx = Math.round(bridgeFrom.x), bz = Math.round(bridgeFrom.z);
     const len = Math.hypot(x - bx, z - bz);
     const steps = Math.ceil(len);
+    const ux = (x - bx) / len, uz = (z - bz) / len;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const px = Math.round(bx + (x - bx) * t), pz = Math.round(bz + (z - bz) * t);
       ops.push(box(px - 1, y, pz - 1, px + 1, y, pz + 1, i % 6 === 0 ? 'crying_obsidian' : 'blackstone'));
       ops.push(box(px - 1, y + 1, pz - 1, px + 1, y + 4, pz + 1, 'air'));
-      if (i % 6 === 0) ops.push(set(px + 2, y + 1, pz, 'iron_chain'), set(px - 2, y + 1, pz, 'iron_chain'));
+      const rx = Math.round(uz * 2), rz = Math.round(-ux * 2); // 進行方向の直角
+      ops.push(set(px + rx, y + 1, pz + rz, 'blackstone_wall'), set(px - rx, y + 1, pz - rz, 'blackstone_wall'));
+      if (i % 6 === 0) {
+        for (let h = 1; h <= 3; h++) ops.push(set(px + rx, y + h, pz + rz, 'iron_chain'), set(px - rx, y + h, pz - rz, 'iron_chain'));
+      }
     }
   }
   return { ops, throne: { x, y: y + 2, z }, top: y };
