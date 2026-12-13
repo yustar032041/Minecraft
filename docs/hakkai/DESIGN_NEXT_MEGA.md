@@ -730,3 +730,9 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
   - 戦利品（落下物・経験値の玉）が湧き地点を塞ぐと召喚失敗が15連続で挑戦が自動終了する
 - 修正: playerAttacker が刃の保存済み所有者IDを解決＋bossMultiplayer を playerAttacker に／湧き地点 8→16・湧き判定から戦利品と無効実体を除外／資格の内側判定を |x|,|z|≤17 に整合／管理者の核所持で討伐記録を立て直す修理道
 - 試験: tests/rush_arena_e2e.test.mjs 5本・全件 4034 pass・eslint 0
+
+### 24.5 探索者の宿の削除（v2.2.2 の立て直し・2026-12-13）
+
+- 実機で「村人にしゃがんで話しかけると出てくる探索者の宿」が参照されていないテクスチャと文字の出ないフォームになり機能していなかった（2026-12-13 ユーザー報告）。
+- 修正ではなく機能ごと削除する判断（ユーザー指示）。content.js の登録口・import と finale_trades.js（取引台帳・休憩バフ・工業の旗）を削除、tests/hakkai_music_trades.test.mjs は音楽だけの tests/hakkai_music.test.mjs に。村人へのしゃがみ話しかけは何も開かなくなる（通常の取引は従来どおり）。
+- 同じ v2.2.2 を tools/publish_release.py --replace --delete-others で立て直して配布する。
