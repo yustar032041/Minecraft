@@ -1,6 +1,6 @@
 // v2.0.0 残りのランタイム配線を 1 か所に（§13 の 14–21 段階の実体）。
 // 属性武器 48 種・敵の全面強化・ネザー/エンドの地形と主・星詠みと季節・
-// レイド・連合・自動工房・BGM・探索者の宿・弱点の看取り・エンディング後。
+// レイド・連合・自動工房・BGM・弱点の看取り・エンディング後。
 // 純粋基盤（attr_weapons/enemy_boost/…）の計算はそのまま使う。表示の失敗は
 // 状態を壊さない（すべて検査してから書く）。
 import {hasFeature} from './edition.js';
@@ -12,7 +12,6 @@ import {raidPlan,raidOpen,raidReward,canStartRaid} from './raid.js';
 import {allianceTier,nextTierGoal,canFound} from './alliance.js';
 import {AUTO_WORKSHOP_NEED,planHub,autoRuns,autoHarvest,autoUnlocked} from './auto_workshop.js';
 import {trackFor} from './finale_music.js';
-import {EXPLORER_TRADES,executeTrade,INN_BUFF} from './finale_trades.js';
 import {chapterProgress} from './finale.js';
 import {modeOf} from './difficulty.js';
 import {walletOf,saveWallet,bumpCounter,countersOf,checkAchievements,awardShards,payFor} from './progress.js';
@@ -762,36 +761,6 @@ export function installContent(deps){
    }
   }
  })().catch(err=>report('自動工房',err));});
-
- // ── 探索者の宿（§16): 村人にしゃがんで話すと取引と休息 ──
- safeSub('world','before','playerInteractWithEntity',e=>{
-  try{
-   if(!hasFeature('realms')||!e.player?.isSneaking)return;
-   if(!/^minecraft:villager(_v2)?$/.test(e.target?.typeId??''))return;
-   e.cancel=true;
-   const p=e.player;
-   menu(p,p=>{(async()=>{
-    const label=t=>{const g=t.give,h=t.get;return `§e${g.shards?`${g.shards} 欠片`:`${g.item.split('_').pop()} ×${g.count}`} §7→ ${h.shards?`欠片 ${h.shards}`:h.info?'地質の情報':`${h.item.split('_').pop()} ×${h.count}`}`;};
-    const pick=await form(p,'§b探索者の宿','§7今日の地質も宿に届く。休めば傷も癒える。',EXPLORER_TRADES.map(label).concat(['§a休憩する（再生 90 秒）','§7閉じる']));
-    if(!Number.isInteger(pick))return;
-    if(pick>=EXPLORER_TRADES.length){
-     if(pick===EXPLORER_TRADES.length){try{p.addEffect?.('regeneration',INN_BUFF.seconds*20,{amplifier:0,showParticles:false});}catch{}notice(p,'§a宿で休んだ——'+INN_BUFF.note);}
-     return;
-    }
-    const t=EXPLORER_TRADES[pick],w=walletOf(world,p);
-    const got=executeTrade(t,w,{[t.give.item??'x']:countItem(p,t.give.item??'x')});
-    if(!got)return notice(p,'§c欠片か持ち物が足りない');
-    if(t.give.shards){w.shards-=t.give.shards;saveWallet(world,p,w);}
-    if(t.give.item&&!takeItem(p,t.give.item,t.give.count))return notice(p,'§c素材が取り出せなかった');
-    if(got.info){
-     const geo=readList(world,ns+'geo_built_v1').filter(x=>x.name);
-     for(const x of geo)notice(p,`§7${x.name}: ${x.dim?.includes('nether')?'ネザー':'エンド'} (${x.x}, ${x.z})`,120);
-     if(!geo.length)notice(p,'§7まだ地質は見つかっていない');
-    }else if(got.item){give(p,got.item==='hakkai:build_kit'?'hakkai:camp_supply_pack':got.item,got.count??1);}
-    checkAchievements(world,p);
-   })().catch(err=>report('探索者の宿',err));});
-  }catch(err){report('探索者の宿',err);}
- });
 
  // ── 終幕の扉の位置を記録（転送網の節）＋エンディング後の実体 ──
  safeSub('world','before','playerInteractWithBlock',e=>{
