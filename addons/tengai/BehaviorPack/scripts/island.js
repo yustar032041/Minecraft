@@ -4,6 +4,7 @@
 // 着地したら、エンティティと同じ見た目のブロックを置き（＝地形になる）、クレーターを作り、
 // 中から反転軍が湧く。
 import { system, world } from '@minecraft/server';
+import { enemyDamage } from './core/balance.js';
 import { ISLAND_SIZES, fallY, landingBoxes, planIsland, variantIndex } from './core/island_core.js';
 import { planCrater, planTransform, planUpheaval } from './core/destruction_core.js';
 import { needsStates } from './core/mirror_core.js';
@@ -168,7 +169,7 @@ function shardImpact(s) {
     dimension.spawnParticle(SKY_FX.burst, to);
     for (let k = 0; k < 4; k++) dimension.spawnParticle(SKY_FX.sparks, { x: to.x + (Math.random() - 0.5) * 2, y: to.y, z: to.z + (Math.random() - 0.5) * 2 });
     for (const e of dimension.getEntities({ location: to, maxDistance: 3, excludeFamilies: ['tengai_fx', 'tengai_han', 'tengai_kui'] })) {
-      try { e.applyDamage(e.typeId === 'minecraft:player' ? 3 : 6); } catch { /* 当たらない */ }
+      try { e.applyDamage(e.typeId === 'minecraft:player' ? enemyDamage(3) : 6); } catch { /* 当たらない */ }
     }
   } catch { /* 読み込まれていない */ }
   soundAll('random.explode', OVERWORLD, to, 64, { volume: 0.35, pitch: 1.2 + Math.random() * 0.4 });
@@ -215,7 +216,7 @@ function land(dimension, isl) {
     dimension.spawnParticle('minecraft:huge_explosion_emitter', { x: c.x, y: c.y + 2, z: c.z });
     for (const e of dimension.getEntities({ location: c, maxDistance: r * 1.2, excludeFamilies: ['tengai_fx', 'tengai_han'] })) {
       try {
-        e.applyDamage(e.typeId === 'minecraft:player' ? 8 : 14);
+        e.applyDamage(e.typeId === 'minecraft:player' ? enemyDamage(8) : 14);
         const dx = e.location.x - c.x, dz = e.location.z - c.z;
         const len = Math.max(1, Math.hypot(dx, dz));
         e.applyKnockback({ x: (dx / len) * 1.6, z: (dz / len) * 1.6 }, 0.7);
@@ -405,7 +406,7 @@ function tickMeteors() {
       dimension.spawnParticle('minecraft:large_explosion', m.at);
       for (const e of dimension.getEntities({ location: m.at, maxDistance: m.radius + 2, excludeFamilies: ['tengai_fx', 'tengai_kui'] })) {
         if (hostileTo(e) && e.typeId !== 'minecraft:player') continue;
-        try { e.applyDamage(m.damage); if (m.burn) e.setOnFire(3, true); } catch { /* 当たらない */ }
+        try { e.applyDamage(e.typeId === 'minecraft:player' ? enemyDamage(m.damage) : m.damage); if (m.burn) e.setOnFire(3, true); } catch { /* 当たらない */ }
       }
     } catch { /* 読み込まれていない */ }
     soundAll('random.explode', m.dimId, m.at, 96, { volume: 0.7, pitch: 0.8 });

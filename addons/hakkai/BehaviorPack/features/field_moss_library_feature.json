@@ -11,7 +11,20 @@
       "grounded": {},
       "block_intersection": {
         "block_allowlist": [
-          "minecraft:air"
+          "minecraft:air",
+          "minecraft:stone",
+          "minecraft:deepslate",
+          "minecraft:tuff",
+          "minecraft:calcite",
+          "minecraft:moss_block",
+          "minecraft:moss_carpet",
+          "minecraft:clay",
+          "minecraft:dirt",
+          "minecraft:gravel",
+          "minecraft:podzol",
+          "minecraft:water",
+          "minecraft:flowing_water",
+          "minecraft:dripstone_block"
         ]
       }
     }

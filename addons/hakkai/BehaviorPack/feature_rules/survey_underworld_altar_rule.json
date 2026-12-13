@@ -3,10 +3,10 @@
   "minecraft:feature_rules": {
     "description": {
       "identifier": "hakkai:survey_underworld_altar_rule",
-      "places_feature": "hakkai:survey_underworld_altar_feature"
+      "places_feature": "hakkai:survey_underworld_altar_search"
     },
     "conditions": {
-      "placement_pass": "after_surface_pass",
+      "placement_pass": "underground_pass",
       "minecraft:biome_filter": {
         "test": "has_biome_tag",
         "operator": "==",
@@ -34,7 +34,13 @@
           11
         ]
       },
-      "y": "query.heightmap(variable.worldx, variable.worldz)"
+      "y": {
+        "distribution": "uniform",
+        "extent": [
+          32,
+          92
+        ]
+      }
     }
   }
 }

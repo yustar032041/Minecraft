@@ -2,9 +2,9 @@
   "format_version": "1.13.0",
   "minecraft:feature_rules": {
     "description": {
-      "identifier": "hakkai:field_deep_echo_search_rule"
+      "identifier": "hakkai:field_deep_echo_search_rule",
+      "places_feature": "hakkai:field_deep_echo_search"
     },
-    "places_feature": "hakkai:field_deep_echo_search",
     "conditions": {
       "placement_pass": "underground_pass",
       "minecraft:biome_filter": {

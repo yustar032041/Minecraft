@@ -12,7 +12,8 @@
       "unburied": {},
       "block_intersection": {
         "block_allowlist": [
-          "minecraft:air"
+          "minecraft:air",
+          "minecraft:end_stone"
         ]
       }
     }

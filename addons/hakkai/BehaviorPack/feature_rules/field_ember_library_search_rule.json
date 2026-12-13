@@ -2,9 +2,9 @@
   "format_version": "1.13.0",
   "minecraft:feature_rules": {
     "description": {
-      "identifier": "hakkai:field_ember_library_search_rule"
+      "identifier": "hakkai:field_ember_library_search_rule",
+      "places_feature": "hakkai:field_ember_library_search"
     },
-    "places_feature": "hakkai:field_ember_library_search",
     "conditions": {
       "placement_pass": "underground_pass",
       "minecraft:biome_filter": {

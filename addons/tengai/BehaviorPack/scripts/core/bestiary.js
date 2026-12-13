@@ -9,6 +9,7 @@ import { HAN_SPECIES } from './bestiary_han.js';
 import { KUI_SPECIES } from './bestiary_kui.js';
 import { DEEP_SPECIES } from './bestiary_deep.js';
 import { BOSS_SPECIES } from './bestiary_boss.js';
+import { ENEMY_DAMAGE_SCALE } from './balance.js';
 
 // ---- 体 ------------------------------------------------------------------
 // kind: melee（近接）/ ranged（飛び道具）/ caster（術。台本の技で戦う）/ flyer（空を飛んで突進）/ hover（宙に浮いて撃つ）
@@ -313,7 +314,8 @@ export function buildStats(species, affixes = [], { tier = 0, cycle = 1, form = 
   const cm = cycleMult(cycle);
   const t = Math.max(0, Math.min(5, tier | 0));
   const finalHp = hp * TIER_HP[t] * cm;
-  const finalAtk = atk * TIER_ATK[t] * Math.sqrt(cm);
+  // v2.2.1: 攻撃は全体の 1/10（ENEMY_DAMAGE_SCALE）。体力・速さはそのまま
+  const finalAtk = atk * TIER_ATK[t] * Math.sqrt(cm) * ENEMY_DAMAGE_SCALE;
   const speed = (BASE_SPEED[body.kind] ?? 0.27) * spd;
   // 同じ能力が重なったら、強いほう（数字の大きいほう）を残す
   const merged = new Map();

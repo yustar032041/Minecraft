@@ -14,11 +14,6 @@
               "test": "has_biome_tag",
               "operator": "==",
               "value": "mooshroom_island"
-            },
-            {
-              "test": "has_biome_tag",
-              "operator": "==",
-              "value": "mushroom_island"
             }
           ]
         }

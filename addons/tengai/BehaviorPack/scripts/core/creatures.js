@@ -1,3 +1,5 @@
+import { ENEMY_DAMAGE_SCALE } from './balance.js';
+
 // 異形（いぎょう）：天蓋戦争 v1.0.0 の専用 MOB 118 体。ゲームの API を使わない純粋なデータだけを置く。
 // 図鑑の敵（bestiary.js）はバニラの体を塗り替えたものだったが、異形は 1 体ずつ専用の形・絵・動きと、
 // 予兆の見える技を 3 つ以上持つ（技の表は creature_skills.js）。
@@ -218,8 +220,9 @@ export function hpStep(cycle = 1, players = 1) {
 }
 export function attackOf(c, cycle = 1, chapter = 0) {
   // v1.7.0 格ごとに引き下げ：雑兵 ×0.32・手練れ ×0.34・将 ×0.24・災厄 ×0.20（ボスはとりわけ弱く）
+  // v2.2.1: さらに全体の 1/10（ENEMY_DAMAGE_SCALE・実機調整）
   const rankMul = { z: 0.8, e: 0.85, c: 0.6, d: 0.5 }[c.rank] ?? 0.8;
-  return c.atk * 0.4 * rankMul * (1 + 0.3 * (cycle - 1)) * (1 + 0.15 * chapter);
+  return c.atk * 0.4 * rankMul * (1 + 0.3 * (cycle - 1)) * (1 + 0.15 * chapter) * ENEMY_DAMAGE_SCALE;
 }
 
 /** 出す種族を選ぶ。hab は場所の文字（o/n/e/d/s）。rank を省くと格は章で決まる */
