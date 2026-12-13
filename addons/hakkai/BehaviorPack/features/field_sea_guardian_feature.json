@@ -13,7 +13,13 @@
         "block_allowlist": [
           "minecraft:air",
           "minecraft:water",
-          "minecraft:flowing_water"
+          "minecraft:flowing_water",
+          "minecraft:gravel",
+          "minecraft:sand",
+          "minecraft:clay",
+          "minecraft:dirt",
+          "minecraft:stone",
+          "minecraft:sandstone"
         ]
       }
     }

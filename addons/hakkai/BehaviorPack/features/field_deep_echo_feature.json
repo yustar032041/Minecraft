@@ -11,7 +11,15 @@
       "grounded": {},
       "block_intersection": {
         "block_allowlist": [
-          "minecraft:air"
+          "minecraft:air",
+          "minecraft:stone",
+          "minecraft:deepslate",
+          "minecraft:tuff",
+          "minecraft:sculk",
+          "minecraft:sculk_vein",
+          "minecraft:water",
+          "minecraft:flowing_water",
+          "minecraft:gravel"
         ]
       }
     }

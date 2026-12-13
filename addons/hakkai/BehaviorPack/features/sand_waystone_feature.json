@@ -12,7 +12,27 @@
       "unburied": {},
       "block_intersection": {
         "block_allowlist": [
-          "minecraft:air"
+          "minecraft:air",
+          "minecraft:grass_block",
+          "minecraft:dirt",
+          "minecraft:coarse_dirt",
+          "minecraft:podzol",
+          "minecraft:sand",
+          "minecraft:gravel",
+          "minecraft:stone",
+          "minecraft:snow_layer",
+          "minecraft:short_grass",
+          "minecraft:tall_grass",
+          "minecraft:fern",
+          "minecraft:mud",
+          "minecraft:moss_block",
+          "minecraft:mycelium",
+          "minecraft:sandstone",
+          "minecraft:andesite",
+          "minecraft:diorite",
+          "minecraft:granite",
+          "minecraft:tuff",
+          "minecraft:deadbush"
         ]
       }
     }

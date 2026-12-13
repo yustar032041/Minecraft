@@ -8,7 +8,8 @@
     "places_block": "hakkai:ore_6",
     "may_replace": [
       "minecraft:deepslate",
-      "minecraft:tuff"
+      "minecraft:tuff",
+      "minecraft:stone"
     ]
   }
 }

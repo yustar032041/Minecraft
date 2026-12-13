@@ -1,6 +1,7 @@
 // 天喰い（M6）：災害級の巨獣。第二章から目覚め、歩くだけで地形を壊していく。
 // 体は台本で動かす（重力も当たり判定の押し合いもない）。地形破壊は destruction.js の仕事の列に入れる。
 import { system, world } from '@minecraft/server';
+import { enemyDamage } from './core/balance.js';
 import { GIANTS, cyclePower, giantsToWake } from './core/world_state.js';
 import { planAbyss, planCanyon, planCrater, planLavaFlow, planSinkhole, planTransform, planUpheaval } from './core/destruction_core.js';
 import { getStory, getWorld, saveWorld } from './store.js';
@@ -156,7 +157,7 @@ function strike(e, type, b) {
   const hit = ahead(loc, h, body.r + 2);
   const y = b?.level !== undefined ? b.level - 1 : loc.y - 1;
   const at = { x: hit.x, y, z: hit.z };
-  const dmg = (type === 'hai' ? 10 : 8) * (b?.enraged ? 1.3 : 1);
+  const dmg = enemyDamage((type === 'hai' ? 10 : 8) * (b?.enraged ? 1.3 : 1));
   try {
     for (const v of e.dimension.getEntities({ location: { x: at.x, y: at.y + 1, z: at.z }, maxDistance: body.r + 5 })) {
       const f = familyOf(v);
@@ -165,7 +166,7 @@ function strike(e, type, b) {
       v.applyDamage(dmg, { cause: 'entityAttack', damagingEntity: e });
       if (v.typeId === 'minecraft:player') {
         const hp = v.getComponent('minecraft:health');
-        if (hp && hp.currentValue > 3) hp.setCurrentValue(hp.currentValue - 3); // 防具を通す傷
+        if (hp && hp.currentValue > 3) hp.setCurrentValue(hp.currentValue - enemyDamage(3)); // 防具を通す傷
       }
       v.applyKnockback({ x: (v.location.x - loc.x) * 0.25, z: (v.location.z - loc.z) * 0.25 }, 0.7);
     }
@@ -461,7 +462,7 @@ function ashSurge(e, type, b, busy) {
         v.addEffect('blindness', 120, { amplifier: 0 });
         v.addEffect('slowness', 160, { amplifier: 2 });
       } else {
-        v.applyDamage(4, { cause: 'entityAttack', damagingEntity: e });
+        v.applyDamage(enemyDamage(4), { cause: 'entityAttack', damagingEntity: e });
       }
       try { v.setOnFire(3, true); } catch { /* 燃えない */ }
     }
@@ -533,7 +534,7 @@ function quake(e, r, dmg) {
   try {
     for (const v of e.dimension.getEntities({ location: e.location, maxDistance: r })) {
       if (familyOf(v) === 'kui' || v.typeId === 'tengai:falling_block') continue;
-      v.applyDamage(dmg, { cause: 'entityAttack', damagingEntity: e });
+      v.applyDamage(enemyDamage(dmg), { cause: 'entityAttack', damagingEntity: e });
       v.applyKnockback({ x: 0, z: 0 }, 0.5);
     }
     e.dimension.spawnParticle('minecraft:smash_ground_particle_center', e.location);

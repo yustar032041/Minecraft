@@ -697,3 +697,16 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - 純粋全件 4,010/4,010・startup smoke/strict 全緑・eslint 0・完成版ビルド smoke OK で出荷
 - **§23 の B＋C＋23.4 すべて完了。この作品群（八界風記・天蓋戦争）はここで完結とする——本設計書を永久閉鎖する**。今後触れるのは実機で見つかった不具合の修正だけ（新しい機能・新しい関連作品は作らない。ユーザー決定 2026-12-12）
 （完結・閉鎖）
+
+## 24 実機修正 v2.2.1（作品離れ後の不具合修正・2026-12-12）
+### 24.1 八界風記：第三層・ネザー・エンドの追加地形が生えていなかった
+- **原因 1（致命的）**: field_* の 9 ルール（ネザー 5・地下 3・海洋 1 の大構造物）で `places_feature` が description の外にあった——公式スキーマでは無効なので、この 9 つは一度も生成されていなかった
+- **原因 2**: ネザーの冥界の祭壇が after_surface_pass＋heightmap 式——ネザーの heightmap は岩盤の屋根を指すため地表に出ない（→ underground_pass に下げて search 方式へ）
+- **原因 3**: 設置許可リスト（block_allowlist）が air のみ——ネザーの溶岩・エンド石などに囲まれると設置が失敗していた（→ 次元の地形ブロックを追加）
+- 追加修正: 海の守護者の散布 Y（39–59→8–55・海底の浅さに対応）・真菌社の死んだタグ mushroom_island 削除・案内石 3 種と深闇の鉱脈の may_replace 補完
+- ガード: tests/world_gen_rules.test.mjs 8 本（スキーマ・参照整合・死んだタグ・次元の Y 範囲・ネザーの heightmap 禁止・許可リストの実在）
+### 24.2 天蓋戦争：敵の火力が強すぎて遊べなかった（4 分の 1 に）
+- `ENEMY_DAMAGE_SCALE = 0.25`（core/balance.js）+ `enemyDamage()` ヘルパーを全敵ダメージの源に適用: bestiary.buildStats の finalAtk（全図鑑の敵の攻撃属性・戦技・派生効果）・creatures.attackOf（異形）・ura_core.mirrorStats（裏の鏡）・giants（巨神の一撃/地震/防具通し）・pillar_gods（光柱）・island（災厄の爆発はプレイヤー面のみ）
+- **体力は変えていない**——敵の固さはそのまま・受ける傷だけが軽くなる。既存の格・段・周期の相対関係は保つ
+- **追記（ユーザー指示）: 1/4 ではまだ強いので最終的に 1/10 に引き上げ**（ENEMY_DAMAGE_SCALE=0.1）
+- ガード: tests/tengai_enemy_damage.test.mjs 5 本

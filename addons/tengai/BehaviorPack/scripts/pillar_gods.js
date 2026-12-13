@@ -4,6 +4,7 @@
 //   反転軍・天喰い：夜ごとに墓所から首を奪っていく → 敵の「裏の枯れ王」「枯れ王」
 // 番竜は第三章で、その時いちばん強い勢力の側に付く。
 import { system, world } from '@minecraft/server';
+import { enemyDamage } from './core/balance.js';
 import { WITHER_FORMS, dragonSide, witherAwakening } from './core/world_state.js';
 import { planTransform } from './core/destruction_core.js';
 import { getStory, getWorld, saveWorld } from './store.js';
@@ -118,7 +119,7 @@ function beam(e, v, dmg) {
       const t = i / 8;
       e.dimension.spawnParticle('minecraft:wither_boss_invulnerable', { x: a.x + (b.x - a.x) * t, y: a.y + 3 + (b.y + 1 - a.y - 3) * t, z: a.z + (b.z - a.z) * t });
     }
-    v.applyDamage(dmg, { cause: 'magic', damagingEntity: e });
+    v.applyDamage(enemyDamage(dmg), { cause: 'magic', damagingEntity: e });
   } catch { /* 当たらない */ }
 }
 

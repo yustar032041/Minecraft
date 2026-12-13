@@ -11,7 +11,23 @@
       "grounded": {},
       "block_intersection": {
         "block_allowlist": [
-          "minecraft:air"
+          "minecraft:air",
+          "minecraft:lava",
+          "minecraft:flowing_lava",
+          "minecraft:netherrack",
+          "minecraft:soul_sand",
+          "minecraft:soul_soil",
+          "minecraft:basalt",
+          "minecraft:blackstone",
+          "minecraft:gilded_blackstone",
+          "minecraft:gravel",
+          "minecraft:magma",
+          "minecraft:quartz_ore",
+          "minecraft:nether_gold_ore",
+          "minecraft:crimson_nylium",
+          "minecraft:warped_nylium",
+          "minecraft:glowstone",
+          "minecraft:bone_block"
         ]
       }
     }
