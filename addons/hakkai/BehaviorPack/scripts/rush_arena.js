@@ -13,8 +13,10 @@ import {settleMissing} from './war_missing.js';
 const TAG='hakkai_rush_enemy',CHECKPOINT='hakkai:rush_pending_v1',SERIAL='hakkai:rush_serial_v1';
 // 闘技場の殻は |x|,|z|=16（床 y79・天井 y96）。壁ぎわ（x=15.7 など）や
 // ジャンプ・空中ダッシュ中も「中にいる」と数える。外に出ても AWAY_GRACE の間は離脱にしない。
+// v2.2.2: 湧き地点を内側の 8 か所＋外側の 8 か所の 16 か所に増やし、戦利品（落下物・経験値の玉）
+// が湧き地点を塞いで挑戦が続けられなくなるのを防ぐ（実機の不具合報告）。
 export const ARENA_HALF=17,ARENA_LOW=76,ARENA_HIGH=100,AWAY_GRACE=200;
-const POINTS=[[0,-9],[9,-9],[-9,-9],[9,0],[-9,0],[9,9],[-9,9],[0,0]];
+const POINTS=[[0,-9],[9,-9],[-9,-9],[9,0],[-9,0],[9,9],[-9,9],[0,0],[13,-13],[-13,-13],[13,13],[-13,13],[13,0],[-13,0],[0,13],[0,-13]];
 export function setupRushArena({world,system,safe,form,notice,report=()=>{},musicMuted=()=>false,beforeMusic=()=>{},cleanupBoss=()=>{},restoreResources=()=>{},damageEventsAvailable=()=>false}){
  let run,cleanup=new Map(),nextSpawn=0,delay=0,spawnFailures=0;
  const music=setupRushMusic({isMuted:musicMuted,beforeStart:beforeMusic});
@@ -180,7 +182,9 @@ export function setupRushArena({world,system,safe,form,notice,report=()=>{},musi
     if(!d.isChunkLoaded(foot)||!safe(d,foot))return false;
     for(let y=2;y<height;y++){const q={...foot,y:foot.y+y};if(!d.isChunkLoaded(q)||!d.getBlock(q)?.isAir)return false;}
    }
-   return !d.getPlayers({location:at,maxDistance:big?6:4}).length&&!d.getEntities({location:at,maxDistance:big?4:2,excludeTypes:['minecraft:player']}).length;
+   return !d.getPlayers({location:at,maxDistance:big?6:4}).length
+    // 戦利品（落下物・経験値の玉）と既に倒れた実体は湧きの邪魔にならない（実機の不具合対策）
+    &&!d.getEntities({location:at,maxDistance:big?4:2,excludeTypes:['minecraft:player','minecraft:item','minecraft:xp_orb']}).filter(e=>e.isValid).length;
   }
   try{
    const pos=POINTS.map(([x,z])=>({x:x+.5,y:80,z:z+.5})).find(fits);

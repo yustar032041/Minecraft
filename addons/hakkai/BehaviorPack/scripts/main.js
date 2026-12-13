@@ -184,7 +184,7 @@ import { GUIDE_ENTRIES, GUIDE_ICONS, GUIDE_SECTIONS, selectGuidePage, creatureEn
 configureFriendlyFire(world);
 const ns='hakkai:', dimID=(id)=>ns+'realm_'+id;
 const guardianMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,resolveAttacker:playerAttacker});
-const bossMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,tracked:e=>Boolean(COOP_BOSS_REWARDS[e?.typeId])});
+const bossMultiplayer=createGuardianMultiplayer({spectator:GameMode.Spectator,tracked:e=>Boolean(COOP_BOSS_REWARDS[e?.typeId]),resolveAttacker:playerAttacker});
 let frontierWorlds, expeditionRecords, seededWorlds, mobSystem, realmEnders, fushiSystem, wardenArena, wardenBoss, combatResonance, combatGuard, combatRoll, combatParry, airDash, airStrike, fushiTotem, combatUltimate, combatCharge, weaponTrace, bowTrail, actionCombat, rushArena, handTiming, combatPoise;
 let actionHurtAvailable=false;
 const shieldWear=gate('combat',()=>setupShieldWear({system}));

@@ -14,10 +14,17 @@ export function isPlayerOpponent(attacker,target){
  try{return target.isValid&&target.dimension.id===attacker.dimension.id&&friendlyFireEnabled()&&!['creative','spectator'].includes(target.getGameMode());}catch{return false;}
 }
 // Damage source may identify the shooter directly or via the projectile owner.
+// v2.2.2: 八界の剣技（刃実体 hakkai:warden_sword_N）の攻撃も所有者プレイヤーに帰属させる。
+// これが無いと剣技中心の戦いが管理者討伐・闘技場の記録に一切乗らない（実機の不具合報告）。
+import {wardenSwordOwnerId} from './warden_swords.js';
 export function playerAttacker(source){
  try{if(source?.damagingEntity?.typeId==='minecraft:player')return source.damagingEntity;}catch{}
  try{const owner=source?.damagingProjectile?.getComponent('minecraft:projectile')?.owner;if(owner?.typeId==='minecraft:player')return owner;}catch{}
  try{const owner=source?.damagingEntity?.getComponent('minecraft:projectile')?.owner;if(owner?.typeId==='minecraft:player')return owner;}catch{}
+ try{
+  const blade=source?.damagingEntity,ownerId=wardenSwordOwnerId(blade);
+  if(ownerId&&blade.dimension)for(const p of blade.dimension.getPlayers())if(p.id===ownerId&&p.isValid)return p;
+ }catch{}
 }
 export function protectsPlayer(victim,source){
  if(victim?.typeId!=='minecraft:player'||friendlyFireEnabled())return false;
