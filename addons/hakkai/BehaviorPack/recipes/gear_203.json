@@ -1,0 +1,152 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:gear_203"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "hakkai:gear_195"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:crystal_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "hakkai:shard_7"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:emerald"
+      },
+      {
+        "item": "minecraft:diamond"
+      }
+    ],
+    "result": {
+      "item": "hakkai:gear_203",
+      "count": 1
+    }
+  }
+}

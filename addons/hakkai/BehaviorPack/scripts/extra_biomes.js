@@ -285,6 +285,19 @@ const VISTA=[
   V('真鍮の天空台地','hakkai:brasswork','gravel',[],F('gear_stack',{block:'hakkai:brasswork',alt:M('copper_block')}),'highland','hare'),
   V('逆さ時の段丘','tuff','hakkai:clockstone',[],F('arch_big',{block:M('cut_copper'),alt:M('oxidized_cut_copper')}),'shelves','brute bug')]
 ];
+// v11.0.0: 各界に1つずつ紫晶の地形帯（末尾に足すので、既存の地形帯の番号は変わらない）。
+// 尖りの頂は amethyst_cluster（掘ると欠片4個）。地上に紫晶の原が広がり、歩くだけで採れる。
+const AMETHYST_VISTA=[
+ V('紫晶の風丘','grass_block','calcite',['pink_petals'],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'needles','bird hare'),
+ V('紫晶の苔庭','moss_block','mossy_cobblestone',['moss_carpet'],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'craters','bug fox'),
+ V('紫晶の砂丘','sand','sandstone',['deadbush'],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'mounds','bug spider'),
+ V('紫晶の氷原','snow','packed_ice',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'rift','spider bug'),
+ V('紫晶の雷峰','deepslate','tuff',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'needles','spider'),
+ V('紫晶の大洞','hakkai:abyssal_stone','deepslate',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'craters','spider bug'),
+ V('紫晶の浮礁','grass_block','calcite',['oxeye_daisy'],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'domes','bird bug'),
+ V('紫晶の刻原','hakkai:clockstone','tuff',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'shelves','brute bug')
+];
+for(let r=0;r<AMETHYST_VISTA.length;r++)VISTA[r].push(AMETHYST_VISTA[r]);
 export const VISTA_RELIEF=Object.freeze(['karst','cliffs','gorge','peaks','volcano','domes','rift','waves','steps','craters','needles','bowl','highland','shelves','mounds']);
 export const VISTA_BIOMES=VISTA.map((row,r)=>row.map(([name,top,patch,accents,feature,relief,life],i)=>Object.freeze({
  id:`hakkai:seed_vista_${r}_${i}`,key:`seed_vista_realm_${r}_${i}`,name,top:id(top),patch:id(patch),
@@ -317,7 +330,11 @@ export function vistaBiomeAt(r,x,z,noise,open){
  if(open&&!open(r,x,z))return undefined;
  const c=vistaCell(noise,r,x,z);
  if(lat(noise,c.gx,c.gz,r,1905)>=.7)return undefined;
- const i=Math.floor(lat(noise,c.gx,c.gz,r,1907)*row.length)%row.length;
+ // 紫晶はあとから足したので、既存の地形帯は古い本数で選んで 1 つも動かさない。
+ // 同じ座標は今までどおりの地形帯のまま。別の枠（1/本数）の区画だけ紫晶に差し替える。
+ const n=row.length-1;
+ let i=Math.floor(lat(noise,c.gx,c.gz,r,1907)*n)%n;
+ if(lat(noise,c.gx,c.gz,r,1991)<1/row.length)i=n;
  const t=Math.max(0,Math.min(1,c.edge/VISTA_EDGE)),weight=t*t*(3-2*t);
  if(weight<=0)return undefined;
  return {profile:row[i],weight,index:20+i,grand:true,vista:true};

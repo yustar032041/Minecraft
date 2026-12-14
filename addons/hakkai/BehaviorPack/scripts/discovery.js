@@ -5,7 +5,7 @@
 //   倒すと、攻撃した仲間それぞれに銘品が1つ、35%で宝の地図。
 // - 銘品：攻撃・被弾のときに効果が働く（discovery_core.js の表）。
 // - 宝の地図：使うと方角と距離が出る。近づくと地図が震え、4ブロック以内で使うと掘り当てる。
-//   まわり12ブロックの仲間それぞれに銘品、物資はその場に落ちる。
+//   まわり12ブロックの仲間それぞれに銘品、物資はその場に落ちる（宝の山にも銘品が混ざることがある）。
 // ブロックは一切変えない（呼び出す場所を確かめるだけ）。
 import {
  MEI_KEY,TREASURE_KEY,NAMED_TAG,NAMED_KEY,TREASURE_MAP,REALM_LABELS,RARITIES,LEGENDS,
@@ -333,6 +333,16 @@ export function createDiscovery(ctx){
   for(let k=0;k<14;k++)particle(d,'minecraft:endrod',{x:at.x+(Math.random()-.5)*2,y:at.y+.3+Math.random()*2,z:at.z+(Math.random()-.5)*2});
   for(const q of d.getPlayers({location:at,maxDistance:24})){sound(q,'random.levelup',{volume:.7,pitch:.9});try{q.sendMessage(`§6${p.name} が宝を掘り当てた！`);}catch{}}
   try{for(const [id,n] of rollLoot(t.r,'landmark',()=>Math.random(),2))d.spawnItem(new ItemStack(id,n),at);}catch(err){report('宝の中身',err);}
+  // 宝の山にも銘品が混ざることがある（40%）。加えて、まわり12ブロックの仲間は必ず1つもらう。
+  try{
+   if(Math.random()<.4){
+    const made=makeMei(t.r,'treasure');
+    if(made){
+     d.spawnItem(made.item,at);
+     for(const q of d.getPlayers({location:at,maxDistance:24}))try{q.sendMessage(`§6宝の中から銘品が！ ${meiName(made.mei)}`);}catch{}
+    }
+   }
+  }catch(err){report('宝の中の銘品',err);}
   for(const q of d.getPlayers({location:at,maxDistance:12}))if(playing(q)||q.id===p.id)giveMei(q,t.r,'treasure','§6宝の中の銘品');
  }
  function mapTick(){

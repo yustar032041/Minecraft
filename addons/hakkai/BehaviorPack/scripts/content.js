@@ -192,9 +192,9 @@ export function installContent(deps){
   return b[name];
  };
  const isWeapon=id=>/^hakkai:(gear_|warden_blade|ult_|legend_)/.test(String(id));
- // 防具にも刻める（§23.2): カタログの鎧・兜・靴（錬磨と継承は武器専用のまま）
- const ARMOR_KINDS=new Set(['鎧','兜','靴']);
- const isArmor=id=>{const g=catalog.find(x=>`hakkai:${x.id}`===String(id));return Boolean(g&&ARMOR_KINDS.has(g.kind));};
+ // 防具にも刻める（§23.2): カタログの鎧・兜・靴と、4 部位セットのレギンス（錬磨と継承は武器専用のまま）
+ const ARMOR_KINDS=new Set(['鎧','兜','靴','脛当て']);
+ const isArmor=id=>{const s=String(id);const g=catalog.find(x=>`hakkai:${x.id}`===s);if(g)return ARMOR_KINDS.has(g.kind);return /^hakkai:series_leggings_\d\d$/.test(s);};
  const isEngravable=id=>isWeapon(id)||isArmor(id);
  const readItemBrand=item=>{try{const raw=item?.getDynamicProperty?.(ns+'brand_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {name:String(v.name),count:Math.max(1,v.count|0)};}catch{return undefined;}};
  const readItemRefine=item=>{try{const raw=item?.getDynamicProperty?.(ns+'refine_v1');if(!raw)return undefined;const v=JSON.parse(String(raw));return {trait:String(v.trait),bonus:Math.max(0,v.bonus|0)};}catch{return undefined;}};
