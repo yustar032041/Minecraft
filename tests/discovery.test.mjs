@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
  rollMei,rollRarity,meiName,meiLore,meiData,readMei,LEGENDS,RARITIES,SOURCES,WEAPON_AFFIXES,ARMOR_AFFIXES,
- namedProfile,namedRoll,treasureTarget,treasureHint,readTreasure,direction,MEI_KEY,TREASURE_KEY,NAMED_TAG,TREASURE_MAP,isArmorKind,baseGear
+ namedProfile,namedRoll,treasureTarget,treasureHint,readTreasure,direction,MEI_KEY,TREASURE_KEY,NAMED_TAG,TREASURE_MAP,isArmorKind,baseGear,LEGGINGS
 } from '../addons/hakkai/BehaviorPack/scripts/discovery_core.js';
 import {createDiscovery} from '../addons/hakkai/BehaviorPack/scripts/discovery.js';
 import {catalog,wildlife} from '../addons/hakkai/BehaviorPack/scripts/data.js';
@@ -23,14 +23,15 @@ test('rarity shares add up and every source can give every tier it lists', () =>
 });
 
 test('every rolled 銘品 is a real gear item with matching affix kind and readable data', () => {
- const ids=new Set(catalog.map(g=>g.id)),rand=lcg(11);
+ // レギンス（4 部位セットの脚）も銘品の対象：カタログ外なので LEGGINGS の id も許す
+ const ids=new Set([...catalog.map(g=>g.id),...LEGGINGS.map(l=>l.id)]),rand=lcg(11);
  for(let i=0;i<800;i++){
   const m=rollMei(i%8,['elite','guardian','treasure','relic','lord'][i%5],rand);
   // v8.0.0 伝説は専用の武器 hakkai:legend_N
   if(m.legend!==undefined){assert.equal(m.gear,`legend_${m.legend}`);assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);continue;}
   assert.ok(ids.has(m.gear),m.gear);
   assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);
-  const kind=catalog.find(g=>g.id===m.gear).kind,pool=(m.armor?ARMOR_AFFIXES:WEAPON_AFFIXES).map(a=>a.id);
+  const kind=m.gear.startsWith('series_leggings_')?'脛当て':catalog.find(g=>g.id===m.gear).kind,pool=(m.armor?ARMOR_AFFIXES:WEAPON_AFFIXES).map(a=>a.id);
   assert.equal(m.armor,isArmorKind(kind));
   assert.equal(m.affixes.length,RARITIES[m.rarity].affixes);
   assert.equal(new Set(m.affixes.map(a=>a[0])).size,m.affixes.length,'同じ効果は重ならない');
@@ -39,6 +40,26 @@ test('every rolled 銘品 is a real gear item with matching affix kind and reada
   assert.deepEqual(back.affixes,m.affixes);assert.equal(back.rarity,m.rarity);
   assert.ok(meiName(m).length<120);
   assert.ok(meiLore(m).length<=8);
+ }
+});
+
+test('leggings 銘品 roll where armor families exist and always take armor affixes', () => {
+ // レギンスの属性・格は元の鎧と同じ。鎧の銘品が出る界（0・1・2・5）ではレギンスも出る。
+ const armorIds=new Set(ARMOR_AFFIXES.map(a=>a.id));
+ const realmOf=l=>Number(/series_leggings_(\d\d)/.exec(l.id)[1]);
+ for(const r of [0,1,2,5]){
+  const rank=r<4?1:2;
+  let found=false;
+  for(let i=0;i<4000&&!found;i++){
+   const m=rollMei(r,'elite',lcg(r*7919+i));
+   if(!String(m.gear).startsWith('series_leggings_'))continue;
+   found=true;
+   assert.ok(m.armor,'レギンスは防具');
+   assert.equal(LEGGINGS.find(l=>l.id===m.gear).rank,rank,`${m.gear} は界${r}の格に合う`);
+   for(const [id] of m.affixes)assert.ok(armorIds.has(id),`レギンスに武器効果 ${id} は付かない`);
+   assert.ok(meiName(m).length>0);
+  }
+  assert.ok(found,`界${r}でもレギンスの銘品が出る`);
  }
 });
 
@@ -54,7 +75,8 @@ test('legendary 銘品 are the fixed named weapon of the realm', () => {
 });
 
 test('later realms give stronger base gear', () => {
- const ranks=r=>new Set(Array.from({length:40},(_,i)=>catalog.find(g=>g.id===baseGear(r,0,()=>i/40).id).rank));
+ const rankOf=id=>catalog.find(g=>g.id===id)?.rank??LEGGINGS.find(l=>l.id===id)?.rank;
+ const ranks=r=>new Set(Array.from({length:40},(_,i)=>rankOf(baseGear(r,0,()=>i/40).id)));
  assert.deepEqual([...ranks(0)],[1]);
  assert.deepEqual([...ranks(6)],[2]);
 });

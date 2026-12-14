@@ -85,8 +85,8 @@
       "hakkai:wild": {
         "minecraft:despawn": {
           "despawn_from_distance": {
-            "min_distance": 36,
-            "max_distance": 80
+            "min_distance": 56,
+            "max_distance": 128
           }
         }
       },

@@ -12,7 +12,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 test('realm first choices rotate across all rings over successive 20-tick scans',()=>{
  const f=fixture();const seen=[];
  for(let tick=0;tick<100;tick+=20){f.args.tick=tick;assert.equal(spawnWildlife(f.args),true);seen.push(distance(f.player.location,f.spawned.at(-1).at));}
- assert.ok(seen[0]>=9&&seen[0]<=11);assert.ok(seen[1]>=15&&seen[1]<=17);assert.ok(seen[2]>=21&&seen[2]<=23);assert.ok(seen[3]>=27&&seen[3]<=29);assert.ok(seen[4]>=33&&seen[4]<=35);
+ assert.ok(seen[0]>=13&&seen[0]<=15);assert.ok(seen[1]>=21&&seen[1]<=23);assert.ok(seen[2]>=29&&seen[2]<=31);assert.ok(seen[3]>=37&&seen[3]<=39);assert.ok(seen[4]>=43&&seen[4]<=45);
 });
 test('unloaded outer ring is skipped without forcing a chunk and falls back to loaded area',()=>{
  const f=fixture();f.args.tick=80;let sawUnloaded=false;

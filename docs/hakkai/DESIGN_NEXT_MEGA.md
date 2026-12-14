@@ -751,3 +751,13 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - **天蓋の火力個別監査**: JSON の攻撃段階（atk_N 最大 90）は bestiary が 1/10 スケール後の値に最も近い段階を選ぶ（生値を直接使わない）・スクリプト技は creatures/bestiary/ura_core/giants/pillar_gods/island が全部 ENEMY_DAMAGE_SCALE を通ることを確認。つよすぎの実体は「防具を通す傷」の直接減算だった（上の修正で解消）。tests/tengai_damage_audit.test.mjs で回帰を守る。
 - **八界の装備の素の攻撃力の下限**: I:9・II:11・III:13（ダイヤの斧 9 以上）。gear_001/003/051/052/053 を引き上げ。実戦の連撃・技ダメージは KIND_DAMAGE（剣 12〜16）＋格＋★で従来からダイヤ剣 8 を上回る。
 - 試験: tests/hakkai_absorb_pierce・hakkai_amethyst_sources・hakkai_gear_tier・tengai_damage_audit の 4 本 13 件を追加。
+
+### 24.8 8界風記 v2.2.5: 装備は素材以上・銘品は全部位・宝図の山にも銘品・湧きは視界いっぱい・地形生成の高速化と遠方化・紫晶の地形帯（2026-11-23）
+
+- **素材より弱い装備の修正**: レシピのある wearable 54 点を素材のバニラ防具と突合し、24 点が下回っていた（gear_026/074 の鎧 2→6・守護装 0〜7 の脚 5→6 靴 2→3・夜渡り装・統合装の脚靴・series_leggings_01/04 2→5）。カタログの defense も同期。tests/hakkai_armor_floor.test.mjs で下限を固定。
+- **銘品は全防具部位対象**: 銘品の抽選は鎧・兜・靴だけだった。4 部位セットのレギンス（series_leggings_00〜10・元の鎧の属性と格を引き継ぐ）を ARMOR_AFFIXES 対象の「脛当て」として銘品の元装備に追加。星の祭壇の銘刻みもレギンスに対応。レギンスの属性が合わない界（3・4・6・7）は従来どおり武器銘品になる。tests/discovery.test.mjs に部位試験を追加。
+- **宝の地図の山にも銘品**: 掘り当てた物資の山に 40% で銘品が混ざる（まわり 12 ブロックの仲間へのひとりひとつは従来どおり必ず）。tests/hakkai_treasure_mei.test.mjs。
+- **モブは視界いっぱいに湧く**: 湧きリング 10〜34 → 14〜44 ブロック。出現直後に消えないよう、野生の despawn 距離を 36/80 → 56/128 に（130 ファイル）。密度の計測と容量の再確認は 32 → 48 ブロックに広げたが、上限 14/28 は据え置き。tests/hakkai_wild_spawn_spread.test.mjs。
+- **地形生成の高速化・遠方化**: 視界 6 → 8 チャンク（96 → 128 ブロック）・先読み 3 → 4・走査 0.5 秒 → 0.3 秒ごと・ゲーム中のブースト 15 → 30ms（ラグ時は 4ms のまま）。地形の列ループが列ごとにプレイヤー位置を問い合わせていたのを行ごとに 1 回へ（256 → 16 回/チャンク）。tests/hakkai_terrain_speed.test.mjs。ガイド文も 17×17 チャンクに更新。
+- **紫晶の地形帯 8 界分**: 絶景の地形帯の末尾に各界 1 つずつ（紫晶の風丘・苔庭・砂丘・氷原・雷峰・大洞・浮礁・刻原）。尖りの頂は amethyst_cluster（掘ると欠片 4 個）で、既存の地形帯の番号は動かさない。tests/hakkai_amethyst_terrain.test.mjs。
+- 試験: 新規 5 本（armor_floor・wild_spawn_spread・terrain_speed・amethyst_terrain・treasure_mei）＋discovery.test.mjs 更新。

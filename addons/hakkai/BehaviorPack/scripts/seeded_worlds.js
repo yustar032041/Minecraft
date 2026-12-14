@@ -3,7 +3,7 @@ import { darkDungeonColumn, darkEntranceColumn, DARK_DUNGEON_FLOOR } from './dar
 import { claimedRepeatPlan, factoryVariant } from './seeded_repeat_sites.js';
 import { oreColumn } from './ore_distribution.js';
 import { deepColumn, oreVeins, oresOutside, DEEP_FLOOR } from './deep_underground.js';
-import { guardedDimension, playerCells } from './guarded_dimension.js';
+import { guardedDimension } from './guarded_dimension.js';
 import { placeMoonShrine } from './moon_shrine.js';
 import { nearestQueuedDistance } from './terrain_queue.js';
 import { isNaturalSite, inSite, siteIntersects, siteBounds, blendSiteHeight, FRONTIER_SITES, SKY_FRONTIER_SITES } from './natural_sites.js';
@@ -21,10 +21,12 @@ import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, 
 
 // 8界の現在地を中心に、4チャンク先までの見える範囲を先行生成する。
 // 16x16チャンク単位で処理し、既存ブロックのあるチャンクは丸ごと保護する。
-const CHUNK=16, VIEW=6, MIN_Y=40, MAX_Y=152;
+const CHUNK=16, VIEW=8, MIN_Y=40, MAX_Y=152;
 // v7.2.5: the queue looks ahead of a moving player (up to LOOK_AHEAD chunks)
 // so the ground in front is built first, and is rescanned twice a second.
-const LOOK_AHEAD=3, SCAN_TICKS=10;
+// v11.0.0: wider view (128 blocks), a longer look-ahead and more frequent
+// scans so far ground appears sooner; the boost budget in main.js doubled.
+const LOOK_AHEAD=4, SCAN_TICKS=6;
 const skyColours=['#83B7F0','#9BB7A7','#D9A36B','#B9DFF4','#7F8AA6','#52636C','#BDAAF5','#9B8AC5'];
 const DEEP_SITES=[[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]],[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]],[[544,-160],[704,64],[864,160]],[[544,160],[704,-64],[864,-160]]];
 
@@ -268,6 +270,22 @@ export function setupSeededWorlds(ctx){
     return Math.abs(l.x-(x+.5))<.8&&Math.abs(l.z-(z+.5))<.8&&l.y<top+1&&l.y+1.8>bottom;
    });
   }catch{return true;}
+ }
+ // One player query per column instead of two: the same positions decide both
+ // whether the guarded view is needed and which body cells stay free. Players
+ // matching the column but standing outside the checked band still block their
+ // own cells (the old playerCells did the same). A failed query stays unsafe.
+ function columnGuard(d,x,z,bottom,top){
+  try{
+   const ys=[];let hit=false;
+   for(const p of d.getPlayers()){
+    const l=p.location;
+    if(!(Math.abs(l.x-(x+.5))<.8&&Math.abs(l.z-(z+.5))<.8))continue;
+    if(l.y<top+1&&l.y+1.8>bottom)hit=true;
+    ys.push([Math.floor(l.y)-1,Math.floor(l.y+1.8)]);
+   }
+   return {hit,body:y=>ys.some(([a,b])=>y>=a&&y<=b)};
+  }catch{return {hit:true,body:()=>false};}
  }
  function placeTree(d,r,cx,cz){
   const candidates=treeCandidates(r,cx,cz,hash);
@@ -589,9 +607,9 @@ export function setupSeededWorlds(ctx){
     // Avoid creating solid terrain in an occupied player body. If generation
     // already began, preserve the partial chunk instead of risking a retry.
     // A player standing in the column keeps the cells of their body free.
-    let bodies=[];try{bodies=D.getPlayers().map(p=>p.location);}catch{guard=true;}
-    const body=playerCells(bodies,x,z);
-    if(guard||playerIntersectsColumn(D,x,z,columnMin,realm===5?MAX_Y:top))d=guardedDimension(D,{blocked:body,Volume:BlockVolume});
+    const pg=columnGuard(D,x,z,columnMin,realm===5?MAX_Y:top);
+    if(pg.hit)guard=true;
+    if(guard)d=guardedDimension(D,{blocked:pg.body,Volume:BlockVolume});
     wroteTerrain=true;
     const mat=surfaceFor(realm,x,z,top);
     let bottom;
@@ -673,7 +691,7 @@ export function setupSeededWorlds(ctx){
      // A player in the column no longer cancels the gate there (which left
      // a hollow gate): their body cells simply stay free.
      {
-      const md=playerIntersectsColumn(D,x,z,top+1,Math.min(MAX_Y,high+2))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
+      const md=playerIntersectsColumn(D,x,z,top+1,Math.min(MAX_Y,high+2))?guardedDimension(D,{blocked:pg.body,Volume:BlockVolume}):d;
       for(const [y0,y1,type] of mc.parts){
        const a=y0===top&&y1===top?top:Math.max(y0,top+1),b=Math.min(y1,MAX_Y);if(a>b)continue;
        md.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);
@@ -770,7 +788,7 @@ export function setupSeededWorlds(ctx){
     if(rc8){
      const ys=[...rc8.parts.map(p=>p[1]),...rc8.carve.map(c=>c[1]),...rc8.barrels.map(b=>b.y)];
      const lo=Math.min(...rc8.parts.map(p=>p[0]),...rc8.carve.map(c=>c[0]),...rc8.barrels.map(b=>b.y)),hi=Math.max(...ys);
-     const rd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
+     const rd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:pg.body,Volume:BlockVolume}):d;
      for(const [y0,y1,type] of rc8.parts){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)rd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),type);}
      for(const [y0,y1] of rc8.carve){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)rd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),'minecraft:air');}
      for(const b of rc8.barrels)if(b.y<=MAX_Y){rd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(rd,{x,y:b.y,z},realm,b.grade,`${rc8.ruin.name}の宝`);}
@@ -780,7 +798,7 @@ export function setupSeededWorlds(ctx){
      if(!c9)continue;
      const ys=[...c9.parts.flatMap(p=>[p[0],p[1]]),...c9.barrels.map(b=>b.y)];
      const lo=Math.min(...ys),hi=Math.max(...ys);
-     const wd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:body,Volume:BlockVolume}):d;
+     const wd=playerIntersectsColumn(D,x,z,lo,Math.min(MAX_Y,hi+1))?guardedDimension(D,{blocked:pg.body,Volume:BlockVolume}):d;
      for(const [y0,y1,type] of c9.parts){const a=Math.max(y0,DEEP_FLOOR+2),b=Math.min(y1,MAX_Y);if(a<=b)wd.fillBlocks(new BlockVolume({x,y:a,z},{x,y:b,z}),blockOf(type));}
      const label=(c9.site??c9.mega).name;
      for(const b of c9.barrels)if(b.y<MAX_Y){wd.setBlockType({x,y:b.y,z},'minecraft:barrel');fillBarrel(wd,{x,y:b.y,z},realm,b.grade,`${label}の宝`);}
@@ -862,8 +880,7 @@ export function setupSeededWorlds(ctx){
   for(let x=x0;x<x0+CHUNK;x++){
    for(let z=z0;z<z0+CHUNK;z++){
     const top=heightFor(realm,x,z);if(top<0)continue;
-    let bodies=[];try{bodies=D.getPlayers().map(p=>p.location);}catch{}
-    const g=guardedDimension(D,{blocked:playerCells(bodies,x,z),Volume:BlockVolume});
+    const g=guardedDimension(D,{blocked:columnGuard(D,x,z,sectorMin,MAX_Y).body,Volume:BlockVolume});
     // Great gate / relic parts, only into air (nothing built is replaced).
     const mc=doMon&&!siteAt(realm,x,z)?shapeWorld.monuments.column(realm,x,z):undefined;
     if(mc){

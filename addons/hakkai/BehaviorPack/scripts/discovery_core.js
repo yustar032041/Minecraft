@@ -96,15 +96,23 @@ export function rollRarity(source,rand){
  for(let i=0;i<shares.length;i++){x-=shares[i];if(x<0)return i;}
  return shares.length-1;
 }
-const ARMOR_KINDS=new Set(['鎧','兜','靴']);
+const ARMOR_KINDS=new Set(['鎧','兜','靴','脛当て']);
 export const isArmorKind=kind=>ARMOR_KINDS.has(kind);
+// レギンスはカタログに無い（armor_series.js の 4 部位セットの脚）。元の鎧
+// （gear_010・026・…・170）の属性と格を引き継ぎ、銘品の対象に加える。
+const LEG_NAMES=['霧銀装 I','深影装 I','紅蓮装 I','大地装 I','雷光装 I','霧銀装 II','深影装 II','紅蓮装 II','大地装 II','雷光装 II','霧銀装 III'];
+export const LEGGINGS=LEG_NAMES.map((label,i)=>{
+ const chest=catalog.find(g=>g.id===`gear_${String(10+16*i).padStart(3,'0')}`);
+ return chest&&Object.freeze({id:`series_leggings_${String(i).padStart(2,'0')}`,name:`${label}のレギンス`,label:`${label}のレギンス`,kind:'脛当て',a:chest.a,rank:chest.rank});
+}).filter(Boolean);
 // 界と銘の格から、もとにする装備を選ぶ。前半の界は I・II、後半は II・III。
 export function baseGear(realm,rarity,rand,{weapon=false}={}){
  const attrs=REALM_ATTRS[realm]??REALM_ATTRS[0];
  const rank=realm<4?(rarity>=2?2:1):(rarity>=2?3:2);
  const fits=g=>attrs.includes(g.a)&&(!weapon||!isArmorKind(g.kind));
- let pool=catalog.filter(g=>g.rank===rank&&fits(g));
- if(!pool.length)pool=catalog.filter(g=>fits(g));
+ const everything=[...catalog,...LEGGINGS];
+ let pool=everything.filter(g=>g.rank===rank&&fits(g));
+ if(!pool.length)pool=everything.filter(g=>fits(g));
  if(!pool.length)pool=catalog.filter(g=>!isArmorKind(g.kind));
  return pool[Math.floor(clamp01(rand())*pool.length)];
 }

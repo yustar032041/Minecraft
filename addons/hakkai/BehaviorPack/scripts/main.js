@@ -3065,7 +3065,7 @@ async function form(p,title,body,rows){
 }
 const chapters=[
  ['はじめに','ガイド本は持ち物から「使う」で開きます。迷ったらこの本の章を順に読んでね。風見の帰還石を使うと、風見台・ベッド・登録地点・元の世界に帰れます。風見台で旅の地図を使い、まずは始まりの草原へ。'],
- ['世界の生成とシード','8つの界はそれぞれ別の空間です。到着すると、今いる場所を中心に周囲4チャンク分（最大9×9チャンク）の地形を先に準備します。地形の高さ・山脈・谷・島・地表素材はワールドシードと界ごとの計算で決まり、同じワールドの同じ座標なら同じ地形になります。各界には旧12種に加えて新5種ずつ、合計136種のスクリプト式シード地形帯があり、歩き続けるほど新しい地形帯が続きます。拠点・街道・既存建築のある区画は上書きしません。'],
+ ['世界の生成とシード','8つの界はそれぞれ別の空間です。到着すると、今いる場所を中心に周囲8チャンク分（最大17×17チャンク）の地形を先に準備します。地形の高さ・山脈・谷・島・地表素材はワールドシードと界ごとの計算で決まり、同じワールドの同じ座標なら同じ地形になります。各界には旧12種に加えて新5種ずつ、合計136種のスクリプト式シード地形帯があり、歩き続けるほど新しい地形帯が続きます。拠点・街道・既存建築のある区画は上書きしません。'],
  ['新しい地形帯と川','各界に5種類ずつ新しい地形帯を追加。界の土や植生、岩・結晶の景観が現れ、自然調査ノートにも記録されます。これはスクリプトで分類した地形帯で、エンジン本来のバイオーム変更ではありません。6界の谷では、地形条件が合えば短い川区画に水が入ります。氷の界は表面が凍ります。土手と床を確認して水を置くため川は区画ごとに途切れ、湖や海への連結はまだありません。生成済み区画は変更しません。'],
  ['四季と村の暮らし','四季は1季節4ゲーム日、16日で一巡します。文化名所の友好住人や八界の集落鐘から村の暮らしを開き、皆で季節の品を持ち寄れます。祭りは季節の2日目。寄付された小麦や板材は近くの住人が台帳上の備蓄に整理し、危機と復興や思い出も記録します。指定した樽同士の現物運搬と、許可した村の建物の自動修理にも対応します。'],
  ['建築係と村の発展','文化名所と風車工場村に建築係が一度だけ現れます。普通の村（鐘のある村）でも、近づくと村人の誰かが建築係・守り手・手当て係・案内人・物資係の役目につきます（いつもの仕事と交易はそのまま）。建築係は村の空き地を自分で探して小さな家・加工場・農場・交流施設・祭り会場を順に建てます。必要な平地・空間がなければ待機し、既存ブロックは壊しません（草や花だけは刈ります）。人や生物が工事範囲にいる間も作業を止めます。建築係に話しかけると進捗を見たり停止したりできます。材料不要の試作で、保護プラグインには対応せず、空地がなければ発展しません。'],
@@ -6975,7 +6975,7 @@ function wildlifeTick(p,b,site){
  // still need a local wildlife pool. Keep vanilla-world rules unchanged.
  if(!inRealm&&!extraRealm&&!place&&!procedural&&(!b||b.profile.mode==='water'||b.key==='end'&&Math.hypot(p.location.x,p.location.z)<160))return;
  // 近距離の密度を制限しつつ、遠くの個体が新規出現を永久に塞がないようにする。
- const around=d.getEntities({families:['hakkai_wildlife'],location:p.location,maxDistance:32,closest:addonWorld?28:16});
+ const around=d.getEntities({families:['hakkai_wildlife'],location:p.location,maxDistance:48,closest:addonWorld?28:16});
  const time=world.getTimeOfDay(),night=time>=13000&&time<23000;
  if(realmId===7){
   const grove=seededWorlds?.isGenerated(7,p.location)&&seededWorlds?.isMoonGrove(p.location);
@@ -7015,7 +7015,7 @@ function wildlifeTick(p,b,site){
  const spawned=spawnWildlife({
   player:p,type:()=>ns+m.id,tick:t,safe:possibleWildlifeSite,confirm:validWildlifeGround,
   // Recheck density at the actual spawn point, not only around the player.
-  capacity:(dim,pos)=>dim.getEntities({families:['hakkai_wildlife'],location:pos,maxDistance:32,closest:addonWorld?28:14}).length<(addonWorld?28:14),
+  capacity:(dim,pos)=>dim.getEntities({families:['hakkai_wildlife'],location:pos,maxDistance:48,closest:addonWorld?28:14}).length<(addonWorld?28:14),
   allowNearbyBiome:addonWorld,wideRealmSearch:addonWorld,
   avoid:pos=>{
    // Vanilla dimensions retain light restrictions. Add-on dimensions use
@@ -7766,7 +7766,7 @@ safeSub('world','after','worldLoad',()=>{
   const seed=world.seed;
   if(typeof seed!=='string')throw Error('ワールドシードを取得できません');
   initializeNaturalSitePlans({places,seed,world,num,property,ns});
-  seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created,jobBoostMs:15});
+  seededWorlds=setupSeededWorlds({ns,world,system,num,property,report,places,biomes,families,buildSite:buildSeededSite,buildRepeatSite:site=>placeRepeatSite({site,world,dimension:world.getDimension(dimID(site.dim)),num,property,loaded,BlockVolume}),onShrineChief:shrineChiefs.created,jobBoostMs:30});
   // The realms are endless and all open from the start (v7.2.12: no great
   // gates any more). Relic sites (realm_relics.js).
   realmRelicsCache=createRealmRelics({world,ns,plan:{relicPoint:(r,l)=>seededWorlds.monuments.relicPoint(r,l),relicsNear:(r,x,z)=>seededWorlds.monuments.relicsNear(r,x,z)},form,notice:(p,m)=>notice(p,m,120),report,

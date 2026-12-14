@@ -7,7 +7,9 @@ const HEIGHTS=[0,...Array.from({length:16},(_,i)=>[-i-1,i+1]).flat()];
 // Rotate the first ring each one-second scan: otherwise a successful nearby
 // candidate always wins and the wider rings are never used. Do not force-load
 // distant chunks; the normal site and density checks still apply to each ring.
-const REALM_RADII=[10,16,22,28,34];
+// Rings reach out across the visible area instead of clustering next to the
+// player; the wild spawn-event's despawn distances are widened to match.
+const REALM_RADII=[14,22,30,38,44];
 export function spawnWildlife({player,type,tick,safe,preferred=()=>true,allowNearbyBiome=false,wideRealmSearch=false,avoid=()=>false,capacity=()=>true,confirm=()=>true}){
  const d=player.dimension,location=player.location;const fallbacks=[];
  // Keep density queries bounded even when several candidate regions are full.

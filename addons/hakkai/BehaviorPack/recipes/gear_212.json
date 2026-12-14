@@ -1,0 +1,44 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "hakkai:gear_212"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "ingredients": [
+      {
+        "item": "hakkai:gear_204"
+      },
+      {
+        "item": "hakkai:gear_205"
+      },
+      {
+        "item": "hakkai:gear_206"
+      },
+      {
+        "item": "hakkai:gear_207"
+      },
+      {
+        "item": "hakkai:gear_208"
+      },
+      {
+        "item": "hakkai:gear_209"
+      },
+      {
+        "item": "hakkai:gear_210"
+      },
+      {
+        "item": "hakkai:gear_211"
+      }
+    ],
+    "result": {
+      "item": "hakkai:gear_212",
+      "count": 1
+    }
+  }
+}
