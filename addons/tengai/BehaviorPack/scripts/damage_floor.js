@@ -31,14 +31,16 @@ export function tengaiFoe(e) {
   return has(e, 'monster') ? 'foe' : undefined;
 }
 // 体力を直接減らす。尽きるなら、ふつうの攻撃として倒す（倒したのが誰か残す）
+// 防具を通す傷。v2.2.3: magic で落とす——防具では減らず、衝撃吸収（黄色いハート）は消費される。
 function trueDamage(p, amount, src) {
+  if (!(amount > 0)) return;
+  let srcOk = false;
+  try { srcOk = !!src && src.isValid; } catch { srcOk = false; }
+  try { p.applyDamage(amount, srcOk ? { cause: 'magic', damagingEntity: src } : { cause: 'magic' }); return; } catch { /* 減らせない */ }
   const h = p.getComponent('minecraft:health');
-  if (!h) return;
-  if (h.currentValue - amount > 0.5) { h.setCurrentValue(h.currentValue - amount); return; }
+  if (h && h.currentValue - amount > 0.5) { h.setCurrentValue(h.currentValue - amount); return; }
   h.setCurrentValue(1);
-  let valid = false;
-  try { valid = !!src && src.isValid; } catch { valid = false; }
-  p.applyDamage(1000, valid ? { cause: 'entityAttack', damagingEntity: src } : { cause: 'magic' });
+  p.applyDamage(1000, srcOk ? { cause: 'entityAttack', damagingEntity: src } : { cause: 'magic' });
 }
 
 export const damageFloor = createDamageFloor({

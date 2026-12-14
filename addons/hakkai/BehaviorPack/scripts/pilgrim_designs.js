@@ -165,7 +165,9 @@ const DESIGNS={
  // ── 第6界（天井があるので低め） ──
  '紫晶の地底聖域':(k,P)=>{k.disc(0,0,12,0,0,P.brick);k.ring(0,0,9,12,1,1,P.trim);
   for(let a=0;a<12;a++){const x=Math.round(Math.cos(a*Math.PI/6)*8),z=Math.round(Math.sin(a*Math.PI/6)*8);k.B(x,1,z,x,2+a%3*2,z,'minecraft:amethyst_block');k.B(x,3+a%3*2,z,x,3+a%3*2,z,'minecraft:amethyst_cluster');}
-  k.disc(0,0,3,1,2,P.brick);k.B(0,3,0,0,7,0,'minecraft:amethyst_block');k.B(0,8,0,0,8,0,P.light);k.ring(0,0,3,4,10,10,'minecraft:amethyst_block');return 'disc';},
+  // v2.2.4: 内側の 8 本の柱も結晶つきに。中央は芽生えたアメジスト——時間がたつと尖りが伸びて、くり返し収穫できる。
+  for(let a=0;a<8;a++){const x=Math.round(Math.cos(a*Math.PI/4)*5),z=Math.round(Math.sin(a*Math.PI/4)*5);k.B(x,1,z,x,1+a%2,z,'minecraft:amethyst_block');k.B(x,1+a%2+1,z,x,1+a%2+1,z,'minecraft:amethyst_cluster');}
+  k.disc(0,0,3,1,2,P.brick);k.B(0,3,0,0,5,0,'minecraft:budding_amethyst');k.B(0,6,0,0,7,0,'minecraft:amethyst_block');k.B(0,8,0,0,8,0,P.light);k.ring(0,0,3,4,10,10,'minecraft:amethyst_block');return 'disc';},
  '菌庭の逆さ鐘楼':(k,P)=>{k.B(-12,0,-12,12,0,12,P.brick);
   for(let y=1;y<=14;y++){const r=Math.min(8,1+Math.floor(y/2));k.walls(-r,-r,r,r,y,y,P.brick);}
   k.B(-8,15,-8,8,15,8,P.roof);k.B(0,14,0,0,14,0,'minecraft:iron_chain');k.B(0,13,0,0,13,0,'minecraft:bell');
