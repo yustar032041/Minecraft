@@ -1,0 +1,14 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "hakkai:washed_iron_smelt"
+    },
+    "tags": [
+      "furnace",
+      "blast_furnace"
+    ],
+    "input": "hakkai:washed_iron",
+    "output": "minecraft:iron_ingot"
+  }
+}
