@@ -743,3 +743,11 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - 修正: guardian_multiplayer.participants() を読み取りは冪等に（一度清算した戦いは清算時の名簿を返す）＋支払い専用の payParticipants() を追加（二重の死亡イベントでは一度しか払わない）。main.js の進行処理は participants・報酬処理（共同ボスと守護獣）は payParticipants を使う。
 - v2.2.2 の刃実体の帰属修正は別の実バグ（闘技場の与ダメ帰属・味方誤爆保護）で効いているが、討判定の真因ではなかった。
 - 試験: tests/rush_arena_e2e.test.mjs に二重呼び出しの回帰試験（6本）・全件回帰・eslint 0。
+
+### 24.7 8界風記 v2.2.4＋天蓋戦争 v2.2.3: 吸収を通す傷・アメジスト増強・天蓋火力監査・装備下限（2026-11-23）
+
+- **黄色いハートを通す傷の廃止**: 体力を直接減らす真傷（衝撃吸収を丸ごと無視）を、防具では減らず吸収を消費する magic ダメージに置換。八界＝管理者の最終形態の固定ダメ（warden_finale.strike fixed）＋敵性圧の上限処理（main.js hostilePressure trueDamage）。天蓋＝裏天王の貫通傷（ura_self.pierceHit）・巨人の踏み傷（giants）・怪物の真傷（monsters.trueDamage）・床（damage_floor.trueDamage）。プレイヤー自身の技コスト（arms.pay）と印の追撃は自分の力なので据え置き。
+- **アメジストの欠片の入手増強**: ①欠片の店に「アメジストの欠片の包み」（属性の欠片 10 → 欠片 10・序盤から）②紫晶の地底聖域は結晶 20 本＋中央に芽生えたアメジスト（くり返し収穫できる）③紫晶系バイオーム（紫晶の谷・紫晶時計の原・苔の穴蔵）の尖り・晶群の頂が本物のクラスターに ④八界の樽のアメジスト 3〜8→4〜12 個。
+- **天蓋の火力個別監査**: JSON の攻撃段階（atk_N 最大 90）は bestiary が 1/10 スケール後の値に最も近い段階を選ぶ（生値を直接使わない）・スクリプト技は creatures/bestiary/ura_core/giants/pillar_gods/island が全部 ENEMY_DAMAGE_SCALE を通ることを確認。つよすぎの実体は「防具を通す傷」の直接減算だった（上の修正で解消）。tests/tengai_damage_audit.test.mjs で回帰を守る。
+- **八界の装備の素の攻撃力の下限**: I:9・II:11・III:13（ダイヤの斧 9 以上）。gear_001/003/051/052/053 を引き上げ。実戦の連撃・技ダメージは KIND_DAMAGE（剣 12〜16）＋格＋★で従来からダイヤ剣 8 を上回る。
+- 試験: tests/hakkai_absorb_pierce・hakkai_amethyst_sources・hakkai_gear_tier・tengai_damage_audit の 4 本 13 件を追加。

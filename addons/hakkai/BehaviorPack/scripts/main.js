@@ -62,7 +62,7 @@ import { roomSequence,lawOf,shardReward } from './layer_doors.js';
 import { geologyCandidates,inGeologyBonus } from './geology.js';
 import { crackFloor,CRACK_LAWS,composeMutant } from './tengai_bridge.js';
 import { readWallet as readWalletStr, PRICES as SHARD_PRICES, gain as gainWallet } from './shards.js';
-const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬',attr_weapon:'属性武器の鍛造',attr_weapon_upgrade:'属性武器の錬磨',shard_altar:'星の祭壇',gate_craft:'終幕の扉',raid_key:'レイドの鍵',seal_craft:'両界の印の鍛造',tengai_armor_boost:'天蓋装備の強化',ammo_special:'特殊弾の詰め合わせ'};
+const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬',attr_weapon:'属性武器の鍛造',attr_weapon_upgrade:'属性武器の錬磨',shard_altar:'星の祭壇',gate_craft:'終幕の扉',raid_key:'レイドの鍵',seal_craft:'両界の印の鍛造',tengai_armor_boost:'天蓋装備の強化',ammo_special:'特殊弾の詰め合わせ',amethyst_pack:'アメジストの欠片の包み'};
 import { chapterProgress, finaleEligible, FINALE_OFFERING } from './finale.js';
 import { readWallet, gain, spend, priceOf } from './shards.js';
 import { newlyAchieved, titleOf, ledgerAdd } from './records.js';
@@ -5865,6 +5865,7 @@ function crackMenu(p,at){
    else if(key==='attr_weapon_upgrade'){content.forgeMenu(p,1);}
    else if(key==='ammo_special'){give(p,'hakkai:war_ammo_pierce',4);give(p,'hakkai:war_ammo_volt',4);give(p,'hakkai:war_ammo_frost',4);notice(p,'§e特殊弾の詰め合わせ——貫通・電撃・凍結を 4 発ずつ');}
    else if(key==='seal_craft'){const w=walletOf(world,p);gainWallet(w,{seals:1});saveWallet(world,p,w);notice(p,'§e両界の印を鍛えた（印 +1）');}
+   else if(key==='amethyst_pack'){give(p,'minecraft:amethyst_shard',10);notice(p,'§dアメジストの欠片 ×10——結晶の圧縮や導入の道具に');}
    else if(key==='tengai_armor_boost'){bumpCounter(world,p,'armorTotal',5);notice(p,'§e天蓋装備を強化した——守りが 5 上振れる（終幕の挑戦条件に効く）');}
    else if(key==='raid_key'){world.setDynamicProperty('hakkai:raid_force_v1',1);notice(p,'§c異変の鍵——エンドへ行くと 3 日を待たずにレイドが始まる');}
    else if(key==='final_gear'){notice(p,'§5終幕の武具——守りが上振れる');bumpCounter(world,p,'armorTotal',5);}
@@ -7263,7 +7264,7 @@ safeSub('world','before','playerInteractWithEntity',e=>{
 function shieldHasStamina(p){try{return isCreative(p)||!(state(p).s<1);}catch{return true;}}
 function guardStaminaHit(p,damage){try{if(isCreative(p))return;const s=state(p);s.s=Math.max(0,s.s-(4+Math.min(20,(Number(damage)||0)*.6)));}catch{}}
 // 雑魚敵の火力（防具貫通）と終盤の界ほど強い敵（hostile_pressure.js）。
-const hostilePressure=createHostilePressure({now:()=>system.currentTick,later:(fn,ticks)=>system.runTimeout(fn,ticks),trueDamage:(p,amount)=>{if(isCreative(p))return;const h=p.getComponent('minecraft:health');if(!h||!(h.currentValue>0))return;h.setCurrentValue(Math.max(0,h.currentValue-amount));},
+const hostilePressure=createHostilePressure({now:()=>system.currentTick,later:(fn,ticks)=>system.runTimeout(fn,ticks),trueDamage:(p,amount)=>{if(isCreative(p))return;try{p.applyDamage(amount,{cause:EntityDamageCause.magic});}catch{}},
  isHostile:e=>{try{if(creatureVisualProfiles.get(e.typeId)?.temper==='hostile'||VANILLA_HOSTILES.has(e.typeId)||e.typeId==='hakkai:war_duelist')return true;return e.getComponent('minecraft:type_family')?.hasTypeFamily('monster')===true;}catch{return false;}},
  exempt:e=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(e.id));}catch{return false;}}});
 let rushHurtAvailable=false;

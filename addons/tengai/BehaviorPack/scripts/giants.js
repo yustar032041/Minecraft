@@ -164,10 +164,8 @@ function strike(e, type, b) {
       if (f === 'kui' || v.id === e.id) continue;
       if (v.typeId === 'tengai:falling_block' || v.typeId === 'minecraft:item') continue;
       v.applyDamage(dmg, { cause: 'entityAttack', damagingEntity: e });
-      if (v.typeId === 'minecraft:player') {
-        const hp = v.getComponent('minecraft:health');
-        if (hp && hp.currentValue > 3) hp.setCurrentValue(hp.currentValue - enemyDamage(3)); // 防具を通す傷
-      }
+      // v2.2.3: 防具を通す傷も衝撃吸収（黄色いハート）を消費する（magic・防具では減らない）
+      if (v.typeId === 'minecraft:player') { try { v.applyDamage(enemyDamage(3), { cause: 'magic', damagingEntity: e }); } catch { /* 通じない */ } }
       v.applyKnockback({ x: (v.location.x - loc.x) * 0.25, z: (v.location.z - loc.z) * 0.25 }, 0.7);
     }
     e.dimension.spawnParticle('minecraft:huge_explosion_emitter', { x: at.x, y: at.y + 1, z: at.z });

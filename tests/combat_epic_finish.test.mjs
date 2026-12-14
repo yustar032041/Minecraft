@@ -121,7 +121,8 @@ function finaleFixture({count=1,parry=()=>false,evade=()=>false,allowSummon=true
   const health={currentValue:100,effectiveMax:100,setCurrentValue(v){this.currentValue=v;}};
   players.push({id:`p${i}`,typeId:'minecraft:player',isValid:true,dimension:dim,location:{x:i*1.5,y:80,z:6},health,getGameMode:()=>GameMode.Survival,
    sendMessage(m){messages.push([this.id,m]);},onScreenDisplay:{setTitle:t=>titles.push(t)},playSound(){},
-   applyDamage(n,o){damage.push([this.id,n,o?.cause]);return true;},addEffect(e,d){effects.push([this.id,e,d]);},removeEffect(e){removed.push([this.id,e]);},
+   applyDamage(n,o){damage.push([this.id,n,o?.cause]);this.health.setCurrentValue(Math.max(0,this.health.currentValue-n));return true;}, // magic は防具で減らないのでそのまま反映（実機どおり）
+   addEffect(e,d){effects.push([this.id,e,d]);},removeEffect(e){removed.push([this.id,e]);},
    applyKnockback(h,y){knocks.push([this.id,h,y]);},getComponent:k=>k==='minecraft:health'?health:undefined,setOnFire(){}});
  }
  const boss={id:'w',typeId:'hakkai:time_warden',isValid:true,dimension:dim,location:{x:0,y:80,z:0},playAnimation(){},teleport(l){this.location={...l};},addEffect(){}};
@@ -182,8 +183,10 @@ test('劫火百雨：100発、床に印、同じ人へは0.5秒に1回まで',()
  for(const d of f.damage)assert.equal(d[1],FINALE_DAMAGE.fire_rain);
 });
 test('裁きの光線は防具無視の固定ダメージ、回避では消えないがパリィで防げる',()=>{
+ // v2.2.4: 固定ダメージも magic で当たる——吸収（黄色いハート）を消費し、防具では減らない。
  const f=finaleFixture({evade:()=>true});f.players[0].location={x:0,y:80,z:8};f.run('fixed_laser',3);
- assert.equal(f.players[0].health.currentValue,100-FINALE_DAMAGE.fixed_laser);assert.equal(f.damage.length,0,'health set directly, not mitigated');
+ assert.equal(f.players[0].health.currentValue,100-FINALE_DAMAGE.fixed_laser);
+ assert.deepEqual(f.damage.map(d=>[d[1],d[2]]),[[FINALE_DAMAGE.fixed_laser,'magic']]);
  const p=finaleFixture({parry:()=>true});p.players[0].location={x:0,y:80,z:8};p.run('fixed_laser',3);assert.equal(p.players[0].health.currentValue,100);
  const o=finaleFixture();o.players[0].location={x:0,y:80,z:8};o.ctrl.force(o.boss,o.s,'fixed_laser',3,0,o.players);o.players[0].location.x=4;
  for(let t=1;t<=60;t++)o.ctrl.tick(o.boss,o.s,3,t,o.players);assert.equal(o.players[0].health.currentValue,100,'stepping off the line');

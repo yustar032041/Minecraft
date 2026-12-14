@@ -51,9 +51,9 @@ export function setupWardenFinale({world,system,dimensionId,valid,isEvading=()=>
    if(gate&&!gate.allows(e,p,run.phase,t))return false;
    let ok=false;
    if(fixed){
-    const h=p.getComponent('minecraft:health');
-    if(h&&Number.isFinite(h.currentValue)&&h.currentValue>amount+.5){h.setCurrentValue(h.currentValue-amount);ok=true;try{p.playSound('game.player.hurt',{volume:.6});}catch{}}
-    else ok=Boolean(p.applyDamage(amount,{cause:EntityDamageCause.magic,damagingEntity:e}));
+    // v2.2.4: 固定ダメージも衝撃吸収（黄色いハート）を消費する。防具は通すまま（magic・防具で減らない）。
+    ok=Boolean(p.applyDamage(amount,{cause:EntityDamageCause.magic,damagingEntity:e}));
+    if(ok)try{p.playSound('game.player.hurt',{volume:.6});}catch{}
    }else ok=Boolean(p.applyDamage(amount,{cause:evade?EntityDamageCause.entityAttack:EntityDamageCause.magic,damagingEntity:e}));
    if(!ok)return false;
    gate?.record(e,p,run.phase,t);

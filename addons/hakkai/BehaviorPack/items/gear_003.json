@@ -10,7 +10,7 @@
       },
       "minecraft:icon": "hakkai_gear_003",
       "minecraft:max_stack_size": 1,
-      "minecraft:damage": 8,
+      "minecraft:damage": 9,
       "minecraft:hand_equipped": true,
       "minecraft:durability": {
         "max_durability": 592

@@ -16,7 +16,7 @@ const COMMON=Object.freeze([
  [4,'minecraft:gold_ingot',2,6,64],[4,'minecraft:copper_ingot',6,16,64],[4,'minecraft:coal',6,16,64],
  [3,'minecraft:redstone',6,16,64],[3,'minecraft:lapis_lazuli',4,12,64],[4,'minecraft:emerald',2,6,64],
  [5,'minecraft:experience_bottle',3,8,64],[2,'minecraft:string',3,8,64],[2,'minecraft:leather',2,6,64],
- [2,'minecraft:amethyst_shard',3,8,64],[3,'hakkai:trail_ration',2,4,64],[2,'hakkai:bandage',1,3,64],
+ [2,'minecraft:amethyst_shard',4,12,64],[3,'hakkai:trail_ration',2,4,64],[2,'hakkai:bandage',1,3,64],
  [2,'hakkai:camp_stew',1,2,64],[3,'hakkai:chronicle_fragment',1,2,64]
 ]);
 const FLAVOUR=Object.freeze([

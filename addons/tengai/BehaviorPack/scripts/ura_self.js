@@ -32,15 +32,13 @@ function say(st, text) {
 }
 function bar(p, text) { try { p.onScreenDisplay.setActionBar(text); } catch { /* 表示できない */ } }
 
-// 防具を通す傷（体力が尽きるなら、ふつうの攻撃として倒す）
+// 防具を通す傷。v2.2.3: 体力を直接減らす代わりに magic で落とす——
+// 防具では減らず、衝撃吸収（黄色いハート）は消費され、不死のトーテムも本物どおり働く。
 function pierceHit(v, amount, src) {
+  if (!valid(v) || !(amount > 0)) return;
+  try { v.applyDamage(amount, valid(src) ? { cause: 'magic', damagingEntity: src } : { cause: 'magic' }); return; } catch { /* 通じない */ }
   const h = hp(v);
-  if (!h || !(amount > 0)) return;
-  try {
-    if (h.currentValue - amount > 0.5) { h.setCurrentValue(h.currentValue - amount); return; }
-    h.setCurrentValue(1);
-    v.applyDamage(1000, { cause: 'entityAttack', damagingEntity: src });
-  } catch { /* 減らせない */ }
+  if (h && h.currentValue > amount + 0.5) { try { h.setCurrentValue(h.currentValue - amount); } catch { /* 減らせない */ } }
 }
 // 鏡の一撃：ふつうの傷（防具で減る）＋防具を通す傷
 function strike(st, v, mult = 1) {

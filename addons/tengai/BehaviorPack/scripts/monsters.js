@@ -844,17 +844,14 @@ function wearArmor(v, amount) {
     eq.setEquipment(slot, it);
   } catch { /* 削れない */ }
 }
-// 防具・無敵時間を通さない傷（体力を直接減らす）。
-// v1.5.0：以前は体力 1 で止まり、どれだけ攻められても倒れなかった（敵が弱く感じる大きな原因）。
-// 体力が尽きる傷なら、ふつうの攻撃として倒す（不死のトーテムや八界風記の守りはそのまま働く）。
+// 防具・無敵時間を通す傷。v2.2.3: 体力を直接減らす代わりに magic で落とす——
+// 防具では減らず、衝撃吸収（黄色いハート）は消費され、不死のトーテムも本物どおり働く。
+// v1.5.0 の「体力 1 で止まって倒せない」問題は magic がそのまま致命傷になることで解決される。
 function trueDamage(v, amount, src) {
+  if (!valid(v) || !(amount > 0)) return;
+  try { v.applyDamage(amount, valid(src) ? { cause: 'magic', damagingEntity: src } : { cause: 'magic' }); return; } catch { /* 通じない */ }
   const h = hp(v);
-  if (!h || !(amount > 0)) return;
-  try {
-    if (h.currentValue - amount > 0.5) { h.setCurrentValue(h.currentValue - amount); return; }
-    h.setCurrentValue(1);
-    v.applyDamage(1000, src && valid(src) ? { cause: 'entityAttack', damagingEntity: src } : { cause: 'magic' });
-  } catch { /* 減らせない */ }
+  if (h && h.currentValue > amount + 0.5) { try { h.setCurrentValue(h.currentValue - amount); } catch { /* 減らせない */ } }
 }
 
 function onHurtAfter({ hurtEntity, damageSource, damage }) {
