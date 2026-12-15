@@ -22,7 +22,7 @@
       "version": [
         2,
         2,
-        3
+        5
       ]
     },
     {
@@ -32,7 +32,7 @@
       "version": [
         2,
         2,
-        3
+        5
       ],
       "entry": "scripts/main.js"
     }
@@ -43,7 +43,7 @@
       "version": [
         2,
         2,
-        3
+        5
       ]
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "module_name": "@minecraft/server-ui",
-      "version": "2.3.0"
+      "version": "2.3.1"
     }
   ],
   "version": [
