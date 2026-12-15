@@ -14,7 +14,8 @@ export const WORKS=Object.freeze({
  workshop:{name:'作業場',cost:25,height:4,desc:'屋根付きの作業場に、選んだ職業ブロックを1つ置きます。空きの職場になり、新しい住民がその職業に就きます。'},
  tower:{name:'見張り塔',cost:30,height:7,desc:'石の塔と頂上の見張り台。村の守り評価+2（見張り台は鐘より3段以上高いとき）。'},
  farm:{name:'共同畑',cost:20,height:2,desc:'水路付きの畑8マスに小麦と灯り。村の畑が増え、食糧の生産が上がります。'},
- factory:{name:'工場',cost:40,height:6,desc:'鉄と銅の工場棟。動力組立機・高炉・燻製器・樽2個・煙突つき。村の機械の数に数えられ、工業の生産が上がります。'}
+ factory:{name:'工場',cost:40,height:6,desc:'鉄と銅の工場棟。動力組立機・高炉・燻製器・樽2個・煙突つき。村の機械の数に数えられ、工業の生産が上がります。'},
+ hq:{name:'司令部',cost:35,height:5,desc:'石の司令部。戦図の台座（ロードストーン）と戦図の机、屋上の狼煙つき。村の守り評価+2、村の戦争は指揮点+2・防備+1。工場と同じく周囲24ブロックの敵の湧きを抑えます。'}
 });
 export const WORKSHOP_STATIONS=Object.freeze([
  ['minecraft:composter','コンポスター（農民）'],['minecraft:lectern','書見台（司書）'],['minecraft:smithing_table','鍛冶台（道具鍛冶）'],
@@ -65,6 +66,15 @@ export function worksBlueprint(kind,station='minecraft:composter'){
   for(const [x,z] of [[1,1],[3,1],[1,3],[3,3]])add(x,3,z,'minecraft:lantern');
   for(let x=0;x<5;x++)for(let z=0;z<5;z++)add(x,4,z,'minecraft:iron_block');
   add(2,5,2,'minecraft:lightning_rod');
+ }else if(kind==='hq'){
+  // v2.3.2 革命戦争の司令部: 石の棟・戦図の台座（ロードストーン）と戦図の机・屋上の狼煙。南の中央が入口。
+  for(let x=0;x<5;x++)for(let z=0;z<5;z++)if(!(x===2&&z===2))add(x,0,z,'minecraft:stone_bricks');
+  add(2,0,2,'minecraft:lodestone');
+  for(let y=1;y<=2;y++)ring(y,'minecraft:stone_bricks',(x,z)=>y<=2&&x===2&&z===0);
+  add(2,1,2,'minecraft:cartography_table');
+  for(const [x,z] of [[1,1],[3,1],[1,3],[3,3]])add(x,1,z,'minecraft:lantern');
+  fill(3,'minecraft:smooth_stone');
+  add(2,4,2,'minecraft:campfire');
  }else throw Error('invalid work');
  return out;
 }

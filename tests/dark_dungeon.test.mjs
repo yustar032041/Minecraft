@@ -187,6 +187,27 @@ test('interrupted or stale expedition fights cannot complete a branch and leave 
   if(why==='missing-enemy')f.enemies[0].isValid=false;if(why==='record-changed')f.props.set('hakkai:dark_route_0_0_v1',JSON.stringify({v:1,stage:1,scans:0,wins:0}));if(why==='corrupt')f.props.set('hakkai:dark_route_0_0_v1','bad');f.tick(70);assert.equal(f.dungeon.active(),false,why);assert.equal(f.enemies[0].isValid,false);if(why==='missing-enemy')assert.equal(JSON.parse(f.props.get('hakkai:dark_route_0_0_v1')).wins,0);
  }
 });
+test('expedition victories report the winners and role so the kingdom records spoils and fame',async()=>{
+ const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);
+ const wins=[];f.args.onQuestWin=(players,role)=>wins.push([players.map(x=>x.id),role]);
+ const d=setupDarkDungeon(f.args),tick=t=>{f.system.currentTick=t;d.tick(t)};
+ await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await d.discoverAt(f.p,{x:82,y:-36,z:18});
+ f.p.location={x:64.5,y:-35,z:.5};f.answer(5,0);await d.openAt(f.p,{x:64,y:-36,z:0});
+ assert.equal(d.active(),true,'quest battle running');
+ for(let t=f.system.currentTick+10;t<f.system.currentTick+6000&&d.active();t+=10){tick(t);for(const e of f.enemies.filter(x=>x.isValid)){d.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(d.active(),false);
+ assert.equal(wins.length,1,'onQuestWin is called once on a quest victory');assert.deepEqual(wins[0][0],['p']);assert.equal(wins[0][1],0,'分岐の守り手は role 0');
+ assert.equal(JSON.parse(f.props.get('hakkai:dark_route_0_0_v1')).wins,1);
+});
+test('onQuestWin failure never breaks the expedition progression',async()=>{
+ const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);
+ f.args.onQuestWin=()=>{throw Error('ledger down')};
+ const d=setupDarkDungeon(f.args),tick=t=>{f.system.currentTick=t;d.tick(t)};
+ await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await d.discoverAt(f.p,{x:82,y:-36,z:18});
+ f.p.location={x:64.5,y:-35,z:.5};f.answer(5,0);await d.openAt(f.p,{x:64,y:-36,z:0});
+ for(let t=f.system.currentTick+10;t<f.system.currentTick+6000&&d.active();t+=10){tick(t);for(const e of f.enemies.filter(x=>x.isValid)){d.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.equal(JSON.parse(f.props.get('hakkai:dark_route_0_0_v1')).wins,1,'route still advances');assert.ok(f.reports.length,'failure is reported');
+});
 test('quest victory does not persist if the only participant leaves while progress is written',async()=>{
  const f=fixture(),get=f.dimension.getBlock;f.dimension.getBlock=at=>at.x===82&&at.z===18&&at.y===-36?{typeId:'hakkai:moonstone'}:get(at);await f.enter();f.p.location={x:82.5,y:-35,z:18.5};f.answer(1,1);await f.dungeon.discoverAt(f.p,{x:82,y:-36,z:18});
  f.p.location={x:64.5,y:-35,z:.5};f.answer(5,0);await f.dungeon.openAt(f.p,{x:64,y:-36,z:0});const original=f.world.setDynamicProperty.bind(f.world);f.world.setDynamicProperty=(k,v)=>{original(k,v);if(k==='hakkai:dark_route_0_0_v1'&&v&&JSON.parse(v).wins===1)f.p.isValid=false};

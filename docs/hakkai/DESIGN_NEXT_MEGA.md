@@ -827,3 +827,26 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 **目標帳（目標システム）＋各界到着の映画的場面**
 - 風の旅帳に「目標と挑戦」章・目標帳（57 番）: 八界踏破・守護獣・秘密遺跡・探検家の位・風記の記録石・起源の巨構・村と工業・季節イベントの進行を一枚で。
 - 各界に初めて渡ったとき scene.openFor の上映（フェード＋界の名前＋一行・REALM_TAGLINES 8 界分・realm_seen で 1 回だけ）。
+
+## 28. v2.3.2: 工業の守り・革命戦争の司令部・大遠征と国の接続・名声システム（2026-11-23）
+
+**工業の守り（§25.8 残りの湧き防止強化）**
+- hostile_spawn_rules.js `nearFactoryMachine`/`protectedIndustry`: 村の台帳が走査した機械（工場の組立機など）の周囲 24 ブロック（高さ ±10）も、工場村と同じ敵の湧かない帯にする。走査の失敗・機械なし・reach 0 では決して抑止しない（fail open）。
+- 野生の敵の湧き先（wildlifeTick の avoid）と各界のエンダーマンの湧き先（spawnRareEncounter の avoid）の両方から除外。バニラ敵は entitySpawn の suppressVanillaSpawn→disallowHostileSpawn 経由で同じ帯が効く。
+
+**革命戦争の司令部（村の建設に追加）**
+- WORKS.hq（国庫 35・高さ 5）: 石の棟・戦図の台座（ロードストーン）＋戦図の机（製図台）＋屋上の狼煙（焚き火）＋灯り 4・南の入口。
+- 村の走査がロードストーンを「hq」として数え、守り評価 +2。村の戦争は開戦時の指揮点 +2（commandBonus・上限 4）と防備 +1（fortBonus）。工場と同じく工業の守りの帯を張る。
+
+**大遠征と国の接続（闇の大遠征→国庫・名声）**
+- dark_dungeon.js `onQuestWin(present,role)`: 遠征任務の達成時に必ず一度だけ報せる（既定は何もしない・投げても報告だけで進行は壊れない）。
+- main.js の配線: 分岐の守り手（role 0/1）＝名声 +1。合流地点の番人（role 2）＝名声 +2 と国庫 +20（履歴「闇の大遠征の戦果が国庫に収められた」）。
+
+**名声システム（fame.js）**
+- 個人の名声（動的プロパティ ns+'fame_v1'・種類は戦勝 war／遠征 expedition／守護獣 guardian・合計上限 40）。
+- 称号 6 段（流れの旅人→名の知れた旅人→名響く者→語り継がれる者→伝説の名士→天下の名士・0/4/10/18/30/45）。
+- 称号「語り継がれる者」（格 3）以上は村の戦争の号令の再使用待ちが 2 割短い（最低 1・fameCooldown）。
+- readFame は壊れた保存値を 0 扱い、addFame は書き込みを読み返して確認（未確認なら何も返さない）。
+- 目標帳（9 行目）と村の戦績画面に自分の称号と内訳を出す。
+
+**試験**: tests/v232_round.test.mjs（5）・tests/fame.test.mjs（4）・hostile_spawn_rules/kingdom_works/kingdom_manage/village_war/dark_dungeon の拡張。

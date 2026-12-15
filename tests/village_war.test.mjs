@@ -57,6 +57,18 @@ test('restart recovery records interruption and cleans loaded tagged attackers, 
  assert.equal(fresh.recover(f.town),true);assert.equal(e.isValid,false);assert.equal(f.read().warLast.outcome,'interrupted');assert.equal(f.read().goods,50);
  const late={isValid:true,hasTag:x=>x===WAR_TAG,remove(){this.isValid=false;}};fresh.onLoad(late);assert.equal(late.isValid,false);
 });
+test('the war headquarters grants command points and victory grants war fame',()=>{
+ const f=fixture();f.args.commandBonus=t=>t.sites?.hq?.length?2:0;const fameCalls=[];f.args.fame=(p,kind)=>fameCalls.push([p.id,kind]);
+ f.town.sites={hq:[{x:0,y:80,z:0}]};const war=setupVillageWar(f.args);assert.equal(war.start(f.town,f.p),true);
+ for(let t=10;t<=600;t+=10){f.system.currentTick=t;war.tick(t);}
+ assert.match(war.status(f.town),/指揮点4/,'plan.command 2 + 司令部 2');
+ assert.equal(war.changeParty(f.town,f.p,true,war.partyView(f.town,f.p)?.id),'joined','防衛参加の表明');
+ while(war.active()){f.system.currentTick+=10;war.tick(f.system.currentTick);for(const e of f.enemies.filter(x=>x.isValid)){war.onDeath({deadEntity:e});e.isValid=false;}}
+ assert.deepEqual(fameCalls,[['player','war']],'戦勝の名声');
+ const plain=fixture();const war2=setupVillageWar(plain.args);assert.equal(war2.start(plain.town,plain.p),true);
+ for(let t=10;t<=600;t+=10){plain.system.currentTick=t;war2.tick(t);}
+ assert.match(war2.status(plain.town),/指揮点2/,'司令部がなければ基本の指揮点');
+});
 test('real entry points include both types of bell and hook spawn, death, and periodic updates',()=>{
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
  assert.match(main,/minecraft:bell/);assert.match(main,/town_bell/);assert.match(main,/村の戦争と復興/);assert.match(main,/villageWar\.start\(t,p,options\)/);assert.match(main,/villageWar\.onDeath\(e\)/);assert.match(main,/villageWar\.tick\(t\)/);assert.match(main,/villageWar\.isSpawning\(\)/);assert.match(main,/villageWar\.onLoad\(entity,villageOutpost\.isSpawning\(\)\|\|villageOutpost\.isEnemy\(entity\)\)/);

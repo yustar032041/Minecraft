@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inFactoryVillage,nearArtificialLight,disallowHostileSpawn,suppressVanillaSpawn } from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
+import { inFactoryVillage,nearArtificialLight,nearFactoryMachine,protectedIndustry,disallowHostileSpawn,suppressVanillaSpawn } from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
 const factory={id:59,x:100,z:-50,size:97};
 const ctx={factory,world:{},num:()=>1,repeatSiteAt:(_,x,z)=>x>=500&&x<=596&&z>=500&&z<=596?{id:59}:undefined};
 function dimension(id='hakkai:realm_0',sources=[],blocked=false){
@@ -40,6 +40,25 @@ test('the source block hit on a diagonal ray is not mistaken for a wall',()=>{
  assert.equal(nearArtificialLight(d,p),false,'an intervening wall still blocks the ray');
  d.getBlockFromRay=()=>({});
  assert.equal(nearArtificialLight(d,p),false,'unknown ray hit is not treated as the light');
+});
+
+test('machines of a built industry extend a spawn-free belt (v2.3.2 industrial guard)',()=>{
+ const machines=[{x:200,y:88,z:200},{x:212,y:88,z:200}];
+ const mc={...ctx,machines,reach:24};
+ assert.equal(nearFactoryMachine(dimension(),pt(220,200),mc),true,'within 24 of the machine');
+ assert.equal(nearFactoryMachine(dimension(),pt(237.1,200),mc),false,'outside the belt');
+ assert.equal(nearFactoryMachine(dimension(),pt(220,200),{...mc,reach:0}),false,'reach 0 disables the belt');
+ assert.equal(nearFactoryMachine(dimension(),pt(220,200),{...mc,machines:[]}),false,'no machines, no belt');
+ assert.equal(nearFactoryMachine(dimension(),pt(220,200),{...mc,machines:()=>[{x:200,y:130,z:200}]}),false,'machines far above or below do not guard ground level');
+ assert.equal(nearFactoryMachine(dimension(),pt(220,200),{...mc,machines:()=>{throw Error()}}),false,'a broken scan never suppresses');
+ assert.equal(protectedIndustry(dimension('minecraft:overworld'),pt(220,200),mc),true,'machines guard their own dimension, overworld villages included');
+ const spot=pt(220,200);
+ assert.equal(protectedIndustry(dimension(),spot,{...mc,machines:[]}),false,'village belt only when no machines');
+ assert.equal(protectedIndustry(dimension(),pt(100,-50),{...ctx,machines}),true,'factory village still protected');
+ // Without lights, the plain light rule is false but the industrial belt still suppresses.
+ const d=dimension();
+ assert.equal(nearArtificialLight(d,spot),false);
+ assert.equal(disallowHostileSpawn(d,spot,mc),true,'hostiles skip the industrial belt');
 });
 test('only Spawned listed hostiles in village or near lamps are removed',()=>{
  const entity=(type,dim,location)=>({typeId:type,dimension:dim,location,isValid:true,remove(){this.removed=true;}});

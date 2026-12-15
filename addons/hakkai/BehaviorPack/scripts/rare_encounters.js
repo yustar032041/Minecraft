@@ -4,7 +4,7 @@ export function fushiThresholds(grove,night){
 }
 // A conservative spawn planner shared by the rare realm and FUSHI encounters.
 // It never modifies blocks and stops when the local cap is reached.
-export function spawnRareEncounter(player,type,tick,safe,{family,chief=false}={}){
+export function spawnRareEncounter(player,type,tick,safe,{family,chief=false,avoid}={}){
  const d=player.dimension;
  try{
   const cap=family?{families:[family]}:{type};
@@ -16,6 +16,7 @@ export function spawnRareEncounter(player,type,tick,safe,{family,chief=false}={}
     const at={x:x+.5,y:Math.floor(player.location.y)+dy,z:z+.5};
     try{
      if(!d.isChunkLoaded(at)||!safe(d,at)||d.getPlayers({location:at,maxDistance:8,closest:1}).length)continue;
+     if(avoid)try{if(avoid(d,at))continue;}catch{}
      // Check the whole boss footprint (and its headroom), not just its centre.
      const footprint=chief?1:0;let clear=true;
      for(let dx=-footprint;dx<=footprint;dx++)for(let dz=-footprint;dz<=footprint;dz++){

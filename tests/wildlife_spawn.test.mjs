@@ -7,7 +7,7 @@ import {pickRealmWildlife,pickTimedRealmWildlife} from '../addons/hakkai/Behavio
 import {biomeSpawnPool} from '../addons/hakkai/BehaviorPack/scripts/biome_spawns.js';
 import {wildlife,places} from '../addons/hakkai/BehaviorPack/scripts/data.js';
 import {Difficulty} from '@minecraft/server';
-import {inFactoryVillage} from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
+import {inFactoryVillage,protectedIndustry} from '../addons/hakkai/BehaviorPack/scripts/hostile_spawn_rules.js';
 function spawnFixture(){
  const spawned=[],players=[];
  const d={id:'hakkai:realm_0',getEntities:()=>[],getPlayers:()=>players,isChunkLoaded:()=>true,getLightLevel:()=>0,spawnEntity:(...x)=>spawned.push(x),getBiome:()=>({id:'minecraft:plains'}),getBlock:()=>({typeId:'minecraft:grass_block'})};
@@ -52,7 +52,7 @@ function makeCtx(f,opts={}){
   seededWorlds:opts.seededWorlds,wildlife,wildlifeById:new Map(wildlife.map(x=>['hakkai:'+x.id,x])),wildlifeIndex:new Map(wildlife.map((x,i)=>[x.id,i])),
   Math:random,pickTimedRealmWildlife:(a,b,c,d,e,f)=>pickTimedRealmWildlife(a,b,c,d,e,f,()=>.99),marked:()=>false,mark:(_p,k,i)=>marks.push([k,i]),pickRealmWildlife:(a,b,c,d)=>pickRealmWildlife(a,b,c,d,()=>.99),spawnWildlife,validWildlifeGround:opts.confirm??(()=>true),safe:opts.safe??(()=>true),possibleWildlifeSite:opts.safe??(()=>true),
   spawnRealmEnder:()=>false,spawnFushi:()=>false,isMoonlitNight:()=>false,fushiThresholds:()=>({chief:0,normal:0}),
-  inFactoryVillage,travelSites:new Map(),FACTORY_VILLAGE_ID:59, Difficulty,places,aspect:s=>s.theme??s.dim,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),coords:s=>({x:s.x+.5,y:89,z:s.z+.5}),families:{}};
+  inFactoryVillage,protectedIndustry,townCache:new Map(),travelSites:new Map(),FACTORY_VILLAGE_ID:59, Difficulty,places,aspect:s=>s.theme??s.dim,dist:(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),coords:s=>({x:s.x+.5,y:89,z:s.z+.5}),families:{}};
  vm.createContext(ctx);vm.runInContext(code,ctx);return {ctx,world,state,marks};
 }
 for(let realm=0;realm<8;realm++){

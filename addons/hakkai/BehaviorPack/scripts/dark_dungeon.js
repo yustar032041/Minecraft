@@ -25,7 +25,7 @@ export function readDarkSession(raw){
  if(!s||s.v!==1||!validCoord(s.x)||!validCoord(s.z)||!Number.isSafeInteger(s.depth)||s.depth<1||!s.return||!['x','y','z'].every(k=>Number.isFinite(s.return[k])&&Math.abs(s.return[k])<29999000)||s.return.id!==DIM||s.origin!==undefined&&(!Array.isArray(s.origin)||s.origin.length!==2||!validCoord(s.origin[0])||!validCoord(s.origin[1]))||s.path!==undefined&&(!Array.isArray(s.path)||s.path.length>32||s.path.some(v=>!Array.isArray(v)||v.length!==2||!validCoord(v[0])||!validCoord(v[1]))))throw Error('invalid dungeon session');
  return s;
 }
-export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated,prepare=()=> 'blocked',wait=async()=>{},claim,claimDiscovery=()=> 'error',claimRoute=()=> 'error',notice=()=>{},report=()=>{}}){
+export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated,prepare=()=> 'blocked',wait=async()=>{},claim,claimDiscovery=()=> 'error',claimRoute=()=> 'error',onQuestWin=(players,role)=>{},notice=()=>{},report=()=>{}}){
  let battle,spawning=false;const stale=new Map();
  const read=p=>readDarkSession(p.getDynamicProperty(DARK_SESSION));
  const hazards=setupDarkHazards({world,generated,session:p=>!!read(p),notice,report});
@@ -131,6 +131,7 @@ export function setupDarkDungeon({world,system,form,safe,safeNear,loaded,generat
      const ok=updateDarkRoute(world,q.origin,r.raw,v=>q.role===2?{v:1,stage:v.stage+1,scans:0,wins:0}:{...v,wins:v.wins|(1<<q.role)},eligible);
      if(!ok){stop('§e遠征の記録が変わったため戦闘を中断しました');return;}
      battle=undefined;for(const p of present)notice(p,q.role===2?'§6合流地点の番人を撃退！ 次の遠征へ進めます。この磁石から各自の報酬を受け取れます':'§a分岐の守り手を撃退！ もう一方の分岐も攻略しよう',120);
+     try{onQuestWin(present,q.role);}catch(err){report('遠征の戦果',err);}
     }else{
      world.setDynamicProperty(key(b.x,b.z),1);if(!cleared(b.x,b.z))throw Error('clear not confirmed');
      battle=undefined;for(const p of present)notice(p,'§a守り手を撃退！ 目印の磁石から各自の報酬を受け取れます',120);

@@ -46,6 +46,16 @@ test('every building has a sane plan: house beds and lantern, workshop station, 
  }
 });
 
+
+test('the war headquarters plan: lodestone war table, cartography desk, rooftop beacon and a south door',()=>{
+ const hq=worksBlueprint('hq');
+ assert.equal(hq.filter(b=>b.type==='minecraft:lodestone').length,1,'戦図の台座');
+ assert.equal(hq.filter(b=>b.type==='minecraft:cartography_table').length,1,'戦図の机');
+ assert.equal(hq.filter(b=>b.type==='minecraft:campfire').length,1,'屋上の狼煙');
+ assert.equal(hq.filter(b=>b.type==='minecraft:lantern').length,4,'灯り 4');
+ for(const y of [1,2])assert.ok(!hq.some(b=>b.x===2&&b.z===0&&b.y===y),'南の入口は開いている');
+ assert.equal(hq.filter(b=>b.x===2&&b.z===2&&b.y===0).length,1,'中央の床は台座（ロードストーン）だけ');
+});
 test('sites need solid ground, free space or plants only, inside the village, away from the bell and other sites',()=>{
  const w=fakeWorld(),at={x:10,y:65,z:0},c=siteCorner(at),opts={bell:{x:0,y:65,z:0},reach:24};
  assert.equal(siteIssue(w.typeAt,c,'house',opts),undefined);
