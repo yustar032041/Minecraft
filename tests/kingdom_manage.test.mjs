@@ -37,7 +37,7 @@ test('construction orders are placed at the player and cancelled for a refund; j
  const f=fixture();f.state.treasury=100;
  f.choose(3,3,0,6);await kingdomManage(f.p,f.t,f.ctx);
  assert.equal(f.state.orders.length,1);assert.equal(f.state.orders[0].kind,'farm');assert.equal(f.state.treasury,80);assert.match(f.notes.at(-1),/発注/);
- f.choose(3,4,0,6);await kingdomManage(f.p,f.t,f.ctx);assert.equal(f.state.orders.length,0);assert.equal(f.state.treasury,100);
+ f.choose(3,5,0,6);await kingdomManage(f.p,f.t,f.ctx);assert.equal(f.state.orders.length,0);assert.equal(f.state.treasury,100);
  const bad=fixture({at:{x:1,y:65,z:1}});bad.state.treasury=100;bad.choose(3,0,0,6);await kingdomManage(bad.p,bad.t,bad.ctx);assert.equal(bad.state.orders.length,0);assert.match(bad.notes.at(-1),/鐘のすぐそば/);
  // A village that has not joined: founder adds it with a name.
  const j=fixture();const other={key:'town:minecraft:overworld:500:65:0',d:j.t.d,l:{x:500,y:65,z:0}};

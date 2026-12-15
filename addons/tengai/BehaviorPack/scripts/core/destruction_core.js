@@ -93,7 +93,7 @@ export function planSinkhole(c, r, depth, seed = 0) {
  * 溶岩流（灰の巨人の噴火）：火口から、決まった乱数で曲がりながら流れる。
  */
 export function planLavaFlow(c, length, seed = 0) {
-  const ops = planCrater(c, 4, seed, { depthRatio: 0.6, clearAbove: 10, scorch: ['magma', 'basalt'] });
+  const ops = planCrater(c, 6, seed, { depthRatio: 0.3, clearAbove: 10, scorch: ['magma', 'basalt'] });
   let x = c.x, z = c.z;
   let a = hash01(seed, 9) * Math.PI * 2;
   for (let i = 0; i < length; i++) {
