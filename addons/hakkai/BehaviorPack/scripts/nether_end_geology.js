@@ -14,8 +14,10 @@ export const NETHER_GEO=Object.freeze({
  goldmine:Object.freeze({name:'埋れた金脈',door:false,resource:'hakkai:flamecrystal',note:'金塊黒曜石の露出が良い。発掘の現場'}),
  lavaplate:Object.freeze({name:'熔岩の台地',door:false,resource:'hakkai:flamecrystal',note:'熔岩の河が台地を割る。渡り橋の攻防'}),
  fungaldepth:Object.freeze({name:'菌糸の大洞',door:false,resource:'hakkai:flamecrystal_raw',note:'巨大なキノコの天井の下に資源の層'}),
+ embermarket:Object.freeze({name:'焔晶の市場',door:false,resource:'hakkai:flamecrystal',note:'連合の前線市場。焔晶の取引と物資の残り'}),
+ obsidianspire:Object.freeze({name:'黒曜の尖塔',door:false,resource:'hakkai:flamecrystal_raw',note:'黒曜の巨塔。登るほど焔晶の原石が濃い'}),
 });
-export const NETHER_ORDER=Object.freeze(['canyon','marsh','fault','bones','ashcap','forgecity','glassgrove','basaltgrove','soulsprings','goldmine','lavaplate','fungaldepth']);
+export const NETHER_ORDER=Object.freeze(['canyon','marsh','fault','bones','ashcap','forgecity','glassgrove','basaltgrove','soulsprings','goldmine','lavaplate','fungaldepth','embermarket','obsidianspire']);
 export const END_GEO=Object.freeze({
  stardesert:Object.freeze({name:'星降りの砂漠',door:false,resource:'hakkai:voidcore_raw',note:'星屑を掘ると虚核の原石'}),
  starlake:Object.freeze({name:'星空の湖',door:false,resource:'hakkai:star_shard',note:'星座が映る湖。固有の釣り場'}),
@@ -30,8 +32,10 @@ export const END_GEO=Object.freeze({
  choruswood:Object.freeze({name:'紫の巨木林',door:false,resource:'hakkai:star_fruit',note:'巨木のコーラスの森。梢で星の果実'}),
  frostend:Object.freeze({name:'凍て星の平原',door:false,resource:'hakkai:star_shard',note:'青氷の原と凍った星屑。滑る橋'}),
  purpurmaze:Object.freeze({name:'紫の迷宮',door:false,resource:'hakkai:voidcore_raw',note:'紫原の迷宮。壁の中に隠し部屋'}),
+ starharbor:Object.freeze({name:'星の港',door:false,resource:'hakkai:star_shard',note:'虚の海に面した埠頭。灯台と船の残骸'}),
+ moongate:Object.freeze({name:'月の門',door:false,resource:'hakkai:voidcore',note:'虚の海に立つ巨大な門。くぐると星屑が降る'}),
 });
-export const END_ORDER=Object.freeze(['stardesert','starlake','leviathan','portalgrave','starTemple','isles','orchard','voidwells','starpillars','dragongrave','choruswood','frostend','purpurmaze']);
+export const END_ORDER=Object.freeze(['stardesert','starlake','leviathan','portalgrave','starTemple','isles','orchard','voidwells','starpillars','dragongrave','choruswood','frostend','purpurmaze','starharbor','moongate']);
 // region ごとの候補（ネザー 3〜4・エンド 3〜4）。ふつうのネザー・エンドはそのまま残る。
 export function netherCandidates(seed,gx,gz){return candidates(seed,gx,gz,'nether',NETHER_ORDER,3,4);}
 export function endCandidates(seed,gx,gz){return candidates(seed,gx,gz,'end',END_ORDER,3,4);}
