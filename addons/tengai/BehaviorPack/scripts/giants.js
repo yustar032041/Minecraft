@@ -3,7 +3,7 @@
 import { system, world } from '@minecraft/server';
 import { enemyDamage } from './core/balance.js';
 import { GIANTS, cyclePower, giantsToWake } from './core/world_state.js';
-import { planAbyss, planCanyon, planCrater, planLavaFlow, planSinkhole, planTransform, planUpheaval } from './core/destruction_core.js';
+import { planCanyon, planCrater, planLavaFlow, planSinkhole, planTransform, planUpheaval } from './core/destruction_core.js';
 import { getStory, getWorld, saveWorld } from './store.js';
 import { destructionStats, enqueue } from './destruction.js';
 import {
@@ -173,7 +173,11 @@ function strike(e, type, b) {
   shake(e, 0.45, 1, 48);
   soundAll('mace.heavy_smash_ground', OVERWORLD, at, 64, { volume: 1, pitch: 0.5 });
   if (type !== 'houten' && destructionStats().queue <= 6) {
-    enqueue(OVERWORLD, planCrater(at, Math.max(3, Math.round(body.r * 0.7)), b?.steps ?? 0, { depthRatio: 0.4, clearAbove: 10 }), { label: '天喰いの一撃', source: at });
+    // v2.2.5: 深い穴はやめて、浅く・広く。歩みの先にも浅い通り道を開けて、
+    // 動きながら破壊した跡が残る（深い落下用の穴は作らない）。
+    const trail = groundAt(e, ahead(loc, h, body.r + 9));
+    if (trail) enqueue(OVERWORLD, planCrater(trail, Math.max(4, Math.round(body.r * 1.1)), (b?.steps ?? 0) + 1, { depthRatio: 0.12, clearAbove: 8 }), { label: '天喰いの通り道', source: trail });
+    enqueue(OVERWORLD, planCrater(at, Math.max(4, Math.round(body.r * 1.05)), b?.steps ?? 0, { depthRatio: 0.18, clearAbove: 10 }), { label: '天喰いの一撃', source: at });
   }
 }
 
@@ -219,12 +223,12 @@ function disaster(e, type, b) {
       if (s % 3 === 0) {
         // 一歩：左右の足が交互に地面を踏み抜き、衝撃の輪が走る
         const side = (s / 3) % 2 ? body.r * 0.6 : -body.r * 0.6;
-        const foot = groundAt(e, ahead(loc, h, body.r * 0.5, side));
+        const foot = groundAt(e, ahead(loc, h, body.r * 1.0, side));
       quake(e, 16, 3);
         shake(e, 0.25, 0.6, 48);
         if (foot) {
           shockRing(e, foot, 14);
-          if (!busy) job(planCrater(foot, Math.round(body.r * 0.45), s, { depthRatio: 0.25, clearAbove: 8 }), '大亀の足あと', foot);
+          if (!busy) job(planCrater(foot, Math.round(body.r * 0.7), s, { depthRatio: 0.12, clearAbove: 8 }), '大亀の足あと', foot);
         }
       }
       if (s % 12 === 0 && !busy) {
@@ -235,7 +239,7 @@ function disaster(e, type, b) {
           const len = 14 + Math.random() * 10;
           const to = { x: from.x + Math.cos(a) * len, z: from.z + Math.sin(a) * len };
           const y = surfaceY(e.dimension, Math.floor(to.x), Math.floor(to.z)) ?? ground.y;
-          job(planCanyon(from, to, Math.min(ground.y, y), 2, 7, s + i), '大亀の地割れ', to);
+          job(planCanyon(from, to, Math.min(ground.y, y), 4, 2, s + i), '大亀の地割れ', to);
         }
         // 飛び散る岩
         for (let i = 0; i < 3; i++) {
@@ -321,7 +325,7 @@ function disaster(e, type, b) {
         // 大渦：狙った相手の足もとに渦が開き、陸が沈む
         const p = groundAt(e, { x: b.target.location.x + (Math.random() - 0.5) * 10, z: b.target.location.z + (Math.random() - 0.5) * 10 });
         if (p) {
-          job(planSinkhole(p, 6, 6, s), '大渦', p);
+          job(planSinkhole(p, 9, 2, s), '大渦', p);
           job(planTransform(p, 10, 'flood', s, { depth: 2, chance: 0.5 }), '水没', p);
           shockRing(e, p, 10, 'minecraft:water_splash_particle_manual');
           shake(e, 0.3, 1.2, 48);
@@ -333,8 +337,10 @@ function disaster(e, type, b) {
       if (s % 4 === 0 && !busy) {
         // 虚の爪：前方を三本の奈落で切り裂く（自分の下は掘らない）
         for (const side of [-2.5, 0, 2.5]) {
-          const a = ahead(loc, h, body.r + 2, side), z = ahead(loc, h, body.r + 14, side * 1.6);
-          job(planAbyss(a, z, 1, s), '虚の爪', a);
+          const a = ahead(loc, h, body.r + 2, side), z = ahead(loc, h, body.r + 16, side * 1.6);
+          const ya = groundAt(e, a), yb = groundAt(e, z);
+          if (!ya || !yb) continue;
+          job(planCanyon(a, z, Math.min(ya.y, yb.y), 3, 2, s + side), '虚の爪', a);
         }
         shockRing(e, ground, 8, 'minecraft:basic_portal_particle');
         soundAll('mob.warden.sonic_boom', OVERWORLD, loc, 80, { volume: 0.6, pitch: 0.4 });
@@ -420,7 +426,7 @@ function splitTheEarth(e, type, b, busy) {
   const yf = surfaceY(e.dimension, Math.floor(from.x), Math.floor(from.z));
   const yt = surfaceY(e.dimension, Math.floor(to.x), Math.floor(to.z));
   if (yf === undefined || yt === undefined) return;
-  job(planCanyon(from, to, Math.min(yf, yt), 3, 10, b.steps), '割れる大地', to);
+  job(planCanyon(from, to, Math.min(yf, yt), 4, 3, b.steps), '割れる大地', to);
   for (const side of [-5, 5]) {
     const p = groundAt(e, ahead(loc, h, GIANT_BODY[type].r + 14, side));
     if (p) job(planUpheaval(p, 5, 6, b.steps + side), '大地の壁', p);
@@ -499,7 +505,7 @@ function theSwallow(e, type, b, busy) {
   if (!p) return;
   shockRing(e, p, 14, 'minecraft:water_splash_particle_manual');
   if (busy) return;
-  job(planSinkhole(p, 9, 8, b.steps), '呑み込み', p);
+  job(planSinkhole(p, 12, 3, b.steps), '呑み込み', p);
   job(planTransform(p, 12, 'flood', b.steps, { depth: 2, chance: 0.6 }), '水没', p);
 }
 
@@ -524,7 +530,9 @@ function voidTide(e, type, b, busy) {
   for (const side of [-3, 0, 3]) {
     const a = ahead(p, h, 12, side);
     const z2 = ahead(p, h, -12, side);
-    job(planAbyss(a, z2, 1, b.steps + side), '虚の満ち引き', p);
+    const ya = groundAt(e, a), yb = groundAt(e, z2);
+    if (!ya || !yb) continue;
+    job(planCanyon(a, z2, Math.min(ya.y, yb.y), 3, 2, b.steps + side), '虚の満ち引き', p);
   }
 }
 

@@ -2567,6 +2567,8 @@ async function buildSeededSite(site){
  }
  return build(site,true);
 }
+// v2.3.1 各界の到着演出の一行
+const REALM_TAGLINES=['風が谷を結ぶ世界','霧が静かに息をする世界','砂の回廊が歩みを刻む世界','氷の鏡が世界を映す世界','雷の断崖に誓いが立つ世界','闇の底で庭が光る世界','雲の島々が手を結ぶ世界','時の終着駅の、その先の世界'];
 async function arrive(p,site){
  if(isNaturalSite(site)){notice(p,'§eこの場所には各界を歩いて向かってください');return false;}
  // One gate check for every way of travelling (map, return stone, train,
@@ -2592,6 +2594,12 @@ async function arrive(p,site){
      s.musicAt=0;
      recordEntry(p,site);
      if(site.id===0){restore(p);notice(p,'§a風見台へようこそ');}else{notice(p,`§b${site.name}`);try{updateWeather(site);}catch{}}
+     // v2.3.1 映画的場面: その界に初めて渡ったとき、界の名前と一行が映る
+     const realmArrive=/^hakkai:realm_([0-7])$/.exec(d.id);
+     if(realmArrive&&!marked(p,'realm_seen',Number(realmArrive[1]))){
+      mark(p,'realm_seen',Number(realmArrive[1]));
+      try{scene.openFor(p,{key:'realm',title:`§b${site.name}`,subtitle:`§7${REALM_TAGLINES[Number(realmArrive[1])]??'新しい世界の風が吹く'}`,color:{red:.12,green:.2,blue:.3,alpha:.55},hold:5});}catch{ /* 演出だけ */ }
+     }
      await timed(()=>{},8);
      return true;
    });
@@ -4867,6 +4875,24 @@ async function dispatchGuide(p,ix){
  if(ix===49)return guardianLegacyForge(p);
  if(ix===50)return finalMemorialHall(p);
  if(ix===51)return expeditionRecords?.journal(p);
+ if(ix===57)return goalBoard(p);
+}
+// v2.3.1 目標帳：全体の進行と「今できる挑戦」を一枚にまとめる（§25.8）。
+async function goalBoard(p){
+ const guards=num(p,'guards');let cleared=0;for(let i=0;i<8;i++)if(guards&(1<<i))cleared++;
+ let exp;try{exp=structureKeepers?.journal?.(p);}catch{}
+ let origins=0;try{const v=JSON.parse(String(world.getDynamicProperty(ns+'origin_seen_v1')??'[]'));origins=new Set((Array.isArray(v)?v:[]).map(e=>String(e).split(':')[0])).size;}catch{}
+ const rows=[
+  ['§b八界を渡り歩く',`発見した記憶 ${realmDiscoveryCount(p)}/8・探索試練 ${realmTrialCount(p)}/8・余韻 ${realmEchoCount(p)}/8`,'各界の中心から離れた発見ポイントを探し、しゃがんで記録する（ガイド本「八界の発見記録」）'],
+  ['§c守護獣を討つ',`${cleared}/8 体`,'風見台以外の地点でガイド本→依頼帳「近くの守護獣に挑む」（ピースフル不可）'],
+  ['§6秘密遺跡を制覇する',`${realmRuinCount(p)}/8`,'探索試練を達成した界に道標が現れる。謎解きと宝'],
+  ['§e探検家の位を上げる',exp?`位「${exp.rankName}」・発見 ${exp.total} か所`:'§7準備中','大地形・大建造物・小拠点・超大建造物を歩いて見つける'],
+  ['§d風記の記録石を読む',[...travelSites.values()].filter(site=>marked(p,'stories',site.id)).length+'/'+travelSites.size+' 箇所','建物のそばの光る記録石を使うと物語が加わる'],
+  ['§5起源の巨構を見つける',`見た界 ${origins}/8`,'各界のどこかに一度だけ現れる巨大施設。心臓に近づくと「この世界ができた理由」が浮かぶ'],
+  ['§a村と工業を育てる',`訪問した地点 ${places.filter(t=>visited(p,t.id)&&t.id!==0).length}/${places.length-1}`,'村の台帳で国を作り、作業場・共同畑・見張り塔・工場を建てる（放置でも生産は続く）'],
+  ['§f季節の記録を集める',`季節イベント ${realmSeasonEventCount(p)}/32`,'余韻の場所で、指定された時間にしゃがんで記録する'],
+ ];
+ return simple(p,'§d目標帳｜進行と次の挑戦',`全体の進行。くわしい場所と操作は、それぞれの記録帳（旅の記録と記念館・戦いと挑戦の章）で確認できます。\n\n${rows.map(r=>`§l${r[0]}§r　${r[1]}\n§7${r[2]}`).join('\n\n')}`);
 }
 async function magicIndex(p){
  const desc=['突風で攻撃し自身の速度を上げる','水で攻撃し自分を回復','炎で攻撃し火への耐性','土で攻撃し耐性と吸収','前方への雷撃と弱体化','光で攻撃し毒・衰弱・盲目を解除','闇で攻撃し命中時に体力を吸収','時で攻撃し敵の動きを大幅に遅くする','突風と目くらまし','熱と土の守り','雷と水の嵐','光と闇、吸収の加護','敵を遅くし、自分を速くする','前方への光の一撃','仲間と共に回復と反撃','周囲の敵を吹き飛ばす','敵を大幅に遅くする','周囲の敵に火をつける','トーテムを消費せず回復と敵の動きを抑制（再使用6秒、本当の眠りではない）'];

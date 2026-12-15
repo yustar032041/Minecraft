@@ -13,7 +13,8 @@ export const WORKS=Object.freeze({
  house:{name:'住居',cost:40,height:4,desc:'板材の家。ベッド2台と灯り付き。村のベッドが2増え、住民が増やせます。'},
  workshop:{name:'作業場',cost:25,height:4,desc:'屋根付きの作業場に、選んだ職業ブロックを1つ置きます。空きの職場になり、新しい住民がその職業に就きます。'},
  tower:{name:'見張り塔',cost:30,height:7,desc:'石の塔と頂上の見張り台。村の守り評価+2（見張り台は鐘より3段以上高いとき）。'},
- farm:{name:'共同畑',cost:20,height:2,desc:'水路付きの畑8マスに小麦と灯り。村の畑が増え、食糧の生産が上がります。'}
+ farm:{name:'共同畑',cost:20,height:2,desc:'水路付きの畑8マスに小麦と灯り。村の畑が増え、食糧の生産が上がります。'},
+ factory:{name:'工場',cost:40,height:6,desc:'鉄と銅の工場棟。動力組立機・高炉・燻製器・樽2個・煙突つき。村の機械の数に数えられ、工業の生産が上がります。'}
 });
 export const WORKSHOP_STATIONS=Object.freeze([
  ['minecraft:composter','コンポスター（農民）'],['minecraft:lectern','書見台（司書）'],['minecraft:smithing_table','鍛冶台（道具鍛冶）'],
@@ -55,6 +56,15 @@ export function worksBlueprint(kind,station='minecraft:composter'){
   for(let x=1;x<=3;x++)for(let z=1;z<=3;z++)add(x,0,z,x===2&&z===2?'minecraft:water':'minecraft:farmland');
   for(let x=1;x<=3;x++)for(let z=1;z<=3;z++)if(!(x===2&&z===2))add(x,1,z,'minecraft:wheat');
   for(const [x,z] of [[0,0],[0,4],[4,0],[4,4]])add(x,1,z,'minecraft:lantern');
+ }else if(kind==='factory'){
+  // vNext 実物工場: 銅の壁と鉄の屋根。南（z=0）の中央が入口。内部に組立機・高炉・燻製器・樽。
+  fill(0,'minecraft:polished_deepslate');
+  for(let y=1;y<=3;y++)ring(y,'minecraft:cut_copper',(x,z)=>y<=2&&x===2&&z===0);
+  add(2,1,1,'hakkai:assembler');add(1,1,1,'minecraft:blast_furnace');add(3,1,1,'minecraft:smoker');
+  add(1,1,3,'minecraft:barrel');add(3,1,3,'minecraft:barrel');
+  for(const [x,z] of [[1,1],[3,1],[1,3],[3,3]])add(x,3,z,'minecraft:lantern');
+  for(let x=0;x<5;x++)for(let z=0;z<5;z++)add(x,4,z,'minecraft:iron_block');
+  add(2,5,2,'minecraft:lightning_rod');
  }else throw Error('invalid work');
  return out;
 }

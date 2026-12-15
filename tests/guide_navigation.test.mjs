@@ -6,12 +6,12 @@ import { mobContentList } from '../addons/hakkai/BehaviorPack/scripts/mob_conten
 const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');
 const dispatch=main.slice(main.indexOf('async function dispatchGuide('),main.indexOf('async function magicIndex('));
 const routes=[...dispatch.matchAll(/if\(ix===(\d+)\)/g)].map(m=>Number(m[1]));
-assert.equal(GUIDE_ENTRIES.length,57);assert.equal(GUIDE_ICONS.length,GUIDE_ENTRIES.length);
+assert.equal(GUIDE_ENTRIES.length,58);assert.equal(GUIDE_ENTRIES[57],'目標帳：進行と次の挑戦');assert.equal(GUIDE_ICONS.length,GUIDE_ENTRIES.length);
 for(const icon of GUIDE_ICONS)assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/textures/items/hakkai_${icon}.png`),icon);
 const ids=GUIDE_SECTIONS.flatMap(section=>section.ids);
-assert.equal(ids.length,57);assert.equal(new Set(ids).size,57);
-assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:57},(_,i)=>i));
-assert.deepEqual([...new Set(routes)].sort((a,b)=>a-b),Array.from({length:57},(_,i)=>i));
+assert.equal(ids.length,58);assert.equal(new Set(ids).size,58);
+assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:58},(_,i)=>i));
+assert.deepEqual([...new Set(routes)].sort((a,b)=>a-b),Array.from({length:58},(_,i)=>i));
 for(const group of GUIDE_SECTIONS){
  assert.ok(group.title&&group.hint&&group.ids.length);
  assert.ok(fs.existsSync(`addons/hakkai/ResourcePack/textures/items/hakkai_${group.icon}.png`));
