@@ -11,7 +11,7 @@ import { createLandscapeField } from './landscape_regions.js';
 import { valleyProfile } from './terrain_valleys.js';
 import { extraBiomeAt, newerBiomeAt, grandBiomeAt, wildBiomeAt, grandRelief, grandFeature, vistaBiomeAt, vistaRelief, vistaFeature, vistaGuard } from './extra_biomes.js';
 import { streamPlan } from './terrain_streams.js';
-import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan } from './realm_spectacles.js';
+import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan, originFacilityPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
 import { WATER_LEVEL, FROZEN_REALM, FROZEN_TOP, waterPass } from './realm_hydrology.js';
 import { rollLoot, barrelSlots } from './realm_loot.js';
@@ -33,6 +33,19 @@ const DEEP_SITES=[[[544,-160],[704,0],[864,160]],[[544,160],[704,-32],[864,-160]
 export function setupSeededWorlds(ctx){
  const {ns,world,system,num,property,report,places=[],biomes={},families={},buildSite,buildRepeatSite,onShrineChief,jobBoostMs=0}=ctx;
  const naturalSites=Array.from({length:8},(_,r)=>places.filter(s=>s.dim===r&&isNaturalSite(s)));
+ // vNext 三層の特別な鉱脈の台帳（content.js の定期復活が読む）: 芽生えたアメジスト・
+ // 吊るした苔の先端・起源の心臓など「くり返し収穫できる心臓」を記録する。
+ const regenKey=ns+'strata_regen_v1';
+ const regenList=()=>{try{const v=JSON.parse(String(world.getDynamicProperty(regenKey)??'[]'));return Array.isArray(v)?v:[];}catch{return[];}};
+ const recordRegen=(d,x,y,z,b,layer)=>{
+  try{
+   const list=regenList(),k=`${x},${y},${z}`;
+   if(list.some(e=>e.k===k))return;
+   list.push({k,dim:d?.id??'',x,y,z,b,layer,at:0});
+   if(list.length>400)list.splice(0,list.length-400);
+   world.setDynamicProperty(regenKey,JSON.stringify(list));
+  }catch{/* 台帳は最善努力 */}
+ };
  const repeats=new Map();
  const repeatAt=(r,x,z)=>{
   if(!buildRepeatSite)return undefined;
@@ -388,6 +401,35 @@ export function setupSeededWorlds(ctx){
   }
   return planted;
  }
+ // vNext 地下のアメジストジオード: 球状の晶洞を 1 チャンクに 1 つ（6 割）。掘ると
+ // 尖りから欠片 4 個、芽生えたアメジストは時間で尖りを伸ばす（くり返し収穫）。
+ function* undergroundGeode(d,realm,cx,cz,sectorMin){
+  if(realm===6)return; // 空の界は地層が薄いので対象外
+  if(hash(cx,cz,realm,9111)>.6)return;
+  const x0=cx*CHUNK,z0=cz*CHUNK;
+  const gx=x0+3+Math.floor(hash(cx,cz,realm,9113)*8),gz=z0+3+Math.floor(hash(cx,cz,realm,9117)*8);
+  const gy=Math.max(sectorMin+12,Math.min(48,heightFor(realm,gx,gz)-(20+Math.floor(hash(cx,cz,realm,9119)*12))));
+  const r=3+Math.floor(hash(cx,cz,realm,9121)*2);
+  // 列ごとの安全確認（プレイヤーの体は守る）: ジオードは地形生成と同じ「空きだけ」で書く
+  const g=guardedDimension(d,{blocked:()=>false,Volume:BlockVolume});
+  for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){
+   const q=Math.sqrt(dx*dx+dz*dz);
+   if(q>r+.5)continue;
+   const shell=q>r-1.2;
+   const column={from:{x:gx+dx,y:gy-r,z:gz+dz},to:{x:gx+dx,y:gy+r,z:gz+dz}};
+   yield;
+   if(shell){
+    g.fillBlocks(new BlockVolume(column.from,column.to),'minecraft:amethyst_block',{blockFilter:{includeTypes:['minecraft:air','minecraft:stone','minecraft:deepslate','minecraft:tuff','minecraft:dirt','minecraft:andesite','hakkai:abyssal_stone','minecraft:gravel']}});
+   }else{
+    // 内側: 空洞にして、天井と床に芽生えたアメジストと尖り
+    g.fillBlocks(new BlockVolume(column.from,column.to),'minecraft:air',{blockFilter:{excludeTypes:['minecraft:bedrock','minecraft:barrier']}});
+    const topY=gy+Math.round(Math.sqrt(Math.max(0,r*r-dx*dx-dz*dz)));
+    const botY=gy-Math.round(Math.sqrt(Math.max(0,r*r-dx*dx-dz*dz)));
+    if((dx*7+dz*13+realm)&1){g.setBlockType({x:gx+dx,y:topY-1,z:gz+dz},'minecraft:budding_amethyst');g.setBlockType({x:gx+dx,y:topY,z:gz+dz},'minecraft:amethyst_cluster');recordRegen(d,gx+dx,topY-1,gz+dz,'minecraft:budding_amethyst','under');}
+    else{g.setBlockType({x:gx+dx,y:botY+1,z:gz+dz},'minecraft:budding_amethyst');g.setBlockType({x:gx+dx,y:botY,z:gz+dz},'minecraft:amethyst_cluster');recordRegen(d,gx+dx,botY+1,gz+dz,'minecraft:budding_amethyst','under');}
+   }
+  }
+ }
  function placeScenery(d,realm,cx,cz){
   const x=cx*CHUNK+8,z=cz*CHUNK+8,y=heightFor(realm,x,z);
   if(y<0||playersNear(d,{x:x+.5,y:y+1,z:z+.5},9))return;
@@ -423,7 +465,10 @@ export function setupSeededWorlds(ctx){
  // All blocks are planned before writing. Decorations yield in small batches,
  // recheck the block and nearby players before each write, and never replace
  // existing blocks. A late obstruction aborts and preserves partial decoration.
- function* placeSpectacle(d,realm,cx,cz,plan=spectaclePlan(realm,cx,cz,hash)){if(!plan.length)return false;
+ function* placeSpectacle(d,realm,cx,cz,plan){
+ let originOps=null;
+ if(!plan){const origin=originFacilityPlan(realm,cx,cz,hash);if(origin){plan=origin.ops;originOps=origin.ops;}else plan=spectaclePlan(realm,cx,cz,hash);}
+ if(!plan.length)return false;
   const center={x:cx*16+8,z:cz*16+8},base=heightFor(realm,center.x,center.z);
   if(base<0||base+24>MAX_Y)return false;
   const columns=new Map(),adjusted=[];
@@ -456,6 +501,7 @@ export function setupSeededWorlds(ctx){
    else d.setBlockType(at,at.type);
    if(++written%6===0)yield;
   }
+  if(originOps){const cop=originOps.find(o=>o.x===cx*16+8&&o.y===6&&o.z===cz*16+8);if(cop)recordRegen(d,cop.x,base+6,cop.z,cop.type,'origin');}
   return true;
  }
  function* placeCavernHanging(d,cx,cz){
@@ -471,6 +517,7 @@ export function setupSeededWorlds(ctx){
     const at={x:p.x,y:root-i,z:p.z};
     if(d.getBlock({x:p.x,y:root,z:p.z})?.typeId!=='minecraft:deepslate'||!d.getBlock(at)?.isAir||playersNear(d,{x:at.x+.5,y:at.y,z:at.z+.5},3)||sceneryOccupied(d,at))break;
     d.setBlockType(at,i===p.length?'hakkai:glow_moss':'hakkai:abyssal_stone');
+    if(i===p.length)recordRegen(d,p.x,root-p.length,p.z,'hakkai:glow_moss','hanging');
     if(i%4===0)yield;
    }
   }
@@ -630,6 +677,17 @@ export function setupSeededWorlds(ctx){
       d.fillBlocks(new BlockVolume({x,y:lower,z},{x,y:upper,z}),mat.rock);
      if(!cave||top-1<cave.lower||top-1>cave.upper)d.setBlockType({x,y:top-1,z},mat.sub);
      if(!cave||top<cave.lower||top>cave.upper)d.setBlockType({x,y:top,z},mat.top);
+     // vNext 地表の小晶洞: ふつうの地面にも、たまに紫晶の尖りが生える。低い確率で
+     // 芽生えたアメジスト（くり返し収穫できる）がそのまま地面から出る。
+     if(!site&&!nearPond&&top>=0&&top+2<=MAX_Y){
+      const roll=hash(x,z,realm,9101);
+      if(roll>.9975){
+       d.setBlockType({x,y:top+1,z},'minecraft:amethyst_cluster');
+       if(roll>.9985){d.setBlockType({x,y:top,z},'minecraft:budding_amethyst');recordRegen(d,x,top,z,'minecraft:budding_amethyst','surface');}
+      }else if(roll>.993){
+       d.setBlockType({x,y:top+1,z},'minecraft:amethyst_cluster');
+      }
+     }
      // The deep underground down to the bedrock (deep_underground.js).
      const deep=deepColumn(realm,x,z,bottom-1,hash);
      if(deep){
@@ -857,6 +915,10 @@ export function setupSeededWorlds(ctx){
   property(world,`seed_extra_${realm}_${cx}_${cz}_v3`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v4`,1);
   property(world,`seed_extra_${realm}_${cx}_${cz}_v5`,1);
+  // vNext 各界の地下にアメジストジオード: チャンクの 6 割に 1 つ、深さ 20〜32 の
+  // 地中に球状の晶洞（外殻=紫晶ブロック・内側=芽生えたアメジスト＋空洞・壁に尖り）。
+  // 地下牢の入り口の通路（entranceChunk）では晶洞を出さない。晶洞は最善努力で、区画の生成は止めない。
+  try{if(!entranceChunk)yield* undergroundGeode(d,realm,cx,cz,sectorMin);}catch{/* 晶洞は最善努力 */}
   property(world,key,1);property(world,deepKey(realm,cx,cz),1);property(world,monKey(realm,cx,cz),1);
   if(moonGrove)property(world,`seed_moon_grove_${cx}_${cz}_v1`,1);
  }
@@ -941,7 +1003,7 @@ export function setupSeededWorlds(ctx){
      }else if(task.decoration){
       const {realm,cx,cz,dimension:d,decoration}=task;
       if(!chunkLoaded(d,cx,cz)||isReserved(realm,cx*16,cz*16,cx*16+15,cz*16+15)){retryAt.set(task.key,system.currentTick+100);return;}
-      const plan=decoration==='grand'?grandStructureTile(realm,cx,cz,hash):spectaclePlan(realm,cx,cz,hash);
+      const plan=decoration==='grand'?grandStructureTile(realm,cx,cz,hash):(originFacilityPlan(realm,cx,cz,hash)?.ops??spectaclePlan(realm,cx,cz,hash));
       const result=yield* placeSpectacle(d,realm,cx,cz,plan);
       if(result==='deferred'){retryAt.set(task.key,system.currentTick+100);return;}
       // Never retry after a partial write or modified terrain. A new player

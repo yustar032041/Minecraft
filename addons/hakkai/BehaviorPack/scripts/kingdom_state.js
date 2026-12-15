@@ -98,9 +98,14 @@ export function settleDays(state,today,{readLedger,writeLedger,report=()=>{}}){
  for(let day=from;day<=today;day++){
   const rows=[];
   for(const m of state.members){
-   const c=state.census[m.key];if(!c||day-c.day>CENSUS_FRESH)continue;
+   const c=state.census[m.key];
+   if(!c)continue;
+   // vNext 放置発展: 誰も訪れていない日でも、国勢が 7 日以内なら生産が 4 割で続く
+   // （新鮮な国勢なら全生産。CATCH_UP の窓と同じ 7 日が期限）。
+   const stale=day-c.day>CENSUS_FRESH,decay=stale?.4:1;
+   if(day-c.day>CATCH_UP)continue;
    let data;try{data=readLedger(m);}catch(err){report('国の経済',err);continue;}if(!data||!Number.isFinite(data.goods))continue;
-   const pr=production(c,state.policy),carry=num(state.carry[m.key],0,1)+pr.total,whole=Math.floor(carry);
+   const full=production(c,state.policy),pr={...full,food:full.food*decay,craft:full.craft*decay,lore:full.lore*decay,total:full.total*decay,upkeep:full.upkeep,shortage:full.shortage},carry=num(state.carry[m.key],0,1)+pr.total,whole=Math.floor(carry);
    const tax=Math.floor(whole*state.tax/100),keep=whole-tax,goods=Math.max(0,Math.floor(data.goods)),room=Math.max(0,TOWN_MAX-goods);
    const toTown=Math.min(room,keep),overflow=keep-toTown;
    // Migrants: free beds, food enough, every other day, at most 2 waiting.

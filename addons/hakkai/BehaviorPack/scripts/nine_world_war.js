@@ -122,7 +122,7 @@ export function setupNineWorldWar({world,safeNear,mech,fleet,otherActive=()=>fal
  // 段階の判定は「戦争値＋工房値÷1.5」。戦争派の速さは変わらない。
  function allIndustry(){const a=load();return combinedIndustry(a?industryOf(a).alliance:0,workshopOf(world));}
  function factoryCanProduce(recipe){if(!recipe.industryTier)return true;const a=load();return (!!a||workshopOf(world)>0)&&industryTier(allIndustry())>=recipe.industryTier;}
- function gunTier(){return industryTier(allIndustry());}
+ function gunTier(){return 4;}
  function factoryProduced(block,t){try{if(t-lastFactoryTick<40)return;lastFactoryTick=t;
   // 工房値は戦争の有無・場所を問わず 1 成功ごとに +1（上限 5000）。
   addWorkshopPoint(world,report);

@@ -93,6 +93,13 @@ export const TIER_HP = Object.freeze([1, 1.7, 2.7, 4.2, 6.3, 9.0]);
 export const TIER_ATK = Object.freeze([1, 1.35, 1.8, 2.4, 3.1, 4.0]);
 // 防具をつらぬく割合。八界風記の防具は傷の 8 割以上を消すので、上の段ほど多く通す
 export const TIER_PIERCE = Object.freeze([0.05, 0.15, 0.25, 0.36, 0.48, 0.6]);
+// v2.2.6 雑兵でも「化け物がまぎれる」ことがあった（段×特性×周期の積み上げで一撃 25 超え）。
+// 格ごとに一撃の上限を置く（1/10 スケール後の値）。将・災厄はやや高く、雑兵は装備が
+// そろっていれば 3〜4 打で倒せる十分な値。
+export const RANK_HIT_CAP = Object.freeze({ z: 8, e: 12, c: 18, d: 24 });
+export const rankHitCap = rank => RANK_HIT_CAP[rank] ?? 12;
+// プレイヤーへの一撃は、体力の半分まで（最低 6）。満タンからの一撃死は起こらない。
+export const playerHitCeiling = maxHp => Math.max(6, Math.round(Math.max(1, maxHp) * .5));
 export const cycleMult = cycle => 1 + 0.25 * Math.max(0, (cycle ?? 1) - 1);
 
 // ---- 段階の表（体の定義の component_groups と同じ並び。gen が使う） --------------
@@ -315,7 +322,8 @@ export function buildStats(species, affixes = [], { tier = 0, cycle = 1, form = 
   const t = Math.max(0, Math.min(5, tier | 0));
   const finalHp = hp * TIER_HP[t] * cm;
   // v2.2.1: 攻撃は全体の 1/10（ENEMY_DAMAGE_SCALE）。体力・速さはそのまま
-  const finalAtk = atk * TIER_ATK[t] * Math.sqrt(cm) * ENEMY_DAMAGE_SCALE;
+  // v2.2.6: 格ごとの一撃上限（雑兵が「化け物」になるのを防ぐ）
+  const finalAtk = Math.min(rankHitCap(species.rank), atk * TIER_ATK[t] * Math.sqrt(cm) * ENEMY_DAMAGE_SCALE);
   const speed = (BASE_SPEED[body.kind] ?? 0.27) * spd;
   // 同じ能力が重なったら、強いほう（数字の大きいほう）を残す
   const merged = new Map();

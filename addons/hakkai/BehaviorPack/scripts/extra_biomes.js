@@ -298,6 +298,19 @@ const AMETHYST_VISTA=[
  V('紫晶の刻原','hakkai:clockstone','tuff',[],F('crystal_cluster',{block:M('amethyst_block'),alt:M('amethyst_cluster')}),'shelves','brute bug')
 ];
 for(let r=0;r<AMETHYST_VISTA.length;r++)VISTA[r].push(AMETHYST_VISTA[r]);
+// vNext 神話の地形帯 8 界分（法則・生命・遺跡の 3 方向を界ごとに混ぜる）。
+// 既存の選び方は変えず、紫晶とは別の枠（1/本数）の区画だけこちらに差し替える。
+const MYTH_VISTA=[
+ V('逆さの泉高地','grass_block','packed_ice',[],F('inverted_falls',{top:M('sea_lantern')}),'needles','bird fox'),
+ V('浮遊岩の原','grass_block','andesite',['short_grass'],F('float_rocks',{block:M('stone'),alt:M('andesite')}),'peaks','hare brute'),
+ V('大花の森','grass_block','moss_block',['pink_petals','allium'],F('mega_flora',{stem:M('oak_log'),head:'minecraft:allium',core:'minecraft:oxeye_daisy'}),'mounds','fox deer'),
+ V('水晶の樹林','moss_block','calcite',[],F('crystal_grove',{trunk:'minecraft:amethyst_block',core:'minecraft:amethyst_cluster',tip:'minecraft:budding_amethyst'}),'needles','bug fox'),
+ V('機関の荒野','hakkai:abyssal_stone','deepslate',[],F('machine_ruin',{block:M('iron_block'),alt:M('oxidized_copper'),pipe:M('lightning_rod'),top:M('grindstone')}),'karst','brute spider'),
+ V('時計の廃墟','hakkai:clockstone','tuff',[],F('clock_ruin',{wall:M('cut_copper'),block:M('chiseled_copper'),face:M('quartz_block'),hand:M('oxidized_copper'),tip:M('copper_block')}),'shelves','brute bug'),
+ V('逆さの大氷瀑','snow','packed_ice',[],F('inverted_falls',{top:M('blue_ice')}),'peaks','bird'),
+ V('星の浮遊岩','hakkai:clockstone','calcite',[],F('float_rocks',{block:M('quartz_block'),alt:M('hakkai:timeglass')}),'domes','bird bug')
+];
+for(let r=0;r<MYTH_VISTA.length;r++)VISTA[r].push(MYTH_VISTA[r]);
 export const VISTA_RELIEF=Object.freeze(['karst','cliffs','gorge','peaks','volcano','domes','rift','waves','steps','craters','needles','bowl','highland','shelves','mounds']);
 export const VISTA_BIOMES=VISTA.map((row,r)=>row.map(([name,top,patch,accents,feature,relief,life],i)=>Object.freeze({
  id:`hakkai:seed_vista_${r}_${i}`,key:`seed_vista_realm_${r}_${i}`,name,top:id(top),patch:id(patch),
@@ -334,7 +347,9 @@ export function vistaBiomeAt(r,x,z,noise,open){
  // 同じ座標は今までどおりの地形帯のまま。別の枠（1/本数）の区画だけ紫晶に差し替える。
  const n=row.length-1;
  let i=Math.floor(lat(noise,c.gx,c.gz,r,1907)*n)%n;
+ const myth=row.length>=15;
  if(lat(noise,c.gx,c.gz,r,1991)<1/row.length)i=n;
+ else if(myth&&lat(noise,c.gx,c.gz,r,1993)<1/row.length)i=n;
  const t=Math.max(0,Math.min(1,c.edge/VISTA_EDGE)),weight=t*t*(3-2*t);
  if(weight<=0)return undefined;
  return {profile:row[i],weight,index:20+i,grand:true,vista:true};
@@ -421,6 +436,43 @@ export function vistaFeature(f,rand){
   case 'lantern_tree':{const h=6+Math.floor(rand(1)*3);for(let dy=1;dy<=h;dy++)put(0,dy,0,f.log);for(const s of [-1,1]){put(s,h-2,0,f.log);put(2*s,h-1,0,f.log);put(0,h-3,s,f.log);put(0,h-2,2*s,f.log);}
    for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=h-1;dy<=h+1;dy++){const q=Math.hypot(dx,dz)+(dy===h+1?1.2:0);if(q<=3.2&&!(dx===0&&dz===0&&dy<=h))put(dx,dy,dz,leaf(f.leaf));}
    for(const [dx,dz] of [[-3,0],[3,1],[0,3],[1,-3]])put(dx,h-2,dz,f.fruit);break;}
+  // ---- vNext 神話の景物（別世界観の地形帯） ----
+  case 'inverted_falls':{ // 逆さの滝: 地面の泉から空へ流れ、浮いた池になって返る
+   const h=10+Math.floor(rand(1)*5);
+   for(let dy=1;dy<=h;dy++)put(0,dy,0,'minecraft:blue_ice');
+   put(0,h+1,0,'minecraft:water');put(1,h+1,0,'minecraft:water');put(-1,h+1,0,'minecraft:water');put(0,h+1,1,'minecraft:water');put(0,h+1,-1,'minecraft:water');
+   put(0,h+2,0,f.top);put(0,1,0,'minecraft:packed_ice');put(0,2,0,'minecraft:packed_ice');
+   for(let k=0;k<3;k++){const dx=Math.floor(rand(k)*7)-3,dz=Math.floor(rand(k+9)*7)-3,hh=3+Math.floor(rand(k+21)*4);for(let dy=1;dy<=hh;dy++)put(dx,dy,dz,rand(k+dy)<.7?'minecraft:packed_ice':'minecraft:blue_ice');}break;}
+  case 'float_rocks':{ // 浮遊岩: 重力の緩む高地（岩が空中に浮く）
+   for(let k=0;k<4;k++){const dx=Math.floor(rand(k)*9)-4,dz=Math.floor(rand(k+13)*9)-4,cy=6+Math.floor(rand(k+29)*8),r=1+Math.floor(rand(k+31)*2);
+    for(let ox=-r;ox<=r;ox++)for(let oz=-r;oz<=r;oz++)for(let oy=-1;oy<=1;oy++)if(Math.hypot(ox,oz,oy*.8)<=r+.3)put(dx+ox,cy+oy,dz+oz,rand(ox+oz*3+oy*5+k)<.75?f.block:f.alt);
+    if(rand(k+41)<.6)put(dx,cy+2,dz,'minecraft:moss_carpet');}break;}
+  case 'mega_flora':{ // 巨大植物: 花の大木
+   const h=9+Math.floor(rand(1)*4);
+   for(let dy=1;dy<=h;dy++){put(0,dy,0,f.stem);put(1,dy,0,f.stem);put(0,dy,1,f.stem);put(1,dy,1,f.stem);}
+   for(const [dx,dz] of [[-1,0],[2,1],[0,2],[1,-1]])put(dx,1,dz,f.stem);
+   for(let dx=-3;dx<=4;dx++)for(let dz=-3;dz<=4;dz++){const q=Math.hypot(dx-.5,dz-.5);if(q<=3.6&&rand(dx*5+dz*11)<.85)put(dx,h+1,dz,f.head);}
+   for(const [dx,dz] of [[0,0],[1,1],[-1,1]])put(dx,h+2,dz,f.core);
+   for(const [dx,dz] of [[-3,3],[4,-2],[2,4]])put(dx,Math.max(2,h-2),dz,'minecraft:pink_petals');break;}
+  case 'crystal_grove':{ // 水晶の森: ガラスの幹と尖った枝の木
+   for(let k=0;k<5;k++){const dx=Math.floor(rand(k)*9)-4,dz=Math.floor(rand(k+17)*9)-4,h=5+Math.floor(rand(k+23)*6);
+    for(let dy=1;dy<=h;dy++)put(dx,dy,dz,rand(k+dy)<.8?f.trunk:f.core);
+    for(const [ox,oz] of [[1,0],[-1,0],[0,1],[0,-1]])put(dx+ox,h,dz+oz,f.core);
+    put(dx,h+1,dz,f.tip);}break;}
+  case 'machine_ruin':{ // 巨大機関: 軸・歯車・配管の遺跡（動いていたものの骨）
+   const L=12;
+   for(let dx=-L/2;dx<=L/2;dx++)put(dx,1,0,rand(dx+31)<.85?f.block:f.alt); // 基礎のレール
+   for(let dy=2;dy<=5;dy++)put(0,dy,0,f.block); // 中央の軸
+   for(let dx=-4;dx<=4;dx++)for(let dy=5;dy<=9;dy++){const q=Math.hypot(dx,dy-7);if(q<=4&&(q>=3.4||q<1))put(dx,dy,0,(Math.round(Math.atan2(dy-7,dx)*4)&1)?f.alt:f.block);} // 歯車
+   for(const dz of [-2,2])for(let dx=2;dx<=6;dx++)put(dx,2,dz,f.pipe); // 配管
+   put(-4,2,0,f.top);put(4,2,0,f.top);break;}
+  case 'clock_ruin':{ // 時計仕掛けの廃墟: 止まった針と文字盤の塔
+   const h=11+Math.floor(rand(1)*4);
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=1;dy<=h;dy++){const edge=Math.abs(dx)===2||Math.abs(dz)===2;if(edge||dy===h||dy%4===0)put(dx,dy,dz,dy===h?f.block:f.wall);}
+   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)put(dx,h-2,dz,f.face); // 文字盤
+   put(0,h-1,1,f.hand);put(0,h-2,2,f.hand); // 止まった長針
+   put(1,h-1,0,f.hand);put(2,h-2,0,f.hand); // 止まった短針
+   put(0,h+1,0,f.tip);break;}
   default:return grandFeature(f,rand);
  }
  return out;

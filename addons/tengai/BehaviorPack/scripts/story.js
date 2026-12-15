@@ -8,7 +8,7 @@ import { planTransform } from './core/destruction_core.js';
 import { RECORDS } from './core/texts.js';
 import { getSettings, getStory, getWorld, saveStory, saveWorld } from './store.js';
 import { enqueue } from './destruction.js';
-import { OVERWORLD, currentDay, seedNum, soundAll, storyPlayers, surfaceY, tellAll, titleAll } from './common.js';
+import { NETHER, OVERWORLD, THE_END, currentDay, dim, seedNum, soundAll, storyPlayers, surfaceY, tellAll, titleAll } from './common.js';
 import { totals } from './world_change.js';
 import { chronicle } from './chronicle.js';
 import { setFinalHandler } from './castle.js';
@@ -84,6 +84,15 @@ export function finishCycle(reason = 'castle') {
     const mode = ending === 'reseal' ? 'restore' : ending === 'inversion' ? 'invert' : undefined;
     if (mode) enqueue(OVERWORLD, planTransform({ x: p.location.x, z: p.location.z }, 24, mode, story.cycle, { depth: 3, chance: 0.8 }), { label: '結末' });
   }
+  // v2.2.6 周期の終わりに、前の周期の巨大な存在（番竜・裏竜・裏の姿）をぜんぶ片付ける。
+  // 残っていると次の周期でまた呼ばれ、体が増え続けていた（実機報告）。
+  let cleaned = 0;
+  for (const type of ['tengai:dragon_form', 'tengai:wither_form']) {
+    for (const d of [dim(OVERWORLD), dim(THE_END), dim(NETHER)]) {
+      try { for (const e of d.getEntities({ type })) { e.remove(); cleaned++; } } catch { /* ない */ }
+    }
+  }
+  if (cleaned) chronicle(`周期の終わりに、前の周期の巨大な存在 ${cleaned} 体を片付けた`, OVERWORLD);
   const next = nextCycleWorld(w, ending, seedNum() + story.cycle * 7919, centerOf());
   saveWorld(next);
   saveStory({ ...story, chapter: 0, cycle: story.cycle + 1, startedDay: currentDay() });

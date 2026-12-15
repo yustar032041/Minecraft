@@ -6,7 +6,8 @@
 import {hasFeature} from './edition.js';
 import {ATTR_ELEMENTS,ATTR_FORMS,ELEMENT_NAMES,FORM_NAMES,ATTR_RARITY,ELEMENT_EFFECTS,ELEMENT_LAW,lawSynergy,weaponStats,weaponName} from './attr_weapons.js';
 import {GUARDIAN_HP,WARDEN_HP,COLOSSUS_HP,WARDEN_STAGES,COLOSSUS_STAGES,guardianPlan,bossPlan,FOE_DAMAGE_CAP} from './enemy_boost.js';
-import {netherCandidates,endCandidates,NETHER_GEO,END_GEO,bossAt} from './nether_end_geology.js';
+import {netherCandidates,endCandidates,NETHER_GEO,END_GEO,bossAt,seasonBoost} from './nether_end_geology.js';
+import {ORIGIN_FACILITIES} from './realm_spectacles.js';
 import {CONSTELLATIONS,CONSTELLATION_ORDER,nightPower,meteorNight,netherSeason,endSeason,templePuzzle,templeSolved,festivalActive,festivalReward} from './stargazing.js';
 import {raidPlan,raidOpen,raidReward,canStartRaid} from './raid.js';
 import {allianceTier,nextTierGoal,canFound} from './alliance.js';
@@ -132,7 +133,7 @@ const countItem=(p,id)=>{try{const c=spaceOf(p);let n=0;for(let i=0;i<c.size;i++
 const takeItem=(p,id,n)=>{try{const c=spaceOf(p);let left=n;for(let i=0;i<c.size&&left>0;i++){const it=c.getItem(i);if(it?.typeId===id){const take=Math.min(left,it.amount);if(take>=it.amount)c.setItem(i,undefined);else{it.amount-=take;c.setItem(i,it);}left-=take;}}return left===0;}catch{return false;}};
 
 export function installContent(deps){
- const {world,system,ns,report,notice,form,menu,ItemStack,give,scene,exemptRush}=deps;
+ const {world,system,ns,report,notice,form,menu,ItemStack,give,scene,exemptRush,meiBonus}=deps;
  const safeSub=(root,when,name,fn)=>deps.safeSub(root,when,name,fn);
  const dim=id=>world.getDimension(id);
  const play=(p,id)=>{try{p.playSound?.(id,{volume:.35});}catch{}};
@@ -545,22 +546,82 @@ export function installContent(deps){
  const buildGeo=(dimension,g,tag)=>{
   const {x,z}=g,k=g.kind,tpl=tag==='nether'?NETHER_GEO[k]:END_GEO[k];
   const put=(y,block,r=8)=>cmd(dimension,`fill ${x-r} ${y} ${z-r} ${x+r} ${y} ${z+r} ${block}`);
+  const box=(x0,y0,z0,x1,y1,z1,block)=>cmd(dimension,`fill ${x+Math.min(x0,x1)} ${Math.min(y0,y1)} ${z+Math.min(z0,z1)} ${x+Math.max(x0,x1)} ${Math.max(y0,y1)} ${z+Math.max(z0,z1)} ${block}`);
+  const col=(dx,dz,y0,y1,block)=>box(dx,y0,dz,dx,y1,dz,block);
+  const at=(dx,y,dz,block)=>cmd(dimension,`setblock ${x+dx} ${y} ${z+dz} ${block}`);
+  const chest=(dx,y,dz)=>at(dx,y,dz,'minecraft:chest');
   if(tag==='nether'){
-   if(k==='canyon'){for(let i=0;i<6;i++)cmd(dimension,`fill ${x-10+i*4} ${32} ${z-10+i*4} ${x-10+i*4} ${44} ${z-10+i*4} air`);put(31,'minecraft:magma_block',10);cmd(dimension,`fill ${x-6} ${31} ${z-6} ${x+6} ${31} ${z+6} minecraft:lava`);cmd(dimension,`setblock ${x} ${44} ${z} minecraft:nether_brick_fence`);}
-   else if(k==='marsh'){put(32,'minecraft:soul_sand',9);for(let i=0;i<8;i++)cmd(dimension,`setblock ${x+((i*5)%14)-7} ${33} ${z+((i*9)%14)-7} minecraft:fire`);}
-   else if(k==='fault'){for(let i=-2;i<=2;i++)cmd(dimension,`fill ${x+i*6} ${30} ${z-10} ${x+i*6} ${52} ${z-8} minecraft:obsidian`);cmd(dimension,`fill ${x} ${40} ${z} ${x} ${60} ${z} minecraft:lava`);}
-   else if(k==='bones'){for(let i=0;i<7;i++){const h=5+((i*3)%6);cmd(dimension,`fill ${x+((i*7)%16)-8} ${32} ${z+((i*11)%16)-8} ${x+((i*7)%16)-8} ${32+h} ${z+((i*11)%16)-8} minecraft:bone_block`);}}
-   else if(k==='ashcap'){put(92,'minecraft:blackstone',10);cmd(dimension,`fill ${x-2} ${88} ${z-2} ${x+2} ${91} ${z+2} minecraft:blackstone`);}
-   else if(k==='forgecity'){put(34,'minecraft:cut_copper',7);cmd(dimension,`setblock ${x} ${35} ${z} minecraft:blast_furnace`);cmd(dimension,`setblock ${x+3} ${35} ${z} minecraft:blast_furnace`);}
-   cmd(dimension,`setblock ${x} 33 ${z} minecraft:chest`);
+   if(k==='canyon'){ // 巨大: 熔ける峡谷＋黒曜の壁＋二つの渡り橋＋火炉の門塔
+    box(-14,32,-14,14,44,14,'air');put(31,'minecraft:magma_block',14);box(-14,31,-14,14,31,14,'minecraft:lava');
+    for(const sx of [-1,1]){box(sx*16,30,-20,sx*16,56,20,'minecraft:blackstone');for(let i=-20;i<=20;i+=4)col(sx*16,i,57,58,'minecraft:nether_brick_fence');}
+    box(-16,46,-3,16,46,3,'minecraft:basalt');box(-16,47,-3,16,47,3,'air');
+    box(-3,44,-3,3,54,3,'minecraft:blackstone');box(-2,44,-2,2,54,2,'air');chest(0,45,0);
+    for(let i=-2;i<=2;i++)col(i,0,55,56,'minecraft:nether_brick_fence');
+   }
+   else if(k==='marsh'){put(32,'minecraft:soul_sand',9);for(let i=0;i<8;i++)at(((i*5)%14)-7,33,((i*9)%14)-7,'minecraft:soul_fire');for(const [dx,dz] of [[-8,0],[8,3],[0,-9]]){col(dx,dz,32,36,'minecraft:soul_soil');at(dx,37,dz,'minecraft:soul_lantern');}chest(3,33,3);}
+   else if(k==='fault'){for(let i=-3;i<=3;i++)box(i*6,30,-12,i*6,56,-9,'minecraft:obsidian');box(0,40,-12,0,62,12,'minecraft:lava');box(-14,46,-6,14,46,-3,'minecraft:basalt');chest(0,47,-4);}
+   else if(k==='bones'){ // 巨大な骨架: 肋骨のアーチと頭骨
+    for(let i=-12;i<=12;i+=3){const h=6+Math.round(8*Math.sqrt(Math.max(0,1-(i/14)**2)));col(i,-6,32,32+h,'minecraft:bone_block');col(i,6,32,32+h,'minecraft:bone_block');}
+    box(-3,32,-3,3,38,3,'minecraft:bone_block');box(-2,33,-2,2,37,2,'air');at(-2,36,-2,'minecraft:soul_lantern');at(2,36,2,'minecraft:soul_lantern');chest(0,33,0);
+   }
+   else if(k==='ashcap'){ // 巨大: 上層の灰雲海と浮遊灰島
+    put(92,'minecraft:blackstone',14);box(-2,70,-2,2,91,2,'minecraft:blackstone');
+    box(6,98,6,14,98,14,'minecraft:blackstone');box(-14,100,-14,-6,100,-6,'minecraft:blackstone');
+    box(-2,99,-2,2,99,2,'minecraft:gray_concrete_powder');at(0,93,0,'minecraft:chest');for(let i=0;i<4;i++)at(((i*7)%14)-7,100,((i*11)%14)-7,'minecraft:fire');
+   }
+   else if(k==='forgecity'){ // 巨大: 鋳物の都の外壁と高炉の塔
+    box(-14,33,-14,14,38,14,'minecraft:cut_copper');box(-12,33,-12,12,46,12,'air');
+    for(const [dx,dz,h] of [[-10,-10,10],[10,-10,12],[-10,10,12],[10,10,10]])box(dx-2,33,dz-2,dx+2,33+h,dz+2,'minecraft:oxidized_copper');
+    box(-2,33,-2,2,40,2,'minecraft:iron_block');box(-14,44,-2,14,44,2,'minecraft:iron_block');chest(0,41,0);
+    at(-4,39,-4,'minecraft:blast_furnace');at(4,39,4,'minecraft:blast_furnace');
+   }
+   else if(k==='glassgrove'){put(33,'minecraft:warped_wart_block',4);
+    for(let i=0;i<6;i++){const dx=((i*7)%16)-8,dz=((i*11)%16)-8,h=10+((i*3)%5);col(dx,dz,33,33+h,'minecraft:warped_stem');box(dx-1,33+h,dz-1,dx+1,33+h+1,dz+1,'minecraft:glass');}chest(3,34,0);}
+   else if(k==='basaltgrove'){put(33,'minecraft:netherrack',10);
+    for(let i=0;i<12;i++){const dx=((i*7)%22)-11,dz=((i*13)%22)-11,h=8+((i*5)%9);col(dx,dz,33,33+h,'minecraft:basalt');if(i%4===0)chest(dx,34+h,dz);}}
+   else if(k==='soulsprings'){for(const [dx,dz] of [[-7,-5],[6,-7],[0,8]]){box(dx-3,31,dz-3,dx+3,31,dz+3,'minecraft:soul_sand');for(let i=0;i<3;i++)at(dx+((i*2)%3)-1,32,dz+((i*3)%3)-1,'minecraft:soul_fire');at(dx,36,dz,'minecraft:soul_lantern');}chest(0,33,0);}
+   else if(k==='goldmine'){put(33,'minecraft:netherrack',11);
+    for(let i=0;i<5;i++){const dx=((i*9)%18)-9,dz=((i*11)%18)-9;box(dx,32,dz,dx+2,34,dz+2,'minecraft:gilded_blackstone');}
+    box(-3,33,0,-3,33,0,'minecraft:gold_block');at(0,33,0,'minecraft:rail');chest(4,33,4);}
+   else if(k==='lavaplate'){ // 巨大: 熔岩の河が台地を割り、大橋が渡る
+    box(-16,40,-16,16,44,16,'air');box(-16,39,-16,16,39,16,'minecraft:basalt');
+    box(-2,39,-16,2,44,16,'air');box(-2,39,-16,2,39,16,'minecraft:lava');
+    box(-16,44,-3,16,44,3,'minecraft:blackstone');for(const sx of [-1,1])box(sx*14,40,-8,sx*14,48,8,'minecraft:blackstone');chest(0,45,0);
+   }
+   else if(k==='fungaldepth'){put(33,'minecraft:crimson_nylium',9);
+    for(let i=0;i<7;i++){const dx=((i*9)%20)-10,dz=((i*15)%20)-10,h=8+((i*7)%6);col(dx,dz,32,32+h,'minecraft:mushroom_stem');box(dx-3,33+h,dz-3,dx+3,33+h,dz+3,'minecraft:red_mushroom_block');}chest(0,33,6);}
+   else chest(0,33,0);
   }else{
-   if(k==='stardesert')put(60,'minecraft:sand',9);
-   else if(k==='starlake'){cmd(dimension,`fill ${x-6} ${58} ${z-6} ${x+6} ${58} ${z+6} minecraft:obsidian`);cmd(dimension,`fill ${x-5} ${58} ${z-5} ${x+5} ${58} ${z+5} minecraft:water`);}
-   else if(k==='leviathan'){for(let i=0;i<6;i++)cmd(dimension,`fill ${x+i*4-10} 62 ${z-2} ${x+i*4-10} ${62+((i%3)+2)} ${z+2} minecraft:bone_block`);}
-   else if(k==='portalgrave'){for(let i=0;i<4;i++)cmd(dimension,`fill ${x+((i*8)%16)-8} 60 ${z+((i*5)%16)-8} ${x+((i*8)%16)-8} 64 ${z+((i*5)%16)-8} minecraft:obsidian`);put(60,'minecraft:purpur_block',5);}
-   else if(k==='starTemple'){put(60,'minecraft:purpur_block',8);for(const [dx,dz] of [[-6,-6],[6,-6],[-6,6],[6,6]])cmd(dimension,`fill ${x+dx} 60 ${z+dz} ${x+dx} 66 ${z+dz} minecraft:purpur_pillar`);cmd(dimension,`setblock ${x} 61 ${z} ${ns}star_altar`);}
-   else if(k==='isles'){for(const [dy,r] of [[75,7],[85,5],[95,3]])cmd(dimension,`fill ${x-r} ${dy} ${z-r} ${x+r} ${dy} ${z+r} minecraft:end_stone`);}
-   else if(k==='orchard'){put(60,'minecraft:end_stone',7);for(let i=0;i<6;i++)cmd(dimension,`setblock ${x+((i*5)%12)-6} 61 ${z+((i*7)%12)-6} minecraft:amethyst_block`);}
+   if(k==='stardesert'){put(60,'minecraft:sand',9);for(let i=0;i<6;i++){const dx=((i*7)%16)-8,dz=((i*11)%16)-8,h=3+((i*3)%4);col(dx,dz,61,61+h,'minecraft:end_stone');at(dx,62+h,dz,'minecraft:amethyst_cluster');}}
+   else if(k==='starlake'){box(-12,58,-12,12,58,12,'minecraft:obsidian');box(-11,58,-11,11,58,11,'minecraft:water');for(const [dx,dz] of [[-11,-11],[11,-11],[-11,11],[11,11]])col(dx,dz,59,62,'minecraft:end_stone_pillar');chest(0,59,0);}
+   else if(k==='leviathan'){ // 巨大: 虚のリヴァイアサンの骸骨
+    for(let i=0;i<7;i++)col(-18+i*6,62,62,64+((i%3)+2),'minecraft:bone_block');
+    for(let i=1;i<=4;i++){const rx=-14+i*6,h=10+i;for(const dz of [-7,-4,4,7])col(rx,dz,62,62+h-(Math.abs(dz)>4?3:0),'minecraft:bone_block');}
+    box(16,62,-4,22,68,4,'minecraft:bone_block');box(17,63,-3,21,67,3,'air');at(21,66,-2,'minecraft:purpur_block');at(21,66,2,'minecraft:purpur_block');chest(0,63,0);
+   }
+   else if(k==='portalgrave'){put(60,'minecraft:purpur_block',6);
+    for(let i=0;i<5;i++){const a=i*1.256,dx=Math.round(Math.cos(a)*11),dz=Math.round(Math.sin(a)*11);col(dx,dz,61,63+((i*3)%3),'minecraft:obsidian');}
+    box(-2,61,-2,2,66,2,'minecraft:obsidian');box(-1,61,-1,1,66,1,'air');for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]])at(dx,67,dz,'minecraft:end_rod');chest(0,61,4);}
+   else if(k==='starTemple'){put(60,'minecraft:purpur_block',10);for(let i=0;i<8;i++){const a=i*.785,dx=Math.round(Math.cos(a)*9),dz=Math.round(Math.sin(a)*9);col(dx,dz,61,70,'minecraft:purpur_pillar');at(dx,71,dz,'minecraft:end_rod');}at(0,61,0,`${ns}star_altar`);for(const [dx,dz] of [[-5,-5],[5,-5],[-5,5],[5,5]])at(dx,61,dz,'minecraft:gold_block');}
+   else if(k==='isles'){for(const [dy,r] of [[75,10],[83,8],[91,6],[99,4],[107,2]])box(-r,dy,-r,r,dy,r,'minecraft:end_stone');at(0,108,0,'minecraft:chorus_flower');chest(1,100,0);}
+   else if(k==='orchard'){put(60,'minecraft:end_stone',7);for(let i=0;i<8;i++){const dx=((i*5)%12)-6,dz=((i*7)%12)-6,h=5+((i*3)%5);col(dx,dz,61,61+h,'minecraft:chorus_plant');at(dx,62+h,dz,'minecraft:chorus_flower');at(dx+1,61,dz,'minecraft:amethyst_block');}}
+   else if(k==='voidwells'){ // 巨大: 深さの分だけ虚核が濃い大穴
+    box(-8,60,-8,8,60,8,'minecraft:obsidian');box(-6,20,-6,6,59,6,'minecraft:obsidian');box(-5,20,-5,5,59,5,'air');
+    box(-3,40,-3,3,40,3,'minecraft:purpur_block');box(-3,30,-3,3,30,3,'minecraft:purpur_block');chest(0,41,0);
+    for(const [dx,dz] of [[-8,0],[8,0],[0,-8],[0,8]])at(dx,61,dz,'minecraft:end_rod');
+   }
+   else if(k==='starpillars'){for(let i=0;i<9;i++){const dx=((i*7)%24)-12,dz=((i*11)%24)-12,h=7+((i*5)%8);col(dx,dz,60,60+h,'minecraft:end_stone');at(dx,61+h,dz,'minecraft:sea_lantern');}chest(0,61,0);}
+   else if(k==='dragongrave'){put(60,'minecraft:end_stone',10);for(let i=0;i<8;i++){const dx=((i*9)%22)-11,dz=((i*13)%22)-11,h=6+((i*7)%8);col(dx,dz,61,61+h,'minecraft:bone_block');}
+    for(const [dx,dz] of [[-6,0],[6,4],[0,-7]]){box(dx-2,60,dz-2,dx+2,60,dz+2,'minecraft:obsidian');chest(dx,61,dz);}}
+   else if(k==='choruswood'){for(let i=0;i<10;i++){const dx=((i*8)%26)-13,dz=((i*13)%26)-13,h=8+((i*5)%9);col(dx,dz,61,61+h,'minecraft:chorus_plant');at(dx,62+h,dz,'minecraft:chorus_flower');if(i%3===0)at(dx,63+h,dz,'minecraft:amethyst_cluster');}chest(0,61,0);}
+   else if(k==='frostend'){put(60,'minecraft:packed_ice',10);for(let i=0;i<7;i++){const dx=((i*9)%20)-10,dz=((i*11)%20)-10,h=4+((i*3)%5);col(dx,dz,61,61+h,'minecraft:blue_ice');}chest(3,61,3);}
+   else if(k==='purpurmaze'){ // 巨大: 壁の迷宮と中央の隠し部屋
+    put(60,'minecraft:end_stone',14);
+    for(let i=-14;i<=14;i+=4){box(i,61,-14,i,64,14,'minecraft:purpur_block');box(-14,61,i,14,64,i,'minecraft:purpur_block');}
+    box(-14,61,0,14,64,0,'air');box(0,61,-14,0,64,14,'air');
+    box(-3,61,-3,3,66,3,'minecraft:purpur_block');box(-2,61,-2,2,66,2,'air');chest(0,62,0);
+   }
+   else chest(0,61,0);
   }
   return tpl;
  };
@@ -572,7 +633,7 @@ export function installContent(deps){
    const record=readList(world,ns+'geo_built_v1');
    for(const [dimId,fn,tag] of [['minecraft:the_nether',netherCandidates,'nether'],['minecraft:the_end',endCandidates,'end']]){
     let dimension;try{dimension=dim(dimId);}catch{continue;}
-    for(const g of fn(seed,0,0).concat(fn(seed,1,1))){
+    for(const g of fn(seed,0,0).concat(fn(seed,1,1),fn(seed,2,2))){
      if(record.some(r=>r.id===g.id))continue;
      try{
       const tpl=buildGeo(dimension,g,tag);
@@ -581,7 +642,7 @@ export function installContent(deps){
       const boss=bossAt(g.kind);
       if(boss&&bossEntity[g.kind]&&!record.some(r=>r.boss===g.id)){
        try{
-        const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:g.kind==='leviathan'?64:35,z:g.z+3});
+        const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:({leviathan:64,canyon:48})[g.kind]??35,z:g.z+3});
         if(b){b.nameTag=bossName[g.kind];record.push({boss:g.id});}
        }catch{/* 主の体は版によっていない */}
       }
@@ -594,23 +655,104 @@ export function installContent(deps){
   }catch(err){report('ネザーエンド地形',err);}
  },120);
 
- // 資源の採取（焔晶・虚核）: 決まった石を掘ると原石が出る
+ // 資源の採取（焔晶・虚核）: 決まった石を掘ると原石が出る。季節で露出が動く
+ // （炉の季節＝ネザー 2 倍・星の季節＝エンド 2 倍）。三層の特別な心臓
+ // （ジオード・地表の晶洞・吊り庭・起源の心臓）からは、界と層の難易度に応じた
+ // 褒賞＋銘品が出る（§25.6）。
+ const regenKey=ns+'strata_regen_v1';
+ let regenCache={t:0,list:[]};
+ const regenFind=(x,y,z)=>{
+  const now=Date.now();
+  if(now-regenCache.t>10000)regenCache={t:now,list:readList(world,regenKey)};
+  return regenCache.list.find(en=>en.x===x&&en.y===y&&en.z===z);
+ };
+ const STRATA_HEARTS=new Set(['minecraft:budding_amethyst','hakkai:glow_moss','hakkai:sky_crystal','hakkai:red_dune_stone','hakkai:mirror_ice','hakkai:storm_crystal','hakkai:moonstone','hakkai:cloudstone','hakkai:timeglass']);
  safeSub('world','after','playerBreakBlock',e=>{
   try{
    const p=e.player,b=e.brokenBlockPermutation?.type?.id;
    if(!p?.isValid||!b)return;
-   const drop=(id,odds)=>{if(Math.random()<odds)try{give(p,id,1);}catch{}};
-   if(p.dimension?.id==='minecraft:the_nether'){
+   const dimId=p.dimension?.id,day=dayOf(world),boost=seasonBoost(dimId,day);
+   const drop=(id,odds)=>{if(Math.random()<Math.min(.9,odds*boost))try{give(p,id,1);}catch{}};
+   if(dimId==='minecraft:the_nether'){
     if(b==='minecraft:magma_block')drop(ns+'flamecrystal_raw',.3);
     if(b==='minecraft:gilded_blackstone')drop(ns+'flamecrystal',.5);
    }
-   if(p.dimension?.id==='minecraft:the_end'){
+   if(dimId==='minecraft:the_end'){
     if(b==='minecraft:purpur_block')drop(ns+'star_shard',.2);
     if(b==='minecraft:obsidian')drop(ns+'voidcore_raw',.2);
     if(b==='minecraft:chorus_flower'||b==='minecraft:chorus_plant')drop(ns+'star_fruit',.4);
    }
+   // 三層の心臓の褒賞: 台帳に登録された位置だけ。深い層ほど・後の界ほど豪華で銘品も出る
+   const loc=e.block?.location;
+   if(loc&&STRATA_HEARTS.has(b)){
+    const hit=regenFind(loc.x,loc.y,loc.z);
+    if(hit){
+     const realm=Number((hit.dim||'').match(/realm_(\d+)/)?.[1]??0);
+     const weight={surface:1,hanging:2,under:3,origin:2.5}[hit.layer]??1;
+     const diff=realm+weight;
+     const attrs=[0,3,18,10,2,1,4,6,5,7,9,12,14];
+     const n=Math.min(12,2+Math.floor(diff/2)+(boost-1)+(Math.random()<.4?2:0));
+     try{give(p,ns+`shard_${attrs[Math.min(attrs.length-1,realm)]}`,n);}catch{}
+     if(hit.layer==='under'||hit.layer==='origin')try{give(p,'minecraft:amethyst_shard',2+Math.floor(Math.random()*3));}catch{}
+     const label={surface:'地表の晶洞',hanging:'吊り庭の心臓',under:'地下の晶洞',origin:'起源の心臓'}[hit.layer]??'晶洞';
+     notice(p,`§d${label}§7（難易度 ${Math.round(diff)}）——欠片 ${n} 個と追加の褒賞`);
+     if(Math.random()<Math.min(.4,.03+.02*diff))try{meiBonus?.(p,Math.min(7,realm),`§6${{surface:'晶洞の番人',hanging:'苔の精',under:'晶洞の主',origin:'起源の守り'}[hit.layer]}の銘品`);}catch{}
+    }
+   }
   }catch{/* 採掘の一品だけ */}
  });
+ // 三層の心臓の定期復活: 掘られて空いた台帳の位置に、時間で特別なブロックが戻る
+ // （芽生えたアメジスト・吊り苔・起源の心臓）。誰も近くにいなければ次の巡回へ。
+ let regenCursor=0;
+ system.runInterval(()=>{
+  try{
+   const list=readList(world,regenKey);
+   if(!list.length)return;
+   const now=Date.now(),batch=64;
+   let changed=false;
+   for(let i=0;i<batch;i++){
+    const en=list[(regenCursor+i)%list.length];
+    if(!en?.dim)continue;
+    if(en.at&&now-en.at<360000)continue; // 同じ心臓は 6 分に 1 度まで
+    let d2;try{d2=dim(en.dim);}catch{continue;}
+    const loc={x:en.x,y:en.y,z:en.z};
+    let near;try{near=d2.getPlayers({location:loc,maxDistance:48});}catch{continue;}
+    if(!near?.length)continue;
+    try{
+     if(d2.getBlock(loc)?.isAir){
+      d2.setBlockType(loc,en.b);en.at=now;changed=true;
+      for(const pl of near)try{pl.playSound?.('block.amethyst_block.resonate',{volume:.4});}catch{}
+     }else en.at=now;
+    }catch{/* まだ読めない位置は次へ */}
+   }
+   regenCursor=(regenCursor+batch)%list.length;
+   if(changed)writeList(world,regenKey,list);
+  }catch(err){report('心臓の復活',err);}
+ },100);
+ // ── 起源の巨大施設の上映（§25.5): 心臓に初めて近づくと「この世界ができた理由」が浮かぶ ──
+ let originSeen=null; // 世界の読み込み後に遅延で読む（初期実行の規則）
+ const originSeenSet=()=>originSeen??=new Set(readList(world,ns+'origin_seen_v1'));
+ system.runInterval(()=>{
+  try{
+   if(!hasFeature('realms'))return;
+   const hearts=readList(world,regenKey).filter(e=>e.layer==='origin');
+   if(!hearts.length)return;
+   for(const p of world.getAllPlayers()){
+    if(!p?.isValid)continue;
+    const near=hearts.find(e=>e.dim===p.dimension?.id&&Math.hypot(e.x-p.location.x,e.z-p.location.z)<18&&Math.abs(e.y-p.location.y)<24);
+    if(!near)continue;
+    const seen=originSeenSet(),k=near.dim+':'+near.k;
+    if(seen.has(k))continue;
+    seen.add(k);
+    if(seen.size<=800)writeList(world,ns+'origin_seen_v1',[...seen]);
+    const rm=Number((near.dim||'').match(/realm_(\d+)/)?.[1]??0),spec=ORIGIN_FACILITIES[rm];
+    if(!spec)continue;
+    try{scene.openFor(p,{key:'origin',title:`§d${spec.name}`,subtitle:`§7${spec.lore}`,color:{red:.25,green:.1,blue:.4,alpha:.6},hold:6});}catch{}
+    try{play(p,'random.orb');}catch{}
+    break; // 1 人ずつ上映する
+   }
+  }catch(err){report('起源の上映',err);}
+ },40);
 
  // ── 星詠み（§20 の 21 段階): 夜の星座・流星群・季節・炎の祭 ──
  let lastDay=-1,lastSeason='';
@@ -624,6 +766,8 @@ export function installContent(deps){
     if(`${s1}/${s2}`!==lastSeason){
      lastSeason=`${s1}/${s2}`;
      announce(world,`§6季節が変わった——ネザー「${s1}」・エンド「${s2}」`);
+     if(seasonBoost('minecraft:the_nether',day)>1)announce(world,'§c炉が盛ん——焔晶の露出が良い（ネザーの採掘 2 倍）');
+     if(seasonBoost('minecraft:the_end',day)>1)announce(world,'§5星が降る——虚核・星屑の露出が良い（エンドの採掘 2 倍）');
      if(festivalActive(day))announce(world,'§c炎の祭が始まった——討伐祭に挑もう（敵 5 体）');
     }
    }

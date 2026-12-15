@@ -22,9 +22,9 @@ const validBlock=t=>{t=t.replace(/!p$/,'');return t.startsWith('minecraft:')?van
 const world=seedFunctions('731',places);
 for(let r=0;r<8;r++)world.height(r,0,0);
 
-test('108 vista biomes: unique, registered, every realm, with strong relief (v2.2.5 各界に紫晶を追加)',()=>{
- const all=VISTA_BIOMES.flat();assert.equal(all.length,108);
- assert.equal(new Set(all.map(p=>p.name)).size,108);assert.equal(new Set(all.map(p=>p.id)).size,108);
+test('116 vista biomes: unique, registered, every realm, with strong relief (v2.2.5 紫晶＋vNext 神話)',()=>{
+ const all=VISTA_BIOMES.flat();assert.equal(all.length,116);
+ assert.equal(new Set(all.map(p=>p.name)).size,116);assert.equal(new Set(all.map(p=>p.id)).size,116);
  const types=new Set(wildlife.map(w=>w.id));
  for(let r=0;r<8;r++){
   assert.ok(VISTA_BIOMES[r].length>=12,`realm ${r}`);

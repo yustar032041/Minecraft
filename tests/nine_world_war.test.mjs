@@ -75,16 +75,17 @@ test('squad scripted attacks respect blocking terrain',()=>{
  const f=fixture();setupBattle(f,'alliance','undead');for(let t=1210;t<=1370;t+=10)f.tick(t);const ally=f.entities.find(e=>e.typeId==='minecraft:villager_v2'),enemy=f.entities.find(e=>e.typeId==='minecraft:zombie');ally.location={x:-191,y:80,z:-192};enemy.location={x:-190,y:80,z:-192};f.p.dimension.getBlockFromRay=()=>({block:{}});for(let t=1380;t<=1460;t+=10)f.tick(t);assert.equal(ally.damage.length,0);assert.equal(enemy.damage.length,0);
 });
 test('industry upgrades both armies from active world events and ally-controlled physical factory production',()=>{
- const f=fixture();assert.ok(f.war.create(f.p,f.town));const old=f.war.load();assert.equal(f.war.gunTier(),0);assert.equal(f.war.factoryCanProduce({industryTier:1}),false);f.setAbs(6000);f.players.length=0;f.tick(0);const after=f.war.load();assert.ok(after.industry.raiders>0);assert.ok(after.industry.alliance>0);assert.deepEqual(after.worlds.map(x=>x.round),Array(9).fill(1));
+ const f=fixture();assert.ok(f.war.create(f.p,f.town));const old=f.war.load();assert.equal(f.war.gunTier(),4,'v2.3 銃の使用条件は撤廃');assert.equal(f.war.factoryCanProduce({industryTier:1}),false);f.setAbs(6000);f.players.length=0;f.tick(0);const after=f.war.load();assert.ok(after.industry.raiders>0);assert.ok(after.industry.alliance>0);assert.deepEqual(after.worlds.map(x=>x.round),Array(9).fill(1));
  const m=after.worlds[0],i=m.factions.indexOf('alliance'),cell=m.owners.indexOf(i),c=territoryCenter(m,cell),block={dimension:f.town.d,location:{...c,y:80}};f.war.factoryProduced(block,100);assert.equal(f.war.load().industry.alliance,after.industry.alliance+1);f.war.factoryProduced(block,101);assert.equal(f.war.load().industry.alliance,after.industry.alliance+1);f.war.factoryProduced({dimension:f.town.d,location:{x:9999,y:80,z:9999}},200);assert.equal(f.war.load().industry.alliance,after.industry.alliance+1);
- replace(f,a=>{a.industry.alliance=8});assert.equal(f.war.gunTier(),1);assert.ok(f.war.factoryCanProduce({industryTier:1}));assert.equal(f.war.factoryCanProduce({industryTier:2}),false);replace(f,a=>{delete a.industry});assert.equal(f.war.gunTier(),0,'older save migrates lazily');
+ replace(f,a=>{a.industry.alliance=8});assert.equal(f.war.gunTier(),4);assert.ok(f.war.factoryCanProduce({industryTier:1}));assert.equal(f.war.factoryCanProduce({industryTier:2}),false);replace(f,a=>{delete a.industry});assert.equal(f.war.gunTier(),4,'銃の段階はいつも解放');
 });
 test('advanced villagers and raiders aim before shooting, with faction-safe ray damage',()=>{
  for(const side of ['alliance','raiders']){const f=fixture();f.p.typeId='minecraft:player';f.p.damage=[];f.p.applyDamage=function(n){this.damage.push(n);return true;};setupBattle(f,side,'undead',{alliance:80,raiders:80});f.tick(1210);f.tick(1240);const shooter=f.entities.find(e=>side==='alliance'?e.typeId==='minecraft:villager_v2':e.typeId==='minecraft:vindicator'),victim=side==='alliance'?f.entities.find(e=>e.typeId==='minecraft:zombie'):f.p;assert.ok(shooter?.nameTag.includes('狙撃銃'));f.p.dimension.getEntitiesFromRay=()=>[{entity:victim,distance:10}];for(let t=1250;t<=1300;t+=10)f.tick(t);assert.ok((side==='alliance'?victim.damage:f.p.damage).length>0,side);}
 });
 test('factory recipe tier gates match the guide and machine-only items',async()=>{
  const {LINE_RECIPES}=await import('../addons/hakkai/BehaviorPack/scripts/factory_line_recipes.js');const {findLineRecipe}=await import('../addons/hakkai/BehaviorPack/scripts/factory_lines.js');const {MACHINE_RECIPES}=await import('../addons/hakkai/BehaviorPack/scripts/machine_recipe_guide.js');const f=fixture();assert.ok(f.war.create(f.p,f.town));
- for(const r of LINE_RECIPES.assembler.filter(x=>x.industryTier)){const input={items:r.costs.map(x=>({typeId:x.id,amount:x.count}))},total=(c,id)=>c.items.filter(x=>x.typeId===id).reduce((n,x)=>n+x.amount,0);replace(f,a=>{a.industry.alliance=0});assert.equal(findLineRecipe('assembler',input,total,x=>f.war.factoryCanProduce(x)),undefined,r.name);replace(f,a=>{a.industry.alliance=[0,8,25,50,80][r.industryTier]});assert.equal(findLineRecipe('assembler',input,total,x=>f.war.factoryCanProduce(x))?.output,r.output);assert.ok(MACHINE_RECIPES.find(x=>x.out===r.output).details.includes(`段階${r.industryTier}`));assert.equal(fs.existsSync(`addons/hakkai/BehaviorPack/recipes/${r.name}.json`),false);}
+ const CRAFTING=new Set(['war_ammo','war_shell','war_pistol','war_shotgun','war_rifle','war_machine_gun','war_cannon','war_sniper']);
+ for(const r of LINE_RECIPES.assembler.filter(x=>x.industryTier)){const input={items:r.costs.map(x=>({typeId:x.id,amount:x.count}))},total=(c,id)=>c.items.filter(x=>x.typeId===id).reduce((n,x)=>n+x.amount,0);replace(f,a=>{a.industry.alliance=0});assert.equal(findLineRecipe('assembler',input,total,x=>f.war.factoryCanProduce(x)),undefined,r.name);replace(f,a=>{a.industry.alliance=[0,8,25,50,80][r.industryTier]});assert.equal(findLineRecipe('assembler',input,total,x=>f.war.factoryCanProduce(x))?.output,r.output);assert.ok(MACHINE_RECIPES.find(x=>x.out===r.output).details.includes(`段階${r.industryTier}`));assert.equal(fs.existsSync(`addons/hakkai/BehaviorPack/recipes/${r.name}.json`),CRAFTING.has(r.name),r.name);}
 });
 
 test('expanded theater coordinates, edges and simulated invasions use the full 21 by 21 grid',()=>{
@@ -171,7 +172,7 @@ test('工房値: 戦争を始めなくても加工で段階に届く（戦争派
  const f=fixture();
  // 戦争の記録が一切ない状態でも、工房値で銃の段階が上がる。
  f.props.set('hakkai:workshop_v1',JSON.stringify({v:1,ws:12}));
- assert.equal(f.war.gunTier(),1);
+ assert.equal(f.war.gunTier(),4);
  assert.equal(f.war.factoryCanProduce({industryTier:1}),true);
  assert.equal(f.war.factoryCanProduce({industryTier:2}),false);
  // 加工成功は戦争なしでも工房値を積む（40 ティックの間隔）。
@@ -182,7 +183,7 @@ test('工房値: 戦争を始めなくても加工で段階に届く（戦争派
  f.props.set('hakkai:workshop_v1',JSON.stringify({v:1,ws:0}));
  assert.ok(f.war.create(f.p,f.town));
  replace(f,a=>{a.industry.alliance=8});
- assert.equal(f.war.gunTier(),1);
+ assert.equal(f.war.gunTier(),4);
  f.war.factoryProduced({dimension:f.town.d,location:{x:9999,y:80,z:9999}},1000);
- assert.equal(f.war.gunTier(),1); // 工房値 1（÷1.5 は 0）では段階は動かない
+ assert.equal(f.war.gunTier(),4); // 銃の段階は v2.3 から常時解放（工房値は組立機の段階に効く）
 });

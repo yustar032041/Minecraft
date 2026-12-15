@@ -194,10 +194,46 @@ function tickDragon(e) {
   b.t += 5;
   const p = nearestPlayer(e);
   if (!p) return;
-  // 大きく旋回して、ときどき急降下
-  const dive = !ally && b.t % 400 > 340;
-  hover(e, p.location, dive ? 2 : 28, dive ? 2 : 40, b.t * 0.6);
-  if (b.t % 30 === 0) {
+  // v2.2.6 接近戦：敵龍は低く飛んで頻繁に降り、体当たりと予告つき火炎ブレス。
+  // 味方の番竜は上空から支援の光線を撃つ（従来どおり）。
+  const enemy = !ally;
+  const low = enemy && (b.t % 300) > 90;      // 7 割の時間は低空（高さ 4・半径 9）
+  const breathe = enemy && (b.t % 300) > 250; // 最後の 1.5 秒は火炎ブレス
+  hover(e, p.location, low ? 4 : 18, low ? 9 : 22, b.t * 0.8);
+  if (enemy && low) {
+    // 体当たり：龍が真上や真ん前に来たら、予告（渦の粒）のあと衝撃と吹き飛ばし
+    const d = dist2(e.location, p.location);
+    if (d < 5 * 5 && b.t % 25 < 5) {
+      try {
+        p.dimension.spawnParticle('minecraft:sonic_explosion', p.location);
+        p.applyDamage(enemyDamage(8), { cause: 'entityAttack', damagingEntity: e });
+        const dx = p.location.x - e.location.x, dz = p.location.z - e.location.z, n = Math.hypot(dx, dz) || 1;
+        p.applyKnockback({ x: dx / n * 1.4, z: dz / n * 1.4 }, .6);
+        soundAll('mob.enderdragon.growl', OVERWORLD, e.location, 48, { volume: .7, pitch: 1.2 });
+      } catch { /* 降りられない */ }
+    }
+    // 火炎ブレス：まず 1 秒、口の前で溜める粒を見せる（予告）。あと扇状に炎
+    if (breathe) {
+      const a = Math.atan2(p.location.z - e.location.z, p.location.x - e.location.x);
+      const mouth = { x: e.location.x + Math.cos(a) * 2.5, y: e.location.y + 1, z: e.location.z + Math.sin(a) * 2.5 };
+      const warn = (b.t % 300) < 260;
+      try {
+        if (warn) for (let k = 0; k < 3; k++) e.dimension.spawnParticle('minecraft:large_smoke', { x: mouth.x + (Math.random() - .5), y: mouth.y + (Math.random() - .5), z: mouth.z + (Math.random() - .5) });
+        else for (let i = 2; i <= 9; i++) for (const spread of [-.25, 0, .25]) {
+          const at = { x: e.location.x + Math.cos(a + spread) * i, y: e.location.y + .5, z: e.location.z + Math.sin(a + spread) * i };
+          e.dimension.spawnParticle('minecraft:dragon_breath_fire', at);
+          const hit = e.dimension.getPlayers({ location: at, maxDistance: 1.6 });
+          for (const q of hit) {
+            try {
+              q.applyDamage(enemyDamage(6), { cause: 'magic', damagingEntity: e });
+              q.setOnFire(4, true);
+            } catch { /* 燃えない */ }
+          }
+        }
+        if (!warn) soundAll('mob.enderdragon.growl', OVERWORLD, e.location, 64, { volume: .8, pitch: .8 });
+      } catch { /* 出せない */ }
+    }
+  } else if (b.t % 30 === 0) {
     const targets = hostilesNear(e, ally ? 48 : 12, ally);
     for (const v of targets.slice(0, 3)) {
       beam(e, v, ally ? 8 : 6);

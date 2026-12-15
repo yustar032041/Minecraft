@@ -338,7 +338,10 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
   const continuing=prevProfile==='accel'||prevProfile==='linear';
   if(!continuing||v.remaining<=0)return startFinish(v);
   if(v.command==='forward'&&v.remaining>0&&v.cruise&&!v.autopilot&&!pilotAboard(v)){v.stop=true;if(v.pilot?.isValid)notice(v.pilot,'§e操縦者が船を離れたので減速して停止します');}
-  const motion=helmMotion(v.facing,v.command),p=plan(v,motion);
+  // vNext 航行中の旋回: 予約された回頭をこの区間で実行し、そのまま巡航を続ける（360 度の進路変更）
+  const turning=v.queuedTurn==='right'?'turn_right':v.queuedTurn==='left'?'turn_left':undefined;
+  if(turning){v.queuedTurn=undefined;if(v.pilot?.isValid)notice(v.pilot,'§b航行のまま旋回します');}
+  const motion=helmMotion(v.facing,turning??v.command),p=plan(v,motion);
   if(!p.ok){if(v.pilot?.isValid)notice(v.pilot,`§e航行停止：${p.reason==='blocked'||p.reason==='sweep'?`進路がふさがっています${p.block?`（${p.block}）`:''}`:p.reason}`);return startFinish(v);}
   const last=v.stop||v.remaining<=1;beginSegment(v,p,last?'decel':'linear');
  }
@@ -445,6 +448,8 @@ export function createVoyageSystem({world,resolve,kineticNetwork,ItemStack,repor
  }
  function voyageOf(entity){try{return voyages.get(entity?.getDynamicProperty?.('hakkai:voyage'));}catch{return undefined;}}
  function requestStop(v){if(!v||v.phase!=='moving')return false;v.stop=true;v.remaining=Math.min(v.remaining,v.segment?.profile==='decel'||v.segment?.profile==='single'?1:2);return true;}
+ // 航行中に舵輪の右／左へ旋回を予約する（次の区間で回頭して巡航を続ける）
+ function requestTurn(v,dir){if(!v||v.phase!=='moving'||!v.cruise)return false;if(v.queuedTurn)return false;v.queuedTurn=dir==='right'?'right':'left';return true;}
  function stopByPilot(player){let any=false;for(const v of voyages.values())if(v.pilot?.id===player?.id&&requestStop(v))any=true;return any;}
- return {start,tick,plan,voyages,recovering,claimed,onEntityLoad,reserveTick,voyageOf,requestStop,stopByPilot,isMoving:hk=>activeHelms.has(hk)};
+ return {start,tick,plan,voyages,recovering,claimed,onEntityLoad,reserveTick,voyageOf,requestStop,requestTurn,stopByPilot,isMoving:hk=>activeHelms.has(hk)};
 }

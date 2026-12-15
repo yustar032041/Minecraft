@@ -12,6 +12,7 @@ import {
   takenMult, windTicks,
 } from './core/creature_skills.js';
 import { BODY_PLANS, CREATURE_BY_ID, CREATURES, attackOf, creatureEntity, creatureOfEntity, hpStep, pickCreature, poiseOf } from './core/creatures.js';
+import { playerHitCeiling } from './core/bestiary.js';
 import { getStory } from './store.js';
 import { NETHER, TAG, THE_END, dist2, familyOf, spawn, storyPlayers, tellAll } from './common.js';
 import { hakkaiPresent } from './hakkai_link.js';
@@ -43,6 +44,10 @@ function fx(dimension, id, loc) { try { dimension.spawnParticle(id, loc); } catc
 function heal(e, amount) { const h = hp(e); if (h) try { h.setCurrentValue(Math.min(h.effectiveMax, h.currentValue + amount)); } catch { /* 戻せない */ } }
 function hurt(target, amount, source, cause = 'entityAttack') {
   if (!(amount > 0) || !valid(target)) return;
+  // v2.2.6 プレイヤーへの一撃は体力の半分まで（満タンからの一撃死はない）
+  if (isPlayer(target)) {
+    try { amount = Math.min(amount, playerHitCeiling(hp(target)?.effectiveMax ?? 20)); } catch { /* 上限はなし */ }
+  }
   try { target.applyDamage(amount, { cause, damagingEntity: source }); } catch { try { target.applyDamage(amount); } catch { /* 当たらない */ } }
 }
 function anim(st, name) {
