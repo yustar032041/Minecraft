@@ -21,5 +21,5 @@ test('existing bounded wildlife spawn search finds the generated open cavern wit
 });
 test('peaceful, mob spawning, occupancy and density policies stay connected to the real wildlife loop',()=>{
  const main=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/main.js','utf8');const section=main.slice(main.indexOf('function wildlifeTick('),main.indexOf("safeSub('world','after','entityHurt'"));
- for(const text of ['world.gameRules.doMobSpawning','world.getDifficulty()===Difficulty.Peaceful','capacity:','safe:possibleWildlifeSite','confirm:validWildlifeGround','inFactoryVillage','pickTimedRealmWildlife'])assert.ok(section.includes(text),text);
+ for(const text of ['world.gameRules.doMobSpawning','world.getDifficulty()===Difficulty.Peaceful','capacity:','safe:possibleWildlifeSite','confirm:validWildlifeGround','protectedIndustry','pickTimedRealmWildlife'])assert.ok(section.includes(text),text);
 });

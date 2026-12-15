@@ -17,7 +17,7 @@ import { createGuardianMultiplayer } from './guardian_multiplayer.js';
 import { COOP_BOSS_REWARDS, awardCoopBoss } from './boss_rewards.js';
 import { RECIPE_INDEX, RECIPE_USES } from './recipe_index.js';
 import { JOBS, villagerJob, assignSettlementRole, workstationTick, releaseWorkstation, releaseDeadWorker } from './villager_jobs.js';
-import { inFactoryVillage, suppressVanillaSpawn, VANILLA_HOSTILES, disallowHostileSpawn } from './hostile_spawn_rules.js';
+import { inFactoryVillage, nearFactoryMachine, protectedIndustry, suppressVanillaSpawn, VANILLA_HOSTILES, disallowHostileSpawn } from './hostile_spawn_rules.js';
 import { createUndergroundSpawns } from './underground_spawn.js';
 import { createHostilePressure, FLOOR_CAUSES } from './hostile_pressure.js';
 import { configureFriendlyFire,friendlyFireEnabled,setFriendlyFire,protectsPlayer,playerAttacker } from './friendly_fire.js';
@@ -126,6 +126,7 @@ import { setupMoonBamboo, isMoonlitNight } from './moon_bamboo.js';
 import { setupFushiQuest } from './fushi_quest.js';
 import { setupShrineChiefs } from './shrine_chiefs.js';
 import { spawnRareEncounter, fushiThresholds } from './rare_encounters.js';
+import { addFame, fameLevel, fameLevelOf, fameTotal, readFame, FAME_TITLES } from './fame.js';
 import { createDiscovery } from './discovery.js';
 import { setupWardenArena } from './warden_arena.js';
 import {catalogSignatureSkill,catalogSignatureDescription,signatureSkillContains,signatureSkillLineClear,showSignatureSkill} from './combat_catalog_signatures.js';
@@ -4891,6 +4892,7 @@ async function goalBoard(p){
   ['§5起源の巨構を見つける',`見た界 ${origins}/8`,'各界のどこかに一度だけ現れる巨大施設。心臓に近づくと「この世界ができた理由」が浮かぶ'],
   ['§a村と工業を育てる',`訪問した地点 ${places.filter(t=>visited(p,t.id)&&t.id!==0).length}/${places.length-1}`,'村の台帳で国を作り、作業場・共同畑・見張り塔・工場を建てる（放置でも生産は続く）'],
   ['§f季節の記録を集める',`季節イベント ${realmSeasonEventCount(p)}/32`,'余韻の場所で、指定された時間にしゃがんで記録する'],
+  ['§e名士の名声を上げる',`称号「${FAME_TITLES[fameLevel(fameTotal(readFame(p,ns)))]}」・名声 ${fameTotal(readFame(p,ns))}`,'村の戦争の勝利・闇の大遠征の任務・守護獣の初討伐で名声が上がる（称号「語り継がれる者」以上は号令の再使用待ちが短い）'],
  ];
  return simple(p,'§d目標帳｜進行と次の挑戦',`全体の進行。くわしい場所と操作は、それぞれの記録帳（旅の記録と記念館・戦いと挑戦の章）で確認できます。\n\n${rows.map(r=>`§l${r[0]}§r　${r[1]}\n§7${r[2]}`).join('\n\n')}`);
 }
@@ -4996,7 +4998,7 @@ function discoverTown(p,s){
 }
 function townScore(t){
  const sites=t.sites,d=townRecord(t), working=d.work+2400>world.getAbsoluteTime();
- return Math.min(12,Math.floor((sites.wall?.length??0)/4)+(sites.tower?.length?2:0)+Math.min(2,sites.trap?.length??0)+Math.min(2,sites.machine?.length??0)+(working?2:0)+Math.min(4,d.level??0));
+ return Math.min(12,Math.floor((sites.wall?.length??0)/4)+(sites.tower?.length?2:0)+(sites.hq?.length?2:0)+Math.min(2,sites.trap?.length??0)+Math.min(2,sites.machine?.length??0)+(working?2:0)+Math.min(4,d.level??0));
 }
 function townFestival(t){return seasonAt(seasonDay()).dayInSeason===2&&townScore(t)>=4&&townRecord(t).goods>=6;}
 function production(b,count){
@@ -5024,7 +5026,7 @@ function gatherTown(t){
    if(!d.isChunkLoaded(at))continue;
    let b;try{b=d.getBlock(at);if(!b||b.isAir)continue;}catch{continue;}
    const id=b.typeId, type=fortressPart.test(id)&&y>=0&&y<3?'wall':id===ns+'watch_post'&&y>=3?'tower':
-     id===ns+'snare'?'trap':id==='minecraft:bed'?'shelter':workBlocks.has(id)?'work':
+     id===ns+'snare'?'trap':id==='minecraft:lodestone'?'hq':id==='minecraft:bed'?'shelter':workBlocks.has(id)?'work':
      /^hakkai:(mill|miner|compressor|kiln|crusher|washer|press|saw|mixer|assembler)$/.test(id)?'machine':cropIds.has(id)?'crop':'';
    if(type){
      const list=t.list[type]??=[];
@@ -5635,7 +5637,8 @@ async function townWarMenu(p,t){
  if(choice===4){
   const h=Array.isArray(data.warHistory)?data.warHistory.slice(-10):[];
   const renown=Number.isSafeInteger(data.warRenown)?Math.max(0,data.warRenown):0,rank=renownLevel(renown),nextStep=RENOWN_STEPS[rank+1];
-  const head=`名声 ${renown}｜格${rank}「${RENOWN_NAMES[rank]}」${nextStep!==undefined?`（次の格まで${nextStep-renown}）`:'（最高の格）'}\n勝利 ${Number.isSafeInteger(data.warWins)?data.warWins:0}回\n\n`;
+  let mine='';try{const f=readFame(p,ns);mine=`あなたの称号「${FAME_TITLES[fameLevel(fameTotal(f))]}」・戦勝 ${f.war}／遠征 ${f.expedition}／守護獣 ${f.guardian}\n`;}catch{}
+  const head=`名声 ${renown}｜格${rank}「${RENOWN_NAMES[rank]}」${nextStep!==undefined?`（次の格まで${nextStep-renown}）`:'（最高の格）'}\n勝利 ${Number.isSafeInteger(data.warWins)?data.warWins:0}回\n${mine}\n`;
   await form(p,'§7村の戦績',head+(h.length?h.map(x=>`#${x.id} ${x.outcome==='victory'?'勝利':x.outcome==='defeat'?'敗北':'中断'} 難度${x.tier??1} ${WAR_FACTIONS[x.faction]??x.faction??'混成軍'} 第${x.wave}陣 破壊${x.broken} 村人被害${x.losses}${x.tactic&&WAR_TACTICS[x.tactic]?` 作戦${WAR_TACTICS[x.tactic].name}`:''}${x.kills?` 撃破${x.kills}`:''}${x.general?' §6敵将討伐§r':''}`).join('\n'):'戦績はまだありません。'),[['戻る']]);return;
  }
  if(choice===5)return warStrategyMenu(p,t);
@@ -5726,7 +5729,7 @@ function freshWarTown(t){
  if(!t)throw Error('village unavailable');const raw=world.getDynamicProperty(ns+t.key);if(raw===undefined)return townRecord(t);
  const data=JSON.parse(String(raw));if(!data||!Number.isFinite(data.goods))throw Error('invalid village ledger');t.data=data;const current=townCache.get(t.key);if(current)current.data=data;return data;
 }
-const villageWar=gate('war',()=>setupVillageWar({world,system,townRecord,townSave,safeNear,fortBonus:t=>{const s=kingdomStateNow();return s&&s.policy==='defense'&&memberOf(s,t.key)?1:0;},notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}}));
+const villageWar=gate('war',()=>setupVillageWar({world,system,townRecord,townSave,safeNear,fortBonus:t=>{const s=kingdomStateNow();const base=s&&s.policy==='defense'&&memberOf(s,t.key)?1:0;try{return base+(t.sites?.hq?.length?1:0);}catch{return base;}},commandBonus:t=>{try{return t.sites?.hq?.length?2:0;}catch{return 0;}},fame:(p,k)=>grantFame(p,k),notice,report,canStart:()=>!kingdomDepths.active()&&!villageOutpost.active()&&!villageFront.active()&&!villageTerritory.active()&&!nineWorldWar.active(),syncRecord:(t,data)=>{t.data=data;const current=townCache.get(t.key);if(current)current.data=data;},fleet:()=>vesselSystemsCache?.fleet,fleetTier:(faction,t,planTier)=>warFleetTier(faction,t,planTier),finished:t=>{try{villageResettleCache?.track(t);}catch{}}}));
 const villageOutpost=gate('war',()=>setupVillageOutpost({world,system,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const villageFront=gate('war',()=>setupFrontline({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const villageTerritory=gate('war',()=>setupTerritoryWar({world,system,safeNear,otherActive:()=>kingdomDepths.active()||villageWar.active()||villageOutpost.active()||villageFront.active()||Boolean(nineWorldWar.load()),notice,report,fleet:()=>vesselSystemsCache?.fleet}));
@@ -5915,7 +5918,18 @@ if(hasFeature('war'))system.runInterval(()=>{try{warGunners.tick(system.currentT
 const villageCampaign=gate('war',()=>setupVillageCampaign({world,system,read:freshWarTown,save:townSave,war:villageWar,otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),getFront:()=>villageFront.load(),getTerritory:t=>nineWorldWar.viewTown(t)??villageTerritory.load(),notice,report}));
 const villagePandemic=gate('war',()=>setupVillagePandemic({world,system,read:freshWarTown,save:townSave,war:villageWar,form,getTown:(d,l)=>townGet(d,l,true),otherActive:()=>kingdomDepths.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
 const kingdomDepths=gate('war',()=>setupKingdomDepths({world,system,form,safeNear,getTown:(d,l)=>townGet(d,l,true),readTown:freshWarTown,saveTown:townSave,otherActive:()=>villageWar.active()||villageOutpost.active()||villageFront.active()||villageTerritory.active()||nineWorldWar.active(),notice,report}));
-const darkDungeon=gate('realms',()=>setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible})}));
+const darkDungeon=gate('realms',()=>setupDarkDungeon({world,system,form,safe,safeNear,loaded,generated:at=>seededWorlds?.isGenerated(5,at)===true,prepare:(d,at)=>seededWorlds?.prepareDarkRoom(d,at)??'blocked',wait:n=>timed(()=>{},n),notice,report,claim:(p,key,products,depth)=>claimDarkReward(p,key,depth,products,{space,ItemStack,report}),claimDiscovery:(p,x,z,type,products,eligible)=>claimDarkDiscovery(p,x,z,type,products,{space,ItemStack,report,eligible}),claimRoute:(p,origin,stage,products,eligible)=>claimDarkRouteReward(p,origin,stage,products,{space,ItemStack,report,eligible}),
+  onQuestWin:(players,role)=>{ // v2.3.2 大遠征と国の接続: 任務の達成が名声と国庫の戦果になる。
+   for(const q of players)try{grantFame(q,'expedition',role===2?2:1);}catch(err){report('遠征の名声',err);}
+   if(role!==2)return;
+   try{
+    const st=kingdomStateNow();if(!st||st.treasury>=1000)return;
+    st.treasury=Math.min(1000,st.treasury+20);
+    st.history.push('闇の大遠征の戦果が国庫に収められた（+20）');st.history=st.history.slice(-12);
+    kingdomSave(st);
+    for(const q of players)try{notice(q,'§6遠征の戦果：国庫に20が収められました');}catch{}
+   }catch(err){report('遠征の戦果',err);}
+  }}));
 // Personal travel records (and the country's museum/member counts) used by
 // the merchant's trade conditions and the museum's discovery exhibit.
 function travelRecords(p,charter){
@@ -6990,12 +7004,21 @@ function visibleFrom(e,l){
 }
 // Rare neutral encounters use their own local caps and never alter terrain.
 function spawnRealmEnder(p,realm,t){
- return spawnRareEncounter(p,ns+`ender_${realm}`,t,safe,{family:'hakkai_realm_ender'});
+ return spawnRareEncounter(p,ns+`ender_${realm}`,t,safe,{family:'hakkai_realm_ender',avoid:(d,at)=>protectedIndustry(d,at,hostileSpawnContext())});
 }
 function spawnFushi(p,t,chief){
  return spawnRareEncounter(p,ns+(chief?'fushi_chief':'fushi'),t,safe,{chief});
 }
-function hostileSpawnContext(){return {factory:travelSites.get(FACTORY_VILLAGE_ID),world,num,repeatSiteAt:(r,x,z)=>seededWorlds?.repeatSiteAt(r,x,z)};}
+function hostileSpawnContext(){return {factory:travelSites.get(FACTORY_VILLAGE_ID),world,num,repeatSiteAt:(r,x,z)=>seededWorlds?.repeatSiteAt(r,x,z),machines:d=>industryMachineSpots(d)};}
+// v2.3.2 工業の守り: 村の台帳が走査した機械（工場の組立機など）の一覧。湧き防止の帯に使う。
+function industryMachineSpots(d){const out=[];for(const t of townCache.values())if(t.d===d&&t.sites?.machine)for(const m of t.sites.machine)out.push(m);return out;}
+// v2.3.2 名声システム: 戦勝・遠征・守護獣の初討伐で個人の名声を上げ、称号が変われば告げる。
+function grantFame(p,kind,amount=1){
+ try{
+  const r=addFame(p,ns,kind,amount);if(!r)return;
+  if(r.raised)notice(p,`§e名声が上がった！ 称号「${FAME_TITLES[r.level]}」(${r.total}名声・戦勝と遠征と守護獣の討伐で上がる)`);
+ }catch(err){report('名声',err);}
+}
 function wildlifeTick(p,b,site){
  const s=state(p), t=system.currentTick, d=p.dimension;
  if(num(p,'quiet_wildlife')||s.busy||t<(s.wildAt??0))return;
@@ -7076,7 +7099,7 @@ function wildlifeTick(p,b,site){
    if(m.temper!=='hostile')return false;
    if(inRealm&&places.slice(0,9).some(s=>s.dim===realmId&&Math.hypot(pos.x-s.x,pos.z-s.z)<16))return true;
    if(site&&dist(pos,coords(site))<9)return true;
-   return inFactoryVillage(d,pos,hostileSpawnContext());
+   return protectedIndustry(d,pos,hostileSpawnContext());
   },
   preferred:pos=>{
    if(procedural)return seededWorlds?.biomeAt(realmId,pos)?.id===b.id;
@@ -7180,7 +7203,8 @@ safeSub('world','after','entityDie',({deadEntity,damageSource})=>{
     try{property(player,'guards',num(player,'guards')|bit);}catch(err){recordOk=false;report('守護獣の討伐記録',err);}
     const delivery=awarded?`§6${first?'初討伐':'再討伐'}：${guardians[d]}。守護核を1個獲得（満杯なら足元に落ち、他の人も拾えます）。`:`§e${guardians[d]}の守護核を届けられませんでした。持ち物と記録を確認し、必要なら初回は収集年鑑、再戦は再挑戦してください。`;
     try{player.sendMessage(delivery+(recordOk?'':' §e記録の保存に失敗しました。受取と記録を確認し、必要なら再挑戦してください。'));}catch{}
-    if(first)try{player.dimension.spawnParticle(`hakkai:climate_${d}`,{x:player.location.x,y:player.location.y+1,z:player.location.z});player.playSound('random.levelup',{volume:.8,pitch:1.05+d*.03});}catch{}
+    if(first){try{player.dimension.spawnParticle(`hakkai:climate_${d}`,{x:player.location.x,y:player.location.y+1,z:player.location.z});player.playSound('random.levelup',{volume:.8,pitch:1.05+d*.03});}catch{}
+     grantFame(player,'guardian');}
    }catch(err){report('守護獣の協力報酬',err);}
    return;
  }

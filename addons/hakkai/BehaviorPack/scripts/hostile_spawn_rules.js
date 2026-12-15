@@ -24,6 +24,26 @@ export function inFactoryVillage(d,at,{factory,world,num,repeatSiteAt}){
  const repeat=repeatSiteAt?.(Number(realm[1]),x,z);
  return repeat?.id===59;
 }
+// v2.3.2 工業の守り: 国の建設で建てた工場などの機械（村の台帳が走査した machine の位置）の
+// 周囲 reach ブロックも、工業村と同じ敵の湧かない帯にする。machines は配列か (d)=>[{x,y,z}]。
+export function nearFactoryMachine(d,at,{machines,reach=24}){
+ if(!machines)return false;
+ let list;
+ if(typeof machines==='function'){try{list=machines(d);}catch{return false;}}
+ else list=machines;
+ if(!Array.isArray(list)||!list.length)return false;
+ const x=Math.floor(at.x)+.5,z=Math.floor(at.z)+.5,y=Math.floor(at.y);
+ return list.some(m=>{
+  if(!m||!Number.isFinite(m.x)||!Number.isFinite(m.z))return false;
+  if(Math.hypot(m.x+.5-x,m.z+.5-z)>reach)return false;
+  return !Number.isFinite(m.y)||Math.abs(m.y-y)<=10;
+ });
+}
+// 灯りの近似（nearArtificialLight）を含まない工業の守り。野性の敵（各界のエンダーマンや
+// 武芸者）は灯りではなく、この工業の帯だけで湧きを抑える。
+export function protectedIndustry(d,at,context){
+ return inFactoryVillage(d,at,context)||nearFactoryMachine(d,at,context);
+}
 // Total light includes daylight and cannot isolate torch light. Instead look
 // for common placed lights within a small Manhattan radius and unobstructed
 // line of sight. This is intentionally an approximation, not the light engine.
@@ -62,7 +82,7 @@ export function nearArtificialLight(d,location){
  return false;
 }
 export function disallowHostileSpawn(d,at,context){
- return inFactoryVillage(d,at,context)||nearArtificialLight(d,at);
+ return protectedIndustry(d,at,context)||nearArtificialLight(d,at);
 }
 export function suppressVanillaSpawn(event,context){
  if(event.cause!=='Spawned')return false;

@@ -3,6 +3,7 @@ import {spawnDuelist,DUELIST_ALLY_TAG,DUELIST_ARMS} from './war_duelist.js';
 import {depositToVillage} from './village_life.js';
 import {DEFENSE_PERSONAL_KEY,DEFENSE_PARTY_MAX,defenseBit,readDefensePersonal} from './village_defense_records.js';
 import {settleMissing,isLive} from './war_missing.js';
+import {fameLevelOf,fameCooldown} from './fame.js';
 
 // Trial siege: deliberate opt-in, one active village per server. These tags
 // belong exclusively to this controller; native attacker AI remains in charge
@@ -90,7 +91,7 @@ const limit=n=>Number.isSafeInteger(n)?Math.max(0,Math.min(3,n)):0;
 // fleetTier(faction,town,planTier): industry tier (0..4) of a side for ships.
 // finished(town,end): called after a battle result is saved.
 // fortBonus(town): extra defences (0..) from the kingdom policy.
-export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{},fortBonus=()=>0}){
+export function setupVillageWar({world,system,townRecord,townSave,safeNear,notice,report=()=>{},canStart=()=>true,syncRecord=(t,data)=>{t.data=data;},fleet,fleetTier=()=>0,finished=()=>{},fortBonus=()=>0,commandBonus=()=>0,fame=()=>{}}){
  const fl=()=>{try{return typeof fleet==='function'?fleet():fleet;}catch{return undefined;}};
  // 戦場の広さ（v7.2.3 で拡大）。鐘からこの距離に人がいれば「村にいる」。
  // 敵が LEASH_RANGE より遠くへ行き、近くに人がいなければ村の近くへ連れ戻す。
@@ -138,7 +139,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    const baseDamage=readDamage(old,t).length;
    const id=serial+1;world.setDynamicProperty(SERIAL,id);
    save(t,{...old,warBattle:{id,faction:plan.faction,tier:plan.tier,tactic:plan.tactic}});
-   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit((Number.isSafeInteger(old.warFort)?old.warFort:0)+(()=>{try{const n=fortBonus(t);return Number.isSafeInteger(n)?n:0;}catch{return 0;}})())+(plan.tactic==='fortify'?1:0),next:system.currentTick+(plan.tactic==='ambush'?300:600),deadline:system.currentTick+plan.deadline,command:plan.command,commandReady:{},guards:new Map(),siege:new Set(),generalId:undefined,generalSlain:false,kills:0,commandHinted:false,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
+   battle={id,town:t,townKey:t.key,townDimension:t.d.id,townLocation:{...t.l},plan,baseDamage,phase:'warning',wave:0,pending:[],enemies:new Map(),crew:new Map(),crewSpawned:0,crewNext:0,participants:new Set(),partyRevision:0,destroyed:0,losses:0,damage:[],fort:limit((Number.isSafeInteger(old.warFort)?old.warFort:0)+(()=>{try{const n=fortBonus(t);return Number.isSafeInteger(n)?n:0;}catch{return 0;}})())+(plan.tactic==='fortify'?1:0),next:system.currentTick+(plan.tactic==='ambush'?300:600),deadline:system.currentTick+plan.deadline,command:(plan.command??0)+(()=>{try{const n=commandBonus(t);return Number.isSafeInteger(n)?Math.max(0,Math.min(4,n)):0;}catch{return 0;}})(),commandReady:{},guards:new Map(),siege:new Set(),generalId:undefined,generalSlain:false,kills:0,commandHinted:false,emptySince:undefined,breaches:new Map(),cooldowns:new Map(),infectionCooldowns:new Map(),end:undefined};
    tell(t,`§c${plan.name}（難度${plan.tier}・作戦「${WAR_TACTICS[plan.tactic].name}」）接近！ ${plan.tactic==='ambush'?15:30}秒後に襲撃・全${plan.forces.length}陣。村人や建物が実際に危険です。防衛の任意参加と号令は鐘の村戦争画面から。`);return true;
   }catch(e){report('村の戦争開始',e);notice(p,'§e戦争を開始できません。村の記録を確認してください');return false;}
  }
@@ -182,6 +183,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
    const committed=record(b.town),last=committed.warLast;if(committed.warBattle!==undefined||last?.id!==b.id||last.outcome!=='victory'||last.faction!==b.plan.faction||last.tier!==b.plan.tier||battle!==b||!p.isValid||p.id!==id||!b.participants.has(id)||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||readDefensePersonal(p)!==before)continue;
    p.setDynamicProperty(DEFENSE_PERSONAL_KEY,after);if(readDefensePersonal(p)!==after)throw Error('personal defense write not confirmed');
    notice(p,'§b村の防衛記録を追加しました');
+   try{fame(p,'war');}catch(err){report('名声',err);}
   }catch(err){report('村の個人防衛記録',err);try{notice(p,'§e個人の防衛記録を確認できませんでした');}catch{}}
  }
  function finish(){
@@ -508,7 +510,7 @@ export function setupVillageWar({world,system,townRecord,townSave,safeNear,notic
   const now=system.currentTick;if(now<(b.commandReady[c.id]??0))return 'cooldown';if((b.command??0)<c.cost)return 'points';
   let ok=false;try{ok=runCommand(b,c,p);}catch(err){report('号令',err);}
   if(!ok)return 'none';
-  b.command-=c.cost;b.commandReady[c.id]=now+c.cooldown;tell(b.town,`§b号令「${c.name}」！`);return 'done';
+  b.command-=c.cost;b.commandReady[c.id]=now+fameCooldown(c.cooldown,fameLevelOf(p,'hakkai:'));tell(b.town,`§b号令「${c.name}」！`);return 'done';
  }
  // ── 戦勝と復興：戦利品・名声・村の成長 ──
  function celebrate(b,before,after){
