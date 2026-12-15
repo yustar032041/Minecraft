@@ -11,7 +11,7 @@ import { createLandscapeField } from './landscape_regions.js';
 import { valleyProfile } from './terrain_valleys.js';
 import { extraBiomeAt, newerBiomeAt, grandBiomeAt, wildBiomeAt, grandRelief, grandFeature, vistaBiomeAt, vistaRelief, vistaFeature, vistaGuard } from './extra_biomes.js';
 import { streamPlan } from './terrain_streams.js';
-import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan, originFacilityPlan } from './realm_spectacles.js';
+import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan, originFacilityPlan, wonderPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
 import { WATER_LEVEL, FROZEN_REALM, FROZEN_TOP, waterPass } from './realm_hydrology.js';
 import { rollLoot, barrelSlots } from './realm_loot.js';
@@ -467,7 +467,7 @@ export function setupSeededWorlds(ctx){
  // existing blocks. A late obstruction aborts and preserves partial decoration.
  function* placeSpectacle(d,realm,cx,cz,plan){
  let originOps=null;
- if(!plan){const origin=originFacilityPlan(realm,cx,cz,hash);if(origin){plan=origin.ops;originOps=origin.ops;}else plan=spectaclePlan(realm,cx,cz,hash);}
+ if(!plan){const origin=originFacilityPlan(realm,cx,cz,hash);if(origin){plan=origin.ops;originOps=origin.ops;}else{const wonder=wonderPlan(realm,cx,cz,hash);if(wonder){plan=wonder.ops;originOps=wonder.ops;}else plan=spectaclePlan(realm,cx,cz,hash);}}
  if(!plan.length)return false;
   const center={x:cx*16+8,z:cz*16+8},base=heightFor(realm,center.x,center.z);
   if(base<0||base+24>MAX_Y)return false;
@@ -1003,7 +1003,7 @@ export function setupSeededWorlds(ctx){
      }else if(task.decoration){
       const {realm,cx,cz,dimension:d,decoration}=task;
       if(!chunkLoaded(d,cx,cz)||isReserved(realm,cx*16,cz*16,cx*16+15,cz*16+15)){retryAt.set(task.key,system.currentTick+100);return;}
-      const plan=decoration==='grand'?grandStructureTile(realm,cx,cz,hash):(originFacilityPlan(realm,cx,cz,hash)?.ops??spectaclePlan(realm,cx,cz,hash));
+      const plan=decoration==='grand'?grandStructureTile(realm,cx,cz,hash):(originFacilityPlan(realm,cx,cz,hash)?.ops??wonderPlan(realm,cx,cz,hash)?.ops??spectaclePlan(realm,cx,cz,hash));
       const result=yield* placeSpectacle(d,realm,cx,cz,plan);
       if(result==='deferred'){retryAt.set(task.key,system.currentTick+100);return;}
       // Never retry after a partial write or modified terrain. A new player

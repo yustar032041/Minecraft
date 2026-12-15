@@ -5,10 +5,10 @@ import {NETHER_GEO,NETHER_ORDER,END_GEO,END_ORDER,netherCandidates,endCandidates
 import {netherSeason,endSeason} from '../addons/hakkai/BehaviorPack/scripts/stargazing.js';
 
 test('ネザー 12 地形・エンド 13 地形がそろう（vNext 大拡張）',()=>{
- assert.equal(NETHER_ORDER.length,12);
- assert.equal(END_ORDER.length,13);
- assert.equal(new Set(NETHER_ORDER).size,12);
- assert.equal(new Set(END_ORDER).size,13);
+ assert.equal(NETHER_ORDER.length,14);
+ assert.equal(END_ORDER.length,15);
+ assert.equal(new Set(NETHER_ORDER).size,14);
+ assert.equal(new Set(END_ORDER).size,15);
  for(const k of NETHER_ORDER)assert.ok(NETHER_GEO[k]?.name&&NETHER_GEO[k]?.resource,`nether ${k}`);
  for(const k of END_ORDER)assert.ok(END_GEO[k]?.name&&END_GEO[k]?.resource,`end ${k}`);
  assert.equal(NETHER_GEO.canyon.door,'furnace');

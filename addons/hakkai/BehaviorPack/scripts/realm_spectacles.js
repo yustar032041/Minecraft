@@ -26,7 +26,7 @@ export function realmPanorama(r,x,z,noise){
 // seeded per chunk; all columns remain at least one block inside the chunk.
 export function spectaclePlan(r,cx,cz,hash){
  if(!Number.isInteger(r)||r<0||r>7||hash(cx,cz,r,1901)>=.98)return [];
- const variant=Math.min(2,Math.floor(hash(cx,cz,r,1907)*3));
+ const variant=Math.min(3,Math.floor(hash(cx,cz,r,1907)*4));
  const rotation=Math.min(3,Math.floor(hash(cx,cz,r,1913)*4));
  const x=cx*16+8,z=cz*16+8,out=[],occupied=new Set();
  const add=(dx,dy,dz,type)=>{
@@ -44,6 +44,9 @@ export function spectaclePlan(r,cx,cz,hash){
    if(variant===0){
     col(0,0,13,stone);for(let k=-5;k<=5;k++){add(k,12,0,k===0?a:'minecraft:birch_planks');if(k!==0)add(0,12+k,0,Math.abs(k)===5?a:'minecraft:birch_planks');}
     for(const dx of [-2,2])col(dx,0,3,stone);
+   }else if(variant===3){ // 灯台の並木: 高さ違いの 3 本の塔に風の結晶
+    for(const [dx,h] of [[-5,15],[0,19],[5,12]]){col(dx,0,h,stone);for(let k=1;k<=2;k++)add(dx,h+k,0,a);col(dx,-4,Math.floor(h*.5),'minecraft:birch_planks');add(dx,Math.floor(h*.5)+1,-4,'minecraft:birch_planks');}
+    lineX(-4,4,6,0,stone);
    }else if(variant===1){
     for(const dx of [-5,5]){col(dx,0,8,stone);col(dx,0,9,a,9);}lineX(-4,4,8,0,stone);lineX(-2,2,10,0,a);
     for(const dz of [-3,3])col(0,dz,3,stone);
@@ -54,12 +57,19 @@ export function spectaclePlan(r,cx,cz,hash){
   }
   case 1:{ // Giant trees: persistent leaves are handled by the placer.
    const log=variant===2?'minecraft:birch_log':'minecraft:oak_log',leaf=variant===2?'minecraft:birch_leaves':'minecraft:oak_leaves';
-   const h=variant===0?14:variant===1?17:13;
+   const a2='hakkai:sky_crystal';
+   const h=variant===3?15:variant===0?14:variant===1?17:13;
    for(const dx of [-1,0,1])for(const dz of [-1,0,1])if(Math.abs(dx)+Math.abs(dz)<2)col(dx,dz,h,log);
    for(let k=1;k<=5;k++){add(k,h-3,0,log);add(-k,h-2,0,log);add(0,h-2,k,log);add(0,h-3,-k,log);}
    for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){
     const d=Math.hypot(dx,dz);if(d>5.1)continue;
     for(let dy=h-1;dy<=h+2;dy++)if(d<=(dy===h+2?3.2:dy===h-1?4.1:5.1))add(dx,dy,dz,leaf);
+   }
+   if(variant===3){ // 巨木の枝橋: 2 本の巨木と梢をつなぐ吊り橋
+    for(const dx of [-4,4])for(let k=-1;k<=1;k++)col(dx+k,0,h+2,log);
+    for(const dx of [-4,4])for(let kx=-2;kx<=2;kx++)for(let kz=-2;kz<=2;kz++){const dd=Math.hypot(kx,kz);if(dd<=2.9&&dd>1.4)add(dx+kx,h+3,kz,leaf);}
+    for(let i=-3;i<=3;i++){add(i,h+2,0,log);add(i,h+4,0,leaf);}
+    add(0,h+5,0,a2);
    }
    if(variant===1){for(let dx=-4;dx<=4;dx++)add(dx,5,-4,'hakkai:glow_moss');}
    if(variant===2){for(const dx of [-3,3])col(dx,2,5,'hakkai:glow_moss');}
@@ -67,6 +77,12 @@ export function spectaclePlan(r,cx,cz,hash){
   }
   case 2:{ // Sandstone gates, giant ribs and weathered pillars.
    const rock='hakkai:windworn_sandstone',red='hakkai:red_dune_stone',bone='minecraft:bone_block';
+   if(variant===3){ // 埋もれた巨像の顔: 砂に眠る石の顔と骨の冠
+    for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)if(Math.abs(Math.hypot(dx,dz)-4.2)<.7)add(dx,6+Math.round(Math.hypot(dx,dz)/3),dz,rock);
+    add(-2,7,-2,red);add(2,7,-2,red);add(-2,7,2,red);add(2,7,2,red);
+    for(const dx of [-3,3])col(dx,1,9,bone);
+    lineX(-2,2,10,0,bone);col(0,0,4,rock);
+   }
    if(variant===0){for(const dx of [-5,5]){col(dx,0,9,red);col(dx,0,12,rock,10);}lineX(-4,4,10,0,rock);lineX(-3,3,12,0,red);}
    else if(variant===1){for(const dx of [-5,-2,1,4]){col(dx,-2,5,bone);col(dx,2,5,bone);for(let z=-1;z<=1;z++)add(dx,6,z,bone);}lineX(-5,4,3,0,bone);}
    else{for(const [dx,dz,h] of [[-4,-3,13],[0,0,18],[4,3,10],[-2,4,7]]){col(dx,dz,h,red);add(dx,h+1,dz,rock);}ring(1,5,rock);}
@@ -75,6 +91,10 @@ export function spectaclePlan(r,cx,cz,hash){
   case 3:{ // Jagged glaciers and crystalline arches.
    const ice='minecraft:packed_ice',blue='minecraft:blue_ice',crystal='hakkai:frost_crystal';
    if(variant===0){for(const [dx,dz,h] of [[0,0,20],[-3,-2,13],[3,2,15],[-2,4,9],[4,-3,8]]){col(dx,dz,h,ice);add(dx,h+1,dz,crystal);for(const [ax,az] of [[1,0],[-1,0],[0,1],[0,-1]])col(dx+ax,dz+az,Math.floor(h*.55),blue);}}
+   else if(variant===3){ // 氷の大階段: 段々の青氷のピラミッド
+    for(let k=0;k<5;k++){const r2=5-k;for(let dx=-r2;dx<=r2;dx++)for(let dz=-r2;dz<=r2;dz++)if(Math.abs(Math.hypot(dx,dz)-r2)<.6)add(dx,2+k*2,dz,k%2?ice:blue);}
+    col(0,0,13,ice);add(0,14,0,crystal);add(-2,5,-2,crystal);add(2,5,2,crystal);
+   }
    else if(variant===1){for(const dx of [-5,5]){col(dx,0,10,ice);add(dx,11,0,crystal);}lineX(-4,4,10,0,blue);lineX(-3,3,11,0,ice);}
    else{ring(1,5,blue);for(const [dx,dz,h] of [[-4,0,11],[4,0,15],[0,-4,9],[0,4,13]]){col(dx,dz,h,ice);add(dx,h+1,dz,crystal);}col(0,0,5,blue);}
    break;
@@ -82,6 +102,11 @@ export function spectaclePlan(r,cx,cz,hash){
   case 4:{ // Lightning rods and split stormstone spires.
    const rock='hakkai:thunderstone',copper='minecraft:cut_copper',spark='hakkai:storm_crystal';
    if(variant===0){col(0,0,19,rock);for(let i=0;i<5;i++){add(i,14+i,0,copper);add(-i,12+i,0,rock);}add(0,20,0,spark);add(4,19,0,spark);}
+   else if(variant===3){ // 分かれた雷の木: Y 字の二又の尖塔
+    col(0,0,10,rock);
+    for(const [dx,dz] of [[-3,-3],[3,3],[3,-3]]){for(let k=0;k<=6;k++){const fx=Math.round(dx*k/6),fz=Math.round(dz*k/6);add(fx,10+k,fz,rock);}add(dx,17,dz,spark);}
+    add(0,11,0,copper);ring(1,3,rock);
+   }
    else if(variant===1){for(const dx of [-4,4]){col(dx,0,14,rock);col(dx,0,16,copper,15);add(dx,17,0,spark);}lineX(-3,3,11,0,copper);lineX(-2,2,14,0,rock);}
    else{ring(1,5,rock);for(const [dx,dz,h] of [[-4,-4,7],[4,-4,10],[4,4,7],[-4,4,10],[0,0,16]]){col(dx,dz,h,rock);add(dx,h+1,dz,spark);}}
    break;
@@ -89,6 +114,11 @@ export function spectaclePlan(r,cx,cz,hash){
   case 5:{ // Glowing mushroom-like groves, mineral clusters and pillars.
    const stone='hakkai:abyssal_stone',light='hakkai:glow_moss',gem='hakkai:moonstone';
    if(variant===0){col(0,0,10,stone);for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++)if(x*x+z*z<=17){add(x,10,z,light);if(x*x+z*z<=8)add(x,11,z,gem);}col(-4,3,4,light);col(4,-3,5,light);}
+   else if(variant===3){ // 胞子の大傘: 幹の太い大キノコ
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)col(dx,dz,12,stone);
+    for(let dx=-5;dx<=5;dx++)for(let dz=-5;dz<=5;dz++){const dd=Math.hypot(dx,dz);if(dd<=5.2&&dd>3.4)add(dx,13,dz,light);if(dd<=2.4)add(dx,13,dz,gem);}
+    for(const [dx,dz] of [[-5,-5],[5,5]]){col(dx,dz,5,light);add(dx,6,dz,gem);}
+   }
    else if(variant===1){for(const [dx,dz,h] of [[0,0,15],[-3,-3,9],[3,3,10],[3,-3,7],[-3,3,8]]){col(dx,dz,h,stone);add(dx,h+1,dz,gem);for(const [ax,az] of [[1,0],[-1,0],[0,1],[0,-1]])col(dx+ax,dz+az,Math.floor(h/2),light);}}
    else{for(const dx of [-5,5]){col(dx,0,10,stone);add(dx,11,0,gem);}lineX(-4,4,10,0,light);ring(1,4,light);col(0,0,5,gem);}
    break;
@@ -96,6 +126,11 @@ export function spectaclePlan(r,cx,cz,hash){
   case 6:{ // Cloud arches and aerial beacon towers, on existing islands only.
    const cloud='hakkai:cloudstone',white='hakkai:aether_stone',light='hakkai:sky_crystal';
    if(variant===0){for(const dx of [-5,5]){col(dx,0,10,cloud);add(dx,11,0,light);}lineX(-4,4,10,0,white);lineX(-3,3,12,0,cloud);}
+   else if(variant===3){ // 浮き環の星座: 床から離れた高さの輪（浮いて見える）
+    ring(14,4,cloud);ring(15,4,white);
+    for(const [dx,dz] of [[-4,0],[4,0],[0,-4],[0,4]])add(dx,16,dz,light);
+    for(let y=17;y<=19;y++)add(0,y,0,white);add(0,20,0,light);
+   }
    else if(variant===1){for(const [dx,dz] of [[-3,-3],[-3,3],[3,-3],[3,3]])col(dx,dz,14,cloud);for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.abs(x)===3||Math.abs(z)===3)add(x,14,z,white);col(0,0,19,white);add(0,20,0,light);}
    else{ring(1,5,cloud);for(const [dx,dz,h] of [[-4,0,9],[4,0,9],[0,-4,9],[0,4,9]]){col(dx,dz,h,white);add(dx,h+1,dz,light);}lineX(-3,3,9,0,cloud);}
    break;
@@ -107,6 +142,10 @@ export function spectaclePlan(r,cx,cz,hash){
     // Vertical, visible clock face; decorative, not a working clock.
     for(let dx=-4;dx<=4;dx++)for(let dy=-4;dy<=4;dy++)if(Math.abs(Math.hypot(dx,dy)-4)<.6)add(dx,9+dy,0,brass);
     col(0,0,10,glass,6);for(let dx=1;dx<=3;dx++)add(dx,9,0,glass);add(0,15,0,glass);
+   }else if(variant===3){ // 止んだ大歯車: 縦の歯車の半分
+    for(let k=0;k<8;k++){const a2=k*Math.PI/4;add(Math.round(Math.cos(a2)*4),9+Math.round(Math.sin(a2)*4),0,brass);}
+    col(0,0,9,stone);col(0,0,14,glass,10);add(0,15,0,glass);
+    for(const dx of [-4,4])col(dx,0,7,stone);lineX(-4,4,7,0,brass);
    }else if(variant===1){for(const dx of [-5,5]){col(dx,0,12,stone);add(dx,13,0,glass);}lineX(-4,4,12,0,brass);lineX(-4,4,9,0,stone);col(0,0,16,stone);add(0,17,0,glass);}
    else{ring(1,5,brass);for(const [dx,dz,h] of [[-4,0,12],[4,0,12],[0,-4,9],[0,4,9]]){col(dx,dz,h,stone);add(dx,h+1,dz,glass);}col(0,0,17,brass);add(0,18,0,glass);}
    break;
@@ -164,6 +203,113 @@ export const ORIGIN_FACILITIES=Object.freeze([
  {name:'雲を繋ぐ浮き枷',core:'hakkai:cloudstone',wall:'hakkai:cloud_loam',lore:'枷は雲を繋ぎ止めた。鎖が切れ、島たちは今も宙に浮く。'},
  {name:'時を止めた遊輪',core:'hakkai:timeglass',wall:'hakkai:brasswork',lore:'遊輪が時の歯車を止めた。終着駅から先、時間はない。'},
 ]);
+
+// v2.3.3 界の不思議（§29 幻想の本格化）: 各界に 1 種の「Minecraft から離れた」巨観の名所。
+// 起源の巨構よりよく出る（1 区画の 4%）。配置は名所と同じ契約——チャンク内・決定論・
+// 回転つき・既存のブロックは置き換えない（呼び出し側の placeSpectacle が検査する）。
+export const REALM_WONDERS=Object.freeze([
+ {name:'風を結ぶ大回廊',lore:'風渡りの谷の参道。両側の灯柱が風の向きを示す。'},
+ {name:'霧樹の巨木祠',lore:'中が灯る空洞の巨木。霧の時代の祈り場。'},
+ {name:'砂に眠る巨腕',lore:'砂丘から突き出す巨大な腕。焼いた砂の国の造形主。'},
+ {name:'鏡湖の氷聖堂',lore:'氷の聖堂。鏡湖はこの建物を映すためにある。'},
+ {name:'雷を飼う籠塔',lore:'銅の籠の中に雷の核。今も低く鳴っている。'},
+ {name:'光菌の大社',lore:'胞子の灯が絶えない地底の社。月石の祭壇。'},
+ {name:'雲海の浮き環',lore:'床から離れた高さに浮く石の環。雲はここを回る。'},
+ {name:'終着駅の大時計',lore:'止んだ時を刻み続ける塔。針は二時のまま。'},
+]);
+export function wonderPlan(r,cx,cz,hash){
+ if(!Number.isInteger(r)||r<0||r>7||!REALM_WONDERS[r])return undefined;
+ // 1 区画あたり 4%。同じ区画はいつも同じ答え。
+ if(hash(cx,cz,r,7301)>=.04)return undefined;
+ const rotation=Math.min(3,Math.floor(hash(cx,cz,r,7307)*4));
+ const x=cx*16+8,z=cz*16+8,out=[],occupied=new Set();
+ const add=(dx,dy,dz,type)=>{
+  for(let i=0;i<rotation;i++)[dx,dz]=[-dz,dx];
+  if(Math.abs(dx)>6||Math.abs(dz)>6||dy<1||dy>23)throw Error('wonder plan out of bounds');
+  const k=`${dx},${dy},${dz}`;if(occupied.has(k))return;
+  occupied.add(k);out.push({x:x+dx,y:dy,z:z+dz,type});
+ };
+ const col=(dx,dz,h,type,start=1)=>{for(let y=start;y<=h;y++)add(dx,y,dz,type);};
+ const lineX=(a,b,y,z,type)=>{for(let px=a;px<=b;px++)add(px,y,z,type);};
+ const ring=(y,rad,type)=>{for(let px=-rad;px<=rad;px++)for(let pz=-rad;pz<=rad;pz++)if(Math.abs(Math.hypot(px,pz)-rad)<.55)add(px,y,pz,type);};
+ switch(r){
+  case 0:{ // 風を結ぶ大回廊: 灯柱の並木と上の風のアーチ
+   const post='minecraft:birch_log',light='hakkai:sky_crystal',roof='minecraft:birch_planks';
+   for(const dz of [-3,3])for(const dx of [-6,-4,-2,0,2,4,6]){col(dx,dz,7,post);add(dx,8,dz,light);}
+   lineX(-6,6,8,-3,roof);lineX(-6,6,8,3,roof);
+   for(const dx of [-6,-2,2,6]){add(dx,9,-3,roof);add(dx,9,3,roof);}
+   col(0,0,5,'hakkai:windworn_sandstone');add(0,6,0,light);
+   break;
+  }
+  case 1:{ // 霧樹の巨木祠: 中が灯る空洞の巨木
+   const log='minecraft:oak_log',leaf='minecraft:oak_leaves',light='hakkai:glow_moss';
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)<2.2||Math.abs(dx)===2&&Math.abs(dz)===2)col(dx,dz,16,log);
+   for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)<2.2)for(let y=2;y<=14;y++)if(y%4===2)add(dx,y,dz,light);
+   add(0,1,2,'minecraft:air');add(0,2,2,'minecraft:air');
+   for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){const dd=Math.hypot(dx,dz);if(dd<=4.4&&dd>2.6)add(dx,17,dz,leaf);}
+   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if(Math.hypot(dx,dz)<=2.4)add(dx,18,dz,leaf);
+   break;
+  }
+  case 2:{ // 砂に眠る巨腕: 砂丘から突き出す 2 本の巨腕
+   const arm='hakkai:red_dune_stone',skin='hakkai:windworn_sandstone';
+   for(const side of [-1,1]){
+    for(let k=0;k<=6;k++){const y=2+k*2;add(side*3,1+k*2,2-k,skin);add(side*3,2+k*2,2-k,skin);add(side*2,1+k*2,2-k,arm);}
+    for(let f=0;f<3;f++){const fx=side*(3+((f+side)%2?1:-1));add(side*3,16-f,1-f,skin);add(fx,15,0-f,arm);}
+   }
+   col(0,0,6,skin);add(0,7,0,arm);add(0,8,0,skin);
+   ring(1,4,skin);add(-4,2,4,arm);add(4,2,-4,arm);
+   break;
+  }
+  case 3:{ // 鏡湖の氷聖堂: 壁と尖塔の聖堂
+   const wall='minecraft:packed_ice',win='minecraft:blue_ice',tip='hakkai:frost_crystal',floor='hakkai:mirror_ice';
+   ring(1,5,floor);
+   for(const a2 of [[-5,-2],[5,-2],[-5,2],[5,2],[-3,-5],[3,-5],[-3,5],[3,5]])col(a2[0],a2[1],9,wall);
+   for(const a2 of [[-5,-2],[5,-2],[-5,2],[5,2]])col(a2[0],a2[1],8,win,6);
+   lineX(-5,5,10,-2,wall);lineX(-5,5,10,2,wall);
+   for(const a2 of [[-5,-2],[5,-2],[-5,2],[5,2]])add(a2[0],11,a2[1],tip);
+   col(0,0,12,win,4);add(0,13,0,tip);
+   break;
+  }
+  case 4:{ // 雷を飼う籠塔: 銅の籠と雷の核
+   const bar='minecraft:cut_copper',cage='minecraft:iron_bars',core='hakkai:storm_crystal',rock='hakkai:thunderstone';
+   col(0,0,4,rock);col(0,5,12,bar);
+   for(let y=5;y<=11;y++)for(let a2=0;a2<6;a2++){const px=Math.round(Math.cos(a2*Math.PI/3)*3),pz=Math.round(Math.sin(a2*Math.PI/3)*3);add(px,y,pz,cage);}
+   add(0,13,0,core);add(0,14,0,bar);add(0,15,0,core);
+   for(const [dx,dz] of [[-3,-3],[3,-3],[-3,3],[3,3]]){col(dx,dz,3,rock);add(dx,4,dz,core);}
+   break;
+  }
+  case 5:{ // 光菌の大社: 鳥居の門と月石の祭壇
+   const wood='hakkai:abyssal_stone',light='hakkai:glow_moss',altar='hakkai:moonstone';
+   for(const dz of [-3,3]){col(-4,dz,9,wood);col(4,dz,9,wood);}
+   lineX(-5,5,10,-3,wood);lineX(-5,5,10,3,wood);
+   lineX(-5,5,8,-3,light);lineX(-5,5,8,3,light);
+   col(0,0,2,wood);add(0,3,0,altar);add(0,4,0,light);
+   ring(1,5,light);add(-5,2,5,altar);add(5,2,-5,altar);
+   break;
+  }
+  case 6:{ // 雲海の浮き環: 床から離れて浮く二重の環
+   const cloud='hakkai:cloudstone',white='hakkai:aether_stone',light='hakkai:sky_crystal';
+   ring(12,5,cloud);ring(13,5,white);
+   for(const [dx,dz] of [[-5,0],[5,0],[0,-5],[0,5]]){add(dx,14,dz,cloud);add(dx,15,dz,light);}
+   for(let y=14;y<=16;y++)add(0,y,0,white);add(0,17,0,light);
+   for(const [dx,dz] of [[-2,-2],[2,-2],[-2,2],[2,2]]){for(let y=1;y<=11;y++)if(y%4===1)add(dx,y,dz,cloud);}
+   break;
+  }
+  case 7:{ // 終着駅の大時計: 止んだ針の時計塔
+   const stone='hakkai:clockstone',brass='hakkai:brasswork',glass='hakkai:timeglass';
+   for(const [dx,dz] of [[-3,-3],[3,-3],[-3,3],[3,3]])col(dx,dz,15,stone);
+   for(let dx=-3;dx<=3;dx++){col(dx,-3,15,stone);col(dx,3,15,stone);col(-3,dx,15,stone);}
+   col(0,0,17,stone);
+   for(let dx=-3;dx<=3;dx++)for(let dy=-3;dy<=3;dy++)if(Math.abs(Math.hypot(dx,dy)-3)<.6)add(dx,11+dy,3,brass);
+   add(0,11,3,glass);add(1,12,3,glass);add(2,13,3,glass);
+   add(0,18,0,glass);add(0,19,0,brass);
+   ring(1,4,brass);
+   break;
+  }
+ }
+ return {ops:out,name:REALM_WONDERS[r].name,lore:REALM_WONDERS[r].lore};
+}
+
 export function originFacilityPlan(r,cx,cz,hash){
  if(!Number.isInteger(r)||r<0||r>7||!ORIGIN_FACILITIES[r])return undefined;
  // 極めてまれ: 1 区画あたり 3%。同じ区画はいつも同じ答え。

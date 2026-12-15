@@ -7,9 +7,10 @@ const set = (x, y, z, b, s) => ({ k: 'set', x, y, z, b, ...(s ? { s } : {}) });
 
 // ---- 天柱 ------------------------------------------------------------
 
-export const PILLAR_FLOORS = Object.freeze(['hall', 'columns', 'maze', 'garden', 'library', 'forge']);
+export const PILLAR_FLOORS = Object.freeze(['hall', 'columns', 'maze', 'garden', 'library', 'forge', 'observatory', 'cistern']);
 export const PILLAR_FLOOR_LABELS = Object.freeze({
   hall: '大広間', columns: '柱の間', maze: '迷いの間', garden: '逆さ庭', library: '裏の書庫', forge: '炉の間',
+  observatory: '星見台', cistern: '水の間',
 });
 
 /**
@@ -90,6 +91,20 @@ function pillarRoom(type, x, y0, z, r, seed) {
       ops.push(set(x + i - 1, y0 + 1, z + i - 1, 'blast_furnace'));
       ops.push(set(x, y0 + 7, z, 'soul_lantern', { hanging: true }));
       break;
+    case 'observatory': // 星見台：天井の硝子のドームと星図の机
+      for (let dx = -i + 1; dx <= i - 1; dx++) for (let dz = -i + 1; dz <= i - 1; dz++) {
+        const d = Math.sqrt(dx * dx + dz * dz);
+        if (d > i - 2 && d <= i - 1) ops.push(set(x + dx, y0 + 6, z + dz, 'tinted_glass'));
+      }
+      ops.push(set(x, y0 + 1, z, 'cartography_table'));
+      ops.push(set(x + 1, y0 + 1, z, 'soul_lantern', { hanging: true }));
+      break;
+    case 'cistern': // 水の間：大釜と石の水場
+      ops.push(box(x - 2, y0, z - 2, x + 2, y0, z + 2, 'polished_basalt'));
+      ops.push(set(x, y0 + 1, z, 'cauldron'));
+      for (const [dx, dz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) ops.push(set(x + dx, y0 + 1, z + dz, 'dripstone_block'));
+      ops.push(set(x, y0 + 7, z, 'soul_lantern', { hanging: true }));
+      break;
     default:
       ops.push(set(x, y0 + 7, z, 'soul_lantern', { hanging: true }));
       break;
@@ -128,12 +143,38 @@ export function kusabiShrinePlan(c, ground, seed, kind = 'o') {
   ops.push(box(x - 1, g + 1, z - 1, x + 1, g + 1, z + 1, kind === 'n' ? 'gilded_blackstone' : 'chiseled_deepslate'));
   ops.push(set(x, g + 2, z, 'tengai:kusabi'));
   if (kind === 'n') {
-    // 楔炉：炉の壁と炉心
+    // 楔炉：炉の壁と炉心＋煙突
     for (const [dx, dz] of [[-4, 0], [4, 0], [0, -4], [0, 4]]) {
       ops.push(box(x + dx - 1, g + 1, z + dz - 1, x + dx + 1, g + 3, z + dz + 1, 'blackstone'));
       ops.push(set(x + dx, g + 4, z + dz, 'magma'));
+      ops.push(box(x + dx, g + 5, z + dz, x + dx, g + 7, z + dz, 'blackstone')); // 煙突
     }
     ops.push(set(x + 3, g + 1, z + 3, 'tengai:forge'));
+  } else if (kind === 'e') {
+    // 星の輪：祠の周りの低い星石の輪と角の虚の灯り
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, px = x + Math.round(Math.cos(a) * (R + 3)), pz = z + Math.round(Math.sin(a) * (R + 3));
+      ops.push(set(px, g + 1, pz, 'end_bricks'), set(px, g + 2, pz, 'end_rod'));
+    }
+  }
+  // v2.2.6 参道の作り込み: 祠の南の参道（玉砂利の敷石と両側の燈籠）
+  const path = kind === 'n' ? 'polished_blackstone_bricks' : kind === 'e' ? 'purpur_block' : 'polished_deepslate';
+  for (let dz = R + 1; dz <= R + 7; dz++) {
+    for (let dx = -1; dx <= 1; dx++) ops.push(set(x + dx, g + 1, z + dz, 'air'), set(x + dx, g, z + dz, path));
+    if (dz % 2 === 0) {
+      ops.push(set(x - 2, g + 1, z + dz, kind === 'n' ? 'blackstone_wall' : kind === 'e' ? 'end_stone_brick_wall' : 'polished_deepslate_wall'));
+      ops.push(set(x + 2, g + 1, z + dz, kind === 'n' ? 'blackstone_wall' : kind === 'e' ? 'end_stone_brick_wall' : 'polished_deepslate_wall'));
+      ops.push(set(x - 2, g + 2, z + dz, kind === 'n' ? 'soul_lantern' : kind === 'e' ? 'end_rod' : 'lantern'));
+      ops.push(set(x + 2, g + 2, z + dz, kind === 'n' ? 'soul_lantern' : kind === 'e' ? 'end_rod' : 'lantern'));
+    }
+  }
+  // 玉砂利の縁（祠のまわりの輪）
+  for (let dx = -R - 2; dx <= R + 2; dx++) {
+    for (let dz = -R - 2; dz <= R + 2; dz++) {
+      const d = Math.sqrt(dx * dx + dz * dz);
+      if (d > R + 1 && d <= R + 2 && Math.abs(dx) <= 1 && dz < R) continue; // 参道の分は空ける
+      ops.push(set(x + dx, g, z + dz, 'gravel'));
+    }
   }
   return { ops, kusabi: { x, y: g + 2, z }, forge: kind === 'n' ? { x: x + 3, y: g + 1, z: z + 3 } : undefined };
 }
