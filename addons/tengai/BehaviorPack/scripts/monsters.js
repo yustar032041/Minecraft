@@ -9,6 +9,7 @@ import { ItemStack, system, world } from '@minecraft/server';
 import {
   BODIES, HIT_CAP, RANKS, SPECIES, SPECIES_BY_ID, bodyEntity, bodyOfEntity, buildStats, decodeIdentity, displayName,
   encodeIdentity, formFor, pickSpecies, rollAffixes, rollRank,
+ playerHitCeiling,
 } from './core/bestiary.js';
 import { gearPoints, pierceExtra, spawnTier, tierFromPoints } from './core/balance.js';
 import { NETHER, OVERWORLD, TAG, THE_END, dist2, findSpot, isStoryDim, perm, surfaceY } from './common.js';
@@ -47,6 +48,10 @@ function effect(target, id, ticks, amp = 0) {
 function hp(e) { try { return e.getComponent('minecraft:health'); } catch { return undefined; } }
 function hurt(target, amount, source, cause = 'entityAttack') {
   if (!(amount > 0) || !valid(target)) return;
+  // v2.2.6 プレイヤーへの一撃は体力の半分まで（満タンからの一撃死はない）
+  if (isPlayer(target)) {
+    try { amount = Math.min(amount, playerHitCeiling(hp(target)?.effectiveMax ?? 20)); } catch { /* 上限はなし */ }
+  }
   try { target.applyDamage(amount, { cause, damagingEntity: source }); } catch {
     try { target.applyDamage(amount); } catch { /* 当たらない */ }
   }

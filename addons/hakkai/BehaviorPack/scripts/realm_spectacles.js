@@ -151,6 +151,60 @@ export function cavernHangingPlan(cx,cz,hash){
  return out;
 }
 
+// vNext 起源の巨大施設（§25.5）: 各界に 1 つ、「この世界ができた理由」を語る巨構。
+// めったに出ない（1 区画の 3%）。16×16 の枠に収まる骨組みで、全部の界が
+// 「壁・心臓・入口の灯り」の共通の形＋界ごとの意味の飾りを持つ。
+export const ORIGIN_FACILITIES=Object.freeze([
+ {name:'風を結んだ大弓',core:'hakkai:sky_crystal',wall:'hakkai:windworn_sandstone',lore:'最初の風がこの弓で結ばれ、風渡りの谷が生まれた。'},
+ {name:'霧を紡ぐ巨機',core:'hakkai:glow_moss',wall:'hakkai:mist_loam',lore:'霧は機械の呼吸だった。機械が止まり、霧だけが残った。'},
+ {name:'砂を焼いた炉腕',core:'hakkai:red_dune_stone',wall:'minecraft:cut_sandstone',lore:'炉の腕が砂を焼き、回廊の国の地面が固まった。'},
+ {name:'氷を映す鏡台',core:'hakkai:mirror_ice',wall:'minecraft:packed_ice',lore:'鏡台が湖を映し、鏡湖は二つの世界になった。'},
+ {name:'雷を蓄えた籠',core:'hakkai:storm_crystal',wall:'hakkai:copper_slate',lore:'籠は雷を飼っていた。檻が錆び、雷が野に還った。'},
+ {name:'闇を編んだ大織機',core:'hakkai:moonstone',wall:'hakkai:abyssal_stone',lore:'織機は闇を布に編んだ。織り終わり、地底の庭が明けた。'},
+ {name:'雲を繋ぐ浮き枷',core:'hakkai:cloudstone',wall:'hakkai:cloud_loam',lore:'枷は雲を繋ぎ止めた。鎖が切れ、島たちは今も宙に浮く。'},
+ {name:'時を止めた遊輪',core:'hakkai:timeglass',wall:'hakkai:brasswork',lore:'遊輪が時の歯車を止めた。終着駅から先、時間はない。'},
+]);
+export function originFacilityPlan(r,cx,cz,hash){
+ if(!Number.isInteger(r)||r<0||r>7||!ORIGIN_FACILITIES[r])return undefined;
+ // 極めてまれ: 1 区画あたり 3%。同じ区画はいつも同じ答え。
+ if(hash(cx,cz,r,7101)>=.03)return undefined;
+ const spec=ORIGIN_FACILITIES[r];
+ const x=cx*16+8,z=cz*16+8,out=[],occupied=new Map();
+ const add=(dx,dy,dz,type)=>{
+  if(Math.abs(dx)>6||Math.abs(dz)>6||dy<1||dy>22)throw Error('origin plan out of bounds');
+  const k=dx+','+dy+','+dz;if(occupied.has(k))return;
+  occupied.set(k,out.length);out.push({x:x+dx,y:dy,z:z+dz,type});
+ };
+ // 壁や鎖の上書き（入口の灯りは壁の一部を置き換える）
+ const carve=(dx,dy,dz,type)=>{
+  if(Math.abs(dx)>6||Math.abs(dz)>6||dy<1||dy>22)throw Error('origin plan out of bounds');
+  const k=dx+','+dy+','+dz,i=occupied.get(k);
+  if(i!==undefined)out[i]={x:x+dx,y:dy,z:z+dz,type};
+  else{occupied.set(k,out.length);out.push({x:x+dx,y:dy,z:z+dz,type});}
+ };
+ const col=(dx,dz,h,type,start=1)=>{for(let y=start;y<=h;y++)add(dx,y,dz,type);};
+ const W=spec.wall;
+ // 六角形の大室（半径 6・高さ 12）と、心臓を吊る鎖
+ for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++){
+  const q=Math.hypot(dx,dz);
+  if(q<=6&&q>5.4)col(dx,dz,12,W);
+ }
+ // 心臓（界の核）と床の台座を先に置き、鎖は残りの隙間に吊る
+ add(0,6,0,spec.core);
+ for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.hypot(dx,dz)<=2.2)add(dx,1,dz,W);
+ add(0,2,0,spec.core);
+ for(let y=1;y<=12;y++)if(y!==2&&y!==6)add(0,y,0,'minecraft:iron_chain');
+ // 4 方向の入口（灯りの門。壁の一部を灯りに置き換えて開ける）
+ for(const [dx,dz] of [[0,6],[0,-6],[6,0],[-6,0]]){
+  carve(dx,2,dz,'minecraft:air');carve(dx,3,dz,'minecraft:air');carve(dx,4,dz,'minecraft:shroomlight');
+ }
+ // 壁の紋章（心臓の石を 4 つ）と上の尖塔
+ for(const [dx,dz] of [[-5,-2],[5,-2],[-5,2],[5,2]])add(dx,7,dz,spec.core);
+ col(0,0,17,'minecraft:iron_chain',13);
+ add(0,18,0,spec.core);
+ return {ops:out,name:spec.name,lore:spec.lore};
+}
+
 // Large mottled ground patches amplify each realm's palette. They are not new
 // engine biomes: valley beds and the moon grove take precedence in the caller.
 export const REALM_SURFACES=[

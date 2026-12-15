@@ -258,6 +258,113 @@ export function castlePlan(c, R, seed, bridgeFrom) {
       }
     }
   }
+  // v2.2.6 逆さ城の作り込み「最大」：床全面・二重の城壁・壁上の回廊・玉座大ホール・
+  // 宝物庫・兵舎・地下牢・塔の逆さ屋根と旗・玉座の奥の隠し室。
+  // ---- 床（円形の縁に沿った行単位の箱。8 行ごとに涙の黒曜石の継ぎ目） ----
+  for (let dz = -R; dz <= R; dz++) {
+    const w = Math.floor(Math.sqrt(R * R - dz * dz));
+    if (w <= 0) continue;
+    const b = dz % 8 === 0 ? 'crying_obsidian' : dz % 2 === 0 ? 'polished_blackstone_bricks' : 'blackstone';
+    ops.push(box(x - w, y + 1, z + dz, x + w, y + 1, z + dz, b));
+  }
+  // ---- 二重の城壁（内壁 R-4・高さ 3・門の向きに開口）と壁上の回廊 ----
+  for (let dx = -R; dx <= R; dx++) {
+    for (let dz = -R; dz <= R; dz++) {
+      const d = Math.sqrt(dx * dx + dz * dz);
+      const a = Math.atan2(dz, dx);
+      if (d > R - 3.5 && d <= R - 3) {
+        if (angDist(a, gateAngle) >= gateHalf * 1.6) ops.push({ k: 'col', x: x + dx, z: z + dz, y0: y + 2, y1: y + 4, b: 'polished_blackstone_bricks' });
+      }
+      // 回廊の床（外壁と内壁のあいだ）と内側の胸壁
+      if (d > R - 3 && d <= R - 1.5) {
+        ops.push(set(x + dx, y + 5, z + dz, 'polished_blackstone_bricks'));
+        if ((dx + dz & 1) === 0 && angDist(a, gateAngle) >= gateHalf * 1.6) ops.push(set(x + dx, y + 6, z + dz, 'blackstone_wall'));
+      }
+    }
+  }
+  // 回廊への上り段（4 方向・内側から y+1..y+4 の段）
+  for (const [sx, sz] of [[0, R - 6], [0, -(R - 6)], [R - 6, 0], [-(R - 6), 0]]) {
+    const px = x + sx, pz = z + sz;
+    ops.push({ k: 'col', x: px, z: pz, y0: y + 1, y1: y + 4, b: 'polished_blackstone_bricks' });
+    ops.push({ k: 'col', x: px + (sx ? sx / Math.abs(sx || 1) : 0), z: pz + (sz ? sz / Math.abs(sz || 1) : 0), y0: y + 1, y1: y + 3, b: 'polished_blackstone_bricks' });
+    ops.push(set(px, y + 5, pz, 'shroomlight'));
+  }
+  // ---- 玉座大ホール（9×9・8 本の柱・二重の屋根・尖塔と鎖のシャンデリア） ----
+  for (const [ox, oz] of [[-4, -4], [4, -4], [-4, 4], [4, 4], [-4, 0], [4, 0], [0, -4], [0, 4]]) {
+    ops.push({ k: 'col', x: x + ox, z: z + oz, y0: y + 1, y1: y + 6, b: 'polished_blackstone_bricks' });
+  }
+  ops.push(box(x - 4, y + 7, z - 4, x + 4, y + 7, z + 4, 'polished_blackstone_bricks'));
+  ops.push(box(x - 2, y + 8, z - 2, x + 2, y + 8, z + 2, 'polished_blackstone_bricks'));
+  ops.push(set(x, y + 9, z, 'tengai:rift_core'));
+  for (const [ox, oz] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) {
+    ops.push(set(x + ox, y + 6, z + oz, 'iron_chain'), set(x + ox, y + 5, z + oz, 'shroomlight'));
+  }
+  // ---- 宝物庫（門の左奥。壁・中空・金の山・ rift_core の台座） ----
+  {
+    const a = gateAngle + Math.PI * 0.75, cr = Math.round(R * 0.55);
+    const tx = x + Math.round(Math.cos(a) * cr), tz = z + Math.round(Math.sin(a) * cr);
+    ops.push(box(tx - 3, y + 2, tz - 3, tx + 3, y + 5, tz + 3, 'polished_blackstone_bricks'));
+    ops.push(box(tx - 2, y + 2, tz - 2, tx + 2, y + 4, tz + 2, 'air'));
+    ops.push(set(tx, y + 5, tz, 'shroomlight'));
+    ops.push(set(tx - 1, y + 2, tz + 1, 'gold_block'), set(tx - 1, y + 3, tz + 1, 'gold_block'), set(tx + 1, y + 2, tz - 1, 'gold_block'));
+    ops.push(set(tx, y + 2, tz, 'crying_obsidian'), set(tx, y + 3, tz, 'tengai:rift_core'));
+    ops.push(set(tx + 2, y + 2, tz, 'air'), set(tx + 2, y + 3, tz, 'air')); // 入口（門の側）
+  }
+  // ---- 兵舎（門の右奥。寝台のかわりの黒石の枠・灯り） ----
+  {
+    const a = gateAngle - Math.PI * 0.75, cr = Math.round(R * 0.55);
+    const tx = x + Math.round(Math.cos(a) * cr), tz = z + Math.round(Math.sin(a) * cr);
+    ops.push(box(tx - 3, y + 2, tz - 3, tx + 3, y + 5, tz + 3, 'polished_blackstone_bricks'));
+    ops.push(box(tx - 2, y + 2, tz - 2, tx + 2, y + 4, tz + 2, 'air'));
+    ops.push(set(tx, y + 5, tz, 'shroomlight'));
+    for (const [ox, oz] of [[-2, -1], [-2, 1], [2, -1], [2, 1]]) {
+      ops.push(set(tx + ox, y + 2, tz + oz, 'blackstone'), set(tx + ox, y + 3, tz + oz, 'blackstone_wall'));
+    }
+    ops.push(set(tx - 2, y + 2, tz, 'air'), set(tx - 2, y + 3, tz, 'air')); // 入口
+  }
+  // ---- 地下牢（土台の下。3 室の牢と鎖・入口の階段） ----
+  {
+    const d0 = y - 6;
+    ops.push(box(x - 7, d0 - 1, z - 3, x + 7, d0 + 4, z + 3, 'polished_blackstone_bricks'));
+    ops.push(box(x - 6, d0, z - 2, x + 6, d0 + 3, z + 2, 'air')); // 一本の廊下
+    for (const c of [-5, 0, 5]) {
+      ops.push(set(x + c, d0, z + 2, 'air'), set(x + c, d0 + 1, z + 2, 'air')); // 牢の入口
+      ops.push(set(x + c - 1, d0 + 1, z - 2, 'iron_bars'), set(x + c + 1, d0 + 1, z - 2, 'iron_bars'));
+      ops.push(set(x + c, d0 + 3, z, 'iron_chain'), set(x + c, d0, z, 'crying_obsidian'));
+    }
+    // 地表（床）からの入口：涙の黒曜石の枠と下り段
+    ops.push(set(x + 7, y + 1, z, 'air'), set(x + 7, y + 2, z, 'air'));
+    ops.push({ k: 'col', x: x + 7, z, y0: y - 5, y1: y - 1, b: 'polished_blackstone_bricks' });
+    ops.push({ k: 'col', x: x + 7, z: z + 1, y0: y - 3, y1: y - 1, b: 'polished_blackstone_bricks' });
+  }
+  // ---- 塔の逆さ屋根と旗（壁の塔 8 本・門塔 2 本） ----
+  const capTower = (tx, tz, topY) => {
+    for (let k = 0; k <= 2; k++) {
+      const rr = 1 - (k === 2 ? 1 : 0);
+      for (let ox = -rr; ox <= rr; ox++) for (let oz = -rr; oz <= rr; oz++) ops.push(set(tx + ox, topY + k, tz + oz, k === 2 ? 'blackstone_wall' : 'polished_blackstone'));
+    }
+    ops.push(set(tx, topY + 3, tz, 'blackstone_wall'), set(tx, topY + 4, tz, 'tengai:rift_core'));
+    ops.push(set(tx, topY + 3, tz + 1, 'polished_blackstone'), set(tx, topY + 3, tz - 1, 'polished_blackstone')); // 旗
+  };
+  for (let k = 0; k < 8; k++) {
+    const a = ((k + 0.5) / 8) * Math.PI * 2;
+    if (angDist(a, gateAngle) < gateHalf * 2.5) continue;
+    capTower(x + Math.round(Math.cos(a) * (R - 2)), z + Math.round(Math.sin(a) * (R - 2)), y + 9);
+  }
+  for (const s of [-1, 1]) {
+    const ta = gateAngle + s * (gateHalf + 0.12);
+    capTower(x + Math.round(Math.cos(ta) * (R - 2)), z + Math.round(Math.sin(ta) * (R - 2)), y + 8);
+  }
+  // ---- 玉座の奥の隠し室（門の反対側・壁の裏。金と涙の黒曜石の祭壇） ----
+  {
+    const a = gateAngle + Math.PI, hr = Math.round(R * 0.62);
+    const hx = x + Math.round(Math.cos(a) * hr), hz = z + Math.round(Math.sin(a) * hr);
+    ops.push(box(hx - 2, y + 2, hz - 2, hx + 2, y + 5, hz + 2, 'polished_blackstone_bricks'));
+    ops.push(box(hx - 1, y + 2, hz - 1, hx + 1, y + 4, hz + 1, 'air'));
+    ops.push(set(hx, y + 5, hz, 'shroomlight'));
+    ops.push(set(hx, y + 2, hz, 'crying_obsidian'), set(hx, y + 3, hz, 'gold_block'));
+    ops.push(set(hx + Math.round(Math.cos(a)) * 2, y + 2, hz + Math.round(Math.sin(a)) * 2, 'air')); // 入口
+  }
   return { ops, throne: { x, y: y + 2, z }, top: y };
 }
 

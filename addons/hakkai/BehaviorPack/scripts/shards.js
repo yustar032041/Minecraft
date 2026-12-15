@@ -22,7 +22,7 @@ export function gain(w,gain_){for(const [k,v] of Object.entries(gain_??{}))if(Nu
 // 鍛冶・特殊弾・鐘・祭壇の価格表（欠片＋核＋印）。ID は品目のキー。
 export const PRICES=Object.freeze({
  'attr_weapon':Object.freeze({shards:120,cores:1}),'attr_weapon_upgrade':Object.freeze({shards:80,cores:1}),
- 'tengai_armor_boost':Object.freeze({shards:60,cores:1}),'ammo_special':Object.freeze({shards:30}),
+ 'tengai_armor_boost':Object.freeze({shards:60,cores:1}),'ammo_special':Object.freeze({shards:30}),'ammo_pack':Object.freeze({shards:8}),
  'mutant_bell':Object.freeze({shards:40,cores:1}),'shard_altar':Object.freeze({shards:50}),
  'seal_craft':Object.freeze({shards:400,cores:5}),'final_gear':Object.freeze({shards:900,cores:12,seals:1}),
  'raid_key':Object.freeze({shards:150,cores:2}),'gate_craft':Object.freeze({shards:200,cores:2}),'refine':Object.freeze({shards:80,cores:1}),

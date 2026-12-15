@@ -38,8 +38,16 @@ export function createVesselUi({form,notice,report,kineticNetwork,resolve,voyage
  }
  async function voyageMenu(player,entity){
   const v=voyage.voyageOf(entity);if(!v||!player?.isValid||blocked(player))return;
-  const choice=await form(player,'§6航行中',`${v.cruise?'自動航行中':'移動中'}｜残り ${Math.max(0,v.remaining)} 区間\n停止すると減速してからブロックに戻ります。`,[['停止する'],['閉じる']]);
-  if(choice!==0||!player.isValid)return;
+  const cruising=Boolean(v.cruise);
+  const rows=cruising?[['停止する'],['右へ旋回（航行のまま）'],['左へ旋回（航行のまま）'],['閉じる']]:[['停止する'],['閉じる']];
+  const choice=await form(player,'§6航行中',`${v.cruise?'自動航行中':'移動中'}｜残り ${Math.max(0,v.remaining)} 区間\n停止すると減速してからブロックに戻ります。${cruising?'\n旋回は次の区間で弧を描いて向きを変え、そのまま航行を続けます（360 度の進路変更）。':''}`,rows);
+  if(!player.isValid)return;
+  if(cruising&&(choice===1||choice===2)){
+   const dir=choice===1?'right':'left';
+   const fresh=voyage.voyageOf(entity);
+   return notice(player,voyage.requestTurn(fresh,dir)?`§a${dir==='right'?'右':'左'}へ旋回を予約しました`:'§7旋回は予約できません（すでに予約済みか、旋回区間に入っています）');
+  }
+  if(choice!==0)return;
   notice(player,voyage.requestStop(voyage.voyageOf(entity))?'§e減速して停止します':'§7すでに停止処理中です');
  }
  function jointInteract(player,block){

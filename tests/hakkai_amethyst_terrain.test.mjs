@@ -6,18 +6,22 @@ import fs from 'node:fs';
 import {VISTA_BIOMES,vistaBiomeAt} from '../addons/hakkai/BehaviorPack/scripts/extra_biomes.js';
 import {seedFunctions} from './seed_terrain_helpers.mjs';
 
-test('every realm gained one amethyst vista biome appended at the end',()=>{
+test('every realm gained one amethyst vista biome (and the vNext myth one after it)',()=>{
  for(let r=0;r<8;r++){
   const row=VISTA_BIOMES[r];
-  assert.ok(row.length>=13,`realm ${r}: ${row.length}`);
-  const last=row[row.length-1];
-  assert.ok(last.name.startsWith('紫晶'),`realm ${r}: ${last.name}`);
-  assert.equal(last.vista,true);
-  assert.equal(last.realm,r);
-  const f=last.feature;
-  assert.equal(f.kind,'crystal_cluster',last.name);
-  assert.equal(f.block,'minecraft:amethyst_block',last.name);
-  assert.equal(f.alt,'minecraft:amethyst_cluster',last.name);
+  assert.ok(row.length>=14,`realm ${r}: ${row.length}`);
+  // 紫晶は後ろから 2 番目・神話の地形帯（vNext）が最後尾に追加される
+  const amethyst=row[row.length-2],myth=row[row.length-1];
+  assert.ok(amethyst.name.startsWith('紫晶'),`realm ${r}: ${amethyst.name}`);
+  assert.equal(amethyst.vista,true);
+  assert.equal(amethyst.realm,r);
+  const f=amethyst.feature;
+  assert.equal(f.kind,'crystal_cluster',amethyst.name);
+  assert.equal(f.block,'minecraft:amethyst_block',amethyst.name);
+  assert.equal(f.alt,'minecraft:amethyst_cluster',amethyst.name);
+  assert.equal(myth.vista,true,`realm ${r}: ${myth.name}`);
+  assert.equal(myth.realm,r);
+  assert.notEqual(myth.name,amethyst.name);
  }
 });
 
@@ -51,7 +55,7 @@ test('the cluster tip rule still puts the mineable block on top',()=>{
 });
 
 test('realm 7 keeps its amethyst patch on the clockwork ground',()=>{
- const row=VISTA_BIOMES[7],b=row[row.length-1];
+ const row=VISTA_BIOMES[7],b=row[row.length-2];
  assert.equal(b.name,'紫晶の刻原');
  assert.equal(b.top,'hakkai:clockstone');
  assert.ok(VISTA_BIOMES.map(r=>r[r.length-1].name).every(n=>new Set(VISTA_BIOMES.map(r=>r[r.length-1].name)).has(n)));

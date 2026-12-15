@@ -62,7 +62,7 @@ import { roomSequence,lawOf,shardReward } from './layer_doors.js';
 import { geologyCandidates,inGeologyBonus } from './geology.js';
 import { crackFloor,CRACK_LAWS,composeMutant } from './tengai_bridge.js';
 import { readWallet as readWalletStr, PRICES as SHARD_PRICES, gain as gainWallet } from './shards.js';
-const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬',attr_weapon:'属性武器の鍛造',attr_weapon_upgrade:'属性武器の錬磨',shard_altar:'星の祭壇',gate_craft:'終幕の扉',raid_key:'レイドの鍵',seal_craft:'両界の印の鍛造',tengai_armor_boost:'天蓋装備の強化',ammo_special:'特殊弾の詰め合わせ',amethyst_pack:'アメジストの欠片の包み'};
+const PRICENAMES={mutant_bell:'変異を呼ぶ鐘',special_ammo:'特殊弾の詰め合わせ',altar_charm:'祭壇の御守',realm_seal:'両界の印',final_gear:'終幕の武具',refine:'欠片の精錬',attr_weapon:'属性武器の鍛造',attr_weapon_upgrade:'属性武器の錬磨',shard_altar:'星の祭壇',gate_craft:'終幕の扉',raid_key:'レイドの鍵',seal_craft:'両界の印の鍛造',tengai_armor_boost:'天蓋装備の強化',ammo_special:'特殊弾の詰め合わせ',ammo_pack:'弾薬の詰め合わせ',amethyst_pack:'アメジストの欠片の包み'};
 import { chapterProgress, finaleEligible, FINALE_OFFERING } from './finale.js';
 import { readWallet, gain, spend, priceOf } from './shards.js';
 import { newlyAchieved, titleOf, ledgerAdd } from './records.js';
@@ -5717,7 +5717,8 @@ const scene=createScene({system,report,players:()=>world.getAllPlayers()});
 // v2.0.0 残りの配線（武器 48・敵強化・ネザーエンド地形・星詠み・レイド・連合・自動工房・BGM・宿）
 import { installContent } from './content.js';
 const content=installContent({world,system,ns,report,notice,form,menu,ItemStack,give,space,scene,safeSub,
- exemptRush:id=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(id));}catch{return false;}}});
+ exemptRush:id=>{try{return Boolean(typeof rushArena!=='undefined'&&rushArena?.isEnemy(id));}catch{return false;}},
+ meiBonus:(p,r,label)=>{try{discovery?.giveMei?.(p,Math.max(0,Math.min(7,r|0)),'treasure',label);}catch{}}});
 let geologyApplied=false;
 // 変異体の自然発生（§10.7): 夜の屋外でごくまれに近くの敵が変異する（戦闘中は起こらない）。
 let mutantNightRolled=-1;
@@ -5864,6 +5865,7 @@ function crackMenu(p,at){
    else if(key==='attr_weapon'){content.forgeMenu(p,0);}
    else if(key==='attr_weapon_upgrade'){content.forgeMenu(p,1);}
    else if(key==='ammo_special'){give(p,'hakkai:war_ammo_pierce',4);give(p,'hakkai:war_ammo_volt',4);give(p,'hakkai:war_ammo_frost',4);notice(p,'§e特殊弾の詰め合わせ——貫通・電撃・凍結を 4 発ずつ');}
+   else if(key==='ammo_pack'){give(p,'hakkai:war_ammo',32);notice(p,'§e弾薬の詰め合わせ——ふつうの弾 32 発');}
    else if(key==='seal_craft'){const w=walletOf(world,p);gainWallet(w,{seals:1});saveWallet(world,p,w);notice(p,'§e両界の印を鍛えた（印 +1）');}
    else if(key==='amethyst_pack'){give(p,'minecraft:amethyst_shard',10);notice(p,'§dアメジストの欠片 ×10——結晶の圧縮や導入の道具に');}
    else if(key==='tengai_armor_boost'){bumpCounter(world,p,'armorTotal',5);notice(p,'§e天蓋装備を強化した——守りが 5 上振れる（終幕の挑戦条件に効く）');}
@@ -6123,6 +6125,18 @@ safeSub('world','before','playerInteractWithBlock',e=>{
       state(p).villageBarrelPick=undefined;
       if(!validVillageHarvest(t,at))return notice(p,'§e村の近くにある樽を選んでください');
       saveVillageLife(t,{...townRecord(t),lifeHarvest:at});return notice(p,'§a収穫先の樽を登録しました。周囲5×5の熟した作物が対象です',120);
+
+// 追加異世界のベッドは、エンジンのリスポーンが正しく働かない（実機報告）。
+// 使ったベッドの位置を自分の保存値に残し、死んだときベッドと別の次元にいたら、
+// 必ずベッドのそばへ戻す（通常の次元ではエンジンの動きが正しいので何もしない）。
+safeSub('world','after','playerInteractWithBlock',e=>{
+ try{
+  const p=e.player,b=e.block;
+  if(!p?.isValid||b?.typeId!=='minecraft:bed')return;
+  const at=b.location;
+  property(p,'bed_respawn_v1',JSON.stringify({dim:b.dimension.id,x:Math.floor(at.x),y:Math.floor(at.y),z:Math.floor(at.z)}));
+ }catch(err){if(system.currentTick%200===0)report('ベッドの記録',err);}
+});
      }
      if(pick.phase===0){pick.phase=1;pick.input=at;pick.town=t;return notice(p,pick.mode==='route'?'§b次に3〜16ブロック先の運搬先樽を選んでください':'§b次に4ブロック以内の出力樽をしゃがんで使ってください',100);}
      state(p).villageBarrelPick=undefined;const setup={input:pick.input,output:at};
@@ -7429,6 +7443,19 @@ safeSub('world','after','playerSpawn',({player:p,initialSpawn})=>{
  system.runTimeout(()=>{
    if(!p.isValid)return;
    compassRespawn(p);
+   // vNext 追加異世界のベッドからの復帰：エンジンが別の次元へ返したとき、
+   // 記録してあるベッドのそばへ戻す（同じ次元ならエンジンの動きを尊重する）。
+   if(!initialSpawn)try{
+     const bed=JSON.parse(String(p.getDynamicProperty(ns+'bed_respawn_v1')??'null'));
+     if(bed&&typeof bed.dim==='string'&&bed.dim!==p.dimension.id&&bed.dim.startsWith(ns)){
+       const d=world.getDimension(bed.dim),at={x:bed.x+.5,y:bed.y+1,z:bed.z+.5};
+       loaded(d,{x:bed.x-4,y:Math.max(-60,bed.y-4),z:bed.z-4},{x:bed.x+4,y:Math.min(300,bed.y+6),z:bed.z+4},()=>{
+         if(!p.isValid)return;
+         const spot=safeNear(d,at,4)??at;
+         if(p.tryTeleport(spot,{dimension:d,checkForBlocks:true})){notice(p,'§bベッドのそばへ戻った');}
+       });
+     }
+   }catch(err){report('ベッドからの復帰',err);}
    const s=state(p);
    if(!initialSpawn){combatResonance?.clear(p.id);s.s=100;s.m=100;persist(p,s);}
    if(!num(p,'onboard')||!initialSpawn){

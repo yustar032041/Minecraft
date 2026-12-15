@@ -50,7 +50,7 @@ test('field discovery keeps original extended bitset, rechecks the location and 
 });
 function readHandler(f,site){
  let def;Object.assign(f.ctx,{blockComponentRegistry:{},safeReg:(_r,_id,x)=>def=x,currentPlace:()=>site,origin:()=>({x:0,y:0,z:0}),expandedY:80,home:[[0]],aspect:()=>0,tale:()=>'',});
- f.load(" safeReg(blockComponentRegistry,ns+'read'", '\n});\r\n\r\nconst vanillaDrops=');return def.onPlayerInteract;
+ f.load(" safeReg(blockComponentRegistry,ns+'read'", '\n});\n\nconst vanillaDrops=');return def.onPlayerInteract;
 }
 test('story stones retry missing shards and do not lose a full-inventory discovery; extended bit preserved',()=>{
  const f=fixture([new Item('other',64)]),site={id:24,kind:'story',size:1,x:0,z:0},read=readHandler(f,site),event={player:f.p,block:{x:2,y:80,z:11}};
