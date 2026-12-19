@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import pathlib
+import shutil
 
 import numpy as np
 from PIL import Image
@@ -147,6 +148,28 @@ def add_subpacks(rp, tiers=TIERS):
     manifest_path = rp / 'manifest.json'
     manifest = json.loads(manifest_path.read_text(encoding='utf-8-sig'))
     manifest['subpacks'] = [{'folder_name': folder, 'name': name, 'memory_tier': tier} for folder, name, tier, _ in tiers]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return report
+
+
+def flatten_to_standard(rp):
+    """Make the standard tier the only shipped texture set in the built pack."""
+    rp = pathlib.Path(rp)
+    subpacks = rp / 'subpacks'
+    if subpacks.exists():
+        raise ValueError(f'cannot flatten a pack that already has subpacks: {subpacks}')
+    report = add_subpacks(rp, tiers=[TIERS[1]])['standard']
+    standard = subpacks / 'standard'
+    for source in sorted(standard.rglob('*')):
+        if not source.is_file():
+            continue
+        destination = rp / source.relative_to(standard)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+    shutil.rmtree(subpacks)
+    manifest_path = rp / 'manifest.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8-sig'))
+    manifest.pop('subpacks', None)
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return report
 
