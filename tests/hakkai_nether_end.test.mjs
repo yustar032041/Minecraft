@@ -1,8 +1,9 @@
 // ネザー・エンドの大規模地形（§19.2・§19.3・§19.5・vNext 大拡張)の試験。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {NETHER_GEO,NETHER_ORDER,END_GEO,END_ORDER,netherCandidates,endCandidates,bossAt,NETHER_RESOURCE,END_RESOURCE,seasonBoost,seasonNote} from '../addons/hakkai/BehaviorPack/scripts/nether_end_geology.js';
-import {netherSeason,endSeason} from '../addons/hakkai/BehaviorPack/scripts/stargazing.js';
+import fs from 'node:fs';
+import {NETHER_GEO,NETHER_ORDER,END_GEO,END_ORDER,netherCandidates,endCandidates,bossAt,NETHER_RESOURCE,END_RESOURCE,seasonBoost,seasonNote,seasonGift,seasonPrey,festivalBigGame,meteorGiftOdds} from '../addons/hakkai/BehaviorPack/scripts/nether_end_geology.js';
+import {netherSeason,endSeason,NETHER_SEASONS,END_SEASONS} from '../addons/hakkai/BehaviorPack/scripts/stargazing.js';
 
 test('ネザー 12 地形・エンド 13 地形がそろう（vNext 大拡張）',()=>{
  assert.equal(NETHER_ORDER.length,14);
@@ -47,4 +48,39 @@ test('季節が採掘率を実効で動かす（燃炉・焔祭＝ネザー 2 �
   assert.equal(seasonBoost('minecraft:overworld',day),1);
  }
  assert.ok(n2&&e2&&both);
+});
+
+test('v2.3.4 季節の特徴: 全 8 季節に加護があり、盛んの界の魔物は季節の素材を落とす',()=>{
+ const VALID=new Set(['regeneration','fire_resistance','resistance','strength','night_vision','slow_falling','haste']);
+ for(let day=0;day<8;day++){
+  const gn=seasonGift('minecraft:the_nether',day),ge=seasonGift('minecraft:the_end',day);
+  assert.ok(gn&&VALID.has(gn),`nether ${netherSeason(day)} の加護 ${gn}`);
+  assert.ok(ge&&VALID.has(ge),`end ${endSeason(day)} の加護 ${ge}`);
+  assert.equal(seasonGift('minecraft:overworld',day),undefined,'表層の季節はネザーとエンドだけ');
+ }
+ // 燃炉のネザー: 炎の一族は焔の原石を落とす（露出 2 倍なので確率も 2 倍）
+ const burn=NETHER_SEASONS.indexOf('燃炉')*2,calm=NETHER_SEASONS.indexOf('静炉')*2;
+ for(const t of ['minecraft:magma_cube','minecraft:ghast','minecraft:blaze']){
+  const g=seasonPrey('minecraft:the_nether',t,burn);
+  assert.ok(g&&g.id==='flamecrystal_raw'&&g.odds>.5,`${t} 燃炉 ${g?.odds}`);
+ }
+ assert.equal(seasonPrey('minecraft:the_nether','minecraft:zombie_pigman',burn),undefined,'炎の一族以外は対象外');
+ assert.equal(seasonPrey('minecraft:the_nether','minecraft:ghast',calm),undefined,'凪の季節の獲物はなし');
+ // 星雨のエンド: 虚の一族は虚の核を落とす
+ const star=END_SEASONS.indexOf('星雨')*2;
+ const pe=seasonPrey('minecraft:the_end','minecraft:enderman',star);
+ assert.ok(pe&&pe.id==='voidcore_raw'&&pe.odds>.45,`星雨 ${pe?.odds}`);
+ assert.equal(seasonPrey('minecraft:the_end','minecraft:ghast',star),undefined);
+ // 焔祭の大物: ガストとマグマキューブは討伐祭 2 体分
+ assert.equal(festivalBigGame('minecraft:ghast'),2);
+ assert.equal(festivalBigGame('minecraft:magma_cube'),2);
+ assert.equal(festivalBigGame('minecraft:blaze'),1);
+ assert.equal(festivalBigGame('minecraft:zombie'),1);
+ // 流星群の贈り物: 流星祭（必ず流星群の夜・星が盛ん）だけ 6%
+ assert.equal(meteorGiftOdds(END_SEASONS.indexOf('流星祭')*2),.06);
+ assert.equal(meteorGiftOdds(END_SEASONS.indexOf('星空')*2),0,'星が凪の夜は贈り物なし');
+ // 配線: 到着の案内（seasonNote がついに使われる）・加護・獲物・大物・贈り物
+ const content=fs.readFileSync('addons/hakkai/BehaviorPack/scripts/content.js','utf8');
+ for(const k of ['seasonGift(dim,day)','seasonPrey(dim,e.deadEntity.typeId,day)','seasonNote(dim,day)','festivalBigGame(e.deadEntity?.typeId)','meteorGiftOdds(day)','star_shard','flamecrystal_raw','voidcore_raw'])
+  assert.ok(content.includes(k),`content.js ${k}`);
 });

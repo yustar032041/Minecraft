@@ -1892,23 +1892,6 @@
         "Texture.ura"
       ]
     },
-    "controller.render.tengai.piglin_merc": {
-      "geometry": "Geometry.default",
-      "materials": [
-        {
-          "*": "Material.default"
-        }
-      ],
-      "textures": [
-        "Texture.default"
-      ],
-      "overlay_color": {
-        "r": "0.95",
-        "g": "0.75",
-        "b": "0.15",
-        "a": "0.121"
-      }
-    },
     "controller.render.tengai.falling_block": {
       "arrays": {
         "textures": {

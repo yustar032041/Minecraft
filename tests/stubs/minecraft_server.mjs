@@ -14,4 +14,6 @@ export class ItemStack {constructor(typeId,amount=1){this.typeId=typeId;this.amo
 export const InputPermissionCategory={LateralMovement:4,MoveForward:9};
 // Tests may configure this when exercising villager job integration.
 export const world={getDynamicProperty:()=>undefined};
+// 試験が system.run / runTimeout を同時実行できる最小の実装（v2.3.4 追加）。
+export const system={currentTick:0,run:fn=>fn(),runTimeout:fn=>fn(),runInterval:()=>0,runJob(){},clearRun(){},sendScriptEvent(){}};
 export class MolangVariableMap {constructor(){this.values={};}setFloat(k,v){this.values[k]=v;}setVector3(k,v){this.values[k]={...v};}setColorRGB(k,v){this.values[k]={...v};}setColorRGBA(k,v){this.values[k]={...v};}}

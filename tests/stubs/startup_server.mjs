@@ -11,8 +11,10 @@ export const world={
  setDynamicProperty(k,v){if(!ready)throw Error('properties unavailable before world load');data.set(k,v);},
  getAllPlayers:()=>[],getAbsoluteTime:()=>0,getTimeOfDay:()=>6000,gameRules:{doMobSpawning:true},getDifficulty:()=> 'normal'
 };
+let nextTimer=1;
 export const system={beforeEvents:events('system.before'),afterEvents:events('system.after'),currentTick:0,
- runInterval:(fn,n)=>{intervals.push({fn,n});return intervals.length;},runTimeout:()=>1,run:fn=>1};
+ runInterval:(fn,n)=>{intervals.push({id:nextTimer,fn,n});return nextTimer++;},runTimeout:()=>1,run:fn=>1,
+ clearRun:id=>{const i=intervals.findIndex(t=>t.id===id);if(i>=0)intervals.splice(i,1);}};
 export const intervals=[];
 export function emit(name,value){if(name==='world.after.worldLoad')ready=true;const fn=listeners.get(name);if(!fn)throw Error('missing listener: '+name);return fn(value);}
 export function hasListener(name){return listeners.has(name);}

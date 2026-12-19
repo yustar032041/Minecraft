@@ -3,7 +3,7 @@ import {isCombatTarget} from './combat_resonance.js';
 import {weaponDirection} from './combat_weapon_style.js';
 import {planRollSegment} from './combat_roll.js';
 import {authoredMove} from './combat_weapon_movesets.js';
-import {actionEnchantmentBonus} from './combat_action_enchantments.js';
+import {actionEnchantmentBonus,actionEnchantmentImpact} from './combat_action_enchantments.js';
 import {weaponChoreography} from './combat_weapon_choreography.js';
 import {actionManaCost} from './combat_weapon_mana.js';
 import {catalogSignatureParticle} from './combat_catalog_signatures.js';
@@ -195,6 +195,8 @@ export function setupActionCombat({system,gear,selected,state,enabled,visibleFro
         action.followAwarded=true;followups.set(p.id,{identity,until:system.currentTick+40});
        }
        try{p.dimension.spawnParticle('hakkai:wind_burst',{...target.location,y:target.location.y+1});}catch{}
+       // v2.3.4 武器のエンチャントが独自の攻撃経路でも効く: 火属性は燃やし、ノックバックは押し出す。
+       try{const impactText=actionEnchantmentImpact(selected(p),target,p);if(impactText)notice(p,`§6${impactText}のエンチャント！`,14);}catch{}
        if(bonus.tags.length)try{notice(p,`§6${bonus.tags.join('・')}！ §f${damage}`,14);}catch{}
        applyTraitHit(p,target,traits,damage,rank,dim,action);
        // Extra crowd control and knockback do not pin major bosses. Recheck

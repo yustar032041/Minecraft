@@ -46,6 +46,12 @@ export const LOOT_GRADES=Object.freeze({
  guardian:Object.freeze({rolls:[5,7],rare:.22,epic:.03,gear:.07,crystal:.12,apple:[.6,1,3],gapple:.02,name:'番人の宝物'})
 });
 export const BARREL_SLOTS=27;
+// 野良の樽（構造物の宝物庫ではない、そこらへんの樽）の中身の等級。
+// まれに大遺構級（relic）・よく名所級（landmark）、それ以外はいつもの小さな物資。
+export function wildBarrelGrade(u){
+ if(!(u>=0&&u<1))return 'cache';
+ return u<.12?'relic':u<.45?'landmark':'cache';
+}
 const realmGear=Object.freeze(REALM_ATTRS.map(a=>Object.freeze({
  low:Object.freeze(catalog.filter(g=>g.rank===1&&a.includes(g.a)).map(g=>`hakkai:${g.id}`)),
  high:Object.freeze(catalog.filter(g=>g.rank===2&&a.includes(g.a)).map(g=>`hakkai:${g.id}`))

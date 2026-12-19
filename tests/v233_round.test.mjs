@@ -55,7 +55,8 @@ test('ネザー 14 地形・エンド 15 地形: 新しい 4 帯がそろい、�
  assert.ok(END_ORDER.includes('starharbor')&&END_ORDER.includes('moongate')&&END_ORDER.length===15);
  for(const k of ['embermarket','obsidianspire'])assert.ok(NETHER_GEO[k].name&&NETHER_GEO[k].note,`nether ${k}`);
  for(const k of ['starharbor','moongate'])assert.ok(END_GEO[k].name&&END_GEO[k].note,`end ${k}`);
- const content=read('addons/hakkai/BehaviorPack/scripts/content.js');
+ // v2.3.4 で地形の実体は nether_end_build.js に分離した
+ const content=read('addons/hakkai/BehaviorPack/scripts/nether_end_build.js');
  for(const k of ['embermarket','obsidianspire','starharbor','moongate'])assert.ok(content.includes(`k==='${k}'`),`builder ${k}`);
  // 既存帯の作り込み: 参照の小屋・回廊・灯篭が増えている
  for(const text of ['間欠泉の大沼','支柱のある坑道','柱の回廊','吊り橋','胞子の巨塔','星座の桟橋','棚田の果樹園','環状の柱回廊','展望砦','修理の転送門'])assert.ok(content.includes(text),text);

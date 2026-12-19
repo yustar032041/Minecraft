@@ -184,6 +184,65 @@ export function scenicPlan(realm,cx,cz,y,hash){
  return out;
 }
 
+// v2.3.4 不思議な生成: 構造物ではない自然物・装飾の不思議を増やす。
+// 浮ぶ岩・光の輪・謎の花環・浮遊灯・星屑の弧・結晶の芽の 6 形。scenicPlan とは
+// 別の塩で出現し、footprint はいつも chunk の内側に収まる。地面は置き換えない。
+export function mysteryPlan(realm,cx,cz,y,hash){
+ if(realm<0||realm>7||hash(cx,cz,realm,7601)>=.45)return [];
+ const x=cx*16+3+Math.floor(hash(cx,cz,realm,7607)*10),z=cz*16+3+Math.floor(hash(cx,cz,realm,7613)*10);
+ const palettes=[
+  ['hakkai:windworn_sandstone','hakkai:sky_crystal'],
+  ['minecraft:birch_log','hakkai:glow_moss'],
+  ['hakkai:red_dune_stone','minecraft:bone_block'],
+  ['minecraft:packed_ice','hakkai:frost_crystal'],
+  ['hakkai:thunderstone','hakkai:storm_crystal'],
+  ['hakkai:abyssal_stone','hakkai:glow_moss'],
+  ['hakkai:cloudstone','hakkai:sky_crystal'],
+  ['hakkai:clockstone','hakkai:timeglass']
+ ];
+ const flowers=[
+  ['minecraft:poppy','minecraft:oxeye_daisy','minecraft:dandelion'],
+  ['minecraft:oxeye_daisy','minecraft:allium','minecraft:cornflower'],
+  ['minecraft:poppy','minecraft:azure_bluet','minecraft:dandelion'],
+  ['minecraft:cornflower','minecraft:oxeye_daisy','minecraft:pink_petals'],
+  ['minecraft:azure_bluet','minecraft:cornflower','minecraft:allium'],
+  ['minecraft:allium','minecraft:oxeye_daisy','minecraft:torchflower'],
+  ['minecraft:oxeye_daisy','minecraft:allium','minecraft:torchflower'],
+  ['minecraft:poppy','minecraft:pink_petals','minecraft:allium']
+ ];
+ const [stone,accent]=palettes[realm],out=[],occupied=new Set();
+ const variant=Math.min(5,Math.floor(hash(cx,cz,realm,7603)*6)),rotation=Math.min(3,Math.floor(hash(cx,cz,realm,7605)*4));
+ const add=(dx,dy,dz,type)=>{
+  for(let i=0;i<rotation;i++)[dx,dz]=[-dz,dx];
+  const key=`${dx},${dy},${dz}`;if(occupied.has(key))return;occupied.add(key);
+  out.push({x:x+dx,y:y+dy,z:z+dz,type});
+ };
+ const ring=(r,dy,type,even)=>{ // 円環: r=2 は 8 点・r=3 は 12 点
+  const pts=even?[[r,0],[1,1],[-1,1],[0,r],[-r,0],[-1,-1],[1,-1],[0,-r]]
+   :[[r,0],[r-1,1],[1,r-1],[0,r],[-1,r-1],[-r+1,1],[-r,0],[-r+1,-1],[-1,-r+1],[0,-r],[1,-r+1],[r-1,-1]];
+  for(const [dx,dz] of pts)add(dx,dy,dz,type);
+ };
+ if(variant===0){ // 浮ぶ岩: 地面から離れた小さな岩の塊と、下で光る結晶
+  add(0,7,0,stone);add(1,7,0,stone);add(0,7,1,stone);add(0,8,0,stone);
+  add(0,6,0,accent);add(2,4,0,stone);
+ }else if(variant===1){ // 光の輪: 地面に広がる環と、中心の黄金の花
+  ring(2,1,accent,true);
+  add(0,1,0,'minecraft:golden_dandelion');
+ }else if(variant===2){ // 謎の花環: 三種の花の円と、中心の界の結晶
+  ring(3,1,flowers[realm][Math.floor(hash(cx,cz,realm,7617)*3)],false);
+  add(0,1,0,accent);add(0,2,0,accent);
+ }else if(variant===3){ // 浮遊灯: 支えのない浮かぶ灯り
+  const light=realm%2?'minecraft:sea_lantern':'minecraft:shroomlight';
+  add(2,6,-1,light);add(-2,7,1,light);add(0,8,2,light);
+ }else if(variant===4){ // 星屑の弧: 空へ向かって昇る結晶の欠片
+  add(0,6,3,accent);add(1,6,2,accent);add(2,7,1,accent);add(3,8,0,accent);add(-1,5,-1,stone);
+ }else{ // 結晶の芽: 地面から伸びる不揃いな結晶
+  add(2,1,0,accent);add(2,2,0,accent);add(-2,1,0,accent);add(-2,2,0,accent);add(-2,3,0,accent);
+  add(0,1,2,accent);add(0,2,2,accent);add(0,3,2,accent);add(0,4,2,accent);add(0,1,-2,stone);
+ }
+ return out;
+}
+
 // A narrow, continuous pair of winding cloud paths across the sky realm.
 // The route is coordinate-based, not chunk-based, so opposite chunk edges
 // agree. It does not promise access across reserved or already-built chunks.

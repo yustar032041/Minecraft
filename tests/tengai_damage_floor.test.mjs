@@ -103,7 +103,6 @@ if (!T) {
     const boss = dim.spawnEntity('tengai:ura_tenno', { x: 4, y: 64, z: 0 });
     advance(2);
     assert.equal(tengaiFoe(boss), 'boss');
-    assert.equal(tengaiFoe(dim.spawnEntity('tengai:piglin_merc', { x: 6, y: 64, z: 0 })), undefined, '雇えるピグリンは数えない');
     assert.equal(tengaiFoe(p), undefined);
     const before = p.getComponent('minecraft:health').currentValue;
     onPlayerHurtBefore({ hurtEntity: p, damage: 14, damageSource: { cause: 'entityAttack', damagingEntity: foe } });
