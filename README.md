@@ -1,17 +1,17 @@
 # 8界風記（Minecraft 統合版アドオン）
 
-最新版：**v2.3.6（完成版）** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
+最新版：**v2.3.7（完成版）** → [リリースページからダウンロード](https://github.com/yustar032041/Minecraft/releases/latest)
 
 リリースには、完成版の .mcaddon が添付されています。八界風記は1つだけを入れてください。
 
 | 版 | ファイル | 入っている機能 |
 |---|---|---|
-| 完成版 | `Hakkai-Complete-v2.3.6.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
+| 完成版 | `Hakkai-Complete-v2.3.7.mcaddon` | 全部（八界の冒険・MOBとボス・戦闘と装備・村と工業・戦争） |
 
 - 一緒に遊ぶ場合は、別リリースの天蓋戦争を追加で有効にしてください。天蓋戦争のファイルはこの更新では変更していません。
-- 完成版はロード負荷を下げるため、軽量 256px 相当のテクスチャを使います。高画質／軽量の解像度スライダーはありません。一部の UI 画像などは対象外です。
+- 完成版は標準 512px 相当のテクスチャを使います。高画質／軽量の解像度スライダーはありません。一部の UI 画像などは対象外です。
 - 最低エンジンは 1.26.60 です。ワールドの設定で、ビヘイビアパックとリソースパックの両方を有効にしてください。
-- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v2.3.6.md](docs/hakkai/release_notes/RELEASE_NOTES_v2.3.6.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
+- 変更点：[docs/hakkai/release_notes/RELEASE_NOTES_v2.3.7.md](docs/hakkai/release_notes/RELEASE_NOTES_v2.3.7.md)、[addons/hakkai/CHANGELOG_ja.md](addons/hakkai/CHANGELOG_ja.md)
 
 ## リポジトリの構成
 
@@ -62,7 +62,7 @@ python tools/publish_release.py --replace      # 同じ版番号のリリース�
 Python 3.11 と `pip install -r tools/requirements.txt`（Pillow・numpy）が必要です。`addons/hakkai/ResourcePack` の画像はそのまま残し、組み立てた配布ファイルにだけ次の処理をします。
 
 - `tools/optimize_textures.py`：見た目を変えない軽量化です。一色の MER と平らな法線マップは、テクスチャセットの値指定に置き換えます。MOBと防具の画像は、UVが使う範囲に切り詰めます。
-- `tools/texture_tiers.py`：軽量 256px 解像度のテクスチャを生成し、完成版ではそれを既定画像として同梱します。元画像はソースに残ります。
+- `tools/texture_tiers.py`：標準 512px 解像度のテクスチャを生成し、完成版ではそれを既定画像として同梱します。元画像はソースに残ります。
 - 結果は `build/.texture_cache` に貯めます。2回目以降の組み立ては速くなります。
 - 新しいMOBの画像を描くときは、モデルが使う範囲だけを描いてください。それ以外の余白は、組み立てのときに自動で削られます。
 
