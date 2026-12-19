@@ -11,6 +11,7 @@ import { hostileTo } from './common.js';
 import { HIT_CAP } from './core/bestiary.js';
 import { rankOf as speciesRankOf } from './monsters.js';
 import { creatureRankOf, turnedAllies } from './creature_ai.js';
+import { setupShieldGuard } from './shield_guard.js';
 
 // 将・災厄か（図鑑の敵と、v1.0.0 の異形の両方）
 const rankOf = e => speciesRankOf(e.id) ?? creatureRankOf(e.typeId);
@@ -26,6 +27,14 @@ const stars = new Map(); // entity.id -> 星の印の期限
 const rampage = new Map(); // player.id -> 災禍解放の終わるティック
 const guardianAt = new Map(); // player.id -> 天蓋の加護を最後に使ったティック
 const pactHits = new Map(); // entity.id -> { player, until }（魔剣で斬った相手。倒すと体力が戻る）
+
+// v2.2.7 遮壁の盾の構え（八界の盾と同じ方式）。スニークで 5t 後に構え、
+// 正面の近接・矢を無効化。斧での正面攻撃を防ぐと約 5 秒構えが崩れる。
+const shieldGuard = setupShieldGuard({
+  itemIds: ['tengai:shoheki_tate'],
+  axes: ['tengai:hashira_oobachi', 'tengai:kame_halberd', 'tengai:kusabi_hammer'],
+  onRaise: p => { try { p.onScreenDisplay.setActionBar('§b遮壁の盾を構えた §7（正面の攻撃を防ぐ）'); } catch { /* 表示できない */ } },
+});
 
 const valid = e => { try { return !!e && e.isValid; } catch { return false; } };
 function fx(dimension, id, loc) { try { dimension.spawnParticle(id, loc); } catch { /* 演出 */ } }
@@ -236,6 +245,24 @@ function onPlayerHurtBefore(ev) {
   if (src) {
     const it = heldArm(p);
     if (it?.key === 'shoheki_tate') {
+      // v2.2.7 まず八界式の「構え」を試す。構え中は正面の近接・矢を無効化し、
+      // 斧での正面攻撃を防ぐと構えが崩れる（約 5 秒）。防いだ盾はすり減る。
+      const gt = tickNow();
+      if (shieldGuard.blocks(p, ev.damageSource, gt)) {
+        ev.cancel = true;
+        shieldGuard.reserve(p, shieldGuard.equipped(p), ev.damage);
+        const broken = shieldGuard.recordBlock(p, ev.damageSource, gt);
+        const back = ev.damage * 0.3;
+        system.run(() => {
+          if (valid(src) && ev.damageSource.cause === 'entityAttack') trueHit(src, back, p);
+          if (valid(p)) {
+            paint(p.dimension, { x: p.location.x, y: p.location.y + 1.1, z: p.location.z }, '#3070ff', 0.7, 0.4);
+            snd(p.dimension, broken ? 'item.shield.break' : 'item.shield.block', p.location, 0.6);
+            try { if (broken) p.onScreenDisplay.setActionBar('§e盾の構えが崩れた（約5秒）'); } catch { /* 表示できない */ }
+          }
+        });
+        return;
+      }
       let front = false;
       try {
         const v = p.getViewDirection();
@@ -862,7 +889,13 @@ export function initArms() {
   world.afterEvents.playerLeave.subscribe(({ playerId }) => {
     cooldowns.delete(playerId); counts.delete(playerId); guards.delete(playerId); shellAt.delete(playerId);
     combos.delete(playerId); rampage.delete(playerId); guardianAt.delete(playerId);
+    shieldGuard.clear(playerId);
   });
+  // 盾の構えは毎ティック更新（八界の盾と同じ 5t の準備）。
+  system.runInterval(() => {
+    const t = tickNow();
+    for (const p of world.getAllPlayers()) { try { shieldGuard.tick(p, t); } catch { /* 次の回 */ } }
+  }, 1);
   system.runInterval(() => {
     const t = tickNow();
     for (const [id, until] of marks) if (until < t) marks.delete(id);

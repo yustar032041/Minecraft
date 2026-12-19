@@ -868,3 +868,35 @@ Bedrock のバー自体の描画は vanilla 制約があるため、**名前・�
 - 天柱: 部屋の種類を 6 → 8 種（星見台＝星図の机と硝子のドーム・水の間＝大釜と石の水場）。
 
 **試験**: tests/v233_round.test.mjs（5）・realm_spectacles.test.mjs（32 種×4 回転）・hakkai_nether_end.test.mjs（14/15）・tengai_world_core.test.mjs（新しい部屋と参道）。
+
+## 30. v2.3.4: 野良樽の宝・不思議な生成・実生成の確認・全装備のエンチャント・天蓋の盾の移植（2026-11-23）
+
+**野良の樽（①）**
+- realm_loot.js `wildBarrelGrade(u)`: u<.12→relic（大遺構級）・u<.45→landmark（名所級）・それ以外→cache。seeded_worlds.js の scenery の樽（塩 7501）と浮き小島の頂の樽（塩 7503）に配線。決定論（座標の hash）。
+
+**不思議な生成（②）**
+- terrain_features.js `mysteryPlan(realm,cx,cz,y,hash)`: 6 形（浮ぶ岩・光の輪・謎の花環・浮遊灯・星屑の弧・結晶の芽）× 4 回転・出現 45%（塩 7601）。scenicPlan と同じ契約（チャンク内・地面を壊さない・空気にだけ置く・部分的に書けないなら書かない）。seeded_worlds.js `placeMystery` を buildSector に配線（祭壇・空路・spectacle 以外）。
+
+**ネザー・エンドの実生成の確認（⑤）**
+- content.js の `buildGeo` を nether_end_build.js に分離（`buildGeo(dimension,g,tag,cmd)`。試験は cmd を差し替えて同じ経路を検証）。`ns` の閉じ忘れ（starTemple の祭壇）は 'hakkai:star_altar' に。
+- nether_end_geology.js: 全 29 種に `probe`（{dx,y,dz,b}）。content.js は建てた直後に probe を読んで geo_built_v1 台帳に ok を残し、100t 間隔で最大 20 回再確認（チャンク未読の場所）。「地形の実生成を確認した: ○ / 未確認 / 不一致」を通知。
+- **修正した無効ブロック名（1.26.60 の名簿準拠）**: canyon の熔床 magma_block→magma（+中央 r6 の溶岩の滝壺。熔床が歩ける。焔晶の原石の drop 判定も magma に）・星降りの砂漠 end_stone_pillar→end_bricks・修理の転送門 end_stone_bricks→end_bricks・星の港 fence→oak_fence。
+- **修正した col() 引数順**: 黒曜の断層の遺跡の柱・硝子の森の吊り橋の脚（col(dx,dz,y0,y1,b) に 7 引数を渡していて、実機では一度も建っていなかった）。
+
+**全アイテムのエンチャントと修繕（⑥）**
+- 八界の装備 175 種（catalog 全 kind: 剣・斧・弓・鎧・兜・靴＋槍・杖・扇・本・石・指輪・首飾り→sword、ハンマー・盾→axe）と銃器 6 種（bow）に minecraft:enchantable を追加。天蓋は静雨の弓→bow 14・裏鏡の杖→sword 14。耐久のある物は repairable も全所持（修繕は旅商人の珍本で買える）。
+
+**天蓋 v2.2.7: 傭兵の全削除（③）と盾の移植（④）**
+- 削除: entities/piglin_merc.json・RP entity/piglin_merc.entity.json・render_controllers の controller.render.tengai.piglin_merc・item_texture の tengai_egg_piglin_merc・卵の絵・本体の絵・texts の 2 行×2 言語・nether.js の mercRound/MERC_CAP/mercBorn/runInterval・tests 3 本分。bestiary の brute（豚の荒武者）はバニラ piglin_brute の名簿系で別物なので残す。
+- shield_guard.js 新設: 八界 custom_shield.js + shield_wear.js の移植（itemIds に shoheki_tate・axes に大皿斧/亀鉾/杭牙ハンマー＋バニラ斧）。スニーク 5t で構え・正面（cos>.1）の entityAttack/projectile を cancel・斧で 100t 崩し（「盾の構えが崩れた（約5秒）」＋ item.shield.break）・防いだ盾は 1+傷 ですり減る（TOKEN で本人確認・system.run 後書き・クリエイティブ免除・**unbreaking の免除判定つき**）。arms.js の onPlayerHurtBefore に配線（構え中は cancel、非構え時は旧 bulwarkCut 40%/65% と 30% 反射がそのまま）。
+
+**エンチャントの実効果（⑦）**
+- combat_action_enchantments.js 新設: `actionEnchantmentBonus`（鋭利 ×1.25・アンデッドに切り捨て ×2.5・節足に虫払い ×2.5・併用時は最強のみ）を combat_action.js のダメージ式に加算。`actionEnchantmentImpact`（命中後: 火属性 setOnFire(min(8,2+lv*2))・ノックバックは applyKnockback 新署名、失敗したら旧署名で再試行。要約 '炎'/'弾き' を combat_action.js が「§6炎のエンチャント！」で notice）。全例外を吞む（技を壊さない）。
+
+**小箱と大型名所の宝入り（⑧）**
+- tools/build_field_shrines.py: 小箱 13 種（waystone×3・field_*×9・survey_underworld_altar）を NBT 直接生成で小遺跡に作り直し（崩れた壁と扉・角柱と灯り・界の鉱石 4〜6 個・barrel 1＝simple_dungeon・元の relic 要素・瓦礫）。名前・feature 配線は不変。
+- tools/build_site_treasures.py（新設・--write/--check）: 全 196 mcstructure 監査で「対話要素ゼロ」だった大型一族 25 種に宝を足す。site_0/2–7・linked_513–518・atlas_327–339 は記録石の周囲（同じ y・チェビシェフ距離 ≤2 の空き cell、床が無ければ元の床材の台を足す）に field_cache 1＋barrel 1（block_position_data に Barrel/LootTable simple_dungeon）。site_60（雷雲の観測遺跡・記録石が無かった）は read 先の cell (24,16,33) に chronicle を設置＋relic_statue＋field_cache＋樽 2（台地と最も低い deck 晶石の展望台）。監査は count・loot 表・無効ブロック・記録石の cell を検査し、二重適用は拒否。
+- **アメジストの欠片の自然生成の大幅増量**: seeded_worlds.js の地表の尖りを約 3 倍（塩 9101: roll>.99 で心臓（>.995・台帳 'surface'）、>.975 で尖り）・地下の晶洞 60%→75%（塩 9111）・深層の洞窟の床に尖り＋まれに芽生えたアメジスト（塩 9131・台帳 'under'）。content.js の心臓の褒賞: 表面・吊りからも amethyst_shard 1〜2（地下・起源は 2〜4 のまま）。ガイド本「地形と集め方」に追記。
+- **ネザーとエンドの季節の特徴の大幅強化**: nether_end_geology.js に純関数を追加: `seasonGift`（全 8 季節の加護: 静炉再生・燃炉火炎耐性・灰炉耐性・焔祭攻撃力・星雨暗視・星空落下緩和・星凪再生・流星祭採掘速度）・`seasonPrey`（盛んの界の魔物が焔の原石/虚の核を落とす。確率は季節倍率に従い凪は対象外）・`festivalBigGame`（焔祭のガスト/マグマキューブは討伐祭 2 体分）・`meteorGiftOdds`（流星群の夜＋星が盛んのとき 6% で星屑が降る）。content.js: 120t ごとの季節ループ（到着時の seasonNote 案内＝使われていなかった API を復活・加護の 12 秒更新・燃炉の焔の粒と流星祭の endrod の余韻・流星群の星屑の贈り物）と entityDie の季節の獲物。festival 討伐祭に大物のカウントを配線。ガイド本に「ネザーとエンドの季節」の章。
+
+**試験**: tests/v234_round.test.mjs（10 本: 野良樽の等級と中身（640 回の決定論 PRNG）・不思議 6 形の決定論と実在ブロック・全 29 種の buildGeo 経路と probe・実行時候補経路で全種生成と峡谷の熔床・survey_end の NBT と全 196 構造物の無効ブロック検査・⑥の実効果と全装備の enchantable/repairable・⑧の大型名所 25 種（記録石の位置不変＋cache/barrel がそば＋loot 表）・⑧の小箱 13 種（ore≥4・relic≥1・樽と loot）・⑧のアメジスト増量の配線）・hakkai_nether_end.test.mjs に v2.3.4 季節の特徴（全 8 季節の加護・盛んの界の獲物と大物・流星群の贈り物と content.js の配線）を追加・tests/tengai_shield_guard.test.mjs（構え・正面・斧崩し・すり減り）。

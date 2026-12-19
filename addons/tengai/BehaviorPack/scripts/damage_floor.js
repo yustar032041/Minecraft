@@ -22,7 +22,7 @@ function holdsTotem(p) {
   } catch { return false; }
 }
 function has(e, fam) { try { return e.getComponent('minecraft:type_family')?.hasTypeFamily(fam) === true; } catch { return false; } }
-// 天蓋の敵か（雇ったピグリンなど味方は外す）。将・災厄なら 'boss'
+// 天蓋の敵か（味方は外す）。将・災厄なら 'boss'
 export function tengaiFoe(e) {
   let id;
   try { id = e?.typeId; } catch { return undefined; }

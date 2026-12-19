@@ -310,23 +310,6 @@ async function run() {
     T.time = 1000;
   });
 
-  test('ネザー：ピグリンの傭兵が現れ、雇わずにいると反転軍が強い地域では裏に付く。金で雇い直せる', () => {
-    clearMobs();
-    player.dimension = T.dims[N];
-    player.location = { x: 0.5, y: 31, z: 0.5 };
-    setRegion(N, 0, 0, { o: 50, h: 900, k: 50 });
-    withRandom(0.1, () => T.advance(20 * 45));
-    const merc = ents('tengai:piglin_merc', N)[0];
-    assert.ok(merc, '傭兵が現れる');
-    assert.ok(merc.families.has('tengai_neutral'));
-    T.advance(20 * 45 * 3);
-    assert.ok(merc.triggered.includes('tengai:turn_han'));
-    assert.ok(merc.families.has('tengai_han') && !merc.families.has('tengai_neutral'), [...merc.families].join());
-    assert.ok(msgs(/反転軍に付いた/));
-    merc.triggerEvent('tengai:hired');
-    assert.ok(merc.families.has('tengai_omote') && !merc.families.has('tengai_han'), '雇うと表に戻る');
-  });
-
   test('ネザー：反転軍が強い地域は凍獄に裏返る（溶岩→青氷、ネザーラック→魂の土）', () => {
     T.blocks.set('n:3,30,3', { id: 'minecraft:lava' });
     withRandom(0.1, () => T.advance(20 * 180));

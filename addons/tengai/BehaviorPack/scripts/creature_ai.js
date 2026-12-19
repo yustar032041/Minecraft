@@ -161,7 +161,7 @@ function foeOf(st, e) {
   const f = familyOf(e);
   if (st.turned) return f === 'han' || f === 'kui' || f === 'ura'; // 寝返った異形はプレイヤーを狙わない
   if (isPlayer(e)) return playable(e);
-  if (f === 'omote') return true; // 雇った傭兵・寝返った異形
+  if (f === 'omote') return true; // 寝返って表に付いた異形
   if (st.c.faction === 'han') return f === 'kui';
   return f === 'han' || f === 'ura';
 }

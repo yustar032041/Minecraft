@@ -1,6 +1,5 @@
 // ネザーとエンドの世界変動（M7 の残り）。
 // ・ゲート侵攻：プレイヤーが通ったネザーゲートを覚えておき、夜にそこから反転軍が出てくる
-// ・ピグリンの傭兵：ネザーに現れる中立の傭兵。金で雇える。放っておくと、反転軍が強い地域では反転軍に付く
 // ・凍獄：反転軍が強いネザーの地域は、溶岩が青い氷に、炎が魂の火に裏返る
 // ・地上のネザー化：天喰いが強い地域では、地上のゲートのまわりからネザーラックと溶岩が広がる
 // ・地上のエンド化：天喰いに荒らされきった地域には、エンドストーンと奈落の穴が広がる
@@ -9,15 +8,13 @@ import { planTransform } from './core/destruction_core.js';
 import { FLAG, dominant, hasFlag, shares } from './core/regions.js';
 import { getStory, getWorld, saveWorld } from './store.js';
 import { enqueue } from './destruction.js';
-import { NETHER, OVERWORLD, currentDay, dim, dist2, findSpot, isNight, spawn, storyPlayers, tellAll } from './common.js';
+import { NETHER, OVERWORLD, currentDay, dim, dist2, findSpot, isNight, storyPlayers, tellAll } from './common.js';
 import { regionAt, setRegionFlag } from './world_change.js';
 import { spawnInvaders } from './spawner.js';
 import { chronicle } from './chronicle.js';
 
 const MAX_PORTALS = 16;
-const MERC_CAP = 4;
 let lastGateNight = -1;
-const mercBorn = new Map(); // entity.id -> 出てきたティック
 
 // ---- ゲート ----------------------------------------------------------
 
@@ -54,44 +51,6 @@ function gateInvasion() {
     if (dist2(p.location, g) < 96 * 96) p.sendMessage(`§cネザーゲートから反転軍が出てきた。§7（${g.x}, ${g.y}, ${g.z}）ゲートを壊すか、守りを固めよう。`);
   }
   try { dim(OVERWORLD).spawnParticle('minecraft:soul_particle', { x: g.x + 0.5, y: g.y + 1, z: g.z + 0.5 }); } catch { /* 演出 */ }
-}
-
-// ---- ピグリンの傭兵 --------------------------------------------------
-
-function mercRound() {
-  const story = getStory();
-  if (!story.started || story.chapter < 1) return;
-  const d = dim(NETHER);
-  for (const p of storyPlayers(NETHER)) {
-    try {
-      const near = d.getEntities({ location: p.location, maxDistance: 48, type: 'tengai:piglin_merc' });
-      if (near.length < MERC_CAP && Math.random() < 0.6) {
-        const spot = findSpot(d, p.location, 12, 28, 6);
-        if (spot) {
-          const e = spawn(d, 'tengai:piglin_merc', spot);
-          if (e) {
-            mercBorn.set(e.id, system.currentTick);
-            p.sendMessage('§6ピグリンの傭兵が現れた。§7金インゴットを渡すと雇える。放っておくと、強い勢力に付く。');
-          }
-        }
-      }
-      // 雇われていない傭兵は、反転軍が強い地域ではしばらくすると反転軍に付く
-      const { region } = regionAt(NETHER, p.location.x, p.location.z);
-      if (dominant(region) !== 'han') continue;
-      for (const e of near) {
-        const fam = e.getComponent('minecraft:type_family');
-        if (!fam?.hasTypeFamily('tengai_neutral') || fam.hasTypeFamily('tengai_omote') || fam.hasTypeFamily('tengai_han')) continue;
-        const born = mercBorn.get(e.id) ?? system.currentTick;
-        if (!mercBorn.has(e.id)) mercBorn.set(e.id, born);
-        if (system.currentTick - born < 20 * 120) continue;
-        e.triggerEvent('tengai:turn_han');
-        e.nameTag = '裏に付いたピグリン';
-        p.sendMessage('§cピグリンの傭兵が反転軍に付いた。§7金を渡せば、また雇い直せる。');
-        break;
-      }
-    } catch { /* 次の回 */ }
-  }
-  if (mercBorn.size > 200) mercBorn.clear();
 }
 
 // ---- 地形の裏返り ----------------------------------------------------
@@ -150,6 +109,5 @@ export function initNether() {
     } catch { /* 覚えられなくても遊べる */ }
   });
   system.runInterval(gateInvasion, 200);
-  system.runInterval(mercRound, 20 * 45);
   system.runInterval(worldShift, 20 * 180);
 }

@@ -14,10 +14,10 @@ import { streamPlan } from './terrain_streams.js';
 import { realmPanorama, realmSurface, spectaclePlan, grandStructureTile, cavernHangingPlan, originFacilityPlan, wonderPlan } from './realm_spectacles.js';
 import { createWorldShape } from './realm_world_shape.js';
 import { WATER_LEVEL, FROZEN_REALM, FROZEN_TOP, waterPass } from './realm_hydrology.js';
-import { rollLoot, barrelSlots } from './realm_loot.js';
+import { rollLoot, barrelSlots, wildBarrelGrade } from './realm_loot.js';
 import { ROAD_TOP, ROAD_DECK, ROAD_POST, ROAD_LIGHT } from './realm_roads.js';
 import { LAYER_LIGHT } from './realm_layers.js';
-import { caveInterval, solidIntervals, treeCandidates, scenicPlan, realmRelief, skyRoute, skySiteRoute, pondPlan, moonGroveAt, bambooCandidates } from './terrain_features.js';
+import { caveInterval, solidIntervals, treeCandidates, scenicPlan, mysteryPlan, realmRelief, skyRoute, skySiteRoute, pondPlan, moonGroveAt, bambooCandidates } from './terrain_features.js';
 
 // 8界の現在地を中心に、4チャンク先までの見える範囲を先行生成する。
 // 16x16チャンク単位で処理し、既存ブロックのあるチャンクは丸ごと保護する。
@@ -405,7 +405,7 @@ export function setupSeededWorlds(ctx){
  // 尖りから欠片 4 個、芽生えたアメジストは時間で尖りを伸ばす（くり返し収穫）。
  function* undergroundGeode(d,realm,cx,cz,sectorMin){
   if(realm===6)return; // 空の界は地層が薄いので対象外
-  if(hash(cx,cz,realm,9111)>.6)return;
+  if(hash(cx,cz,realm,9111)>.75)return;
   const x0=cx*CHUNK,z0=cz*CHUNK;
   const gx=x0+3+Math.floor(hash(cx,cz,realm,9113)*8),gz=z0+3+Math.floor(hash(cx,cz,realm,9117)*8);
   const gy=Math.max(sectorMin+12,Math.min(48,heightFor(realm,gx,gz)-(20+Math.floor(hash(cx,cz,realm,9119)*12))));
@@ -454,8 +454,15 @@ export function setupSeededWorlds(ctx){
   for(const at of adjusted)d.setBlockType({x:at.x,y:at.y,z:at.z},at.type);
   // Supplies are finite and stored in a real barrel, not generated on every
   // interaction. It is placed only inside this freshly preflighted chunk.
+  // v2.3.4 野良の樽: まれに構造物級の宝（大遺構級・名所級）が入る。
   for(const at of adjusted)if(at.cache)try{
    const c=d.getBlock(at)?.getComponent('minecraft:inventory')?.container;if(!c)continue;
+   const grade=wildBarrelGrade(hash(cx,cz,realm,7501));
+   if(grade!=='cache'){
+    const rand=i=>hash(at.x+i*131,at.z-i*71,realm,9731+at.y);
+    for(const [slot,id,n] of barrelSlots(rollLoot(realm,grade,rand),rand))c.setItem(slot,new ItemStack(id,n));
+    continue;
+   }
    const attrs=[[0,3,18],[10,13,16],[2,12],[1,11,19],[4,17],[6,14],[5,8,15],[7,9]][realm];
    const pick=Math.min(attrs.length-1,Math.floor(hash(cx,cz,realm,743)*attrs.length));
    c.setItem(0,new ItemStack(ns+`shard_${attrs[pick]}`,2+Math.floor(hash(cx,cz,realm,751)*3)));
@@ -465,6 +472,28 @@ export function setupSeededWorlds(ctx){
  // All blocks are planned before writing. Decorations yield in small batches,
  // recheck the block and nearby players before each write, and never replace
  // existing blocks. A late obstruction aborts and preserves partial decoration.
+ // v2.3.4 不思議な生成: 構造物ではない浮ぶ岩・光の輪・花環・浮遊灯などの不思議を
+ // 増やす（mysteryPlan）。scenery のない chunk にも現れる。空気にだけ置き、
+ // どれか一つでも書けないなら何も書かない（部分書き込みの禁止）。
+ function placeMystery(d,realm,cx,cz){
+  const y=heightFor(realm,cx*CHUNK+8,cz*CHUNK+8);
+  if(y<0||playersNear(d,{x:cx*CHUNK+8.5,y:y+1,z:cz*CHUNK+8.5},6))return;
+  const plan=mysteryPlan(realm,cx,cz,y,hash);if(!plan.length)return;
+  const tops=new Map(),adjusted=[];
+  for(const at of plan){
+   const key=`${at.x},${at.z}`;
+   let ground=tops.get(key);
+   if(ground===undefined){
+    ground=heightFor(realm,at.x,at.z);
+    if(ground<0||Math.abs(ground-y)>2){tops.set(key,ground);continue;}
+    tops.set(key,ground);
+   }
+   if(ground<0||at.y<=ground||at.y>MAX_Y)return; // 地面の下と高すぎる計画は捨てる
+   if(!d.getBlock(at)?.isAir)return;
+   adjusted.push(at);
+  }
+  for(const at of adjusted)try{if(d.getBlock(at)?.isAir)d.setBlockType(at,at.type);}catch(err){report('不思議の配置',err);}
+ }
  function* placeSpectacle(d,realm,cx,cz,plan){
  let originOps=null;
  if(!plan){const origin=originFacilityPlan(realm,cx,cz,hash);if(origin){plan=origin.ops;originOps=origin.ops;}else{const wonder=wonderPlan(realm,cx,cz,hash);if(wonder){plan=wonder.ops;originOps=wonder.ops;}else plan=spectaclePlan(realm,cx,cz,hash);}}
@@ -679,12 +708,14 @@ export function setupSeededWorlds(ctx){
      if(!cave||top<cave.lower||top>cave.upper)d.setBlockType({x,y:top,z},mat.top);
      // vNext 地表の小晶洞: ふつうの地面にも、たまに紫晶の尖りが生える。低い確率で
      // 芽生えたアメジスト（くり返し収穫できる）がそのまま地面から出る。
-     if(!site&&!nearPond&&top>=0&&top+2<=MAX_Y){
+     // v2.3.4: アメジストの欠片の自然生成を大幅増量（尖り約 3 倍・心臓は 5 倍）。
+     // 月の竹林の地面は尖りを置かない（社の 9×9 の草の事前確認を壊さないため）。
+     if(!site&&!nearPond&&!(realm===7&&moonGroveAt(x,z,noise))&&top>=0&&top+2<=MAX_Y){
       const roll=hash(x,z,realm,9101);
-      if(roll>.9975){
+      if(roll>.99){
        d.setBlockType({x,y:top+1,z},'minecraft:amethyst_cluster');
-       if(roll>.9985){d.setBlockType({x,y:top,z},'minecraft:budding_amethyst');recordRegen(d,x,top,z,'minecraft:budding_amethyst','surface');}
-      }else if(roll>.993){
+       if(roll>.995){d.setBlockType({x,y:top,z},'minecraft:budding_amethyst');recordRegen(d,x,top,z,'minecraft:budding_amethyst','surface');}
+      }else if(roll>.975){
        d.setBlockType({x,y:top+1,z},'minecraft:amethyst_cluster');
       }
      }
@@ -693,6 +724,23 @@ export function setupSeededWorlds(ctx){
      if(deep){
       for(const [l,u,id] of deep.fills)d.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id);
       for(const [l,u,id] of deep.ores)d.fillBlocks(new BlockVolume({x,y:l,z},{x,y:u,z}),id);
+      // v2.3.4 深層の小晶洞: 深い洞窟の床にも紫晶の尖りが生え、まれに芽生えた
+      // アメジスト（くり返し収穫できる。台帳に登録して content.js が復活させる）。
+      if(deep.caves.length){
+       const roll=hash(x,z,realm,9131);
+       if(roll>.99){
+        const cave=deep.caves[0],cl=cave.lower,at={x,y:cl,z};
+        try{
+         if(d.getBlock(at)?.isAir&&!d.getBlock({x,y:cl-1,z})?.isAir){
+          if(roll>.996&&d.getBlock({x,y:cl+1,z})?.isAir){
+           d.setBlockType(at,'minecraft:budding_amethyst');
+           d.setBlockType({x,y:cl+1,z},'minecraft:amethyst_cluster');
+           recordRegen(d,x,cl,z,'minecraft:budding_amethyst','under');
+          }else d.setBlockType(at,'minecraft:amethyst_cluster');
+         }
+        }catch{/* 深層の尖りは最善努力 */}
+       }
+      }
      }
      if(realm===5&&!site){
       const roofY=124+Math.round(noise(x,z,23,realm,269)*4);
@@ -718,7 +766,8 @@ export function setupSeededWorlds(ctx){
        d.setBlockType({x,y:il.top-1,z},im.sub);d.setBlockType({x,y:il.top,z},im.top);
        if(il.centre&&il.top+2<=MAX_Y){
         d.setBlockType({x,y:il.top+1,z},'minecraft:barrel');d.setBlockType({x,y:il.top+2,z},ROAD_LIGHT[realm]??'minecraft:lantern');
-        fillBarrel(d,{x,y:il.top+1,z},realm,'cache','浮き小島の物資');
+        // v2.3.4 浮き小島の頂の樽も野良樽: まれに構造物級の宝が入る。
+        fillBarrel(d,{x,y:il.top+1,z},realm,wildBarrelGrade(hash(x,z,realm,7503)),'浮き小島の物資');
        }
       }
      }
@@ -885,6 +934,8 @@ export function setupSeededWorlds(ctx){
   if(spectacle==='deferred'){property(world,decorKey(realm,cx,cz),'spectacle');property(world,key,1);return;}
   if(spectacle===true&&!grand)property(world,`seed_spectacle_${realm}_${cx}_${cz}_v1`,1);
   if(!entranceChunk&&!shrine&&!hasSkyRoad&&!spectacle)placeScenery(d,realm,cx,cz);
+  // v2.3.4 不思議な生成: scenery のない区画にも浮ぶ岩・光の輪などの不思議を増やす。
+  if(!entranceChunk&&!shrine&&!hasSkyRoad)placeMystery(d,realm,cx,cz);
   const planted=realm===7&&placeMoonBamboo(d,cx,cz,shrine);
   const moonGrove=realm===7&&Boolean(shrine||planted);
   if(!entranceChunk&&!hasSkyRoad&&!spectacle)placeTree(d,realm,cx,cz);

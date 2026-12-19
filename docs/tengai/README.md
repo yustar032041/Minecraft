@@ -26,7 +26,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 |---|---|
 | `main.js` | 入口。天蓋の書・印・裏の記録・結界の縄張り図のアイテム、確認用の scriptevent |
 | `common.js` | 共通の小さな道具（地表の高さ・出現・勢力の判定・重さの自動調整） |
-| `nether.js` | ネザーゲート侵攻・ピグリンの傭兵・凍獄・地上のネザー化とエンド化 |
+| `nether.js` | ネザーゲート侵攻・凍獄・地上のネザー化とエンド化（v2.2.7 でピグリンの傭兵は削除） |
 | `story.js` | 物語の始まり・章の進み方・結末と次の周期・裏の記録 |
 | `world_change.js` | 地域ごとの勢力（保存・綱引きの計算・にじみ・霧・地名） |
 | `destruction.js` | 地形破壊の仕事の列（少しずつ実行・守りの設定・八界風記の構造物よけ） |
@@ -40,7 +40,7 @@ node --no-warnings --experimental-loader ./tests/minecraft_stub_loader.mjs --exp
 | `pillar_gods.js` | ウィザーの首と刃、番竜 |
 | `castle.js` | エンドの逆さ城と裏天王 |
 | `sigils.js` | 印（スキル）の効果 |
-| `arms.js` | 天蓋の武具 18 挺と防具：特性（近接で当てたとき）と技（使ったとき・体の動きつき）、天蓋将の大鎧のそろいの効果 |
+| `arms.js` | 天蓋の武具 18 挺と防具：特性（近接で当てたとき）と技（使ったとき・体の動きつき）、天蓋将の大鎧のそろいの効果。v2.2.7 から遮壁の盾の構え（`shield_guard.js`: スニークで正面を無効化・斧で崩れる・すり減り） |
 | `menu.js` | 天蓋の書の画面 |
 | `mirror.js` | 前の版で作った空の裏界の残りを消す（`tengai:clear`）。常設の空はなくなった（v1.5.1） |
 | `store.js` / `chronicle.js` | ワールドへの保存 / 年代記（出来事を聞く `onChronicle`） |
