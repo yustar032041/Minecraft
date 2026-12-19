@@ -485,7 +485,7 @@ class Edition:
         import optimize_textures
         import texture_tiers
         self.report['textures'] = optimize_textures.optimize(self.rp)
-        self.report['tiers'] = {'standard': texture_tiers.flatten_to_standard(self.rp)}
+        self.report['tiers'] = {'light': texture_tiers.flatten_to_light(self.rp)}
 
     # -- driver ----------------------------------------------------------
     def stage_pack(self):

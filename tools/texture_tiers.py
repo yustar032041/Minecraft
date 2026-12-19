@@ -152,18 +152,18 @@ def add_subpacks(rp, tiers=TIERS):
     return report
 
 
-def flatten_to_standard(rp):
-    """Make the standard tier the only shipped texture set in the built pack."""
+def flatten_to_light(rp):
+    """Make the 256px light tier the only shipped texture set in the built pack."""
     rp = pathlib.Path(rp)
     subpacks = rp / 'subpacks'
     if subpacks.exists():
         raise ValueError(f'cannot flatten a pack that already has subpacks: {subpacks}')
-    report = add_subpacks(rp, tiers=[TIERS[1]])['standard']
-    standard = subpacks / 'standard'
-    for source in sorted(standard.rglob('*')):
+    report = add_subpacks(rp, tiers=[TIERS[0]])['light']
+    light = subpacks / 'light'
+    for source in sorted(light.rglob('*')):
         if not source.is_file():
             continue
-        destination = rp / source.relative_to(standard)
+        destination = rp / source.relative_to(light)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
     shutil.rmtree(subpacks)
