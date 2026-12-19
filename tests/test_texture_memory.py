@@ -87,7 +87,22 @@ def test_reduction_filters():
     assert abs(np.linalg.norm(v[0, 0]) - 1) < 0.02
 
 
+def test_flatten_to_standard():
+    with tempfile.TemporaryDirectory() as tmp:
+        rp, _ = make_pack(pathlib.Path(tmp))
+        report = texture_tiers.flatten_to_standard(rp)
+        manifest = json.loads((rp / 'manifest.json').read_text())
+        assert report['files'] == 3
+        assert 'subpacks' not in manifest
+        assert not (rp / 'subpacks').exists()
+        for name in ('mob.png', 'mob_mer.png', 'mob_n.png'):
+            with Image.open(rp / 'textures/entity' / name) as im:
+                assert im.size == (512, 512)
+        assert json.loads((rp / 'textures/entity/mob.texture_set.json').read_text())['minecraft:texture_set']['normal'] == 'mob_n'
+
+
 if __name__ == '__main__':
     test_lossless_then_tiers()
     test_reduction_filters()
+    test_flatten_to_standard()
     print('texture memory steps OK')

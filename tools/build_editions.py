@@ -480,12 +480,12 @@ class Edition:
 
     # -- texture memory --------------------------------------------------
     def optimize_textures(self):
-        """Lossless texture reductions, then memory-tier subpacks (tools/texture_tiers.py)."""
+        """Lossless cleanup, then flatten the standard-resolution texture tier."""
         sys.path.insert(0, str(ROOT / 'tools'))
         import optimize_textures
         import texture_tiers
         self.report['textures'] = optimize_textures.optimize(self.rp)
-        self.report['tiers'] = texture_tiers.add_subpacks(self.rp)
+        self.report['tiers'] = {'standard': texture_tiers.flatten_to_standard(self.rp)}
 
     # -- driver ----------------------------------------------------------
     def stage_pack(self):
