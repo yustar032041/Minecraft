@@ -7837,8 +7837,9 @@ discovery.setup(safeSub);
 // World.seed and dynamic properties are unavailable during early execution.
 // Never silently plan with a fallback seed if initialization fails.
 let structureKeepers,titanBosses;
+let realmWorldLoaded=false,realmInitialSpawned=false,realmInitQueued=false,realmInitStarted=false;
 safeSub('world','after','entityDie',e=>{try{structureKeepers?.onDie(e);}catch(err){report('大建造物の主',err);}try{titanBosses?.onDie(e);}catch(err){report('超大建造物の主',err);}});
-safeSub('world','after','worldLoad',()=>{
+const initializeRealmWorld=()=>{
  if(!hasFeature('realms'))return;
  try{
   const seed=world.seed;
@@ -7881,6 +7882,31 @@ safeSub('world','after','worldLoad',()=>{
   system.runInterval(()=>titanBosses.tick(),4);
   system.runInterval(()=>{for(const p of world.getAllPlayers())if(p.isValid&&p.dimension.id.startsWith(ns+'realm_'))titanBosses.wildTick(p,{biomeAt:(r,at)=>seededWorlds.biomeAt(r,at),surfaceHeight:(r,x,z)=>seededWorlds.surfaceHeight(r,x,z)});},200);
  }catch(err){report('シード地形の初期化',err);}
+};
+const queueRealmWorldInitialization=()=>{
+ if(!realmWorldLoaded||!realmInitialSpawned||realmInitQueued||realmInitStarted||!hasFeature('realms'))return;
+ realmInitQueued=true;
+ try{
+  // Let the first join complete before planning seeded sites and starting terrain systems.
+  system.runTimeout(()=>{
+   realmInitQueued=false;
+   if(realmInitStarted)return;
+   realmInitStarted=true;
+   initializeRealmWorld();
+  },1);
+ }catch(err){
+  realmInitQueued=false;
+  report('八界初期化の予約',err);
+ }
+};
+safeSub('world','after','worldLoad',()=>{
+ realmWorldLoaded=true;
+ queueRealmWorldInitialization();
+});
+safeSub('world','after','playerSpawn',({initialSpawn})=>{
+ if(!initialSpawn)return;
+ realmInitialSpawned=true;
+ queueRealmWorldInitialization();
 });
 combatRoll=gate('combat',()=>setupCombatRoll({notice,safe,suppressed:p=>isHoldingWarGun(p)||typeof playerPoise!=='undefined'&&playerPoise?.broken(p)===true,onJust:p=>{try{if(typeof playerPoise!=='undefined')playerPoise?.restore(p,25);}catch{}},onStart:p=>handTiming?.clear(p.id),defer:fn=>system.run(fn),state}));
 airDash=gate('combat',()=>setupAirDash({notice,onStart:p=>handTiming?.clear(p.id)}));
