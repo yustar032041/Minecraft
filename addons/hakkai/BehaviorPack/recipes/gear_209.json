@@ -15,118 +15,16 @@
         "item": "hakkai:gear_201"
       },
       {
+        "item": "hakkai:crystal_5"
+      },
+      {
         "item": "hakkai:guardian_core_5"
       },
       {
-        "item": "hakkai:crystal_5"
-      },
-      {
-        "item": "hakkai:crystal_5"
-      },
-      {
-        "item": "hakkai:crystal_5"
-      },
-      {
-        "item": "hakkai:crystal_5"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
-        "item": "minecraft:emerald"
-      },
-      {
         "item": "minecraft:ancient_debris"
+      },
+      {
+        "item": "minecraft:emerald"
       }
     ],
     "result": {

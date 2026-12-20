@@ -94,6 +94,32 @@ for folder in ('recipes', 'loot_tables'):
             if ref not in declared_content:
                 errors.append(f'{path}: undefined custom content {ref}')
 
+# 実機のハードリミット: クラフトは 3x3（成分は最大 9・成形は 3x3・成果は 64 まで）。
+# これを超えるレシピは実機で不正になる（v2.3.11 修正の再発防止）。
+for path in (bp / 'recipes').rglob('*.json'):
+    doc = load(path)
+    for kind, recipe in doc.items():
+        if not kind.startswith('minecraft:recipe_') or not isinstance(recipe, dict):
+            continue
+        if kind == 'minecraft:recipe_furnace':
+            if not isinstance(recipe.get('input'), str) or not isinstance(recipe.get('output'), str):
+                errors.append(f'{path}: furnace recipe needs string input/output')
+            continue
+        ingredients = recipe.get('ingredients', [])
+        if isinstance(ingredients, dict):
+            ingredients = [ingredients]
+        if len(ingredients) > 9:
+            errors.append(f'{path}: {len(ingredients)} ingredients (device limit 9)')
+        if recipe.get('result', {}).get('count', 1) > 64:
+            errors.append(f'{path}: result count over 64')
+        if kind == 'minecraft:recipe_shaped':
+            pattern = recipe.get('pattern', [])
+            if len(pattern) > 3 or any(len(row) > 3 for row in pattern):
+                errors.append(f'{path}: pattern larger than 3x3')
+            missing = {c for row in pattern for c in row} - {' '} - set(recipe.get('key', {}))
+            if missing:
+                errors.append(f'{path}: pattern keys missing {sorted(missing)}')
+
 atlas = load(rp / 'textures/item_texture.json').get('texture_data', {})
 for path in (bp / 'items').glob('*.json'):
     item = load(path).get('minecraft:item', {})
