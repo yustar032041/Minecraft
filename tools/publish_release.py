@@ -28,20 +28,21 @@ NOTES_DIR = ROOT / 'docs/hakkai/release_notes'
 
 # 切り分け用の参照版: 実機で動いていた v2.2.3 の実物を当時のツールで再現して
 # 同じリリースに添付する（v2.2.3 以降の要素が入らないときの足がかり）。
-REFERENCE_COMMIT = '1bac0e19'
+# GitHub はハッシュ直指定の fetch を許さないので、歴史に付けた tag から取る。
+REFERENCE_TAG = 'v2.2.3'
 REFERENCE_ARCHIVE = 'Hakkai-Complete-v2.2.3.mcaddon'
 
 
 def build_reference_archive():
-    """v2.2.3 のコミットを worktree で取り出し、当時の build_editions.py で再現する。"""
+    """v2.2.3 のタグを worktree で取り出し、当時の build_editions.py で再現する。"""
     out_root = build_editions.OUT_ROOT
     out = out_root / REFERENCE_ARCHIVE
     if out.exists():
         return out
     work = pathlib.Path('/tmp/v223_reference')
-    subprocess.run(['git', 'fetch', '--depth', '1', 'origin', REFERENCE_COMMIT],
+    subprocess.run(['git', 'fetch', '--depth', '1', 'origin', f'refs/tags/{REFERENCE_TAG}:refs/tags/{REFERENCE_TAG}'],
                    cwd=ROOT, check=True, capture_output=True)
-    subprocess.run(['git', 'worktree', 'add', str(work), REFERENCE_COMMIT],
+    subprocess.run(['git', 'worktree', 'add', str(work), REFERENCE_TAG],
                    cwd=ROOT, check=True, capture_output=True)
     subprocess.run([sys.executable, 'tools/build_editions.py', '--edition', 'full'],
                    cwd=work, check=True)
@@ -109,8 +110,12 @@ def publish_from_ci(config, tag):
         raise SystemExit(f"tag {os.environ.get('GITHUB_REF')} does not match editions.json release {tag}")
     build_editions.build_all()
     archives = collect_archives(config)
-    reference = build_reference_archive()
-    uploads = [*map(str, archives.values()), str(reference)]
+    # 参照版は切り分け用のおまけ。ここで失敗しても本体のリリースは必ず出す。
+    uploads = list(map(str, archives.values()))
+    try:
+        uploads.append(str(build_reference_archive()))
+    except Exception as exc:
+        print(f'reference build failed ({exc}); publishing without it')
     slug = os.environ['GITHUB_REPOSITORY']
     body_file = build_editions.OUT_ROOT / f'release_body_{tag}.md'
     body_file.write_text(release_body(config, slug, archives), encoding='utf-8')
