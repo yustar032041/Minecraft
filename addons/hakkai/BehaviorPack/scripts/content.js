@@ -579,49 +579,59 @@ export function installContent(deps){
    if(geoBuilt||!hasFeature('realms'))return;
    const seed=seedHash(world);
    const record=readList(world,ns+'geo_built_v1');
-   // v2.3.4 修正（ワールドに入れない不具合）: 以前はロード直後にこの間隔が動き、
-   // ネザーとエンドのまだ誰も行っていない場所へ fill を一気に撃ったため、両界の
-   // チャンクを一斉に強制生成し、実機ではロードが阻害された。今はその界にいる人
-   // の近く（128 内）の地形だけ、1 回の間隔で各界 1 つずつ造る。遠くの地形は
-   // その界を歩いたときに刻まれる。
-   const quads=[0,1,2];
-   const pending=fn=>quads.flatMap(q=>fn(seed,q,q)).filter(g=>!record.some(r=>r.id===g.id));
-   const plan=[];
+   // v2.3.12 修正: 実機のシミュレーション距離（約 4 チャンク＝64 ブロック）を
+   // 超える場所では fill が静かに失敗するため、「チャットだけ出て地形が無い」
+   // 状態になっていた。今は 64 内に絞り、造る前にチャンクを読めることを確かめ、
+   // probe の石が一致したときだけ台帳に残す（一致しないあいだは最大 5 回やり直す）。
+   // 掃引の対象はプレイヤーのいる四分区の周囲 3×3 なので、どこを歩いても地形が
+   // 刻まれるようになり、頻度も大きく上がる。
+   let built=0;
+   const before=record.length;
    for(const [dimId,fn,tag] of [['minecraft:the_nether',netherCandidates,'nether'],['minecraft:the_end',endCandidates,'end']]){
-    if(plan.length>=2)break;
+    if(built>=2)break;
     let dimension;try{dimension=dim(dimId);}catch{continue;}
-    let here;try{here=dimension.getPlayers?.()??[];}catch{here=[];}
+    let here;try{here=dimension.getPlayers?.().filter(p=>p?.isValid)??[];}catch{here=[];}
     if(!here.length)continue;
-    for(const g of pending(fn)){
-     const near=here.some(p=>{try{return p.isValid&&Math.abs(p.location.x-g.x)<128&&Math.abs(p.location.z-g.z)<128;}catch{return false;}});
-     if(near){plan.push([dimId,dimension,g,tag]);break;}
+    const quads=new Set();
+    for(const p of here)try{quads.add(`${Math.floor(p.location.x/512)},${Math.floor(p.location.z/512)}`);}catch{}
+    const areas=[...quads].flatMap(q=>{const [qx,qz]=q.split(',').map(Number);return [[qx,qz],[qx-1,qz],[qx+1,qz],[qx,qz-1],[qx,qz+1],[qx-1,qz-1],[qx+1,qz-1],[qx-1,qz+1],[qx+1,qz+1]];});
+    const pending=areas.flatMap(([qx,qz])=>fn(seed,qx,qz)).filter(g=>!record.some(r=>r.id===g.id));
+    pending.sort((a,b)=>Math.hypot(a.x-here[0].location.x,a.z-here[0].location.z)-Math.hypot(b.x-here[0].location.x,b.z-here[0].location.z));
+    for(const g of pending){
+     const near=here.some(p=>{try{return Math.abs(p.location.x-g.x)<64&&Math.abs(p.location.z-g.z)<64;}catch{return false;}});
+     if(!near)continue;
+     let loaded;try{loaded=dimension.isChunkLoaded?.({x:g.x,y:40,z:g.z});}catch{loaded=false;}
+     if(loaded===false)continue;
+     try{
+      const tpl=buildGeo(dimension,g,tag,cmd);
+      let confirmed=true;
+      if(tpl.probe){
+       let blk;try{blk=dimension.getBlock({x:g.x+tpl.probe.dx,y:tpl.probe.y,z:g.z+tpl.probe.dz});}catch{blk=undefined;}
+       if(blk?.typeId===tpl.probe.b)confirmed=true;
+       else{
+        const attempts=Number(world.getDynamicProperty(ns+'geo_try_'+g.id)??0)+1;
+        world.setDynamicProperty(ns+'geo_try_'+g.id,attempts);
+        if(attempts>=5){world.setDynamicProperty(ns+'geo_try_'+g.id,undefined);record.push({id:g.id,kind:g.kind,x:g.x,z:g.z,dim:dimId,name:tpl.name,ok:false});continue;}
+        break;
+       }
+      }
+      world.setDynamicProperty(ns+'geo_try_'+g.id,undefined);
+      record.push({id:g.id,kind:g.kind,x:g.x,z:g.z,dim:dimId,name:tpl.name,...(tpl.probe?{probe:[tpl.probe.dx,tpl.probe.y,tpl.probe.dz,tpl.probe.b],ok:true}:{})});
+      built++;
+      const boss=bossAt(g.kind);
+      if(boss&&bossEntity[g.kind]&&!record.some(r=>r.boss===g.id)){
+       try{
+        const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:({leviathan:64,canyon:48})[g.kind]??35,z:g.z+3});
+        if(b){b.nameTag=bossName[g.kind];record.push({boss:g.id});}
+       }catch{/* 主の体は版によっていない */}
+      }
+      if(confirmed)announce(world,`§6${tpl.name}が刻まれた——${tag==='nether'?'ネザー':'エンド'}の地形`);
+      break;
+     }catch(err){report('地形の生成',err);}
     }
    }
-   let built=0;
-   for(const [dimId,dimension,g,tag] of plan){
-    try{
-     const tpl=buildGeo(dimension,g,tag,cmd);
-     built++;
-     // v2.3.4 実生成の確認用の印: 各地形は決まった場所に決まった石がある
-     // （probe）。建てた直後に読んで台帳に残し、読めなかった所は後で確かめる。
-     record.push({id:g.id,kind:g.kind,x:g.x,z:g.z,dim:dimId,name:tpl.name,...(tpl.probe?{probe:[tpl.probe.dx,tpl.probe.y,tpl.probe.dz,tpl.probe.b]}:{})});
-     const boss=bossAt(g.kind);
-     if(boss&&bossEntity[g.kind]&&!record.some(r=>r.boss===g.id)){
-      try{
-       const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:({leviathan:64,canyon:48})[g.kind]??35,z:g.z+3});
-       if(b){b.nameTag=bossName[g.kind];record.push({boss:g.id});}
-      }catch{/* 主の体は版によっていない */}
-     }
-    }catch(err){report('地形の生成',err);}
-   }
-   if(record.length)writeList(world,ns+'geo_built_v1',record);
-   // 全ての地形を造り終えたら掃引を止める。
-   const left=quads.flatMap(q=>netherCandidates(seed,q,q).concat(endCandidates(seed,q,q))).filter(g=>!record.some(r=>r.id===g.id)).length;
-   if(!left)geoBuilt=true;
-   if(built){
-    startConfirm();
-    announce(world,`§6${built===1?'新しい地形が刻まれた':`${built} の地形が刻まれた`}——熔ける峡谷・星降る砂漠…`);
-   }
+   if(built||record.length!==before)writeList(world,ns+'geo_built_v1',record);
+   if(built)startConfirm();
   }catch(err){report('ネザーエンド地形',err);}
   },120);
  });

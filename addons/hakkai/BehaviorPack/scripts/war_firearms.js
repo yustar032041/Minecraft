@@ -1,8 +1,9 @@
 import {GameMode,EntityDamageCause} from '@minecraft/server';
 import {prepareCombatRay} from './combat_wind_ray.js';
-import {isCombatTarget,combatEffectAllowed} from './combat_resonance.js';
+import {isShotTarget} from './combat_resonance.js';
+import {isPlayerOpponent} from './friendly_fire.js';
 import {createGunEffects,GUN_ANIM,GUN_FX,GUN_ANIM_PROPERTY,GUN_MODS_PROPERTY,setGunProperty,gunModsMask} from './war_gun_effects.js';
-import {WAR_AMMO_KIND_KEY,WAR_AMMO_KINDS,gunAmmoKind,heldAmmoKind,ammoStats,pelletOffsets,mutantMultiplier} from './war_ammo.js';
+import {WAR_AMMO_KIND_KEY,WAR_AMMO_KINDS,gunAmmoKind,heldAmmoKind,pickAmmoKind,ammoStats,pelletOffsets,mutantMultiplier} from './war_ammo.js';
 
 // Experimental hitscan. The magazine is stored on the individual non-stackable
 // item. Writes are conservative: ambiguous engine failures can lose ammo but
@@ -75,7 +76,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
   if(reloads.has(p.id))return false;
   const slot=p.selectedSlotIndex,mode=p.getGameMode(),dimension=p.dimension.id,session=state(p),snapshot=gunSnapshot(item),mods=gunMods(item),rounds=magazine(item,gunCapacity(gun,mods));
   // 弾種は装填した弾薬で決まる（§10.4): 持ち物にある弾薬から選ぶ。専用弾（砲弾）の銃は通常弾扱い。
-  const kind=gun.ammo?'plain':heldAmmoKind(container(p)),available=gun.ammo?hasAmmo(p,gun):kind!==undefined;
+  const kind=gun.ammo?'plain':pickAmmoKind(container(p),item),available=gun.ammo?hasAmmo(p,gun):kind!==undefined;
   // Inventory and permission calls can change the observed state. Never start
   // a timed operation on a different slot or a replaced, observable gun.
   const current=container(p)?.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||p.dimension.id!==dimension||p.getGameMode()!==mode||![GameMode.Survival,GameMode.Adventure].includes(mode)||!unlocked(p)||tier()<gun.tier||state(p)!==session||session?.busy||session?.menu||current?.typeId!==id||gunSnapshot(current)!==snapshot)return false;
@@ -86,17 +87,28 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
  }
  function finishReload(r){
   const p=r.p,gun=WAR_GUNS[r.id];if(!p?.id||firing.has(p.id))return;firing.add(p.id);try{
-   if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier)return;
-   const c=container(p),item=c?.getItem(r.slot),s=state(p);if(item?.typeId!==r.id||s?.busy||s?.menu||gunSnapshot(item)!==r.snapshot)return;const mods=gunMods(item),capacity=gunCapacity(gun,mods);if(magazine(item,capacity)!==r.rounds||r.rounds>=capacity)return;
-   const source=ammoStack(c,gun.ammo??WAR_AMMO);if(!source)return;
-   const [i,stack]=source,n=Math.min(capacity-r.rounds,stack.amount),rest=stack.amount>n?stack.clone():undefined;if(rest)rest.amount-=n;
+   if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier)return notice(p,'§7リロードは中断された');
+   const c=container(p),item=c?.getItem(r.slot);if(item?.typeId!==r.id)return notice(p,'§7銃が持ち物から離れた');
+   const s=state(p);if(s?.busy||s?.menu)return;
+   // v2.3.12: 完了時は現在の銃から作り直す。開始時の観測写像との完全一致を要求す
+   // ると、実機で写像が崩れたときに黙って無かったことにされて弾が入らない。
+   // 改造の読み取りや弾倉の値が不正でも、基礎値に落として回復させる。
+   let mods;try{mods=gunMods(item);}catch{mods={rank:0,optic:0,stabilizer:0,magazine:0,cycle:0,efficiency:0};}
+   const capacity=gunCapacity(gun,mods);let have;try{have=magazine(item,capacity);}catch{have=0;}
+   if(have>=capacity){notice(p,'§b弾倉は満杯です');return;}
+   const wanted=gun.ammo?'plain':pickAmmoKind(c,item)??'plain';
+   const ammoItem=gun.ammo??WAR_AMMO_KINDS[wanted]?.item??WAR_AMMO;
+   const source=ammoStack(c,ammoItem);if(!source){notice(p,gun.ammo?'§e砲弾がありません':'§e弾薬がありません');return;}
+   const [i,stack]=source,n=Math.min(capacity-have,stack.amount),rest=stack.amount>n?stack.clone():undefined;if(rest)rest.amount-=n;
    // Debit first; if either write throws, do not retry or restore ambiguously.
    c.setItem(i,rest);
    // A native write might invoke other code. Never overwrite a replaced slot.
-   const destination=container(p),current=destination?.getItem(r.slot),session=state(p);if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier||session!==s||session?.busy||session?.menu||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||JSON.stringify(gunMods(current))!==JSON.stringify(mods)||gunCapacity(gun,gunMods(current))!==capacity||magazine(current,capacity)!==r.rounds)return;
-   const loaded=current.clone();loaded.setDynamicProperty(WAR_MAGAZINE,r.rounds+n);if(!gun.ammo)loaded.setDynamicProperty(WAR_AMMO_KIND_KEY,r.kind??'plain');destination.setItem(r.slot,loaded);
-   notice(p,`§a${gun.name} 装填 ${r.rounds+n}/${capacity}${r.kind&&r.kind!=='plain'?`（${WAR_AMMO_KINDS[r.kind].name}弾）`:''}`);rig(p,GUN_ANIM.rack,4);
-  }catch(err){report('銃のリロード',err);}finally{firing.delete(p.id);}
+   // 権限・段階・UI の再確認は借貨後も続ける（安全装置）。観測写像の一致だけは
+   // 実機で崩れるので要求しない（銃が同じ枠にあれば装てんする）。
+   const destination=container(p),current=destination?.getItem(r.slot),session=state(p);if(!p.isValid||p.selectedSlotIndex!==r.slot||p.dimension.id!==r.dimension||![GameMode.Survival,GameMode.Adventure].includes(p.getGameMode())||!unlocked(p)||tier()<gun.tier||session?.busy||session?.menu||current?.typeId!==r.id)return notice(p,'§7リロードは中断された');
+   const loaded=current.clone();loaded.setDynamicProperty(WAR_MAGAZINE,have+n);if(!gun.ammo)loaded.setDynamicProperty(WAR_AMMO_KIND_KEY,wanted);destination.setItem(r.slot,loaded);
+   notice(p,`§a${gun.name} 装填 ${have+n}/${capacity}${wanted&&wanted!=='plain'?`（${WAR_AMMO_KINDS[wanted].name}弾）`:''}`);rig(p,GUN_ANIM.rack,4);
+  }catch(err){report('銃のリロード',err);try{notice(r.p,'§cリロードに失敗した。もう一度試してください');}catch{}}finally{firing.delete(p.id);}
  }
  function fire(p,id){
   if(!p?.id||firing.has(p.id))return false;firing.add(p.id);
@@ -112,7 +124,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    const previous=recoil.get(p.id),bloom=Math.max(0,(previous?.amount??0)-(t-(previous?.tick??t))*.0005),aimed=!!p.isSneaking;
    const sway=Math.min(.09,bloom)*(aimed?(mods.optic?.22:.35):1),phase=(previous?.shots??0)*2.399963,dx=Math.cos(phase)*sway,dy=Math.sin(phase)*sway;
    const offsets=pelletOffsets(ammo.pellets);
-   const trace=()=>{const direction=p.getViewDirection(),ignored=ignore(p),result=[];for(const offset of offsets){const horizontal=offset*(aimed?.65:1)+dx,v={x:direction.x-direction.z*horizontal,y:direction.y+dy,z:direction.z+direction.x*horizontal};const beam=prepareCombatRay(p,ammo.range*(mods.optic&&aimed?1.15:1),e=>isCombatTarget(e,p),undefined,v,ignored);if(!beam)return;result.push(beam);}return result;};
+   const trace=()=>{const direction=p.getViewDirection(),ignored=ignore(p),result=[];for(const offset of offsets){const horizontal=offset*(aimed?.65:1)+dx,v={x:direction.x-direction.z*horizontal,y:direction.y+dy,z:direction.z+direction.x*horizontal};const beam=prepareCombatRay(p,ammo.range*(mods.optic&&aimed?1.15:1),e=>isShotTarget(e),undefined,v,ignored);if(!beam)return;result.push(beam);}return result;};
    let beams=trace();if(!beams){next.set(p.id,t+8);return false;}
    if(!creative){const current=c.getItem(slot);if(!p.isValid||p.selectedSlotIndex!==slot||current?.typeId!==id||gunSnapshot(current)!==snapshot)return false;const updated=current.clone();updated.setDynamicProperty(WAR_MAGAZINE,rounds-1);const expected=gunSnapshot(updated);c.setItem(slot,updated);
     // Native inventory writes can synchronously change a player or the world.
@@ -133,17 +145,24 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
    const mutantKind=kind;
    // 貫通弾: 命中個体の後ろの通路にいる相手を 1 体まで同じ傷で射ぬく。
    if(ammo.pierce){const direction=p.getViewDirection();for(const beam of beams){const first=beam.target;if(!first?.isValid)continue;
-    try{const near=p.dimension.getEntities({location:first.location,maxDistance:9}).filter(e=>e!==first&&e!==p&&isCombatTarget(e,p)&&corridorHit(e,first,direction));if(near.length)hits.set(near[0],(hits.get(near[0])??0)+ammo.damage);}catch{/* 貫通しないだけ */}}}
+    try{const near=p.dimension.getEntities({location:first.location,maxDistance:9}).filter(e=>e!==first&&e!==p&&isShotTarget(e)&&corridorHit(e,first,direction));if(near.length)hits.set(near[0],(hits.get(near[0])??0)+ammo.damage);}catch{/* 貫通しないだけ */}}}
    for(const [target,damage] of hits)try{
     let dealt=damage;
     if(mutantKind&&(target.hasTag?.('tengai_mutant')||target.typeId?.startsWith('hakkai:mutant')))dealt=damage*mutantMultiplier(mutantKind,true);
-    if(isCombatTarget(target,p)&&combatEffectAllowed(p,target)){
-     target.applyDamage(dealt,{cause:EntityDamageCause.projectile,damagingEntity:p});
-     // 弾種の追加効果（§10.4): 燐は着火・電撃は硬直・凍結は足止め。演出の失敗は傷を壊さない。
-     try{if(ammo.burn)target.setOnFire?.(ammo.burn,true);}catch{}
-     try{if(ammo.stun)target.addEffect?.('slowness',ammo.stun,{amplifier:5,showParticles:false});}catch{}
-     try{if(ammo.root)target.addEffect?.('slowness',ammo.root,{amplifier:3,showParticles:false});}catch{}
-    }
+    // v2.3.12: 銃は当たった相手が何であっても傷をつける（対象の選別は射線側で
+    // 無生物を素通しさせるだけ）。ただし仲間同士の傷つけ合いだけは従来どおり
+    // フレンドリーファイアの設定に従う。applyDamage が失敗したら形式を変えて
+    // 再試行し、それでもだめなら damage コマンドで傷を入れる。黙って 0 にはしない。
+    if(target.typeId==='minecraft:player'&&!isPlayerOpponent(p,target))continue;
+    let hurt=false;
+    try{hurt=target.applyDamage(dealt,{cause:EntityDamageCause.projectile,damagingEntity:p})!==false;}catch{}
+    if(!hurt)try{hurt=target.applyDamage(dealt)!==false;}catch{}
+    if(!hurt)try{target.runCommand(`damage @s ${Math.max(1,Math.round(dealt))} projectile`);hurt=true;}catch{}
+    if(!hurt){report('銃の命中',Error(`${target.typeId??'unknown'} に傷を入れられなかった`));continue;}
+    // 弾種の追加効果（§10.4): 燐は着火・電撃は硬直・凍結は足止め。演出の失敗は傷を壊さない。
+    try{if(ammo.burn)target.setOnFire?.(ammo.burn,true);}catch{}
+    try{if(ammo.stun)target.addEffect?.('slowness',ammo.stun,{amplifier:5,showParticles:false});}catch{}
+    try{if(ammo.root)target.addEffect?.('slowness',ammo.root,{amplifier:3,showParticles:false});}catch{}
    }catch(err){report('銃の命中',err);}
    // Existing before-hurt stamina protection reads the session during
    // applyDamage; debit afterwards so spending the final points is not canceled.
@@ -175,7 +194,7 @@ export function setupWarFirearms({system,unlocked,tier,state,players=()=>[],igno
  function tick(){
   const t=system.currentTick;
   for(const [id,r] of reloads){
-   try{const current=container(r.p)?.getItem(r.slot);if(!r.p.isValid||r.p.selectedSlotIndex!==r.slot||r.p.dimension.id!==r.dimension||current?.typeId!==r.id||gunSnapshot(current)!==r.snapshot||!unlocked(r.p)||![GameMode.Survival,GameMode.Adventure].includes(r.p.getGameMode())){reloads.delete(id);rig(r.p,GUN_ANIM.idle);continue;}}
+   try{const current=container(r.p)?.getItem(r.slot);if(!r.p.isValid||r.p.selectedSlotIndex!==r.slot||r.p.dimension.id!==r.dimension||current?.typeId!==r.id||!unlocked(r.p)||![GameMode.Survival,GameMode.Adventure].includes(r.p.getGameMode())){reloads.delete(id);rig(r.p,GUN_ANIM.idle);continue;}}
    catch{reloads.delete(id);rig(r.p,GUN_ANIM.idle);continue;}
    if(t>=r.due){reloads.delete(id);finishReload(r);if(rigReset.get(id)?.at>t+4)rig(r.p,GUN_ANIM.idle);continue;}
    const stage=t>=r.started+r.last?2:t>=r.started+r.first?1:0;if(stage<=r.stage)continue;r.stage=stage;

@@ -362,9 +362,11 @@ test('⑧ アメジストの欠片の自然生成の大幅増量: 地表・深�
 test('⑤ 修正: ネザー・エンドの地形はその界にいる人の近くでだけ刻む（ロード阻害の再発防止）', () => {
   const content = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/content.js', 'utf8');
   // v2.3.4 ではロード直後に両界の未生成の場所へ fill を撃ち、チャンク強制生成で
-  // 実機のロードが阻害された。修正版はその界にいる人がいるときだけ造る。
-  assert.ok(content.includes('here=dimension.getPlayers?.()??[]'), 'その界のプレイヤーを確かめてから造る');
-  assert.ok(content.includes('Math.abs(p.location.x-g.x)<128&&Math.abs(p.location.z-g.z)<128'), '近く（128 内）の地形だけ');
+  // 実機のロードが阻害された。v2.3.12 はその界にいる人を確かめ、64 内の地形だけ、
+  // チャンクを読めることを確認してから造る（遠くの fill は実機で静かに失敗する）。
+  assert.ok(content.includes('here=dimension.getPlayers?.().filter(p=>p?.isValid)??[]'), 'その界のプレイヤーを確かめてから造る');
+  assert.ok(content.includes('Math.abs(p.location.x-g.x)<64&&Math.abs(p.location.z-g.z)<64'), '近く（64 内＝実機のシミュレーション距離内）の地形だけ');
+  assert.ok(content.includes('isChunkLoaded?.({x:g.x,y:40,z:g.z})'), '造る前にチャンクを読めることを確かめる');
   assert.ok(!content.includes('for(const g of fn(seed,0,0).concat(fn(seed,1,1),fn(seed,2,2)))'), '旧経路（一気に全部造る）は廃止');
   assert.ok(content.includes('startConfirm()'), '確認の間隔は造った後に動く');
   // buildGeo 自体は変更しておらず、全地形は試験用の cmd 差し替えで証明済み
