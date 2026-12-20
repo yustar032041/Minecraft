@@ -545,55 +545,78 @@ export function installContent(deps){
  const bossName={canyon:'§c火炉の主',leviathan:'§b星獣'};
  const bossEntity={canyon:'hakkai:fushi_chief',leviathan:'hakkai:ender_7'};
 
+ // v2.3.4 実生成の確認: probe の座標を読み、石が一致した地形だけ「確認済み」。
+ // チャンクが読めていない所は後の間隔で確かめる（最大 20 回）。
+ let confirmTimer=null;
+ const startConfirm=()=>{
+  if(confirmTimer!==null)return;
+  let attempts=0;
+  confirmTimer=system.runInterval(()=>{
+   try{
+    const record=readList(world,ns+'geo_built_v1');
+    let ok=0,unread=0,bad=0;
+    for(const r of record){
+     if(!r.probe||r.ok===true||r.ok===false)continue;
+     let blk;try{blk=dim(r.dim).getBlock({x:r.x+r.probe[0],y:r.probe[1],z:r.z+r.probe[2]});}catch{blk=undefined;}
+     if(blk===undefined||blk===null){unread++;continue;}
+     r.ok=blk.typeId===r.probe[3];
+     if(r.ok)ok++;else bad++;
+    }
+    if(ok+bad>0)writeList(world,ns+'geo_built_v1',record);
+    if(ok+bad>0&&unread===0)announce(world,`§6地形の実生成を確認した: §a${ok}§6 / 未確認 ${unread} / 不一致 §c${bad}§6（ネザーとエンドの地形）`);
+    attempts++;
+    if(unread===0||attempts>=20){system.clearRun(confirmTimer);confirmTimer=null;}
+   }catch(err){report('実生成の確認',err);}
+  },100);
+ };
  system.runInterval(()=>{
   try{
    if(geoBuilt||!hasFeature('realms'))return;
    const seed=seedHash(world);
-   let built=0;
    const record=readList(world,ns+'geo_built_v1');
+   // v2.3.4 修正（ワールドに入れない不具合）: 以前はロード直後にこの間隔が動き、
+   // ネザーとエンドのまだ誰も行っていない場所へ fill を一気に撃ったため、両界の
+   // チャンクを一斉に強制生成し、実機ではロードが阻害された。今はその界にいる人
+   // の近く（128 内）の地形だけ、1 回の間隔で各界 1 つずつ造る。遠くの地形は
+   // その界を歩いたときに刻まれる。
+   const quads=[0,1,2];
+   const pending=fn=>quads.flatMap(q=>fn(seed,q,q)).filter(g=>!record.some(r=>r.id===g.id));
+   const plan=[];
    for(const [dimId,fn,tag] of [['minecraft:the_nether',netherCandidates,'nether'],['minecraft:the_end',endCandidates,'end']]){
+    if(plan.length>=2)break;
     let dimension;try{dimension=dim(dimId);}catch{continue;}
-    for(const g of fn(seed,0,0).concat(fn(seed,1,1),fn(seed,2,2))){
-     if(record.some(r=>r.id===g.id))continue;
-     try{
-      const tpl=buildGeo(dimension,g,tag,cmd);
-      built++;
-      // v2.3.4 実生成の確認用の印: 各地形は決まった場所に決まった石がある
-      // （probe）。建てた直後に読んで台帳に残し、読めなかった所は後で確かめる。
-      record.push({id:g.id,kind:g.kind,x:g.x,z:g.z,dim:dimId,name:tpl.name,...(tpl.probe?{probe:[tpl.probe.dx,tpl.probe.y,tpl.probe.dz,tpl.probe.b]}:{})});
-      const boss=bossAt(g.kind);
-      if(boss&&bossEntity[g.kind]&&!record.some(r=>r.boss===g.id)){
-       try{
-        const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:({leviathan:64,canyon:48})[g.kind]??35,z:g.z+3});
-        if(b){b.nameTag=bossName[g.kind];record.push({boss:g.id});}
-       }catch{/* 主の体は版によっていない */}
-      }
-     }catch(err){report('地形の生成',err);}
+    let here;try{here=dimension.getPlayers?.()??[];}catch{here=[];}
+    if(!here.length)continue;
+    for(const g of pending(fn)){
+     const near=here.some(p=>{try{return p.isValid&&Math.abs(p.location.x-g.x)<128&&Math.abs(p.location.z-g.z)<128;}catch{return false;}});
+     if(near){plan.push([dimId,dimension,g,tag]);break;}
     }
    }
-   if(record.length)writeList(world,ns+'geo_built_v1',record);
-   geoBuilt=true;
-   // v2.3.4 実生成の確認: probe の座標を読み、石が一致した地形だけ「確認済み」。
-   // チャンクが読めていない所は後の間隔で確かめる（最大 20 回）。
-   let attempts=0;
-   const confirmGeo=()=>{
+   let built=0;
+   for(const [dimId,dimension,g,tag] of plan){
     try{
-     let ok=0,pending=0,bad=0;
-     for(const r of record){
-      if(!r.probe||r.ok===true||r.ok===false)continue;
-      let blk;try{blk=dim(r.dim).getBlock({x:r.x+r.probe[0],y:r.probe[1],z:r.z+r.probe[2]});}catch{blk=undefined;}
-      if(blk===undefined||blk===null){pending++;continue;}
-      r.ok=blk.typeId===r.probe[3];
-      if(r.ok)ok++;else bad++;
+     const tpl=buildGeo(dimension,g,tag,cmd);
+     built++;
+     // v2.3.4 実生成の確認用の印: 各地形は決まった場所に決まった石がある
+     // （probe）。建てた直後に読んで台帳に残し、読めなかった所は後で確かめる。
+     record.push({id:g.id,kind:g.kind,x:g.x,z:g.z,dim:dimId,name:tpl.name,...(tpl.probe?{probe:[tpl.probe.dx,tpl.probe.y,tpl.probe.dz,tpl.probe.b]}:{})});
+     const boss=bossAt(g.kind);
+     if(boss&&bossEntity[g.kind]&&!record.some(r=>r.boss===g.id)){
+      try{
+       const b=dimension.spawnEntity?.(bossEntity[g.kind],{x:g.x+3,y:({leviathan:64,canyon:48})[g.kind]??35,z:g.z+3});
+       if(b){b.nameTag=bossName[g.kind];record.push({boss:g.id});}
+      }catch{/* 主の体は版によっていない */}
      }
-     if(record.length)writeList(world,ns+'geo_built_v1',record);
-     if(ok+bad>0&&pending===0)announce(world,`§6地形の実生成を確認した: §a${ok}§6 / 未確認 ${pending} / 不一致 §c${bad}§6（ネザーとエンドの地形）`);
-     attempts++;
-     if(pending===0||attempts>=20)system.clearRun(geoProbeTimer);
-    }catch(err){report('実生成の確認',err);}
-   };
-   const geoProbeTimer=system.runInterval(confirmGeo,100);
-   if(built)announce(world,`§6ネザーとエンドに ${built} の地形が刻まれた——熔ける峡谷・星降る砂漠…`);
+    }catch(err){report('地形の生成',err);}
+   }
+   if(record.length)writeList(world,ns+'geo_built_v1',record);
+   // 全ての地形を造り終えたら掃引を止める。
+   const left=quads.flatMap(q=>netherCandidates(seed,q,q).concat(endCandidates(seed,q,q))).filter(g=>!record.some(r=>r.id===g.id)).length;
+   if(!left)geoBuilt=true;
+   if(built){
+    startConfirm();
+    announce(world,`§6${built===1?'新しい地形が刻まれた':`${built} の地形が刻まれた`}——熔ける峡谷・星降る砂漠…`);
+   }
   }catch(err){report('ネザーエンド地形',err);}
  },120);
 

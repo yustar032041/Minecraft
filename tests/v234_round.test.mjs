@@ -358,3 +358,15 @@ test('⑧ アメジストの欠片の自然生成の大幅増量: 地表・深�
   const content = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/content.js', 'utf8');
   assert.ok(content.includes("else try{give(p,'minecraft:amethyst_shard',1+Math.floor(Math.random()*2));}catch{}"), '表面・吊りの心臓からも欠片 1〜2 個');
 });
+
+test('⑤ 修正: ネザー・エンドの地形はその界にいる人の近くでだけ刻む（ロード阻害の再発防止）', () => {
+  const content = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/content.js', 'utf8');
+  // v2.3.4 ではロード直後に両界の未生成の場所へ fill を撃ち、チャンク強制生成で
+  // 実機のロードが阻害された。修正版はその界にいる人がいるときだけ造る。
+  assert.ok(content.includes('here=dimension.getPlayers?.()??[]'), 'その界のプレイヤーを確かめてから造る');
+  assert.ok(content.includes('Math.abs(p.location.x-g.x)<128&&Math.abs(p.location.z-g.z)<128'), '近く（128 内）の地形だけ');
+  assert.ok(!content.includes('for(const g of fn(seed,0,0).concat(fn(seed,1,1),fn(seed,2,2)))'), '旧経路（一気に全部造る）は廃止');
+  assert.ok(content.includes('startConfirm()'), '確認の間隔は造った後に動く');
+  // buildGeo 自体は変更しておらず、全地形は試験用の cmd 差し替えで証明済み
+  assert.ok(content.includes("buildGeo(dimension,g,tag,cmd)"), '地形の実体は nether_end_build.js 経由のまま');
+});
