@@ -33,10 +33,15 @@ test('reload cancels when swapped, dead, locked or an input write has ambiguous 
 test('shot writes magazine before damage; ambiguous mutation never inflicts free damage',()=>{
  const f=fixture(undefined,2),enemy=f.entity('enemy');f.setTargets([{entity:enemy,distance:5}]);f.setThrow(0);assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);assert.equal(f.mag(),1);assert.equal(f.state.s,100);assert.equal(f.hits.length,0);assert.ok(f.errors.length);
 });
-test('enemy hit, wall, unloaded paths and friendly obstruction stay safe',()=>{
+test('enemy hit, wall and unloaded paths; a non-hostile body in front takes the hit',()=>{
  const f=fixture(undefined,4),enemy=f.entity('enemy');f.setTargets([{entity:enemy,distance:5}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits[0].n,22);assert.equal(f.hits[0].source.damagingEntity,f.p);
  f.system.currentTick=12;f.setWall(true);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,1);f.system.currentTick=24;f.setWall(false);f.setLoaded(false);assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);assert.equal(f.mag(),2);
- f.setLoaded(true);f.system.currentTick=32;const friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:enemy,distance:5},{entity:friend,distance:2}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,1);
+ f.setLoaded(true);f.system.currentTick=32;const friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:enemy,distance:5},{entity:friend,distance:2}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,2);assert.equal(f.hits[1].id,'friend');assert.equal(f.hits[1].n,22);
+});
+test('devices that fail component reads still damage whatever the shot touches',()=>{
+ const f=fixture(undefined,6);const ghost=f.entity('ghost','hakkai:beast_x');ghost.getComponent=()=>{throw Error('device');};f.setTargets([{entity:ghost,distance:4}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits[0].id,'ghost');assert.equal(f.hits[0].n,22);assert.equal(f.hits[0].source.damagingEntity,f.p);
+ f.system.currentTick=12;const wild=f.entity('wild','minecraft:cow');wild.getComponent=()=>{throw Error('device');};f.setTargets([{entity:wild,distance:4}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits[1].id,'wild');assert.equal(f.hits[1].n,22);
+ f.system.currentTick=24;const mate=f.entity('mate','minecraft:player');mate.getComponent=()=>{throw Error('device');};f.setTargets([{entity:mate,distance:4}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,2);
 });
 test('head hits are approximated for supported humanoids only',()=>{
  const f=fixture('hakkai:war_sniper',2),enemy=f.entity('enemy','minecraft:zombie',81);f.setTargets([{entity:enemy,distance:5}]);assert.ok(f.guns.fire(f.p,'hakkai:war_sniper'));assert.equal(f.hits[0].n,150);assert.equal(f.state.s,93);
@@ -108,24 +113,24 @@ test('missed reload cues are skipped rather than playing long out-of-sync animat
  const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');f.advance(19);assert.equal(f.animations.length,1);f.advance(25);assert.equal(f.animations.length,1);f.advance(30);assert.equal(f.mag(),12);
 });
 
-test('a pilot can fire their personal gun past only their own piloted mech, never past a friendly',()=>{
- const f=fixture(undefined,2),own=f.entity('own','hakkai:war_mech'),enemy=f.entity('enemy'),friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:own,distance:1},{entity:enemy,distance:5}]);f.setIgnored(new Set([own.id]));assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits[0].id,'enemy');f.system.currentTick=12;f.setTargets([{entity:own,distance:1},{entity:friend,distance:3},{entity:enemy,distance:5}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,1);
+test('a pilot can fire past their own piloted mech; a non-hostile body takes the hit',()=>{
+ const f=fixture(undefined,2),own=f.entity('own','hakkai:war_mech'),enemy=f.entity('enemy'),friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:own,distance:1},{entity:enemy,distance:5}]);f.setIgnored(new Set([own.id]));assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits[0].id,'enemy');f.system.currentTick=12;f.setTargets([{entity:own,distance:1},{entity:friend,distance:3},{entity:enemy,distance:5}]);assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));assert.equal(f.hits.length,2);assert.equal(f.hits[1].id,'friend');assert.equal(f.hits[1].n,22);
 });
 
 test('shot rechecks authority, stamina and the actual path after magazine debit',()=>{
- for(const kind of ['friend','wall','unloaded','unlock','tier','stamina','mode','swap']){const f=fixture(undefined,2),target=f.entity('target'),friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:target,distance:5}]);const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i!==0)return;if(kind==='friend')f.setTargets([{entity:friend,distance:2},{entity:target,distance:5}]);if(kind==='wall')f.setWall(true);if(kind==='unloaded')f.setLoaded(false);if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='stamina')f.state.s=0;if(kind==='mode')f.setMode(GameMode.Creative);if(kind==='swap')f.c.slots[0]=new Stack('minecraft:stick');};f.guns.fire(f.p,'hakkai:war_pistol');assert.equal(f.hits.length,0,kind);if(kind!=='swap')assert.equal(f.mag(),1,kind);}
+ for(const kind of ['friend','wall','unloaded','unlock','tier','stamina','mode','swap']){const f=fixture(undefined,2),target=f.entity('target'),friend=f.entity('friend','minecraft:villager_v2');f.setTargets([{entity:target,distance:5}]);const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i!==0)return;if(kind==='friend')f.setTargets([{entity:friend,distance:2},{entity:target,distance:5}]);if(kind==='wall')f.setWall(true);if(kind==='unloaded')f.setLoaded(false);if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='stamina')f.state.s=0;if(kind==='mode')f.setMode(GameMode.Creative);if(kind==='swap')f.c.slots[0]=new Stack('minecraft:stick');};f.guns.fire(f.p,'hakkai:war_pistol');if(kind==='friend'){assert.equal(f.hits.length,1,kind);assert.equal(f.hits[0].id,'friend',kind);}else assert.equal(f.hits.length,0,kind);if(kind!=='swap')assert.equal(f.mag(),1,kind);}
 });
-test('reload revalidates permission, full gun mods, and UI state after reserve debit',async()=>{
- const {GUN_MOD_KEYS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js');for(const kind of ['unlock','tier','menu','mode','mods']){const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i!==1)return;if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='menu')f.state.menu=true;if(kind==='mode')f.setMode(GameMode.Creative);if(kind==='mods')f.c.slots[0].setDynamicProperty(GUN_MOD_KEYS.optic,1);};f.advance(30);assert.equal(f.mag(),0,kind);assert.equal(f.c.slots[1].amount,48,kind);}
+test('reload revalidates permission and UI state after reserve debit; mod changes no longer void it',async()=>{
+ const {GUN_MOD_KEYS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js');for(const kind of ['unlock','tier','menu','mode','mods']){const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i!==1)return;if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='menu')f.state.menu=true;if(kind==='mode')f.setMode(GameMode.Creative);if(kind==='mods')f.c.slots[0].setDynamicProperty(GUN_MOD_KEYS.optic,1);};f.advance(30);if(kind==='mods'){assert.equal(f.mag(),12,kind);assert.equal(f.c.slots[1].amount,48,kind);}else{assert.equal(f.mag(),0,kind);assert.equal(f.c.slots[1].amount,48,kind);}}
 });
 test('reload is interrupted if another action or menu is active when it finishes',()=>{const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');f.state.menu=true;f.advance(30);assert.equal(f.mag(),0);assert.equal(f.c.slots[1].amount,60);});
 
-test('reload rejects a same-type gun whose metadata changes while loading',()=>{
- for(const when of ['before','during']){const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');if(when==='before')f.c.slots[0].nameTag='別の銃';else{const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===1)this.slots[0].nameTag='別の銃';};}f.advance(30);assert.equal(f.mag(),0);assert.equal(f.c.slots[1].amount,when==='before'?60:48);}
+test('reload lands on the same-slot gun even if its label changes mid-cycle',()=>{
+ for(const when of ['before','during']){const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');if(when==='before')f.c.slots[0].nameTag='別の銃';else{const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===1)this.slots[0].nameTag='別の銃';};}f.advance(30);assert.equal(f.mag(),12);assert.equal(f.c.slots[1].amount,48);}
 });
 
-test('reload tracks additional dynamic properties without erasing them',()=>{
- const f=fixture();f.c.slots[0].setDynamicProperty('custom:label','one');f.guns.fire(f.p,'hakkai:war_pistol');f.c.slots[0].setDynamicProperty('custom:label','two');f.advance(30);assert.equal(f.mag(),0);assert.equal(f.c.slots[1].amount,60);assert.equal(f.c.slots[0].getDynamicProperty('custom:label'),'two');
+test('reload preserves extra dynamic properties and no longer voids on them',()=>{
+ const f=fixture();f.c.slots[0].setDynamicProperty('custom:label','one');f.guns.fire(f.p,'hakkai:war_pistol');f.c.slots[0].setDynamicProperty('custom:label','two');f.advance(30);assert.equal(f.mag(),12);assert.equal(f.c.slots[1].amount,48);assert.equal(f.c.slots[0].getDynamicProperty('custom:label'),'two');
 });
 
 test('six held guns expose detailed, independently rigged parts in neutral position',()=>{
@@ -142,8 +147,8 @@ test('reentrant firing during magazine write cannot bypass fire interval',()=>{
 test('shot fails closed after same-type gun metadata is altered during debit',()=>{
  for(const kind of ['name','property']){const f=fixture(undefined,2),e=f.entity('target');f.setTargets([{entity:e,distance:5}]);const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===0){if(kind==='name')this.slots[0].nameTag='different';else this.slots[0].setDynamicProperty('other:state','changed');}};assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);assert.equal(f.hits.length,0);assert.equal(f.mag(),1);assert.equal(f.state.s,100);}
 });
-test('reload is canceled immediately when observable gun state changes mid-cycle, even if later restored',()=>{
- const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');f.c.slots[0].nameTag='changed';f.advance(8);f.c.slots[0].nameTag=undefined;f.advance(30);assert.equal(f.mag(),0);assert.equal(f.c.slots[1].amount,60);
+test('reload tolerates transient gun state changes mid-cycle',()=>{
+ const f=fixture();f.guns.fire(f.p,'hakkai:war_pistol');f.c.slots[0].nameTag='changed';f.advance(8);f.c.slots[0].nameTag=undefined;f.advance(30);assert.equal(f.mag(),12);assert.equal(f.c.slots[1].amount,48);
 });
 
 test('reload payment does not permit reentrant firing or a second reload session',()=>{
@@ -151,7 +156,7 @@ test('reload payment does not permit reentrant firing or a second reload session
 });
 
 test('creative shots still recheck permission, player state, held gun and line of sight',()=>{
- for(const kind of ['unlock','tier','mode','menu','item','cover']){const f=fixture(undefined,2),target=f.entity('target'),friend=f.entity('friend','minecraft:villager_v2');f.setMode(GameMode.Creative);let calls=0;f.d.getEntitiesFromRay=()=>{calls++;if(calls===1){if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='mode')f.setMode(GameMode.Spectator);if(kind==='menu')f.state.menu=true;if(kind==='item')f.c.slots[0].nameTag='changed';}return kind==='cover'&&calls>1?[{entity:friend,distance:2},{entity:target,distance:5}]:[{entity:target,distance:5}];};f.guns.fire(f.p,'hakkai:war_pistol');assert.equal(f.hits.length,0,kind);assert.equal(f.mag(),2);}
+ for(const kind of ['unlock','tier','mode','menu','item','cover']){const f=fixture(undefined,2),target=f.entity('target'),friend=f.entity('friend','minecraft:villager_v2');f.setMode(GameMode.Creative);let calls=0;f.d.getEntitiesFromRay=()=>{calls++;if(calls===1){if(kind==='unlock')f.setUnlocked(false);if(kind==='tier')f.setTier(0);if(kind==='mode')f.setMode(GameMode.Spectator);if(kind==='menu')f.state.menu=true;if(kind==='item')f.c.slots[0].nameTag='changed';}return kind==='cover'&&calls>1?[{entity:friend,distance:2},{entity:target,distance:5}]:[{entity:target,distance:5}];};f.guns.fire(f.p,'hakkai:war_pistol');if(kind==='cover'){assert.equal(f.hits.length,1,kind);assert.equal(f.hits[0].id,'friend',kind);}else assert.equal(f.hits.length,0,kind);assert.equal(f.mag(),2,kind);}
 });
 
 test('all six guns can tactically top up without losing rounds and play full reload stages',()=>{
@@ -167,8 +172,8 @@ test('ordinary sneaking still fires; auto reload gesture does not leave a burst 
  const f=fixture('hakkai:war_rifle',4),e=f.entity('enemy');f.setTargets([{entity:e,distance:5}]);f.p.isSneaking=true;f.p.getViewDirection=()=>({x:0,y:-.8,z:.6});f.guns.use(f.p,'hakkai:war_rifle');assert.equal(f.hits.length,1);assert.equal(f.mag(),3);
  const g=fixture('hakkai:war_rifle',4),target=g.entity('target');g.setTargets([{entity:target,distance:5}]);g.p.isSneaking=true;g.p.getViewDirection=()=>({x:0,y:-1,z:0});g.guns.begin(g.p,new Stack('hakkai:war_rifle'));g.p.isSneaking=false;g.p.getViewDirection=()=>({x:0,y:0,z:1});g.advance(40);g.advance(46);assert.equal(g.hits.length,0);assert.equal(g.mag(),24);
 });
-test('partial reload cancels on dimension change, gun change, and unsafe write callbacks',()=>{
- for(const kind of ['dimension','item','debit_dimension','debit_item']){const f=fixture(undefined,5);f.p.isSneaking=true;f.p.getViewDirection=()=>({x:0,y:-1,z:0});f.guns.use(f.p,'hakkai:war_pistol');if(kind==='dimension')f.p.dimension={...f.d,id:'other'};if(kind==='item')f.c.slots[0].nameTag='changed';const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===1){if(kind==='debit_dimension')f.p.dimension={...f.d,id:'other'};if(kind==='debit_item')this.slots[0].nameTag='changed';}};f.advance(30);assert.equal(f.mag(),5,kind);assert.equal(f.c.slots[1].amount,kind.startsWith('debit_')?53:60,kind);}
+test('partial reload cancels on dimension change; label changes no longer void it; unsafe dimension writes fail closed',()=>{
+ for(const kind of ['dimension','item','debit_dimension','debit_item']){const f=fixture(undefined,5);f.p.isSneaking=true;f.p.getViewDirection=()=>({x:0,y:-1,z:0});f.guns.use(f.p,'hakkai:war_pistol');if(kind==='dimension')f.p.dimension={...f.d,id:'other'};if(kind==='item')f.c.slots[0].nameTag='changed';const base=f.c.setItem;f.c.setItem=function(i,v){base.call(this,i,v);if(i===1){if(kind==='debit_dimension')f.p.dimension={...f.d,id:'other'};if(kind==='debit_item')this.slots[0].nameTag='changed';}};f.advance(30);if(kind==='item'){assert.equal(f.mag(),12,kind);assert.equal(f.c.slots[1].amount,53,kind);}else if(kind==='debit_item'){assert.equal(f.mag(),12,kind);assert.equal(f.c.slots[1].amount,53,kind);}else{assert.equal(f.mag(),5,kind);assert.equal(f.c.slots[1].amount,kind.startsWith('debit_')?53:60,kind);}}
 });
 test('manual reload rejects a selected slot changed while checking for ammo',()=>{
  const f=fixture(undefined,5);f.p.isSneaking=true;f.p.getViewDirection=()=>({x:0,y:-1,z:0});const get=f.c.getItem;f.c.getItem=function(i){const v=get.call(this,i);if(i===1)f.p.selectedSlotIndex=1;return v;};f.guns.use(f.p,'hakkai:war_pistol');f.p.selectedSlotIndex=0;f.c.getItem=get;assert.equal(f.animations.length,0);f.p.isSneaking=false;f.advance(30);assert.equal(f.mag(),5);assert.equal(f.c.slots[1].amount,60);
@@ -206,11 +211,11 @@ test('rapid-cycle recoil penalty combines with existing stabilizer and remains d
  const {GUN_MOD_KEYS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js');function recoil(cycle,stabilizer){const f=fixture(undefined,2),directions=[];if(cycle)f.c.slots[0].setDynamicProperty(GUN_MOD_KEYS.cycle,1);if(stabilizer)f.c.slots[0].setDynamicProperty(GUN_MOD_KEYS.stabilizer,1);f.d.getEntitiesFromRay=(_o,v)=>{directions.push(v);return []};assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));f.system.currentTick=12;assert.ok(f.guns.fire(f.p,'hakkai:war_pistol'));return Math.hypot(directions.at(-1).x,directions.at(-1).y);}
  const normal=recoil(false,false),rapid=recoil(true,false),stable=recoil(true,true);assert.ok(rapid>normal);assert.ok(stable<normal);assert.equal(recoil(true,true),stable);
 });
-test('new module metadata changes and invalid values cannot bypass shot or reload safety',async()=>{
+test('new module metadata changes and invalid values cannot bypass shot safety; reload tolerates transient mod toggles',async()=>{
  const {GUN_MOD_KEYS}=await import('../addons/hakkai/BehaviorPack/scripts/war_firearms.js');for(const key of ['cycle','efficiency']){
   const invalid=fixture(undefined,1);invalid.c.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],2);assert.equal(invalid.guns.fire(invalid.p,'hakkai:war_pistol'),false);assert.equal(invalid.mag(),1);assert.equal(invalid.state.s,100);
   const f=fixture(undefined,1),target=f.entity('enemy');f.setTargets([{entity:target,distance:5}]);const set=f.c.setItem;f.c.setItem=function(i,v){set.call(this,i,v);if(i===0)this.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],1);};assert.equal(f.guns.fire(f.p,'hakkai:war_pistol'),false);assert.equal(f.mag(),0);assert.equal(f.hits.length,0);assert.equal(f.state.s,100);
-  const r=fixture();r.guns.fire(r.p,'hakkai:war_pistol');r.c.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],1);r.advance(1);r.c.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],0);r.advance(30);assert.equal(r.mag(),0);assert.equal(r.c.slots[1].amount,60);
+  const r=fixture();r.guns.fire(r.p,'hakkai:war_pistol');r.c.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],1);r.advance(1);r.c.slots[0].setDynamicProperty(GUN_MOD_KEYS[key],0);r.advance(30);assert.equal(r.mag(),12);assert.equal(r.c.slots[1].amount,48);
  }
 });
 

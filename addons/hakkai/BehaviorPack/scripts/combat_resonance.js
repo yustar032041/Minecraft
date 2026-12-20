@@ -12,7 +12,28 @@ export function isCombatTarget(entity,attacker){
  if(entity.typeId==='minecraft:player')return isPlayerOpponent(attacker,entity);
  if(entity.typeId==='hakkai:war_mech')try{return entity.hasTag('hakkai_mech_hostile');}catch{return false;}
  if(entity.typeId==='hakkai:time_warden'||entity.typeId==='hakkai:fushi_chief'||/^hakkai:ender_[0-7]$/.test(entity.typeId??''))return true;
+ // v2.3.12: 独自の敵は名前の型でも拾う（実機で族の読み取りに失敗したときの保険。
+ // wildlife は穏やかな個体もいるので含めない）。
+ if(/^hakkai:(foe_[0-9]|mutant|keeper_[0-9]|titan_|war_duelist)/.test(entity.typeId??''))return true;
  try{return !!entity.getComponent('minecraft:type_family')?.hasTypeFamily('monster');}catch{return false;}
+}
+// v2.3.12: 銃の射線が傷をつける相手。当たったものは何であっても対象にし、
+// 無生物（落ちている物・矢・オーブ・額など）だけを除外する。族の読み取りが
+// 実機で失敗しても、体力を持つか独自の名前空間なら対象にする（選別落ち＝
+// ダメージ 0 を防ぐ）。船・トロッコ・鎧立てはバニラの飛び道具と同様に対象。
+const NOT_SHOT_TARGET=/^minecraft:(item|xp_orb|experience_orb|arrow|snowball|egg|ender_pearl|splash_potion|lingering_potion|thrown_trident|fishing_hook|painting|leash_knot|item_frame|glow_item_frame|area_effect_cloud|evocation_fang|lightning_bolt|fireworks_rocket|falling_block|tnt|wind_charge_projectile|ice_bomb|npc|agent|chalkboard|tripod_camera|balloon|command_block_minecart)$/;
+export function isShotTarget(e){
+ try{
+  const t=e?.typeId;
+  if(typeof t!=='string'||!t)return false;
+  if(t==='minecraft:player')return true;
+  if(NOT_SHOT_TARGET.test(t))return false;
+  try{const f=e.getComponent('minecraft:type_family');if(f&&(f.hasTypeFamily('mob')||f.hasTypeFamily('monster')))return true;}catch{}
+  try{if(e.getComponent('minecraft:health'))return true;}catch{}
+  // 不明な実体は対象にする（無生物は上の除外で拾い切る。族・体力の読み取りが
+  // 実機で一度も成功しなくても、当たったものは何であっても傷をつける）。
+  return true;
+ }catch{return false;}
 }
 export function setupCombatResonance({system,notice,attackMotionHandled=()=>false}){
  const entries=new Map();

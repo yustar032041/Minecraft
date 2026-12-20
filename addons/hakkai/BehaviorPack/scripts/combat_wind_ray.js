@@ -1,4 +1,4 @@
-import { isCombatTarget } from './combat_resonance.js';
+import { isCombatTarget, isShotTarget } from './combat_resonance.js';
 // A short, instant wind-trace attack, not an entity projectile. It requires a
 // fully loaded path and successful raycasts; never travels through a wall.
 const RANGE={'剣':10,'斧':8,'槍':13};
@@ -23,7 +23,11 @@ export function prepareCombatRay(p,range,accept=isCombatTarget,from,aim,ignoredI
   const others=hits.filter(h=>h.entity?.isValid&&h.entity.id!==p.id&&!ignoredIds?.has(h.entity.id));
   // Unknown distances cannot establish that a friendly is behind a target.
   if(others.some(h=>!Number.isFinite(h.distance)||h.distance<0))return undefined;
-  const ordered=others.filter(h=>h.distance<=limit).sort((a,b)=>a.distance-b.distance),first=ordered[0];
+  // v2.3.12: 落ちている物・矢・XP オーブなどの無生物は射線を遮らない（バニラの
+  // 飛び道具と同じ）。isShotTarget が生き物と乗り物を拾い、族の読み取りに失敗
+  // しても体力か名前空間で拾うので、実機で射線が素通しして傷が 0 になることを防ぐ。
+  const solid=others.filter(h=>{try{return isShotTarget(h.entity);}catch{return false;}});
+  const ordered=solid.filter(h=>h.distance<=limit).sort((a,b)=>a.distance-b.distance),first=ordered[0];
   // A friendly at the same distance wins, independent of engine result order.
   // Never strike through a player or friendly creature to an enemy behind it.
   const tied=first?ordered.filter(h=>h.distance<=first.distance+1e-6):[];

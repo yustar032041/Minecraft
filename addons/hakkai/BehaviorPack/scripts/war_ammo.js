@@ -45,6 +45,20 @@ export function heldAmmoKind(container){
  }
  return undefined;
 }
+// v2.3.12: リロードで装てんする弾種。銃に残っている銘を最優先し、その弾薬が
+// なければ持ち物から（通常弾→特殊弾の順）選ぶ。銘があっても弾薬が無い銘に
+// 固執せず、持っている弾で装てんする。
+export function hasAmmoKind(container,key){
+ const item=WAR_AMMO_KINDS[key]?.item;if(!item)return false;
+ for(let i=0;i<container.size;i++){const x=container.getItem(i);if(x?.typeId===item&&Number.isInteger(x.amount)&&x.amount>0)return true;}
+ return false;
+}
+export function pickAmmoKind(container,item){
+ if(!container)return undefined;
+ const cur=gunAmmoKind(item);
+ if(cur&&cur!=='plain'&&hasAmmoKind(container,cur))return cur;
+ return heldAmmoKind(container);
+}
 // 対変異体ボーナス（燐弾）。mutant は変異体の判定（真偽）。
 export function mutantMultiplier(kindKey,isMutant){
  const k=WAR_AMMO_KINDS[kindKey]??WAR_AMMO_KINDS.plain;
