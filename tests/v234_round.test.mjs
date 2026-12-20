@@ -370,3 +370,10 @@ test('⑤ 修正: ネザー・エンドの地形はその界にいる人の近�
   // buildGeo 自体は変更しておらず、全地形は試験用の cmd 差し替えで証明済み
   assert.ok(content.includes("buildGeo(dimension,g,tag,cmd)"), '地形の実体は nether_end_build.js 経由のまま');
 });
+
+test('⑤ 修正2: 地形の掃引は最初のプレイヤー出現のあとで始まる（ロード時間帯は完全に静か）', () => {
+  const content = fs.readFileSync('addons/hakkai/BehaviorPack/scripts/content.js',   'utf8'  );
+  assert.ok(content.includes('let geoSweepStarted=false;'), '掃引の開始フラグ');
+  assert.ok(content.includes("safeSub('world','after','playerSpawn',()=>{"), 'playerSpawn まで掃引を登録しない');
+  assert.ok(content.indexOf('geoSweepStarted=true;') < content.indexOf("if(geoBuilt||!hasFeature('realms'))return;"), '掃引本体は playerSpawn の内側');
+});

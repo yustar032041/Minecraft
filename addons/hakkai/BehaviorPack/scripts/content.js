@@ -569,7 +569,12 @@ export function installContent(deps){
    }catch(err){report('実生成の確認',err);}
   },100);
  };
- system.runInterval(()=>{
+ // v2.3.9: 地形の掃引は最初のプレイヤー出現のあとで始める。ロード時間帯には
+ // 余計な処理を一切走らせない（挙動は変わらない: 掃引はその界にいる人の近くで刻む）。
+ let geoSweepStarted=false;
+ safeSub('world','after','playerSpawn',()=>{
+  if(geoSweepStarted)return; geoSweepStarted=true;
+  system.runInterval(()=>{
   try{
    if(geoBuilt||!hasFeature('realms'))return;
    const seed=seedHash(world);
@@ -618,7 +623,8 @@ export function installContent(deps){
     announce(world,`§6${built===1?'新しい地形が刻まれた':`${built} の地形が刻まれた`}——熔ける峡谷・星降る砂漠…`);
    }
   }catch(err){report('ネザーエンド地形',err);}
- },120);
+  },120);
+ });
 
  // 資源の採取（焔晶・虚核）: 決まった石を掘ると原石が出る。季節で露出が動く
  // （炉の季節＝ネザー 2 倍・星の季節＝エンド 2 倍）。三層の特別な心臓
