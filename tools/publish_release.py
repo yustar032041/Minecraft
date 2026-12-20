@@ -16,6 +16,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -24,6 +25,32 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import build_editions  # noqa: E402
 
 NOTES_DIR = ROOT / 'docs/hakkai/release_notes'
+
+# 切り分け用の参照版: 実機で動いていた v2.2.3 の実物を当時のツールで再現して
+# 同じリリースに添付する（v2.2.3 以降の要素が入らないときの足がかり）。
+REFERENCE_COMMIT = '1bac0e19'
+REFERENCE_ARCHIVE = 'Hakkai-Complete-v2.2.3.mcaddon'
+
+
+def build_reference_archive():
+    """v2.2.3 のコミットを worktree で取り出し、当時の build_editions.py で再現する。"""
+    out_root = build_editions.OUT_ROOT
+    out = out_root / REFERENCE_ARCHIVE
+    if out.exists():
+        return out
+    work = pathlib.Path('/tmp/v223_reference')
+    subprocess.run(['git', 'fetch', '--depth', '1', 'origin', REFERENCE_COMMIT],
+                   cwd=ROOT, check=True, capture_output=True)
+    subprocess.run(['git', 'worktree', 'add', str(work), REFERENCE_COMMIT],
+                   cwd=ROOT, check=True, capture_output=True)
+    subprocess.run([sys.executable, 'tools/build_editions.py', '--edition', 'full'],
+                   cwd=work, check=True)
+    src = work / 'build/editions' / REFERENCE_ARCHIVE
+    if not src.exists():
+        raise SystemExit(f'reference build missing: {src}')
+    out_root.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, out)
+    return out
 
 
 def gh(*args, check=True, capture=True):
@@ -54,6 +81,8 @@ def release_body(config, slug, archives):
     lines += ['']
     for spec in config['editions'].values():
         lines.append(f"- **{spec['name']}**：{spec['description']}")
+    ref_url = f'https://github.com/{slug}/releases/download/{tag}/{REFERENCE_ARCHIVE}'
+    lines += ['', f'（切り分け用の参照版：実機で動いていた v2.2.3 の当時の実物 [{REFERENCE_ARCHIVE}]({ref_url}) も同じリリースに添付しています。完成版は上の表の物を 1 つだけ入れてください。）']
     notes = NOTES_DIR / f"RELEASE_NOTES_v{config['release']}.md"
     if notes.exists():
         lines += ['', notes.read_text(encoding='utf-8').strip()]
@@ -80,15 +109,17 @@ def publish_from_ci(config, tag):
         raise SystemExit(f"tag {os.environ.get('GITHUB_REF')} does not match editions.json release {tag}")
     build_editions.build_all()
     archives = collect_archives(config)
+    reference = build_reference_archive()
+    uploads = [*map(str, archives.values()), str(reference)]
     slug = os.environ['GITHUB_REPOSITORY']
     body_file = build_editions.OUT_ROOT / f'release_body_{tag}.md'
     body_file.write_text(release_body(config, slug, archives), encoding='utf-8')
     title = f'8界風記 {tag}（完成版）'
     if gh('release', 'view', tag, check=False).returncode == 0:
-        gh('release', 'upload', tag, *map(str, archives.values()), '--clobber', capture=False)
+        gh('release', 'upload', tag, *uploads, '--clobber', capture=False)
         gh('release', 'edit', tag, '--title', title, '--notes-file', str(body_file), '--latest', capture=False)
     else:
-        gh('release', 'create', tag, *map(str, archives.values()), '--verify-tag',
+        gh('release', 'create', tag, *uploads, '--verify-tag',
            '--title', title, '--notes-file', str(body_file), '--latest', capture=False)
     print(f'published {tag}: https://github.com/{slug}/releases/tag/{tag}')
 
