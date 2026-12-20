@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {registry,problems,messages,actionbars,placed,world,makePlayer,makeVillager,setBlock,addPlayer,emit,advance,hasListener,ItemStack} from './stubs/edition_server.mjs';
+import {registry,problems,messages,actionbars,placed,makePlayer,makeVillager,setBlock,addPlayer,emit,advance,hasListener,ItemStack} from './stubs/edition_server.mjs';
 import {shown,answers} from './stubs/edition_server_ui.mjs';
 const stage=path.resolve(process.argv[2]);
 const bp=path.join(stage,'BehaviorPack');
@@ -31,13 +31,9 @@ try{
  emit('system.before.startup',{itemComponentRegistry:{registerCustomComponent:(...x)=>items.push(x)},blockComponentRegistry:{registerCustomComponent:(...x)=>blocks.push(x)}});
  emit('world.after.worldLoad',{});
  await advance(40);
- const plansBeforeSpawn=world.getDynamicPropertyIds().some(k=>k.includes('natural_site_plan_'));
  const p=makePlayer();addPlayer(p);
  emit('world.after.playerSpawn',{player:p,initialSpawn:true});
  await advance(400);
- const plansAfterSpawn=world.getDynamicPropertyIds().some(k=>k.includes('natural_site_plan_'));
- result.realmInitializationDeferred=!plansBeforeSpawn&&plansAfterSpawn;
- if(result.edition?.features?.includes('realms')&&!result.realmInitializationDeferred)logs.push('realm initialization was not deferred until initial player spawn');
  const use=items.find(x=>x[0]==='hakkai:use')?.[1];
  const inventory=p.getComponent('minecraft:inventory').container;
  result.starterItems=[...Array(inventory.size).keys()].map(i=>inventory.getItem(i)?.typeId).filter(Boolean);

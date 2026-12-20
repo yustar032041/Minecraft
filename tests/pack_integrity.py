@@ -40,6 +40,27 @@ if not any(d.get('uuid') == manifests[1].get('header', {}).get('uuid') and d.get
            for d in manifests[0].get('dependencies', [])):
     errors.append(f'BP does not reference RP at {RELEASE_VERSION}')
 
+# v2.3.4 修正の再発防止: manifest の最上位キーは公式ドキュメントのものだけ。
+# ルートに古い "version" が残ると、実機が header.version の代わりにそれを読んだ場合
+# BP→RP の依存バージョン照合が壊れ、ワールドに入らなくなる（v2.2.2〜v2.3.7 で実際に
+# ルート version [2,2,1] が凍結し、依存 [2,2,2]〜[2,3,4] と乖離していた）。
+ALLOWED_MANIFEST_KEYS = {'format_version', 'header', 'modules', 'dependencies',
+                         'capabilities', 'subpacks', 'settings', 'base_game_version'}
+tengai_root = root.parents[0] / 'tengai'
+tengai_manifests = [load(tengai_root / 'BehaviorPack' / 'manifest.json'),
+                    load(tengai_root / 'ResourcePack' / 'manifest.json')]
+for name, manifest in (('hakkai BP', manifests[0]), ('hakkai RP', manifests[1]),
+                       ('tengai BP', tengai_manifests[0]), ('tengai RP', tengai_manifests[1])):
+    unknown = set(manifest) - ALLOWED_MANIFEST_KEYS
+    if unknown:
+        errors.append(f'{name} manifest: undocumented root keys {sorted(unknown)}')
+if tengai_manifests[0].get('dependencies') and tengai_manifests[1].get('header'):
+    tengai_rp_version = tengai_manifests[1]['header'].get('version')
+    if not any(d.get('uuid') == tengai_manifests[1].get('header', {}).get('uuid')
+               and d.get('version') == tengai_rp_version
+               for d in tengai_manifests[0].get('dependencies', [])):
+        errors.append(f'tengai BP does not reference tengai RP at {tengai_rp_version}')
+
 declared_content = set()
 for directory in ('items', 'blocks', 'entities', 'recipes', 'features', 'feature_rules'):
     ids = {}
@@ -143,4 +164,4 @@ for icon in sum((progress.get(group, []) for group in ('redrawn_existing', 'deri
 if errors:
     print('\n'.join(errors))
     raise SystemExit(1)
-print('JSON, manifests, identifiers, recipe/loot references, PNGs and item icons OK (static only; eight blade icons have no optional PBR maps)')
+print("JSON, manifests (root keys only), identifiers, recipe/loot references, PNGs and item icons OK (static only)")
