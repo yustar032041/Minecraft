@@ -96,6 +96,20 @@ export function rollRarity(source,rand){
  for(let i=0;i<shares.length;i++){x-=shares[i];if(x<0)return i;}
  return shares.length-1;
 }
+// v2.3.13: カタログ外の最強装備も銘品になる（全武器・防具の銘品化）。
+// 覚醒鎧 9 種は tier1、極・守護継承・統合装と戦役銃 6 種は tier2（最上位）。
+// 入手源の門は baseGear の引数 apex で決まる: 覇者=1・超大建造物の主=2。
+// さらに秘宝以上でしか混ざらず、混ざる確率自体も低い（tier1 は 5 割・tier2 は 3 割）。
+export const APEX_GEAR=Object.freeze([
+ ...['夜渡り装・覚醒の鎧','翠嵐の覚醒鎧','霧晶の覚醒鎧','金砂の覚醒鎧','氷華の覚醒鎧','紫電の覚醒鎧','深翠の覚醒鎧','天翼の覚醒鎧','時環の覚醒鎧'].map((name,i)=>Object.freeze({id:`gear_${187+i}`,name,kind:'鎧',tier:1})),
+ ...['翠嵐・極の覚醒鎧','霧晶・極の覚醒鎧','金砂・極の覚醒鎧','氷華・極の覚醒鎧','紫電・極の覚醒鎧','深翠・極の覚醒鎧','天翼・極の覚醒鎧','時環・極の覚醒鎧'].map((name,i)=>Object.freeze({id:`gear_${196+i}`,name,kind:'鎧',tier:2})),
+ ...['翠嵐・守護継承鎧','霧晶・守護継承鎧','金砂・守護継承鎧','氷華・守護継承鎧','紫電・守護継承鎧','深翠・守護継承鎧','天翼・守護継承鎧','時環・守護継承鎧'].map((name,i)=>Object.freeze({id:`gear_${204+i}`,name,kind:'鎧',tier:2})),
+ Object.freeze({id:'gear_212',name:'八界統合装・風記の継承鎧',kind:'鎧',tier:2}),
+ Object.freeze({id:'gear_213',name:'八界統合装・風記の永劫鎧',kind:'鎧',tier:2}),
+ ...['ピストル','ショットガン','アサルトライフル','機関銃','狙撃銃','携帯砲'].map((name,i)=>Object.freeze({id:`war_${['pistol','shotgun','rifle','machine_gun','sniper','cannon'][i]}`,name:`戦役銃・${name}`,kind:'銃',tier:2})),
+].map(g=>Object.freeze(g)));
+// 銘品の入手源ごとの最強装備の門。覇者と超大主だけが最強装備の銘品を落とせる。
+export const APEX_SOURCES=Object.freeze({lord:1,titan:2});
 const ARMOR_KINDS=new Set(['鎧','兜','靴','脛当て']);
 export const isArmorKind=kind=>ARMOR_KINDS.has(kind);
 // レギンスはカタログに無い（armor_series.js の 4 部位セットの脚）。元の鎧
@@ -106,7 +120,9 @@ export const LEGGINGS=LEG_NAMES.map((label,i)=>{
  return chest&&Object.freeze({id:`series_leggings_${String(i).padStart(2,'0')}`,name:`${label}のレギンス`,label:`${label}のレギンス`,kind:'脛当て',a:chest.a,rank:chest.rank});
 }).filter(Boolean);
 // 界と銘の格から、もとにする装備を選ぶ。前半の界は I・II、後半は II・III。
-export function baseGear(realm,rarity,rand,{weapon=false}={}){
+// v2.3.13: 引数 apex（入手源の門）が 1 以上で、秘宝以上のときだけ最強装備の
+// 銘品（APEX_GEAR）が混ざる。tier1 は 5 割、tier2 は 3 割の確率で池に加わる。
+export function baseGear(realm,rarity,rand,{weapon=false,apex=0}={}){
  const attrs=REALM_ATTRS[realm]??REALM_ATTRS[0];
  const rank=realm<4?(rarity>=2?2:1):(rarity>=2?3:2);
  const fits=g=>attrs.includes(g.a)&&(!weapon||!isArmorKind(g.kind));
@@ -114,6 +130,8 @@ export function baseGear(realm,rarity,rand,{weapon=false}={}){
  let pool=everything.filter(g=>g.rank===rank&&fits(g));
  if(!pool.length)pool=everything.filter(g=>fits(g));
  if(!pool.length)pool=catalog.filter(g=>!isArmorKind(g.kind));
+ if(apex>=1&&rarity>=2&&clamp01(rand())<.5)pool=[...pool,...APEX_GEAR.filter(g=>g.tier===1)];
+ if(apex>=2&&rarity>=2&&clamp01(rand())<.3)pool=[...pool,...APEX_GEAR.filter(g=>g.tier>=2)];
  return pool[Math.floor(clamp01(rand())*pool.length)];
 }
 // 銘品を1つ抽選する。返すのはアイテムを作るための情報だけ。
@@ -124,7 +142,7 @@ export function rollMei(realm,source,rand){
   const legend=LEGENDS[r],t=Math.min(9,r+2);
   return {realm:r,rarity,legend:r,gear:`legend_${r}`,baseName:`伝説の${LEGEND_KINDS[r]}`,armor:false,affixes:legend.affixes.map(id=>[id,AFFIX.get(id).value(t)])};
  }
- const g=baseGear(r,rarity,rand),armor=isArmorKind(g.kind),pool=[...(armor?ARMOR_AFFIXES:WEAPON_AFFIXES)];
+ const g=baseGear(r,rarity,rand,{apex:source==='titan'?2:source==='lord'?1:0}),armor=isArmorKind(g.kind),pool=[...(armor?ARMOR_AFFIXES:WEAPON_AFFIXES)];
  const affixes=[];
  for(let i=0;i<RARITIES[rarity].affixes&&pool.length;i++){
   const a=weighted(pool,clamp01(rand()));pool.splice(pool.indexOf(a),1);

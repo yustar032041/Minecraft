@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {BRAND_NAMES,BRAND_GRADES,ARM_IDS,ARMOR_IDS,brandNameFor,brandGradeIdx,brandGradeName,brandDamageBonus,brandGuardBonus,hash32} from '../addons/tengai/BehaviorPack/scripts/brands.js';
+import {BRAND_NAMES,BRAND_GRADES,ARM_IDS,ARMOR_IDS,MEI_ARMOR_AFFIXES,MEI_WEAPON_AFFIXES,TOP_ARMS,TOP_ARMOR,brandNameFor,brandGradeIdx,brandGradeName,brandDamageBonus,brandGuardBonus,hash32,rollTengaiMei,readTengaiMei,tengaiMeiData,tengaiMeiName,tengaiMeiLore} from '../addons/tengai/BehaviorPack/scripts/brands.js';
 import {CRACK_DONE_KEY,CRACK_MAX_DEPTH,crackFloor,readDone,withDone} from '../addons/tengai/BehaviorPack/scripts/crack.js';
 import {MUTANT_CHANCE,MUTANT_HP_BOOST_CAP,composeMutant,isTengaiBody,mutantBoostAmp,mutantReward} from '../addons/tengai/BehaviorPack/scripts/mutant.js';
 
@@ -49,4 +49,30 @@ test('天蓋単体の変異体は体の異形だけが対象・HP 段は hpMul-1
  const m=composeMutant(42,'tengai:b_kuma',1);
  assert.ok(m.hpMul>=6&&m.hpMul<=8);assert.ok(m.name.length>0);
  assert.ok(mutantReward(8).shards>=60);
+});
+
+test('天蓋の銘品（v2.3.13）: 全武具が対象・上位は大敵の戦利品だけ',()=>{
+ const items=new Set(fs.readdirSync('addons/tengai/BehaviorPack/items').map(n=>`tengai:${n.replace(/\.json$/,'')}`));
+ const lcg=seed=>{let s=seed;return ()=>{s=(s*16807)%2147483647;return s/2147483647;};};
+ const top=new Set([...TOP_ARMS,...TOP_ARMOR]);
+ for(let i=0;i<600;i++){
+  const m=rollTengaiMei(lcg(i*17+5),{major:false});
+  assert.ok(items.has(m.item),m.item);
+  assert.ok(m.rarity<2,'秘宝は大敵の戦利品だけ');
+  assert.ok(!m.top&&!top.has(m.key),'上位武具は大敵の戦利品だけ');
+  assert.ok(m.affixes.length>=1&&m.affixes.length<=3);
+  const back=readTengaiMei(tengaiMeiData(m));
+  assert.deepEqual(back.affixes,m.affixes);assert.equal(back.rarity,m.rarity);
+  assert.ok(tengaiMeiName(m).length<80);assert.ok(tengaiMeiLore(m).length<=8);
+  const pool=(m.armor?MEI_ARMOR_AFFIXES:MEI_WEAPON_AFFIXES).map(a=>a.id);
+  for(const [id] of m.affixes)assert.ok(pool.includes(id),`${m.item} ${id}`);
+ }
+ let sawTop=false,sawTreasure=false;
+ for(let i=0;i<600;i++){
+  const m=rollTengaiMei(lcg(i*23+7),{major:true});
+  assert.ok(items.has(m.item),m.item);
+  if(top.has(m.key))sawTop=true;
+  if(m.rarity===2)sawTreasure=true;
+ }
+ assert.ok(sawTop,'大敵から上位武具の銘品');assert.ok(sawTreasure,'大敵から秘宝の銘品');
 });

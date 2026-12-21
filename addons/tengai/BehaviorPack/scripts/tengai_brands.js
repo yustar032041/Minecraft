@@ -2,9 +2,10 @@
 // 討伐で銘トークンを得て、天蓋の書「銘の刻印」で武具・防具に刻む。
 // 単体・両入れのどちらでも動く（八界の銘は八界の武具専用なので二重にならない）。
 // 純粋式は brands.js。表示の失敗は状態を壊さない（すべて検査してから書く）。
-import { EntityDamageCause, EquipmentSlot, world } from '@minecraft/server';
+import { EntityDamageCause, EquipmentSlot, ItemStack, system, world } from '@minecraft/server';
 import { ActionFormData } from '@minecraft/server-ui';
-import { ARM_IDS, ARMOR_IDS, brandDamageBonus, brandGradeName, brandGuardBonus, brandNameFor, hash32 } from './brands.js';
+import { ARM_IDS, ARMOR_IDS, MEI_KEY, MEI_RARITIES, brandDamageBonus, brandGradeName, brandGuardBonus, brandNameFor, hash32, readTengaiMei, rollTengaiMei, tengaiMeiData, tengaiMeiLore, tengaiMeiName } from './brands.js';
+import { BOSS_SPECIES } from './core/bestiary_boss.js';
 
 const KEY = 'tengai:brands_v1';
 const ITEM_KEY = 'tengai:brand_v1';
@@ -99,6 +100,113 @@ export async function openBrandMenu(player) {
   } catch { /* 刻印だけ */ }
 }
 
+// ── v2.3.13 天蓋の銘品（効果付きの一点もの）──
+// 討伐でまれに落ちる（大敵=災厄 rank d・将 rank c の戦利品は等級と上位武具の門が上）。
+// 効果は八界の銘品と同じ流儀: 武具は攻撃の上乗せ・防具は身につけているあいだの長所。
+const MAJOR_EXTRA = /^tengai:(?:ura_tenno|pillar_guardian|dragon_form|wither_form)/;
+function isMajorFoe(x) {
+  try {
+    const t = x?.typeId;
+    if (typeof t !== 'string') return false;
+    if (MAJOR_EXTRA.test(t)) return true;
+    const m = /^tengai:b_(.+)$/.exec(t);
+    if (!m) return false;
+    const s = BOSS_SPECIES.find(s => s.id === m[1]);
+    return s?.rank === 'c' || s?.rank === 'd';
+  } catch { return false; }
+}
+const MEI_CD = new Map();
+function healPlayer(p, v) {
+  try { const h = p.getComponent('minecraft:health'); if (h) h.setCurrentValue(Math.min(h.effectiveMax ?? h.defaultValue ?? 20, (h.currentValue ?? 20) + v)); } catch { /* 上乗せだけ */ }
+}
+const magicCause = () => EntityDamageCause?.magic ?? 'magic';
+function applyMeiWeapon(p, t, damage) {
+  try {
+    const inv = p.getComponent('minecraft:inventory')?.container;
+    const held = inv?.getItem(p.selectedSlotIndex);
+    const mei = readTengaiMei(held?.getDynamicProperty?.(MEI_KEY));
+    if (!mei?.affixes.length) return;
+    const s = MEI_CD.get(p.id) ?? {};
+    const now = system.currentTick;
+    if (now - (s.atk ?? -99) < 4) return;
+    s.atk = now; MEI_CD.set(p.id, s);
+    const extra = v => { if (v > 0) try { t.applyDamage?.(v, { cause: magicCause(), damagingEntity: p }); } catch { /* 上乗せだけ */ } };
+    for (const [id, v] of mei.affixes) {
+      if (!t?.isValid) return;
+      const roll = Math.random();
+      try {
+        if (id === 'pursuit' && roll < .35) extra(v);
+        else if (id === 'leech' && roll < .3) healPlayer(p, v);
+        else if (id === 'crit' && roll < .15 && damage > 0) extra(Math.max(1, Math.round(damage * v / 100)));
+        else if (id === 'frost' && roll < .25) t.addEffect?.('slowness', v * 20, { amplifier: 1, showParticles: true });
+        else if (id === 'blaze' && roll < .25) t.setOnFire?.(v, true);
+        else if (id === 'thunder' && roll < .1) {
+          for (const e of t.dimension.getEntities({ location: t.location, maxDistance: 4 }))
+            if (e.id !== p.id && isTarget(e)) try { e.applyDamage?.(v, { cause: magicCause(), damagingEntity: p }); } catch { /* 雷だけ */ }
+        } else if (id === 'hunter' && damage > 0 && isMajorFoe(t)) extra(Math.max(1, Math.round(damage * v / 100)));
+      } catch { /* 効果だけ */ }
+    }
+  } catch { /* 銘品だけ */ }
+}
+function applyMeiArmorHurt(p, attacker) {
+  try {
+    const eq = p.getComponent('minecraft:equippable');
+    let mei;
+    if (eq) for (const slot of [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet]) {
+      const m = readTengaiMei(eq.getEquipment?.(slot)?.getDynamicProperty?.(MEI_KEY));
+      if (m?.affixes.length) { mei = m; break; }
+    }
+    if (!mei?.affixes.length) return;
+    const s = MEI_CD.get(p.id) ?? {};
+    const now = system.currentTick;
+    if (now - (s.hurt ?? -99) < 10) return;
+    s.hurt = now; MEI_CD.set(p.id, s);
+    for (const [id, v] of mei.affixes) {
+      try {
+        if (id === 'mend' && Math.random() < .25) p.addEffect?.('regeneration', v * 20, { amplifier: 0, showParticles: false });
+        else if (id === 'thorns' && attacker?.isValid && (attacker.location.x - p.location.x) ** 2 + (attacker.location.z - p.location.z) ** 2 < 25)
+          attacker.applyDamage?.(v, { cause: EntityDamageCause?.thorns ?? magicCause(), damagingEntity: p });
+      } catch { /* 効果だけ */ }
+    }
+  } catch { /* 銘品だけ */ }
+}
+function applyMeiHurt(e) {
+  const atk = e.damageSource?.damagingEntity, vic = e.hurtEntity;
+  if (atk?.typeId === 'minecraft:player' && vic?.isValid && (e.cause === EntityDamageCause.entityAttack || e.cause === EntityDamageCause.projectile) && atk !== vic) applyMeiWeapon(atk, vic, e.damage ?? 0);
+  if (vic?.typeId === 'minecraft:player' && atk?.isValid && vic !== atk) applyMeiArmorHurt(vic, atk);
+}
+function dropTengaiMei(p, dead, major) {
+  const m = rollTengaiMei(Math.random, { major });
+  const item = new ItemStack(m.item, 1);
+  item.nameTag = tengaiMeiName(m);
+  item.setLore?.(tengaiMeiLore(m));
+  item.setDynamicProperty?.(MEI_KEY, tengaiMeiData(m));
+  p.dimension.spawnItem(item, { ...dead.location, y: dead.location.y + 1 });
+  say(p, `§d${tengaiMeiName(m)}§r §7（${MEI_RARITIES[m.rarity].name}）が落ちた！`);
+  if (m.rarity >= 2) {
+    for (const q of world.getAllPlayers()) try { q.sendMessage(`§d★ ${p.name} が天蓋の銘品「${m.name}」（${MEI_RARITIES[m.rarity].name}）を手に入れた！`); } catch { /* 告知だけ */ }
+  }
+}
+function meiPassiveTick() {
+  for (const p of world.getAllPlayers()) {
+    if (!p?.isValid) continue;
+    const eq = p.getComponent('minecraft:equippable');
+    if (!eq) continue;
+    const got = new Map();
+    for (const slot of [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet]) {
+      const m = readTengaiMei(eq.getEquipment?.(slot)?.getDynamicProperty?.(MEI_KEY));
+      for (const [id, v] of m?.affixes ?? []) got.set(id, Math.max(got.get(id) ?? 0, v));
+    }
+    if (!got.size) continue;
+    try {
+      if (got.has('swift')) p.addEffect?.('speed', 100, { amplifier: 0, showParticles: false });
+      if (got.has('guard')) p.addEffect?.('resistance', 100, { amplifier: 0, showParticles: false });
+      if (got.has('leap')) p.addEffect?.('jump_boost', 100, { amplifier: 0, showParticles: false });
+      if (got.has('owl')) p.addEffect?.('night_vision', 400, { amplifier: 0, showParticles: false });
+    } catch { /* 長所だけ */ }
+  }
+}
+
 export function initTengaiBrands() {
   world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
     try {
@@ -106,7 +214,10 @@ export function initTengaiBrands() {
       if (!p?.isValid || p.typeId !== 'minecraft:player' || !dead?.isValid) return;
       if (!isTarget(dead)) return;
       grantFromKill(p, dead);
+      // v2.3.13: 天蓋の銘品がまれに落ちる（大敵は等級も上位武具も門が上）。
+      if (Math.random() < (isMajorFoe(dead) ? .3 : .05)) dropTengaiMei(p, dead, isMajorFoe(dead));
     } catch { /* 銘トークンだけ */ }
   });
-  world.afterEvents.entityHurt.subscribe(e => { try { applyEffects(e); } catch { /* 効果だけ */ } });
+  world.afterEvents.entityHurt.subscribe(e => { try { applyEffects(e); applyMeiHurt(e); } catch { /* 効果だけ */ } });
+  system.runInterval(() => { try { meiPassiveTick(); } catch { /* 長所だけ */ } }, 40);
 }

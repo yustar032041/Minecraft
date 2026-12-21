@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
  rollMei,rollRarity,meiName,meiLore,meiData,readMei,LEGENDS,RARITIES,SOURCES,WEAPON_AFFIXES,ARMOR_AFFIXES,
- namedProfile,namedRoll,treasureTarget,treasureHint,readTreasure,direction,MEI_KEY,TREASURE_KEY,NAMED_TAG,TREASURE_MAP,isArmorKind,baseGear,LEGGINGS
+ namedProfile,namedRoll,treasureTarget,treasureHint,readTreasure,direction,MEI_KEY,TREASURE_KEY,NAMED_TAG,TREASURE_MAP,isArmorKind,baseGear,LEGGINGS,APEX_GEAR,APEX_SOURCES
 } from '../addons/hakkai/BehaviorPack/scripts/discovery_core.js';
 import {createDiscovery} from '../addons/hakkai/BehaviorPack/scripts/discovery.js';
 import {catalog,wildlife} from '../addons/hakkai/BehaviorPack/scripts/data.js';
@@ -23,15 +23,15 @@ test('rarity shares add up and every source can give every tier it lists', () =>
 });
 
 test('every rolled 銘品 is a real gear item with matching affix kind and readable data', () => {
- // レギンス（4 部位セットの脚）も銘品の対象：カタログ外なので LEGGINGS の id も許す
- const ids=new Set([...catalog.map(g=>g.id),...LEGGINGS.map(l=>l.id)]),rand=lcg(11);
+ // レギンス（4 部位セットの脚）と最強装備（覚醒鎧・極・守護継承・統合装・戦役銃）も銘品の対象
+ const ids=new Set([...catalog.map(g=>g.id),...LEGGINGS.map(l=>l.id),...APEX_GEAR.map(g=>g.id)]),rand=lcg(11);
  for(let i=0;i<800;i++){
   const m=rollMei(i%8,['elite','guardian','treasure','relic','lord'][i%5],rand);
   // v8.0.0 伝説は専用の武器 hakkai:legend_N
   if(m.legend!==undefined){assert.equal(m.gear,`legend_${m.legend}`);assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);continue;}
   assert.ok(ids.has(m.gear),m.gear);
   assert.ok(fs.existsSync(`${BP}/items/${m.gear}.json`),m.gear);
-  const kind=m.gear.startsWith('series_leggings_')?'脛当て':catalog.find(g=>g.id===m.gear).kind,pool=(m.armor?ARMOR_AFFIXES:WEAPON_AFFIXES).map(a=>a.id);
+  const kind=m.gear.startsWith('series_leggings_')?'脛当て':catalog.find(g=>g.id===m.gear)?.kind??APEX_GEAR.find(g=>g.id===m.gear)?.kind,pool=(m.armor?ARMOR_AFFIXES:WEAPON_AFFIXES).map(a=>a.id);
   assert.equal(m.armor,isArmorKind(kind));
   assert.equal(m.affixes.length,RARITIES[m.rarity].affixes);
   assert.equal(new Set(m.affixes.map(a=>a[0])).size,m.affixes.length,'同じ効果は重ならない');
@@ -280,4 +280,33 @@ test('lore lines stay within the game limits (20 lines, 50 characters each)', ()
  lines.push('§7時の終着駅のどこかに宝が眠っている','§8使うと方角と距離が分かる','§8近くで使うと掘り当てる（仲間にも分け前）');
  for(const l of lines)assert.ok([...l].length<=50,`${[...l].length}: ${l}`);
  const rand=lcg(5);for(let i=0;i<300;i++)assert.ok(meiLore(rollMei(i%8,'treasure',rand)).length<=20);
+});
+
+test('v2.3.13: 最強装備の銘品は入手源の門でだけ出る（全武器・防具の銘品化）', () => {
+ const apexIds=new Set(APEX_GEAR.map(g=>g.id));
+ assert.equal(APEX_GEAR.length,33);
+ for(const g of APEX_GEAR)assert.ok(fs.existsSync(`${BP}/items/${g.id}.json`),g.id);
+ for(const src of ['elite','relic','guardian','treasure','keeper','explorer'])
+  for(let i=0;i<600;i++)assert.ok(!apexIds.has(rollMei(7,src,lcg(i*31+src.length)).gear),`${src} で最強装備の銘品が出た`);
+ // 逸品以下の戦利品からも出ない（秘宝以上限定）
+ const never=rollMei(7,'lord',()=>.2);
+ assert.ok(!apexIds.has(never.gear),'逸品以下では最強装備の銘品は出ない');
+ // 覇者（lord）は覚醒鎧（tier1）まで・超大主（titan）は最上位（tier2）も
+ let tier1=false,tier2=false,gun=false;
+ const weaponIds=new Set(WEAPON_AFFIXES.map(a=>a.id));
+ for(let i=0;i<4000;i++){
+  const m=rollMei(7,'lord',lcg(i*7919+3));
+  if(apexIds.has(m.gear)){assert.equal(APEX_GEAR.find(g=>g.id===m.gear).tier,1,'覇者は tier2 を落とせない');tier1=true;}
+ }
+ for(let i=0;i<4000;i++){
+  const m=rollMei(7,'titan',lcg(i*104729+7));
+  if(apexIds.has(m.gear)){
+   const t=APEX_GEAR.find(g=>g.id===m.gear).tier;
+   if(t===1)tier1=true;else tier2=true;
+   if(m.gear.startsWith('war_')){gun=true;assert.ok(!m.armor,'銃は武器の銘品');for(const [id] of m.affixes)assert.ok(weaponIds.has(id),'銃には武器の効果');}
+  }
+ }
+ assert.ok(tier1,'覇者から覚醒鎧の銘品');
+ assert.ok(tier2,'超大主から最上位の銘品');
+ assert.ok(gun,'銃の銘品');
 });
